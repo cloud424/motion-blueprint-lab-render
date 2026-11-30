@@ -1,0 +1,76 @@
+name: Motion Blueprint Lab | Independent candidate speech QA
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '50 1,7,13,19 * * *'
+  push:
+    paths:
+      - 'scripts/review_render_candidate.py'
+      - '.github/workflows/review_render_candidate.yml'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mbl-independent-speech-review
+  cancel-in-progress: false
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Select actual pending candidate, never published
+        id: candidate
+        run: |
+          python -m py_compile scripts/review_render_candidate.py
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          pending=[]
+          for p in Path('episodes').glob('EP*_Recovery_State.json'):
+              s=json.loads(p.read_text())
+              ep=s['episode']
+              if Path(f'published/{ep}.json').exists(): continue
+              c=s.get('latest_candidate') or {}
+              if s.get('stage')=='render_qa' and c.get('sha256') and c.get('run_id') and s.get('draft'):
+                  if s.get('independent_speech_review',{}).get('candidate_sha256')==c['sha256'] and s.get('independent_speech_review',{}).get('status')=='pass': continue
+                  pending.append((int(ep[2:]),ep,p,c,s))
+          pending.sort(key=lambda x:x[0])
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              if not pending:
+                  f.write('needed=false\n')
+              else:
+                  _,ep,p,c,s=pending[0]
+                  name=s.get('recovery',{}).get('render_artifact') or s.get('render_artifact')
+                  assert name and c['sha256'] and c['run_id']
+                  for k,v in dict(needed='true',episode=ep,checkpoint=p,source_run=c['run_id'],name=name,sha=c['sha256']).items():
+                      f.write(f'{k}={v}\n')
+          PY
+      - name: Download existing exact private candidate
+        if: steps.candidate.outputs.needed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ steps.candidate.outputs.source_run }}
+          ARTIFACT: ${{ steps.candidate.outputs.name }}
+        run: gh run download "$RUN" --name "$ARTIFACT" --dir candidate
+      - name: Install free local inference tools, no paid API
+        if: steps.candidate.outputs.needed == 'true'
+        run: python -m pip install --disable-pip-version-check --retries 2 -q 'faster-whisper>=1.1,<2' numpy
+      - name: Verify actual soundtrack and subtitle word timing
+        if: steps.candidate.outputs.needed == 'true'
+        env:
+          EP: ${{ steps.candidate.outputs.episode }}
+          CHECKPOINT: ${{ steps.candidate.outputs.checkpoint }}
+        run: |
+          python scripts/review_render_candidate.py --episode "$EP" --checkpoint "$CHECKPOINT" --artifact-dir candidate --output "qa/${EP}_Independent_Speech_QA.json"
+      - name: Preserve independent review, including failure details
+        if: always() && steps.candidate.outputs.needed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.candidate.outputs.episode }}_INDEPENDENT_SPEECH_QA
+          path: qa/*.json
+          if-no-files-found: warn
+          retention-days: 10
