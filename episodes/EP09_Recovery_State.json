@@ -52,5 +52,8 @@
     "artifact_id": 15369364728,
     "candidate_sha256": "5a778fe9c1ea1f76d63ee3c2de565c90352a4e63a229a8cda3dd829928444552",
     "aligned_word_fraction": 0.9528
-  }
+  },
+  "repair_render_workflow_run_id": 46401907008,
+  "repair_render_commit": "cf910e46d9674671bc12298870dfdd07ef7b8536",
+  "repair_render_status": "queued"
 }
