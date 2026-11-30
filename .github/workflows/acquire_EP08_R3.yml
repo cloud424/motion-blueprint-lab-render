@@ -1,0 +1,144 @@
+name: EP08 R3 | Private Excavator Source Acquisition and QA
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '10 1,7,13,19 * * *'
+  push:
+    paths:
+      - 'scripts/acquire_EP08_R3_sources.py'
+      - 'scripts/ep08_source_contact.py'
+      - 'episodes/EP08_Source_Candidates.json'
+      - '.github/workflows/acquire_EP08_R3.yml'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mbl-ep08-source-acquisition
+  cancel-in-progress: false
+jobs:
+  source_acquisition:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate script, prior public receipt and checkpoint (not rights approval)
+        id: pending
+        run: |
+          python -m py_compile scripts/acquire_EP08_R3_sources.py scripts/ep08_source_contact.py
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          prev=json.load(open('published/EP07.json'))
+          assert prev['episode']=='EP07' and prev['publication_state']=='complete'
+          assert all(prev['platforms'][s]['status']=='public_verified' for s in ('youtube','facebook','instagram','tiktok'))
+          r=json.load(open('episodes/EP08_Source_Candidates.json'))
+          assert r['episode']=='EP08'
+          ids=[str(x['id']) for x in r['source_candidates']]
+          assert len(ids)==len(set(ids)) and len(ids)>=9
+          x=json.load(open('episodes/EP08_Recovery_State.json'))
+          assert x['episode']=='EP08'
+          # Once a receipt exists, never acquire a second copy; malformed receipts fail closed.
+          receipt=Path('published/EP08.json')
+          done=False
+          if receipt.exists():
+              p=json.loads(receipt.read_text())
+              assert p['episode']=='EP08' and p['publication_state']=='complete'
+              assert all(p['platforms'][s]['status']=='public_verified' for s in ('youtube','facebook','instagram','tiktok'))
+              done=True
+          stage=str(x.get('stage',''))
+          needed=not done and stage not in ('render_qa','cloudinary_staging','publication_verification','published')
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              f.write('needed='+str(needed).lower()+'\n')
+          print('EP08 acquisition needed:', needed)
+          PY
+      - name: Check for a reusable verified source-stage artifact or recover partial downloads
+        if: steps.pending.outputs.needed == 'true'
+        id: cache
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CURRENT_RUN: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          mkdir -p out_EP08_sources "$RUNNER_TEMP/ep08-manifest"
+          echo 'reuse_complete=false' >> "$GITHUB_OUTPUT"
+          RUNS=$(gh run list --repo cloud424/motion-blueprint-lab-render --workflow acquire_EP08_R3.yml --limit 15 --json databaseId,status,conclusion --jq '.[] | select(.status=="completed") | .databaseId')
+          for RUN in $RUNS; do
+            [ "$RUN" != "$CURRENT_RUN" ] || continue
+            AVAILABLE=$(gh api "repos/cloud424/motion-blueprint-lab-render/actions/runs/$RUN/artifacts" --jq '[.artifacts[]|select(.name=="EP08_R3_REAL_ENGINEERING_SOURCES_PRIVATE" and .expired==false)]|length')
+            [ "$AVAILABLE" -gt 0 ] || continue
+            if gh run download "$RUN" --repo cloud424/motion-blueprint-lab-render --name EP08_R3_REAL_FRAME_PREVIEW_PRIVATE --dir "$RUNNER_TEMP/ep08-manifest" 2>/dev/null; then
+              if python - "$RUNNER_TEMP/ep08-manifest/EP08_Source_Acquisition_Report.json" <<'PY'
+          import hashlib,json,sys
+          from pathlib import Path
+          try:
+              r=json.load(open(sys.argv[1]))
+              assert r['episode']=='EP08' and r['stage_ready'] is True and r['QA_APPROVED'] is False
+              assert r['unique_downloaded_video_files']>=9
+              assert r['candidate_manifest_sha256']==hashlib.sha256(Path('episodes/EP08_Source_Candidates.json').read_bytes()).hexdigest()
+              assert r['acquisition_code_sha256']==hashlib.sha256(Path('scripts/acquire_EP08_R3_sources.py').read_bytes()).hexdigest()
+          except (OSError,ValueError,KeyError,AssertionError):
+              sys.exit(1)
+          PY
+              then
+                echo 'reuse_complete=true' >> "$GITHUB_OUTPUT"
+                echo "Existing source-stage candidate artifact $RUN remains available; no re-download. Await independent visual/rights QA." >> "$GITHUB_STEP_SUMMARY"
+                exit 0
+              fi
+            fi
+            # Restore the latest available private cache, then verify bytes in acquisition script.
+            gh run download "$RUN" --repo cloud424/motion-blueprint-lab-render --name EP08_R3_REAL_ENGINEERING_SOURCES_PRIVATE --dir out_EP08_sources || echo "Partial cache unavailable; acquire normally"
+            break
+          done
+      - name: Install free portable FFmpeg and source acquisition tools
+        if: steps.pending.outputs.needed == 'true' && steps.cache.outputs.reuse_complete != 'true'
+        run: python -m pip install -q --disable-pip-version-check imageio-ffmpeg Pillow "yt-dlp[curl-cffi]"
+      - name: Acquire distinct moving sources with bounded retries and media hashes
+        if: steps.pending.outputs.needed == 'true' && steps.cache.outputs.reuse_complete != 'true'
+        run: python scripts/acquire_EP08_R3_sources.py
+      - name: Decode real frames into private preview
+        if: always() && steps.pending.outputs.needed == 'true' && steps.cache.outputs.reuse_complete != 'true'
+        run: |
+          test -s out_EP08_sources/EP08_Source_Acquisition_Report.json
+          python scripts/ep08_source_contact.py
+      - name: Preserve lightweight source report and real frame evidence even on failure
+        if: always() && steps.pending.outputs.needed == 'true' && steps.cache.outputs.reuse_complete != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: EP08_R3_REAL_FRAME_PREVIEW_PRIVATE
+          path: |
+            out_EP08_sources/EP08_Source_Acquisition_Report.json
+            out_EP08_sources/EP08_Source_RealFrames.jpg
+          retention-days: 10
+          if-no-files-found: warn
+      - name: Preserve private source cache, never publish
+        if: always() && steps.pending.outputs.needed == 'true' && steps.cache.outputs.reuse_complete != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: EP08_R3_REAL_ENGINEERING_SOURCES_PRIVATE
+          path: |
+            out_EP08_sources/EP08_Source_Acquisition_Report.json
+            out_EP08_sources/*.mp4
+            out_EP08_sources/*.webm
+            out_EP08_sources/EP08_Source_RealFrames.jpg
+          retention-days: 7
+          if-no-files-found: warn
+      - name: Record actual candidate-stage outcome, no release authorization
+        if: always() && steps.pending.outputs.needed == 'true' && steps.cache.outputs.reuse_complete != 'true'
+        run: |
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          path=Path('out_EP08_sources/EP08_Source_Acquisition_Report.json')
+          if not path.exists():
+              raise SystemExit('EP08 SOURCE_STAGE_BLOCKED: no acquisition manifest; scheduled recovery will retry')
+          r=json.loads(path.read_text())
+          n=r.get('unique_downloaded_video_files',0)
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+              f.write(f'EP08 real source candidates: {n}; source-stage ready: {r.get("stage_ready")}. Independent visual/rights review pending. NO PUBLISH.\n')
+          assert r.get('QA_APPROVED') is False
+          if not r.get('stage_ready'):
+              raise SystemExit('EP08 SOURCE_STAGE_BLOCKED: insufficient candidate footage; retain verified cache and retry')
+          PY
