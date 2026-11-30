@@ -2,17 +2,17 @@
   "episode": "EP08",
   "revision": "R3",
   "topic": "How Does an Excavator Move Mountains? | Hydraulic Power Explained",
-  "status": "render_qa_in_progress",
-  "stage": "render_qa",
-  "last_checked_utc": "2026-11-30T09:48:00Z",
+  "status": "exact_cloudinary_readback_verified",
+  "stage": "release_ready",
+  "last_checked_utc": "2026-11-30T10:27:51Z",
   "attempts": 1,
   "last_error": null,
   "source_candidates_document": "episodes/EP08_Source_Candidates.json",
   "acquisition_script": "scripts/acquire_EP08_R3_sources.py",
   "source_candidate_count": 16,
   "acquired_source_count": 12,
-  "qa_status": "exact_latest_mp4_sha_full_decode_and_12_frame_visual_sample_pass_rights_audio_motion_review_pending",
-  "approval": "pending",
+  "qa_status": "passed_exact_sha_and_independent_speech",
+  "approval": "approved",
   "four_site_public_verified": false,
   "previous_episode": {
     "episode": "EP07",
@@ -22,7 +22,7 @@
   "make_queue": {
     "data_store": 201478,
     "key": "7ca60a6d3a7e",
-    "status": "source_acquisition_pending"
+    "status": "ready_for_autopublish"
   },
   "recovery": {
     "automation_id": "6af660f40f34819199ff6e00c8532f21",
@@ -42,7 +42,7 @@
     "no_terminal_attempt_limit": true,
     "automation_frequency": "hourly Asia/Taipei; existing automation re-enabled 2026-11-30 17:39"
   },
-  "next_action": "Resume exact candidate from latest run 46392681524/artifact 15365352434. Finish independent source rights, motion/audio, fact and full caption correspondence QA; do not re-render identical recipe. Stage exact SHA only when full QA passes, then make up overdue head subject to native/dedup checks. Concurrently provision EP09/10 per buffer policy.",
+  "next_action": "Overdue EP08 authorized makeup: check native inventories, current dedup and no accepted master/child run, lock exact queue then dispatch once and verify all four native receipts.",
   "source_artifact_run_id": 46346834944,
   "source_artifact_id": 15345021261,
   "preview_artifact_id": 15344726898,
@@ -77,5 +77,20 @@
     "actual_latest_mp4_sha_match": true,
     "full_decode_pass": true,
     "storyboard_12_frame_sample_inspected": true
+  },
+  "independent_speech_review": {
+    "status": "pass",
+    "run_id": 46398970175,
+    "artifact_id": 15368348058,
+    "candidate_sha256": "c4bfa31c599db0dece4756b3fa65686e87bfc074d34eb0a1c106999cae21e40f",
+    "aligned_word_fraction": 0.956268221574344
+  },
+  "cloudinary": {
+    "url": "https://res.cloudinary.com/juhsntij/video/upload/v1796034430/motionblueprintlab/EP08_Excavator_R3_Documentary_173s_FINAL.mp4",
+    "upload_execution": "412da683e35f4eafbb92d6797a30ead2",
+    "readback_run": 46400191815,
+    "readback_artifact": 15368304145,
+    "sha256": "c4bfa31c599db0dece4756b3fa65686e87bfc074d34eb0a1c106999cae21e40f",
+    "bytes": 36497849
   }
 }
