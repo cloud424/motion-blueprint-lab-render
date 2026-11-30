@@ -1,5 +1,8 @@
 name: Motion Blueprint Lab | Independent candidate speech QA
 on:
+  workflow_run:
+    workflows: ["EP09 R3 | Private Traditional Glass Documentary Render", "EP10 R3 | Private Industrial Robot Documentary Render"]
+    types: [completed]
   workflow_dispatch:
   schedule:
     - cron: '50 1,7,13,19 * * *'
