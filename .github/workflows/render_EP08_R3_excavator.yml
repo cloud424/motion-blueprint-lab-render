@@ -139,6 +139,40 @@ jobs:
             sleep $((TRY * 20))
           done
           echo "$SRC_SHA  out_EP08_sources/EP08_Source_Acquisition_Report.json" | sha256sum -c -
+      - name: Restore exact-recipe completed chapters from a prior interrupted render
+        if: steps.pending.outputs.needed == 'true' && steps.reuse.outputs.needed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SRC_SHA: ${{ steps.source.outputs.SHA }}
+        run: |
+          set -euo pipefail
+          mkdir -p out_EP08_R3 "$RUNNER_TEMP/ep08-partial-report"
+          RUNS=$(gh run list --repo cloud424/motion-blueprint-lab-render --workflow render_EP08_R3_excavator.yml --limit 25 --json databaseId,status,conclusion --jq '.[]|select(.status=="completed" and (.conclusion=="failure" or .conclusion=="cancelled" or .conclusion=="timed_out"))|.databaseId')
+          for RUN in $RUNS; do
+            N=$(gh api "repos/cloud424/motion-blueprint-lab-render/actions/runs/$RUN/artifacts" --jq '[.artifacts[]|select(.name=="EP08_PARTIAL_RENDER_CHECKPOINT" and .expired==false)]|length')
+            [ "$N" -gt 0 ] || continue
+            if ! gh run download "$RUN" --repo cloud424/motion-blueprint-lab-render --name EP08_PARTIAL_RENDER_CHECKPOINT --dir "$RUNNER_TEMP/ep08-partial-report"; then
+              continue
+            fi
+            if python - "$RUNNER_TEMP/ep08-partial-report/EP08_Render_Progress.json" "$SRC_SHA" <<'PY'
+          import hashlib,json,sys
+          from pathlib import Path
+          try:
+              r=json.load(open(sys.argv[1]))
+              expected={"draft_sha256":hashlib.sha256(Path('episodes/EP08_Excavator_R3_Draft.json').read_bytes()).hexdigest(),"renderer_sha256":hashlib.sha256(Path('scripts/render_EP08_excavator_R3.py').read_bytes()).hexdigest(),"acquisition_report_sha256":sys.argv[2]}
+              assert r['episode']=='EP08' and r['qa_approval']=='pending' and r['signature']==expected and r['completed']
+          except (OSError,ValueError,KeyError,AssertionError):
+              sys.exit(1)
+          PY
+            then
+              cp "$RUNNER_TEMP/ep08-partial-report"/EP08_Render_Progress.json out_EP08_R3/
+              cp "$RUNNER_TEMP/ep08-partial-report"/EP08_chapter_*.mp4 out_EP08_R3/ || true
+              echo "Recovered checkpoint from run $RUN; renderer verifies each chapter's exact SHA and full decode before reuse."
+              exit 0
+            fi
+            rm -f "$RUNNER_TEMP/ep08-partial-report"/EP08_chapter_*.mp4 "$RUNNER_TEMP/ep08-partial-report"/EP08_Render_Progress.json
+          done
+          echo 'No exact compatible partial checkpoint; source bytes retained. Render only this unfinished episode.'
       - name: Install free portable FFmpeg, Kokoro and original graphics dependencies
         if: steps.pending.outputs.needed == 'true' && steps.reuse.outputs.needed == 'true'
         run: |
@@ -198,3 +232,13 @@ jobs:
         if: failure() && steps.pending.outputs.needed == 'true'
         run: |
           echo 'EP08 PRIVATE_RENDER_BLOCKED: review the failing step and resume the same EP; no cumulative retry limit, no release.' >> "$GITHUB_STEP_SUMMARY"
+      - name: Preserve verified completed chapters if render failed
+        if: failure() && steps.pending.outputs.needed == 'true' && steps.reuse.outputs.needed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: EP08_PARTIAL_RENDER_CHECKPOINT
+          path: |
+            out_EP08_R3/EP08_Render_Progress.json
+            out_EP08_R3/EP08_chapter_*.mp4
+          if-no-files-found: ignore
+          retention-days: 7
