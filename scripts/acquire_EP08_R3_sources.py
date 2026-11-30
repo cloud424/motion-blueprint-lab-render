@@ -17,7 +17,7 @@ import imageio_ffmpeg
 ROOT = Path("out_EP08_sources")
 ROOT.mkdir(parents=True, exist_ok=True)
 SOURCE_FILE = Path("episodes/EP08_Source_Candidates.json")
-REQ_SECONDS = 12.0  # Minimum candidate length; final timeline is separately checked; never static loop
+REQ_SECONDS = 14.5  # One complete 347-frame scene at 24 fps; never loop or freeze
 MAX_BYTES = 380_000_000
 MAX_ARTIFACT_BYTES = 70_000_000
 FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()
@@ -148,7 +148,7 @@ def source_page_download(item, target):
         info = ffprobe_portable(target)
         if info["duration"] < REQ_SECONDS:
             target.unlink(missing_ok=True)
-            return None, "source-page clip shorter than 12.0 seconds"
+            return None, "source-page clip shorter than 14.5 seconds"
         original_sha256 = sha256(target)
         original_bytes = target.stat().st_size
         # Normalise actual Pexels footage to a small moving editing copy, not an image.
@@ -298,15 +298,30 @@ def main():
         for result in pool.map(try_download, CANDIDATES):
             results.append(result)
     good = [r["meta"] for r in results if r["result"].startswith("downloaded")]
-    kinds = {r["role"] for r in good if not r["role"].startswith("illustrative")}
-    distinct = len({r["pexels_id"] for r in good})
+    unique = []
+    seen_ids, seen_hashes = set(), set()
+    for item in good:
+        ident = str(item["pexels_id"])
+        digest = item.get("original_sha256") or item["sha256"]
+        if ident in seen_ids or digest in seen_hashes:
+            continue
+        seen_ids.add(ident)
+        seen_hashes.add(digest)
+        unique.append(item)
+    kinds = {r["role"] for r in unique if not r["role"].startswith("illustrative")}
+    distinct = len(unique)
+    lifting = bool(kinds.intersection({"bucket_lift","digging","digging_alternative","urban_dig"}))
+    loading = bool(kinds.intersection({"loading","loading_alternative"}))
     report = {
         "episode":"EP08", "status":"private_source_qa_only",
+        "candidate_manifest_sha256":sha256(SOURCE_FILE),
+        "acquisition_code_sha256":sha256(Path(__file__)),
+        "unique_original_hashes":len(seen_hashes),
         "unique_downloaded_video_files":distinct,
         "roles":sorted(kinds),
         "ready_to_render":False,
         "QA_APPROVED":False,
-        "stage_ready":bool(distinct>=8 and {"bucket_lift","loading"}.issubset(kinds) and len(kinds)>=7),
+        "stage_ready":bool(distinct>=9 and lifting and loading and len(kinds)>=7),
         "reason":"Downloaded originals require independent motion, accuracy, variety and rights inspection; never turn QA flags green automatically.",
         "outputs":results
     }
