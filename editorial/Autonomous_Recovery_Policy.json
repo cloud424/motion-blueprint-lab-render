@@ -16,9 +16,11 @@
     "per_invocation": "Bound individual command time, concurrency and transient attempts; respect provider Retry-After and free budget. A command retry limit is not an episode retry limit.",
     "cross_invocation": "Keep original EP, source key, artifacts, hashes, error and next action. Retry unfinished stage on each scheduled recovery until verified success; no overall maximum attempt counter. If deterministic QA/code failure persists, diagnose and revise affected code or real licensed candidates before rerun.",
     "permanent_block": "For permission, billing, revoked license, platform restriction or uncertain post result, preserve blocked state and continue read-only health checks. Do not circumvent authorization or repeatedly upload on ambiguous state. Resume when legitimate prerequisites are restored.",
-    "success": "Trigger next stage when prerequisites and corresponding evidence are present, save state first; do not wait for unrelated weekly publication time to render.",
+    "success": "Immediately continue through all executable stages in the same invocation. Successful private render must advance to render_qa using exact artifact; do not wait for next schedule or rerender identical inputs. Missed release is made up immediately after all gates and native dedup verification.",
     "publication": "Keep fixed M/W/F 02:00 Asia/Taipei slot. Authorized makeup for missed slots only after full QA. Check dedup and native records; retry only missing platform and only when not already accepted/processing; do not blindly replay master. Buffer sent is not TikTok public.",
-    "handoff": "After all four native receipts and dedup verification, write completion proof. Immediately provision the next unique pending episode and verify its acquisition and private render workflow wiring according to workflow_contract; no idle gap and no terminal attempt cutoff. If provisioning fails, retain the next-episode pending checkpoint and retry that exact provisioning step."
+    "handoff": "After all four native receipts and dedup verification, write completion proof. Immediately provision the next unique pending episode and verify its acquisition and private render workflow wiring according to workflow_contract; no idle gap and no terminal attempt cutoff. If provisioning fails, retain the next-episode pending checkpoint and retry that exact provisioning step.",
+    "reuse": "Preserve original source bytes and per-scene visual/audio/caption evidence. Separate cache signatures by stage; a caption-only defect must not force fresh acquisition or unrelated animation regeneration. Do not accept stale cache without hash and decode verification.",
+    "watchdog": "Hourly recovery checks the latest real workflow run, artifacts and stage checkpoint, records actual duration/error/next action, and diagnoses deterministic failures. No cumulative retry ceiling. Never claim enabled if the platform disables the task; genuine authorization is not bypassed."
   },
   "automation_id": "6af660f40f34819199ff6e00c8532f21",
   "approval": "No release approval from this policy; actual media, facts, license, visual, audio and captions gates remain mandatory.",
@@ -46,7 +48,7 @@
   },
   "schedule": {
     "timezone": "Asia/Taipei",
-    "production_recovery": "Every six hours, 05:00, 11:00, 17:00, 23:00",
+    "production_recovery": "Every hour at :00 Asia/Taipei via existing ChatGPT automation; GitHub six-hour schedules are fallback only. Normal release stays Mon Wed Fri 02:00.",
     "source_recovery_cron_utc": "10 1,7,13,19 * * *",
     "render_recovery_cron_utc": "40 1,7,13,19 * * *",
     "make_release": "Mon Wed Fri 02:00",
