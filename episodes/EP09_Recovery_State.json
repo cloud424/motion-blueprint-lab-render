@@ -2,7 +2,7 @@
   "episode": "EP09",
   "topic": "How Glass Was Made From Sand | Traditional Glassmaking",
   "revision": "R3",
-  "status": "buffer_source_research_pending",
+  "status": "buffer_source_acquisition_running",
   "stage": "source_acquisition",
   "approval": "pending",
   "qa_status": "pending",
@@ -18,6 +18,10 @@
   "source_candidates_document": "episodes/EP09_Source_Candidates.json",
   "acquisition_script": "scripts/acquire_buffer_sources.py",
   "source_workflow": ".github/workflows/acquire_EP09_R3.yml",
-  "next_action": "Research real footage and exact rights; acquire distinct legal moving clips, validate source quality and create actual private render; do not claim approval or published.",
-  "policy": "editorial/Autonomous_Recovery_Policy.json"
+  "next_action": "Inspect actual acquisition run 46395077371; preserve downloaded valid clips. Expand scene-diverse licensed sources if short, then create actual episode-specific private render workflow, trigger and verify; maintain pending QA. Never publish before predecessor complete.",
+  "policy": "editorial/Autonomous_Recovery_Policy.json",
+  "source_candidate_count": 12,
+  "source_workflow_run_id": 46395077371,
+  "source_workflow_run_status": "in_progress",
+  "last_checked_utc": "2026-11-30T09:55:35Z"
 }
