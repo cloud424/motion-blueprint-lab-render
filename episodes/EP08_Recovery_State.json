@@ -2,8 +2,8 @@
   "episode": "EP08",
   "revision": "R3",
   "topic": "How Does an Excavator Move Mountains? | Hydraulic Power Explained",
-  "status": "exact_cloudinary_readback_verified",
-  "stage": "release_ready",
+  "status": "dispatched_pending_public_verification",
+  "stage": "publication_verification",
   "last_checked_utc": "2026-11-30T10:27:51Z",
   "attempts": 1,
   "last_error": null,
@@ -22,7 +22,7 @@
   "make_queue": {
     "data_store": 201478,
     "key": "7ca60a6d3a7e",
-    "status": "ready_for_autopublish"
+    "status": "dispatched_pending_public_verification"
   },
   "recovery": {
     "automation_id": "6af660f40f34819199ff6e00c8532f21",
@@ -42,7 +42,7 @@
     "no_terminal_attempt_limit": true,
     "automation_frequency": "hourly Asia/Taipei; existing automation re-enabled 2026-11-30 17:39"
   },
-  "next_action": "Overdue EP08 authorized makeup: check native inventories, current dedup and no accepted master/child run, lock exact queue then dispatch once and verify all four native receipts.",
+  "next_action": "Do NOT replay master. Read each child execution and independent native public receipt; hold accepted/pending posts. Close only after all four native verified.",
   "source_artifact_run_id": 46346834944,
   "source_artifact_id": 15345021261,
   "preview_artifact_id": 15344726898,
@@ -92,5 +92,29 @@
     "readback_artifact": 15368304145,
     "sha256": "c4bfa31c599db0dece4756b3fa65686e87bfc074d34eb0a1c106999cae21e40f",
     "bytes": 36497849
+  },
+  "dispatch": {
+    "master_scenario_id": 7035615,
+    "master_execution_id": "f554165dd6eb4b86ac334686393cdf1b",
+    "sourceKey": "motionblueprintlab:EP08:excavator-hydraulic-power-r3",
+    "youtube": {
+      "run": "68c0cf054be14bf1b5756a96a62983ba",
+      "id": "4j9x7RZRc6M",
+      "status": "accepted_public_reported"
+    },
+    "facebook": {
+      "run": "e59049531f1242b4b588337047591a61",
+      "id": "1755106652253724",
+      "status": "accepted"
+    },
+    "instagram": {
+      "run": "99b7d5277e79447da3a5d2b7354063f8",
+      "status": "processing"
+    },
+    "tiktok": {
+      "run": "e978dae03fdb44b08698630ec6305272",
+      "id": "6b0d5063b03893a75ea9fdd0",
+      "status": "buffer_sending"
+    }
   }
 }
