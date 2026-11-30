@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Acquire a small, manually curated licensed episode source set; no publication."""
 from __future__ import annotations
-import hashlib, json, os, re, subprocess, sys, time, urllib.request, urllib.error, urllib.parse
+import hashlib, json, os, re, subprocess, sys, time, urllib.request, urllib.error, urllib.parse, threading, email.utils
+from datetime import datetime, timezone
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image, ImageDraw, ImageFont
@@ -18,6 +19,45 @@ assert D["episode"]==EP
 FF=imageio_ffmpeg.get_ffmpeg_exe()
 MIN=14.5
 MAX=380_000_000
+COMMONS_LOCK=threading.Lock()
+COMMONS_BLOCKED=False
+
+def download_official(req, incoming, is_commons):
+    global COMMONS_BLOCKED
+    def once():
+        with urllib.request.urlopen(req,timeout=35) as response,incoming.open('wb') as out:
+            total=0
+            while True:
+                b=response.read(524288)
+                if not b: break
+                total+=len(b)
+                if total>MAX: raise ValueError('bounded download exceeds limit')
+                out.write(b)
+    if not is_commons:
+        return once()
+    with COMMONS_LOCK:
+        if COMMONS_BLOCKED:
+            raise ValueError('Commons provider cooldown open; preserve candidate for next scheduled recovery')
+        try:
+            return once()
+        except urllib.error.HTTPError as e:
+            if e.code not in (429,503):
+                raise
+            retry=e.headers.get('Retry-After','10')
+            try: delay=float(retry)
+            except ValueError:
+                try: delay=(email.utils.parsedate_to_datetime(retry)-datetime.now(timezone.utc)).total_seconds()
+                except (TypeError,ValueError): delay=60
+            if delay>120:
+                COMMONS_BLOCKED=True
+                raise
+            time.sleep(max(15,delay+2))
+            try: return once()
+            except urllib.error.HTTPError as again:
+                if again.code in (429,503): COMMONS_BLOCKED=True
+                raise
+        finally:
+            time.sleep(2)
 
 def sha(p):
     h=hashlib.sha256()
@@ -68,16 +108,9 @@ def acquire(item):
     url=(f"https://www.pexels.com/download/video/{vid}/" if pexels_allowed else "https://commons.wikimedia.org/wiki/Special:FilePath/"+urllib.parse.quote(item["file_name"].replace(" ","_"),safe=""))
     try:
         # Official provider download endpoint only. Do not evade access restrictions,
-        # invent CDN paths, scrape catalogs or retry a denied/rate-limited download.
+        # invent CDN paths, scrape catalogs or retry denied access. For temporary 429/503 honor Retry-After and make at most one bounded retry.
         req=urllib.request.Request(url,headers={"User-Agent":"MotionBlueprintLab educational documentary source acquisition","Accept":"video/*,application/octet-stream"})
-        with urllib.request.urlopen(req,timeout=35) as r,incoming.open("wb") as out:
-            total=0
-            while True:
-                b=r.read(524288)
-                if not b: break
-                total+=len(b)
-                if total>MAX: raise ValueError("bounded download exceeds limit")
-                out.write(b)
+        download_official(req, incoming, commons_allowed)
         original=probe(incoming)
         if original["duration"]<MIN: return dict(result,result="unavailable_or_short",actual_duration=original["duration"],error="real source shorter than scene")
         original_sha=sha(incoming)
