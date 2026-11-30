@@ -136,14 +136,14 @@ def draw_frame(scene, t):
     kind = scene["mechanism"]
     if kind == "double_acting_cylinder":
         # Cap-end pressure acts on a moving piston. Return chamber stays distinct.
-        phase=.5-.5*math.cos(t*2*math.pi/SCENE_SEC)
-        px=int(270+165*phase)
+        phase=min(1.0,t/SCENE_SEC)
+        px=int(275+110*phase)
         d.rounded_rectangle((70,340,650,775),radius=22,fill="#102d43",outline=CYAN,width=3)
         text(d,95,370,"DOUBLE-ACTING CYLINDER",F(24,True))
         d.rounded_rectangle((94,462,571,653),radius=15,fill="#547a89",outline="#d8f9fc",width=6)
         d.rectangle((104,472,px-1,642),fill="#a05b36")
         d.rectangle((px+16,472,561,642),fill="#216e85")
-        d.rectangle((px+15,540,652,576),fill="#d1e3e7",outline=INK,width=3)
+        d.rectangle((px+15,540,px+320,576),fill="#d1e3e7",outline=INK,width=3)
         d.rectangle((px,469,px+17,646),fill="#b6ccd1",outline=INK,width=3)
         for k in range(12):
             xx=112+(k*33+t*64)%(max(16,px-117))
@@ -163,13 +163,13 @@ def draw_frame(scene, t):
         phase=(t/SCENE_SEC)%1
         extend=phase<.5
         travel=(phase*2 if extend else (1-phase)*2)
-        px=int(240+160*travel)
+        px=int(280+100*travel)
         d.rounded_rectangle((70,318,650,802),radius=20,fill="#143444",outline="#55979d",width=3)
         text(d,94,341,"DIRECTIONAL FLOW CONTROL",F(24,True))
         d.rounded_rectangle((117,398,600,526),radius=12,fill="#315e71",outline=INK,width=4)
         d.rectangle((126,408,px,516),fill="#a05b36" if extend else "#216e85")
         d.rectangle((px+13,408,591,516),fill="#216e85" if extend else "#a05b36")
-        d.rectangle((px+13,450,650,474),fill="#d1e3e7")
+        d.rectangle((px+13,450,px+325,474),fill="#d1e3e7")
         d.rectangle((px,403,px+15,520),fill="#b9d7de",outline=INK,width=2)
         d.rounded_rectangle((240,590,479,670),radius=8,fill="#294a5c",outline=INK,width=3)
         text(d,360,599,"CONTROL VALVE",F(17,True),INK,anchor="ma")
@@ -480,14 +480,55 @@ def main():
     selected=choose_clips(scenes,footage_dir,sources)
     out=pathlib.Path(args.out_dir)
     out.mkdir(parents=True,exist_ok=True)
+    # Durable per-scene checkpoint. Reuse only when the actual recipe and bytes match.
+    cachepath=out/"EP08_Render_Progress.json"
+    signature={"draft_sha256":sha256(DOC),"renderer_sha256":sha256(pathlib.Path(__file__)),
+               "acquisition_report_sha256":sha256(footage_dir/"EP08_Source_Acquisition_Report.json")}
+    progress={"episode":"EP08","signature":signature,"completed":{},"qa_approval":"pending"}
+    if cachepath.exists():
+        try:
+            old=json.loads(cachepath.read_text(encoding="utf-8"))
+            if old.get("signature")==signature and old.get("qa_approval")=="pending":
+                progress["completed"]=old.get("completed",{})
+        except (OSError,ValueError,TypeError):
+            pass
+    def save_progress():
+        temp=cachepath.with_suffix(".tmp")
+        temp.write_text(json.dumps(progress,indent=2),encoding="utf-8")
+        temp.replace(cachepath)
+    def verify_segment(p):
+        x=probe(p)
+        v=[z for z in x["streams"] if z.get("codec_type")=="video"]
+        assert abs(float(x["format"]["duration"])-SCENE_SEC)<=.09
+        assert len(v)==1 and v[0]["width"]==W and v[0]["height"]==H and v[0]["codec_name"]=="h264"
+        run(["ffmpeg","-v","error","-xerror","-i",p,"-f","null","-"])
     segments=[]
     for s in scenes:
+        n=str(s["n"])
         dest=out/f"EP08_chapter_{s['n']:02d}.mp4"
-        if s["type"]=="real":
-            src=footage_dir/(selected[s["n"]]["slug"]+(".webm" if selected[s["n"]].get("source_type")=="wikimedia_commons" else ".mp4"))
-            render_real(s,src,dest,out)
+        saved=progress["completed"].get(n,{})
+        reuse=False
+        if dest.is_file() and saved.get("sha256"):
+            try:
+                if sha256(dest)==saved["sha256"]:
+                    verify_segment(dest)
+                    reuse=True
+            except Exception as exc:
+                print("CACHE_REJECTED",n,str(exc)[:200],flush=True)
+        if not reuse:
+            progress["completed"].pop(n,None)
+            save_progress()
+            dest.unlink(missing_ok=True)
+            if s["type"]=="real":
+                src=footage_dir/(selected[s["n"]]["slug"]+(".webm" if selected[s["n"]].get("source_type")=="wikimedia_commons" else ".mp4"))
+                render_real(s,src,dest,out)
+            else:
+                render_animation(s,dest)
+            verify_segment(dest)
+            progress["completed"][n]={"sha256":sha256(dest),"bytes":dest.stat().st_size}
+            save_progress()
         else:
-            render_animation(s,dest)
+            print("REUSED_VERIFIED_RENDER_SCENE",n,flush=True)
         segments.append(dest)
         print("SCENE",s["n"],"OK",dest.stat().st_size,flush=True)
     listfile=out/"EP08_concat.txt"
