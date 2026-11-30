@@ -1,0 +1,29 @@
+{
+  "project": "Motion Blueprint Lab",
+  "effective": "2026-11-30",
+  "principle": "A failed episode remains the same pending episode until all four native public receipts exist; no terminal attempt-count cutoff.",
+  "states": [
+    "source_acquisition",
+    "source_review",
+    "private_render",
+    "render_qa",
+    "cloudinary_staging",
+    "release_ready",
+    "publication_verification",
+    "published"
+  ],
+  "retry": {
+    "per_invocation": "Bound individual command time, concurrency and transient attempts; respect provider Retry-After and free budget. A command retry limit is not an episode retry limit.",
+    "cross_invocation": "Keep original EP, source key, artifacts, hashes, error and next action. Retry unfinished stage on each scheduled recovery until verified success; no overall maximum attempt counter. If deterministic QA/code failure persists, diagnose and revise affected code or real licensed candidates before rerun.",
+    "permanent_block": "For permission, billing, revoked license, platform restriction or uncertain post result, preserve blocked state and continue read-only health checks. Do not circumvent authorization or repeatedly upload on ambiguous state. Resume when legitimate prerequisites are restored.",
+    "success": "Trigger next stage when prerequisites and corresponding evidence are present, save state first; do not wait for unrelated weekly publication time to render.",
+    "publication": "Keep fixed M/W/F 02:00 Asia/Taipei slot. Authorized makeup for missed slots only after full QA. Check dedup and native records; retry only missing platform and only when not already accepted/processing; do not blindly replay master. Buffer sent is not TikTok public.",
+    "handoff": "After all four native receipts and dedup verification, write completion proof and immediately create next unique EP queue/checkpoint; preserve every unfinished EP."
+  },
+  "automation_id": "6af660f40f34819199ff6e00c8532f21",
+  "source_workflow": ".github/workflows/acquire_EP08_R3.yml",
+  "render_workflow": ".github/workflows/render_EP08_R3_excavator.yml",
+  "source_retry_utc": "10 1,7,13,19 * * *",
+  "render_retry_utc": "40 1,7,13,19 * * *",
+  "approval": "No release approval from this policy; actual media, facts, license, visual, audio and captions gates remain mandatory."
+}
