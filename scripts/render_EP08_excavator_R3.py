@@ -322,46 +322,73 @@ def choose_clips(scenes, footage_dir, records):
     return selected
 
 
+def caption_parts(narration):
+    # Balanced phrases avoid 1-word tails and preserve every original word.
+    words=narration.split()
+    if not words:
+        raise RuntimeError("Empty narration")
+    count=math.ceil(len(words)/9)
+    size,extra=divmod(len(words),count)
+    parts=[]
+    offset=0
+    for j in range(count):
+        n=size+(j<extra)
+        parts.append(" ".join(words[offset:offset+n]))
+        offset+=n
+    assert " ".join(parts).split()==words
+    return parts
+
+
 def voice_scenes(scenes,outdir):
     from kokoro import KPipeline
     pipe=KPipeline(lang_code="a",repo_id="hexgrad/Kokoro-82M")
     sr=24000
-    words=[]
-    audio_segments=[]
-    voice_seconds=[]
+    prefix=int(.45*sr)
+    gap=int(.07*sr)
+    frame_samples=round(SCENE_SEC*sr)
+    all_audio=[]
+    cues=[]
     for i,s in enumerate(scenes):
-        packets=[]
-        for _gr,_ph,wav in pipe(s["narration"],voice="am_michael",speed=1.24):
-            packets.append(np.asarray(wav,dtype=np.float32))
-        if not packets:
-            raise RuntimeError("No audio for "+str(s["n"]))
-        speech=np.concatenate(packets)
-        lim=int((SCENE_SEC-.8)*sr)
-        if len(speech)>lim:
-            factor=len(speech)/lim
+        parts=caption_parts(s["narration"])
+        samples=[]
+        for phrase in parts:
+            packets=[np.asarray(w,dtype=np.float32).reshape(-1)
+                     for _gr,_ph,w in pipe(phrase,voice="am_michael",speed=1.24)]
+            if not packets:
+                raise RuntimeError("No audio for phrase "+phrase)
+            segment=np.concatenate(packets)
+            if len(segment)<int(.2*sr) or not np.isfinite(segment).all():
+                raise RuntimeError("Invalid speech for "+phrase)
+            samples.append(segment)
+        budget=frame_samples-prefix-int(.25*sr)-gap*(len(samples)-1)
+        factor=sum(map(len,samples))/budget
+        if factor>1:
+            factor*=1.015
             if factor>1.36:
-                raise RuntimeError(f"Narration scene {s['n']} too long to sound natural: {factor:.3f}")
-            path=outdir/f"EP08_voice_orig_{i:02d}.wav"
-            target=outdir/f"EP08_voice_atempo_{i:02d}.wav"
-            sf.write(path,speech,sr)
-            run(["ffmpeg","-hide_banner","-loglevel","error","-y","-i",path,
-                 "-af",f"atempo={factor:.6f}","-ar",str(sr),target])
-            speech,sr2=sf.read(target,dtype="float32")
-            if sr2!=sr:raise RuntimeError("Voice resample mismatch")
-        speech=np.asarray(speech,dtype=np.float32)
-        prefix=np.zeros(int(.45*sr),dtype=np.float32)
-        padded=np.concatenate((prefix,speech))
-        if len(padded)>SCENE_FRAMES/FPS*sr:
-            raise RuntimeError("Voice chapter too long after speed correction")
-        padded=np.pad(padded,(0,int(SCENE_SEC*sr)-len(padded)))
-        audio_segments.append(padded)
-        voice_seconds.append(len(speech)/sr)
-        words.append(len(s["narration"].split()))
-        print("VOICE",s["n"],"words",words[-1],"secs",round(voice_seconds[-1],2),flush=True)
-    full=np.concatenate(audio_segments)
+                raise RuntimeError(f"Narration scene {s['n']} too long: {factor:.3f}")
+            for j,segment in enumerate(samples):
+                orig=outdir/f"EP08_voice_orig_{i:02d}_{j:02d}.wav"
+                target=outdir/f"EP08_voice_atempo_{i:02d}_{j:02d}.wav"
+                sf.write(orig,segment,sr)
+                run(["ffmpeg","-v","error","-y","-i",orig,"-af",f"atempo={factor:.6f}","-ar",str(sr),target])
+                segment,sr2=sf.read(target,dtype="float32")
+                if sr2!=sr:raise RuntimeError("Voice resample mismatch")
+                samples[j]=segment
+        scene_audio=np.zeros(frame_samples,dtype=np.float32)
+        cursor=prefix
+        for j,(phrase,segment) in enumerate(zip(parts,samples)):
+            end=cursor+len(segment)
+            if end>frame_samples-int(.12*sr):
+                raise RuntimeError(f"Speech scene {s['n']} exceeds safe duration")
+            scene_audio[cursor:end]=segment
+            cues.append(((i*frame_samples+cursor)/sr,(i*frame_samples+end)/sr,phrase))
+            cursor=end+gap
+        all_audio.append(scene_audio)
+        print("VOICE",s["n"],"phrases",len(parts),"seconds",round(cursor/sr,2),flush=True)
+    full=np.concatenate(all_audio)
     path=outdir/"EP08_Narration_English_Kokoro.wav"
     sf.write(path,full,sr)
-    return path, voice_seconds, sr, full
+    return path,cues,sr,full
 
 
 def SRT_TIME(t):
@@ -372,33 +399,21 @@ def SRT_TIME(t):
     return f"{hour:02}:{minute:02}:{sec:02},{ms:03}"
 
 
-def subtitles(scenes, speech_times, outdir):
-    cues=[]
-    for j,sc in enumerate(scenes):
-        content=re.split(r"(?<=[.!?])\s+",sc["narration"])
-        parts=[]
-        for sentence in content:
-            sentence=sentence.strip()
-            words=sentence.split()
-            while words:
-                k=min(9,len(words))
-                parts.append(" ".join(words[:k]))
-                words=words[k:]
-        total=sum(len(x.split()) for x in parts)
-        start=j*SCENE_SEC+.42
-        stop=start+speech_times[j]
-        now=start
-        for k,p in enumerate(parts):
-            dt=(stop-start)*len(p.split())/total
-            nxt=stop if k==len(parts)-1 else now+dt
-            if nxt-now>=.48:cues.append((now,nxt,p))
-            now=nxt
+def subtitles(scenes, cues, outdir):
+    expected=" ".join(s["narration"] for s in scenes).split()
+    actual=" ".join(p for _,_,p in cues).split()
+    if expected!=actual:
+        raise RuntimeError("Caption words differ from narration")
+    previous=0
+    for start,end,_ in cues:
+        if start<previous or end<=start or end>len(scenes)*SCENE_SEC+.01:
+            raise RuntimeError("Invalid caption timing")
+        previous=end
     text_data="\n\n".join(f"{i}\n{SRT_TIME(start)} --> {SRT_TIME(end)}\n{line}"
                            for i,(start,end,line) in enumerate(cues,1))
     path=outdir/"EP08_English_Subtitles.srt"
     path.write_text(text_data+"\n",encoding="utf-8")
     return path,len(cues)
-
 
 
 def build_mobile_safe_ass(subtitle_srt,outdir):
@@ -413,6 +428,8 @@ def build_mobile_safe_ass(subtitle_srt,outdir):
                 lines.append(cur);cur=word
             else:cur=proposed
         if cur:lines.append(cur)
+        if len(lines)>3 or any(font.getlength(line)>640 for line in lines):
+            raise RuntimeError("Caption overflow")
         return r"\N".join(lines)
     def conv(ts):
         h,m,x=ts.split(":");sec,ms=x.split(",")
@@ -537,9 +554,9 @@ def main():
     run(["ffmpeg","-hide_banner","-loglevel","error","-y",
          "-f","concat","-safe","0","-i",listfile,
          "-c","copy",merged])
-    vox,speachtimes,sr,data=voice_scenes(scenes,out)
+    vox,cues,sr,data=voice_scenes(scenes,out)
     mus=ambience(sr,len(data),out)
-    sub,ncues=subtitles(scenes,speachtimes,out)
+    sub,ncues=subtitles(scenes,cues,out)
     ass,hardcues=build_mobile_safe_ass(sub,out)
     assert hardcues==ncues
     final=out/"EP08_Excavator_R3_Documentary_173s_PRIVATE_QA.mp4"
@@ -557,7 +574,7 @@ def main():
     assert 172<duration<175,(duration,inf)
     assert len(v)==1 and v[0]["width"]==720 and v[0]["height"]==1280 and v[0]["codec_name"]=="h264"
     assert len(a)==1 and a[0]["codec_name"]=="aac"
-    run(["ffmpeg","-v","error","-i",final,"-f","null","-"])
+    run(["ffmpeg","-v","error","-xerror","-i",final,"-f","null","-"])
     contact=Image.new("RGB",(720,960),"#142334")
     for k in range(12):
         thumb=out/f"EP08_shot_{k+1:02d}.jpg"
@@ -577,7 +594,7 @@ def main():
         "published":False,"qa_approval":"pending",
         "media":final.name,"sha256":sha256(final),"duration":duration,"width":720,"height":1280,"fps":24,
         "real_seconds":9*SCENE_SEC,"real_ratio":.75,"unique_source_ids":len({r["pexels_id"] for r in selected.values()}),
-        "distinct_original_mechanisms":3,"on_screen_caption_events":ncues,"burned_caption_profile":{"font_px":40,"black_outline_px":4,"ass_margin_bottom_px":264,"play_res":[720,1280],"pixel_overlay_required":True},
+        "distinct_original_mechanisms":3,"on_screen_caption_events":ncues,"caption_word_coverage_exact":True,"caption_timing":"actual_phrase_audio_samples","burned_caption_profile":{"font_px":40,"black_outline_px":4,"ass_margin_bottom_px":264,"play_res":[720,1280],"pixel_overlay_required":True},
         "scientific_sources":list(raw["sources"].values()),"credits":credits,
         "draft_sha256":sha256(DOC),"renderer_sha256":sha256(pathlib.Path(__file__)),
         "acquisition_report_sha256":sha256(footage_dir/"EP08_Source_Acquisition_Report.json"),
