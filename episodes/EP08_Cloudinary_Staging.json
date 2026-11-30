@@ -1,0 +1,10 @@
+{
+  "episode": "EP08",
+  "status": "uploaded_readback_pending",
+  "url": "https://res.cloudinary.com/juhsntij/video/upload/v1796034430/motionblueprintlab/EP08_Excavator_R3_Documentary_173s_FINAL.mp4",
+  "public_id": "motionblueprintlab/EP08_Excavator_R3_Documentary_173s_FINAL",
+  "expected_sha256": "c4bfa31c599db0dece4756b3fa65686e87bfc074d34eb0a1c106999cae21e40f",
+  "expected_bytes": 36497849,
+  "upload_execution": "412da683e35f4eafbb92d6797a30ead2",
+  "stage_run_id": 46399996859
+}
