@@ -41,8 +41,9 @@
     {
       "episode": "EP08",
       "lane": "modern_engineering",
-      "topic": "choose_non_duplicate",
-      "state": "next_planned_modern_engineering_after_EP07_native_public"
+      "topic": "excavator_hydraulic_power",
+      "state": "source_acquisition_pending_2026-11-30",
+      "recovery_state": "episodes/EP08_Recovery_State.json"
     },
     {
       "episode": "EP09",
