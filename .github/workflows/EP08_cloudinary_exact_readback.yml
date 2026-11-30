@@ -1,0 +1,40 @@
+name: EP08 | Cloudinary exact binary readback
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'episodes/EP08_Cloudinary_Staging.json'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify actual stored Cloudinary MP4 bytes against approved SHA
+        run: |
+          python - <<'PY'
+          import json
+          q=json.load(open('episodes/EP08_Cloudinary_Staging.json'))
+          qa=json.load(open('episodes/EP08_R3_Release_QA.json'))
+          assert q['episode']==qa['episode']=='EP08' and qa['release_authorized'] is True
+          assert q['expected_sha256']==qa['source_sha256']
+          assert q['url'].startswith('https://res.cloudinary.com/juhsntij/video/upload/') and '/motionblueprintlab/EP08_' in q['url']
+          PY
+          URL=$(python -c "import json;print(json.load(open('episodes/EP08_Cloudinary_Staging.json'))['url'])")
+          curl --fail --location --max-time 180 --retry 2 --retry-delay 10 "$URL" -o readback.mp4
+          python - <<'PY'
+          import json,hashlib,pathlib
+          q=json.load(open('episodes/EP08_Cloudinary_Staging.json'))
+          v=pathlib.Path('readback.mp4')
+          sha=hashlib.sha256(v.read_bytes()).hexdigest()
+          assert sha==q['expected_sha256'] and v.stat().st_size==q['expected_bytes']
+          print('VERIFIED_CLOUDINARY_EXACT_SHA256',sha,v.stat().st_size)
+          pathlib.Path('EP08_Cloudinary_Readback_Evidence.json').write_text(json.dumps(dict(episode='EP08',status='exact_binary_verified',sha256=sha,bytes=v.stat().st_size,url=q['url']),indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EP08_CLOUDINARY_EXACT_READBACK_EVIDENCE
+          path: EP08_Cloudinary_Readback_Evidence.json
+          retention-days: 30
