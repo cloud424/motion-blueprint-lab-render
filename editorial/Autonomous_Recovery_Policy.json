@@ -18,7 +18,7 @@
     "permanent_block": "For permission, billing, revoked license, platform restriction or uncertain post result, preserve blocked state and continue read-only health checks. Do not circumvent authorization or repeatedly upload on ambiguous state. Resume when legitimate prerequisites are restored.",
     "success": "Immediately continue through all executable stages in the same invocation. Successful private render must advance to render_qa using exact artifact; do not wait for next schedule or rerender identical inputs. Missed release is made up immediately after all gates and native dedup verification.",
     "publication": "Keep fixed M/W/F 02:00 Asia/Taipei slot. Authorized makeup for missed slots only after full QA. Check dedup and native records; retry only missing platform and only when not already accepted/processing; do not blindly replay master. Buffer sent is not TikTok public.",
-    "handoff": "After all four native receipts and dedup verification, write completion proof. Immediately provision the next unique pending episode and verify its acquisition and private render workflow wiring according to workflow_contract; no idle gap and no terminal attempt cutoff. If provisioning fails, retain the next-episode pending checkpoint and retry that exact provisioning step.",
+    "handoff": "Reconcile buffer every recovery round, provision up to two ready future episodes ahead, even before predecessor publishes. After a release, replenish immediately, verify unique queue, checkpoint, workflow deployment and first eligible source run. Keep unfinished provisioning and missing QA pending.",
     "reuse": "Preserve original source bytes and per-scene visual/audio/caption evidence. Separate cache signatures by stage; a caption-only defect must not force fresh acquisition or unrelated animation regeneration. Do not accept stale cache without hash and decode verification.",
     "watchdog": "Hourly recovery checks the latest real workflow run, artifacts and stage checkpoint, records actual duration/error/next action, and diagnoses deterministic failures. No cumulative retry ceiling. Never claim enabled if the platform disables the task; genuine authorization is not bypassed."
   },
@@ -34,7 +34,7 @@
     ],
     "receipt_pattern": "published/EPxx.json",
     "checkpoint_pattern": "episodes/EPxx_Recovery_State.json",
-    "rule": "Select the earliest expected episode without verified four-platform public receipts, reconcile existing queue and artifacts first, and never skip a pending episode or reset a released one. Resolve per-episode paths from the actual recovery checkpoint, not the current example."
+    "rule": "Release the earliest expected episode without four native public receipts only; never skip an unpublished EP. Production can provision and process that EP and the next two sequential editorial slots independently, regardless of predecessor publication. No already released episode is reset."
   },
   "workflow_contract": {
     "required_before_handoff": [
@@ -42,7 +42,7 @@
       "Durable recovery checkpoint with episode, stage, actual source/draft/renderer paths, source and render workflow paths, artifact names, last error, next action, and real run IDs/hashes when available",
       "Episode-specific acquisition workflow with push/workflow_dispatch/six-hour recovery, cache keyed by candidate manifest and media hashes",
       "Episode-specific private render workflow with acquisition workflow_run completion, push/workflow_dispatch/six-hour recovery, exact draft/renderer/source signature and partial chapter resume",
-      "Validated release receipt and prior-episode no-repeat guards"
+      "Validated editorial slot and own-episode no-repeat guards; predecessor publication receipt enforced only at public dispatch"
     ],
     "rule": "Use the previously proven workflow files as patterns, change and verify all episode-specific names/paths/guards, never reuse another episode's footage or mechanisms. Deployment is not a successful run. If the next episode has not yet been provisioned, keep it pending and build the missing next-stage task on the next recovery round. Do not mark handoff complete until both workflows exist and the first eligible source workflow is triggered."
   },
@@ -53,7 +53,8 @@
     "render_recovery_cron_utc": "40 1,7,13,19 * * *",
     "make_release": "Mon Wed Fri 02:00",
     "readonly_public_audit": "Mon Wed Fri 03:00",
-    "activation_check": "Check existing automation 6af660f40f34819199ff6e00c8532f21 and Make scenario 7091723 on each operation; do not create duplicate tasks. If automation is platform-disabled or awaiting genuine consent, report exact blocker and retain durable work; do not evade provider approval."
+    "activation_check": "Check existing automation 6af660f40f34819199ff6e00c8532f21 and Make scenario 7091723 on each operation; do not create duplicate tasks. If automation is platform-disabled or awaiting genuine consent, report exact blocker and retain durable work; do not evade provider approval.",
+    "independent_watchdog": "Make read-only health inspection every 30 minutes subject to existing usage allowance, no new subscription/paid credits. It must record stale stage and distinguish render success from full QA; do not bypass any required consent or trigger publishing without complete predecessor receipt and QA."
   },
   "current_example": {
     "episode": "EP08",
@@ -61,5 +62,14 @@
     "source_workflow": ".github/workflows/acquire_EP08_R3.yml",
     "render_workflow": ".github/workflows/render_EP08_R3_excavator.yml",
     "example_only": true
+  },
+  "buffer": {
+    "target_ready_unpublished": 2,
+    "production_window": "earliest unpublished episode plus next two editorial slots; replenish as soon as a ready episode is released or buffer below target",
+    "priority": "missed release and earliest incomplete stage first; continue other in-window episodes while external jobs run or a source/QA is blocked",
+    "counts_as_ready": "only actual full QA and exact SHA Cloudinary staging, unique queue entry and durable rights/EDL; never count drafts or in-progress runs",
+    "publication_order": "Make must verify immediate predecessor's complete four-native receipt before dispatch; later episodes may be staged but may not publish early or skip the head",
+    "release_slot": "Mon Wed Fri 02:00 Asia/Taipei; authorized overdue head makeup only, never accelerate future slots",
+    "private_predecessor_guard": "Source and private render workflows must not require predecessor public receipt; require valid editorial slot, unique pending checkpoint and own-episode no-repeat guard. Keep predecessor check at public dispatch only."
   }
 }
