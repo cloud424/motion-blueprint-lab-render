@@ -18,12 +18,46 @@
     "permanent_block": "For permission, billing, revoked license, platform restriction or uncertain post result, preserve blocked state and continue read-only health checks. Do not circumvent authorization or repeatedly upload on ambiguous state. Resume when legitimate prerequisites are restored.",
     "success": "Trigger next stage when prerequisites and corresponding evidence are present, save state first; do not wait for unrelated weekly publication time to render.",
     "publication": "Keep fixed M/W/F 02:00 Asia/Taipei slot. Authorized makeup for missed slots only after full QA. Check dedup and native records; retry only missing platform and only when not already accepted/processing; do not blindly replay master. Buffer sent is not TikTok public.",
-    "handoff": "After all four native receipts and dedup verification, write completion proof and immediately create next unique EP queue/checkpoint; preserve every unfinished EP."
+    "handoff": "After all four native receipts and dedup verification, write completion proof. Immediately provision the next unique pending episode and verify its acquisition and private render workflow wiring according to workflow_contract; no idle gap and no terminal attempt cutoff. If provisioning fails, retain the next-episode pending checkpoint and retry that exact provisioning step."
   },
   "automation_id": "6af660f40f34819199ff6e00c8532f21",
-  "source_workflow": ".github/workflows/acquire_EP08_R3.yml",
-  "render_workflow": ".github/workflows/render_EP08_R3_excavator.yml",
-  "source_retry_utc": "10 1,7,13,19 * * *",
-  "render_retry_utc": "40 1,7,13,19 * * *",
-  "approval": "No release approval from this policy; actual media, facts, license, visual, audio and captions gates remain mandatory."
+  "approval": "No release approval from this policy; actual media, facts, license, visual, audio and captions gates remain mandatory.",
+  "scope": "All current and future Motion Blueprint Lab episodes, not a one-off EP08 patch.",
+  "selection": {
+    "canonical_rotation": "editorial/Motion_Blueprint_Lab_Rotation.json",
+    "queue_store": 201478,
+    "dedup_stores": [
+      200494,
+      200693
+    ],
+    "receipt_pattern": "published/EPxx.json",
+    "checkpoint_pattern": "episodes/EPxx_Recovery_State.json",
+    "rule": "Select the earliest expected episode without verified four-platform public receipts, reconcile existing queue and artifacts first, and never skip a pending episode or reset a released one. Resolve per-episode paths from the actual recovery checkpoint, not the current example."
+  },
+  "workflow_contract": {
+    "required_before_handoff": [
+      "One unique pending queue record with all QA flags pending",
+      "Durable recovery checkpoint with episode, stage, actual source/draft/renderer paths, source and render workflow paths, artifact names, last error, next action, and real run IDs/hashes when available",
+      "Episode-specific acquisition workflow with push/workflow_dispatch/six-hour recovery, cache keyed by candidate manifest and media hashes",
+      "Episode-specific private render workflow with acquisition workflow_run completion, push/workflow_dispatch/six-hour recovery, exact draft/renderer/source signature and partial chapter resume",
+      "Validated release receipt and prior-episode no-repeat guards"
+    ],
+    "rule": "Use the previously proven workflow files as patterns, change and verify all episode-specific names/paths/guards, never reuse another episode's footage or mechanisms. Deployment is not a successful run. If the next episode has not yet been provisioned, keep it pending and build the missing next-stage task on the next recovery round. Do not mark handoff complete until both workflows exist and the first eligible source workflow is triggered."
+  },
+  "schedule": {
+    "timezone": "Asia/Taipei",
+    "production_recovery": "Every six hours, 05:00, 11:00, 17:00, 23:00",
+    "source_recovery_cron_utc": "10 1,7,13,19 * * *",
+    "render_recovery_cron_utc": "40 1,7,13,19 * * *",
+    "make_release": "Mon Wed Fri 02:00",
+    "readonly_public_audit": "Mon Wed Fri 03:00",
+    "activation_check": "Check existing automation 6af660f40f34819199ff6e00c8532f21 and Make scenario 7091723 on each operation; do not create duplicate tasks. If automation is platform-disabled or awaiting genuine consent, report exact blocker and retain durable work; do not evade provider approval."
+  },
+  "current_example": {
+    "episode": "EP08",
+    "checkpoint": "episodes/EP08_Recovery_State.json",
+    "source_workflow": ".github/workflows/acquire_EP08_R3.yml",
+    "render_workflow": ".github/workflows/render_EP08_R3_excavator.yml",
+    "example_only": true
+  }
 }
