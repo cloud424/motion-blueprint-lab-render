@@ -1,0 +1,134 @@
+#!/usr/bin/env python3
+"""Original moving engineering and craft cutaways, not stock footage."""
+import math
+from PIL import ImageDraw, ImageFont
+
+CYAN="#51e0e5"; GOLD="#f7c36c"; INK="#eaf6f7"; MUTE="#acc6d1"; PANEL="#102d43"; HOT="#e77b3d"
+SUPPORTED={"glass_batch_melt","glass_blowpipe","glass_annealing","robot_kinematics","robot_encoder_feedback","robot_gripper_contact"}
+def f(px,b=True): return ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans"+("-Bold" if b else "")+".ttf",px)
+def txt(d,x,y,s,size=20,fill=INK,anchor=None):d.text((int(x),int(y)),s,font=f(size),fill=fill,anchor=anchor)
+def line(d,pts,color,width=5):d.line([(int(x),int(y)) for x,y in pts],fill=color,width=width,joint="curve")
+def circle(d,x,y,r,fill,outline=None,w=2):d.ellipse((int(x-r),int(y-r),int(x+r),int(y+r)),fill=fill,outline=outline,width=w)
+def arrow(d,a,b,color=CYAN,w=6):
+    ax,ay=a;bx,by=b;theta=math.atan2(by-ay,bx-ax);head=15
+    line(d,[a,b],color,w)
+    d.polygon([(bx,by),(bx-head*math.cos(theta-.48),by-head*math.sin(theta-.48)),(bx-head*math.cos(theta+.48),by-head*math.sin(theta+.48))],fill=color)
+def box(d,coords,fill=PANEL,outline=CYAN,r=12,w=3):d.rounded_rectangle(coords,radius=r,fill=fill,outline=outline,width=w)
+
+def draw(d,kind,t,duration):
+    u=max(0,min(1,t/duration))
+    if kind=="glass_batch_melt":
+        txt(d,360,312,"BATCH TO MOLTEN GLASS",24,anchor="ma")
+        for i,(label,color) in enumerate([("SILICA","#d7c099"),("FLUX","#a9d9e5"),("LIME","#edf0d2")]):
+            x=125+i*235
+            box(d,(x-82,366,x+82,443),"#254858",color)
+            txt(d,x,395,label,18,color,anchor="ma")
+            arrow(d,(x,444),(360+(i-1)*65,510),color,5)
+            for j in range(10):
+                z=(u*2.6+j*.1)%1
+                xx=x+(360+(i-1)*65-x)*z; yy=450+67*z
+                circle(d,xx,yy,4,color)
+        box(d,(150,505,570,742),"#413129",GOLD,20)
+        d.polygon([(184,535),(536,535),(495,710),(225,710)],fill="#465f65",outline=INK,width=4)
+        h=665-int(91*u); wave=[(202+(316*k/40),h+5*math.sin(k*.45+t*2)) for k in range(41)]
+        d.polygon(wave+[(497,705),(223,705)],fill=HOT)
+        for i in range(12):
+            x=246+(i*37)%235;y=680-((t*27+i*19)%max(10,680-h))
+            circle(d,x,y,3+int(i%3),"#ffc76a")
+        for i in range(4):
+            x=244+i*79;arrow(d,(x,746),(x,716),GOLD,6)
+        txt(d,360,759,"HEAT + FLUX HELP THE BATCH MELT",17,GOLD,anchor="ma")
+        txt(d,360,785,"Conceptual furnace; not a measured recipe",15,MUTE,anchor="ma")
+    elif kind=="glass_blowpipe":
+        txt(d,360,312,"BLOWPIPE: EXPANDING A BUBBLE",23,anchor="ma")
+        box(d,(58,390,660,709),"#153446","#78abb4",16)
+        d.rectangle((80,527,340,553),fill="#aabcc5",outline=INK,width=3)
+        d.rectangle((80,536,340,544),fill="#152b40")
+        cx=392+int(55*u);cy=540;r=38+int(78*u)
+        outer=(cx-r,cy-r,cx+r,cy+r)
+        d.ellipse(outer,fill="#a3542d",outline=GOLD,width=6)
+        wall=max(9,int(19-10*u))
+        d.ellipse((cx-r+wall,cy-r+wall,cx+r-wall,cy+r-wall),fill="#3d3d46",outline="#f7b56a",width=2)
+        d.rectangle((328,532,cx-r+wall+7,549),fill="#3d3d46")
+        for j in range(5):
+            x=91+(j*48+t*74)%225
+            arrow(d,(x,540),(min(x+22,326),540),CYAN,4)
+        for a in [0,math.pi/2,-math.pi/2]:
+            rr=max(10,r-wall-12)
+            arrow(d,(cx+(rr-24)*math.cos(a),cy+(rr-24)*math.sin(a)),(cx+rr*math.cos(a),cy+rr*math.sin(a)),CYAN,4)
+        txt(d,99,448,"AIR THROUGH PIPE",16,CYAN)
+        txt(d,360,728,"Hot glass stretches as air enters",20,INK,anchor="ma")
+        txt(d,360,767,"Section view; shape and wall thickness vary",16,MUTE,anchor="ma")
+    elif kind=="glass_annealing":
+        txt(d,360,312,"CONTROLLED COOLING",24,anchor="ma")
+        box(d,(70,367,650,728),"#163448","#7696a6",18)
+        left,top,right,bottom=120,420,615,676
+        line(d,[(left,top),(left,bottom),(right,bottom)],MUTE,3)
+        txt(d,125,386,"TEMPERATURE",16,MUTE)
+        txt(d,609,685,"TIME",16,MUTE,anchor="ra")
+        for k in range(1,4):line(d,[(left,top+k*60),(right,top+k*60)],"#29485c",1)
+        pts1=[];pts2=[]
+        for k in range(100):
+            p=k/99;x=left+p*(right-left)
+            surface=math.exp(-3.7*p);core=math.exp(-3.0*p)+.035*math.sin(math.pi*p)
+            pts1.append((x,bottom-33-surface*210));pts2.append((x,bottom-33-core*210))
+        line(d,pts1,GOLD,5);line(d,pts2,CYAN,5)
+        idx=min(99,int(u*99));circle(d,*pts1[idx],8,GOLD);circle(d,*pts2[idx],8,CYAN)
+        txt(d,477,451,"CORE",17,CYAN);txt(d,477,477,"SURFACE",17,GOLD)
+        txt(d,360,748,"Gradual cooling limits temperature gradients",17,INK,anchor="ma")
+        txt(d,360,777,"Conceptual curves, not measured values",16,MUTE,anchor="ma")
+    elif kind=="robot_kinematics":
+        txt(d,360,312,"JOINT ANGLES SET THE TOOL POSITION",21,anchor="ma")
+        box(d,(66,370,654,730),"#18384a","#77a9b6",18)
+        base=(180,655)
+        def coords(p):
+            a=-1.50+.72*math.sin(p*2*math.pi);b=.74+.53*math.sin(p*2*math.pi+.8)
+            joint=(base[0]+185*math.cos(a),base[1]+185*math.sin(a))
+            tip=(joint[0]+132*math.cos(a+b),joint[1]+132*math.sin(a+b))
+            return joint,tip
+        trail=[coords(k/100)[1] for k in range(101)]
+        line(d,trail,"#477d8c",3)
+        joint,tip=coords(u)
+        line(d,[base,joint],"#e2bd78",23);line(d,[joint,tip],"#82c6d1",20)
+        circle(d,*base,23,"#153444",INK,4);circle(d,*joint,19,"#153444",INK,4)
+        circle(d,*tip,12,GOLD,INK)
+        txt(d,base[0]-45,base[1]+30,"JOINT 1",15,GOLD)
+        txt(d,joint[0]+20,joint[1]-31,"JOINT 2",15,CYAN)
+        txt(d,tip[0]+17,tip[1]-22,"TOOL",16,INK)
+        txt(d,360,751,"Joint angles + link geometry = tool position",16,INK,anchor="ma")
+        txt(d,360,779,"Simplified two-link planar arm",16,MUTE,anchor="ma")
+    elif kind=="robot_encoder_feedback":
+        txt(d,360,312,"CLOSED-LOOP POSITION CONTROL",22,anchor="ma")
+        box(d,(70,375,650,735),"#173748","#7a9cac",18)
+        for x,label,col in [(165,"TARGET",GOLD),(360,"CONTROLLER",CYAN),(555,"MOTOR",INK)]:
+            box(d,(x-83,410,x+83,479),"#294956",col)
+            txt(d,x,433,label,16,col,anchor="ma")
+        arrow(d,(249,444),(276,444),GOLD);arrow(d,(444,444),(470,444),CYAN)
+        box(d,(427,557,610,621),"#294956",CYAN)
+        txt(d,518,579,"ENCODER",16,CYAN,anchor="ma")
+        arrow(d,(555,480),(555,553),INK)
+        line(d,[(427,589),(360,589),(360,483)],CYAN,5);arrow(d,(360,515),(360,483),CYAN)
+        error=math.exp(-5*u)
+        box(d,(105,535,292,647),"#203744",MUTE)
+        txt(d,198,551,"POSITION ERROR",15,INK,anchor="ma")
+        d.rectangle((120,595,277,614),fill="#294c58")
+        d.rectangle((120,595,120+157*error,614),fill=GOLD)
+        txt(d,360,750,"Measure, compare, correct, repeat",20,INK,anchor="ma")
+        txt(d,360,779,"Illustrative response; real gains vary",16,MUTE,anchor="ma")
+    elif kind=="robot_gripper_contact":
+        txt(d,360,312,"GRIP, CONTACT AND LIFT",23,anchor="ma")
+        box(d,(69,372,651,735),"#183648","#8ba7b3",18)
+        close=min(1,u*2.1); lift=max(0,(u-.51)/.49)
+        y=455-80*lift; jaw=110-48*close
+        d.rectangle((289,y-32,431,y+5),fill="#a6bdc4",outline=INK,width=3)
+        d.rectangle((360-jaw-18,y,360-jaw+18,y+165),fill="#8fb0b7",outline=INK,width=3)
+        d.rectangle((360+jaw-18,y,360+jaw+18,y+165),fill="#8fb0b7",outline=INK,width=3)
+        oy=575-80*lift if close>=.98 else 575
+        d.rounded_rectangle((316,oy-31,404,oy+62),radius=8,fill="#b77743",outline=GOLD,width=3)
+        if close>=.98:
+            arrow(d,(288,oy),(317,oy),GOLD,5);arrow(d,(432,oy),(403,oy),GOLD,5)
+            arrow(d,(326,oy+25),(326,oy-13),CYAN,4);arrow(d,(394,oy+25),(394,oy-13),CYAN,4)
+            arrow(d,(360,oy+64),(360,oy+103),MUTE,5)
+        txt(d,360,750,"Contact force and friction support the load",18,INK,anchor="ma")
+        txt(d,360,778,"Simplified parallel-jaw gripper",16,MUTE,anchor="ma")
+    else: raise ValueError("Unknown original mechanism "+kind)
