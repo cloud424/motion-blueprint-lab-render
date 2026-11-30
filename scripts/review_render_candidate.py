@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Independent speech/technical QA of an existing exact private candidate. Never releases."""
-import argparse,difflib,hashlib,json,re,subprocess
+import argparse,difflib,hashlib,json,re,subprocess,shutil
+import imageio_ffmpeg
 from pathlib import Path
 import numpy as np
 from faster_whisper import WhisperModel
@@ -52,13 +53,22 @@ def main():
     assert all(0<=c["start"]<c["end"]<=174.5 for c in cues)
     assert all(a["end"]<=b["start"]+.001 for a,b in zip(cues,cues[1:]))
     ff=lambda cmd:subprocess.run(cmd,check=True,capture_output=True)
-    media=json.loads(ff(["ffprobe","-v","error","-show_streams","-show_format","-of","json",str(video)]).stdout)
-    assert 165<=float(media["format"]["duration"])<=175
-    v=[x for x in media["streams"] if x["codec_type"]=="video"]
-    au=[x for x in media["streams"] if x["codec_type"]=="audio"]
-    assert len(v)==len(au)==1 and v[0]["codec_name"]=="h264" and v[0]["width"]==720 and v[0]["height"]==1280 and au[0]["codec_name"]=="aac"
-    ff(["ffmpeg","-v","error","-xerror","-i",str(video),"-f","null","-"])
-    raw=ff(["ffmpeg","-v","error","-i",str(video),"-vn","-ac","1","-ar","16000","-f","f32le","-"]).stdout
+    binary=shutil.which("ffmpeg") or imageio_ffmpeg.get_ffmpeg_exe()
+    if shutil.which("ffprobe"):
+        media=json.loads(ff(["ffprobe","-v","error","-show_streams","-show_format","-of","json",str(video)]).stdout)
+        duration=float(media["format"]["duration"])
+        v=[x for x in media["streams"] if x["codec_type"]=="video"]
+        au=[x for x in media["streams"] if x["codec_type"]=="audio"]
+        assert len(v)==len(au)==1 and v[0]["codec_name"]=="h264" and v[0]["width"]==720 and v[0]["height"]==1280 and au[0]["codec_name"]=="aac"
+    else:
+        header=ff([binary,"-hide_banner","-i",str(video),"-frames:v","1","-an","-f","null","-"]).stderr.decode(errors="replace")
+        before=header.split("Output #0")[0]
+        m=re.search(r"Duration:\s*(\d+):(\d+):([\d.]+)",before)
+        assert m and re.search(r"Video:\s*h264[^\n]*\b720x1280\b",before) and re.search(r"Audio:\s*aac\b",before)
+        duration=int(m[1])*3600+int(m[2])*60+float(m[3])
+    assert 165<=duration<=175
+    ff([binary,"-v","error","-xerror","-i",str(video),"-f","null","-"])
+    raw=ff([binary,"-v","error","-i",str(video),"-vn","-ac","1","-ar","16000","-f","f32le","-"]).stdout
     audio=np.frombuffer(raw,dtype="<f4").copy()
     assert audio.size>16000*165
     peak=float(np.max(np.abs(audio)))
