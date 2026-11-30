@@ -2,10 +2,10 @@
   "episode": "EP09",
   "topic": "How Glass Was Made From Sand | Traditional Glassmaking",
   "revision": "R3",
-  "status": "render_qa_in_progress",
-  "stage": "render_qa",
+  "status": "private_render_repair_pending",
+  "stage": "private_render",
   "approval": "pending",
-  "qa_status": "actual_sha_full_decode_12_scene_visual_sample_pass_speech_rights_pending",
+  "qa_status": "motion_defect_scene10_repair_required",
   "four_site_public_verified": false,
   "make_queue": {
     "data_store": 201478,
@@ -18,12 +18,12 @@
   "source_candidates_document": "episodes/EP09_Source_Candidates.json",
   "acquisition_script": "scripts/acquire_buffer_sources.py",
   "source_workflow": ".github/workflows/acquire_EP09_R3.yml",
-  "next_action": "Verify actual MP4 motion, independent speech, source rights and scientific facts, then stage exact SHA. Never release before its normal scheduled slot and EP08 four-native completion.",
+  "next_action": "Render revised annealing sequence; inspect new exact MP4 and independent audio/caption/rights evidence. Do not approve or publish old candidate.",
   "policy": "editorial/Autonomous_Recovery_Policy.json",
   "source_candidate_count": 19,
   "source_workflow_run_id": 46398760930,
   "source_workflow_run_status": "success",
-  "last_checked_utc": "2026-11-30T09:55:35Z",
+  "last_checked_utc": "2026-11-30T10:38:00Z",
   "draft": "episodes/EP09_TraditionalGlass_R3_Draft.json",
   "renderer": "scripts/render_buffer_R3.py",
   "render_workflow": ".github/workflows/render_EP09_R3.yml",
@@ -34,7 +34,7 @@
   "source_artifact_id": 15368892155,
   "acquired_source_count": 13,
   "render_workflow_run_status": "success_real_mp4",
-  "last_error": null,
+  "last_error": "Scene 10 annealing graph shows only small marker motion; insufficient moving mechanism illustration. Preserve previous candidate and actual speech QA; replace graph-only illustration with changing glass cross-section thermal gradient and progressive graph.",
   "latest_candidate": {
     "run_id": 46400049270,
     "artifact_id": 15368379376,
@@ -45,5 +45,12 @@
     "full_decode_pass": true,
     "storyboard_12_frame_sample_inspected": true,
     "caption_word_coverage_exact_reported": true
+  },
+  "independent_speech_review": {
+    "status": "pass",
+    "run_id": 46401293744,
+    "artifact_id": 15369364728,
+    "candidate_sha256": "5a778fe9c1ea1f76d63ee3c2de565c90352a4e63a229a8cda3dd829928444552",
+    "aligned_word_fraction": 0.9528
   }
 }
