@@ -125,7 +125,8 @@
       "page_verified": true,
       "license": "https://www.pexels.com/license/",
       "source_type": "pexels",
-      "rights_review": "Provider page checked; actual video, duration, motion and third-party review pending; mute source audio."
+      "rights_review": "Provider page checked; actual video, duration, motion and third-party review pending; mute source audio.",
+      "skip_reason": "Actual run 46398769392: downloaded original 12.98s, insufficient for full-speed 14.46s scene; do not retry unchanged."
     },
     {
       "slug": "pick_place_demo",
@@ -210,8 +211,44 @@
       "license": "https://creativecommons.org/licenses/by/4.0/",
       "source_type": "wikimedia_commons",
       "rights_review": "License on source page verified; full footage and third-party review pending; mute original audio. Real research laboratory; source time-lapse 12x; label explicitly."
+    },
+    {
+      "slug": "assembly_long_candidate",
+      "id": "32386581",
+      "url": "https://www.pexels.com/video/high-tech-automated-manufacturing-process-32386581/",
+      "author": "Usman AbdulrasheedGambo",
+      "stage": "industrial_automation_system_candidate",
+      "orientation": "landscape",
+      "page_verified": true,
+      "license": "https://www.pexels.com/license/",
+      "source_type": "pexels",
+      "rights_review": "Exact free-use Pexels page reviewed, actual length/motion/source suitability must pass acquisition and QA."
+    },
+    {
+      "slug": "handling_long_candidate",
+      "id": "16938947",
+      "url": "https://www.pexels.com/video/ocelotwood-16938947/",
+      "author": "Miroslav Zaruba",
+      "stage": "robotic_pallet_handling_candidate",
+      "orientation": "landscape",
+      "page_verified": true,
+      "license": "https://www.pexels.com/license/",
+      "source_type": "pexels",
+      "rights_review": "Exact free-use Pexels page reviewed, actual length/motion/source suitability must pass acquisition and QA."
+    },
+    {
+      "slug": "production_line_alt",
+      "id": "32386559",
+      "url": "https://www.pexels.com/video/automated-manufacturing-line-in-action-32386559/",
+      "author": "Usman AbdulrasheedGambo",
+      "stage": "production_line_context_candidate",
+      "orientation": "landscape",
+      "page_verified": true,
+      "license": "https://www.pexels.com/license/",
+      "source_type": "pexels",
+      "rights_review": "Exact free-use Pexels page reviewed, actual length/motion/source suitability must pass acquisition and QA."
     }
   ],
   "gate": "Initial leads only, not sufficient for full R3. Do not count short clips, similar views of the same motion, generic machine context, or product photos as sufficient. Acquire eligible originals and extend distinct sources for welding, pick/place, vision inspection, gripper, real arm joint motion. New mechanisms: forward kinematics, encoder feedback, gripper/contact.",
-  "recovery_note": "Run 46395089164 preserved report: all seven earlier candidates too short. Exclude those exact leads; expand with independently verified longer real robot demonstration sources, distinguish trade show and research laboratory time lapse from industrial production. At least nine distinct matching clips still needed; no release approval."
+  "recovery_note": "Run 46398769392 preserved one valid new clip. Commons HTTP 429 Retry-After=10; respect the provider, serialize its requests and back off once. New exact free-use Pexels pages researched for industrial automation and pallet handling; duration is pending actual acquisition, not claimed ready."
 }
