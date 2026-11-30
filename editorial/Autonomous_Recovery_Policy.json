@@ -54,7 +54,15 @@
     "make_release": "Mon Wed Fri 02:00",
     "readonly_public_audit": "Mon Wed Fri 03:00",
     "activation_check": "Check existing automation 6af660f40f34819199ff6e00c8532f21 and Make scenario 7091723 on each operation; do not create duplicate tasks. If automation is platform-disabled or awaiting genuine consent, report exact blocker and retain durable work; do not evade provider approval.",
-    "independent_watchdog": "Make read-only health inspection every 30 minutes subject to existing usage allowance, no new subscription/paid credits. It must record stale stage and distinguish render success from full QA; do not bypass any required consent or trigger publishing without complete predecessor receipt and QA."
+    "independent_watchdog": {
+      "scenario_id": 7239639,
+      "interval_seconds": 1800,
+      "readonly": true,
+      "first_verified_execution": "f3ef6cd9b1ce45c8b3b9f49e0f06cce7",
+      "scope": "Earliest unpublished and next two episode acquisition/render runs; only inspection, no publication or self-healing by Make alone",
+      "actual_credits_per_test": 4,
+      "budget": "Use current included quota only, auto purchasing off; review usage to prevent monitor exhausting shared allowance."
+    }
   },
   "current_example": {
     "episode": "EP08",
@@ -71,5 +79,12 @@
     "publication_order": "Make must verify immediate predecessor's complete four-native receipt before dispatch; later episodes may be staged but may not publish early or skip the head",
     "release_slot": "Mon Wed Fri 02:00 Asia/Taipei; authorized overdue head makeup only, never accelerate future slots",
     "private_predecessor_guard": "Source and private render workflows must not require predecessor public receipt; require valid editorial slot, unique pending checkpoint and own-episode no-repeat guard. Keep predecessor check at public dispatch only."
+  },
+  "release_guard": {
+    "scenario": 7091723,
+    "previous_receipt_http_module": 12,
+    "parsed_four_native_guard_module": 13,
+    "retired_duplicate_dispatcher": 7090801,
+    "validation": "live config readback; end-to-end dry run still needed"
   }
 }
