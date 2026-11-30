@@ -19,7 +19,8 @@
       "page_verified": true,
       "license": "https://www.pexels.com/license/",
       "source_type": "pexels",
-      "rights_review": "pending actual footage and third party review; source audio discarded"
+      "rights_review": "pending actual footage and third party review; source audio discarded",
+      "skip_reason": "Actual run 46395089164: every original clip failed the 14.5 second scene duration minimum; do not retry unchanged."
     },
     {
       "slug": "clean_room",
@@ -31,7 +32,8 @@
       "page_verified": true,
       "license": "https://www.pexels.com/license/",
       "source_type": "pexels",
-      "rights_review": "pending actual footage and third party review; source audio discarded"
+      "rights_review": "pending actual footage and third party review; source audio discarded",
+      "skip_reason": "Actual run 46395089164: every original clip failed the 14.5 second scene duration minimum; do not retry unchanged."
     },
     {
       "slug": "assembly",
@@ -43,7 +45,8 @@
       "page_verified": true,
       "license": "https://www.pexels.com/license/",
       "source_type": "pexels",
-      "rights_review": "pending actual footage and third party review; source audio discarded"
+      "rights_review": "pending actual footage and third party review; source audio discarded",
+      "skip_reason": "Actual run 46395089164: every original clip failed the 14.5 second scene duration minimum; do not retry unchanged."
     },
     {
       "slug": "factory_alt",
@@ -55,7 +58,8 @@
       "page_verified": true,
       "license": "https://www.pexels.com/license/",
       "source_type": "pexels",
-      "rights_review": "pending actual footage and third party review; source audio discarded"
+      "rights_review": "pending actual footage and third party review; source audio discarded",
+      "skip_reason": "Actual run 46395089164: every original clip failed the 14.5 second scene duration minimum; do not retry unchanged."
     },
     {
       "slug": "car_line",
@@ -68,7 +72,8 @@
       "duration_hint_seconds": 8,
       "license": "https://www.pexels.com/license/",
       "source_type": "pexels",
-      "rights_review": "pending actual footage and third party review; source audio discarded"
+      "rights_review": "pending actual footage and third party review; source audio discarded",
+      "skip_reason": "Actual run 46395089164: every original clip failed the 14.5 second scene duration minimum; do not retry unchanged."
     },
     {
       "slug": "fast_arm",
@@ -81,7 +86,8 @@
       "duration_hint_seconds": 9,
       "license": "https://www.pexels.com/license/",
       "source_type": "pexels",
-      "rights_review": "pending actual footage and third party review; source audio discarded"
+      "rights_review": "pending actual footage and third party review; source audio discarded",
+      "skip_reason": "Actual run 46395089164: every original clip failed the 14.5 second scene duration minimum; do not retry unchanged."
     },
     {
       "slug": "automation_context",
@@ -93,8 +99,119 @@
       "page_verified": true,
       "license": "https://www.pexels.com/license/",
       "source_type": "pexels",
-      "rights_review": "pending actual footage and third party review; source audio discarded"
+      "rights_review": "pending actual footage and third party review; source audio discarded",
+      "skip_reason": "Actual run 46395089164: every original clip failed the 14.5 second scene duration minimum; do not retry unchanged."
+    },
+    {
+      "slug": "neon_arm",
+      "id": "30318844",
+      "url": "https://www.pexels.com/video/futuristic-robotic-arm-in-neon-workshop-30318844/",
+      "author": "Jakub Zerdzicki",
+      "stage": "joint_closeup_candidate",
+      "orientation": "unknown",
+      "page_verified": true,
+      "license": "https://www.pexels.com/license/",
+      "source_type": "pexels",
+      "duration_hint_seconds": 16,
+      "rights_review": "Provider page checked; actual video, duration, motion and third-party review pending; mute source audio."
+    },
+    {
+      "slug": "yellow_arm",
+      "id": "32386518",
+      "url": "https://www.pexels.com/video/industrial-robotics-in-action-in-modern-facility-32386518/",
+      "author": "Usman AbdulrasheedGambo",
+      "stage": "factory_arm_candidate",
+      "orientation": "unknown",
+      "page_verified": true,
+      "license": "https://www.pexels.com/license/",
+      "source_type": "pexels",
+      "rights_review": "Provider page checked; actual video, duration, motion and third-party review pending; mute source audio."
+    },
+    {
+      "slug": "pick_place_demo",
+      "id": "commons:Staubli_TP80_pick_and_place.ogv",
+      "file_name": "Staubli TP80 pick and place.ogv",
+      "url": "https://commons.wikimedia.org/wiki/File:Staubli_TP80_pick_and_place.ogv",
+      "author": "no_kids_for_dads",
+      "stage": "high_speed_pick_place",
+      "orientation": "landscape",
+      "duration_hint_seconds": 21,
+      "page_verified": true,
+      "license": "https://creativecommons.org/licenses/by/3.0/",
+      "source_type": "wikimedia_commons",
+      "rights_review": "License on source page verified; full footage and third-party review pending; mute original audio. 2015 trade-show demonstration; source license reviewed 2016-07-11."
+    },
+    {
+      "slug": "baxter_grasp",
+      "id": "commons:Baxter_full.webm",
+      "file_name": "Baxter full.webm",
+      "url": "https://commons.wikimedia.org/wiki/File:Baxter_full.webm",
+      "author": "Muhannad Alomari, David C. Hogg, Anthony G. Cohn; University of Leeds Libraries",
+      "stage": "gripper_manipulation",
+      "orientation": "landscape",
+      "duration_hint_seconds": 112,
+      "page_verified": true,
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "source_type": "wikimedia_commons",
+      "rights_review": "License on source page verified; full footage and third-party review pending; mute original audio. Research demonstration; original dataset DOI 10.5518/110."
+    },
+    {
+      "slug": "siemens_demo",
+      "id": "commons:Robocup_2016_Leipzig_-_SIEMENS_Robot.ogv",
+      "file_name": "Robocup 2016 Leipzig - SIEMENS Robot.ogv",
+      "url": "https://commons.wikimedia.org/wiki/File:Robocup_2016_Leipzig_-_SIEMENS_Robot.ogv",
+      "author": "Ubahnverleih",
+      "stage": "robot_demo_candidate",
+      "orientation": "landscape",
+      "duration_hint_seconds": 52,
+      "page_verified": true,
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_type": "wikimedia_commons",
+      "rights_review": "License on source page verified; full footage and third-party review pending; mute original audio. Real exhibition demonstration; not a production line."
+    },
+    {
+      "slug": "lab_powder",
+      "id": "commons:Robot_arm_R1_operation_of_the_autonomous_laboratory_for_the_accelerated_synthesis_of_novel_materials_(handling_powders_and_slurries_in_the_sample_preparation_station).webm",
+      "file_name": "Robot arm R1 operation of the autonomous laboratory for the accelerated synthesis of novel materials (handling powders and slurries in the sample preparation station).webm",
+      "url": "https://commons.wikimedia.org/wiki/File:Robot_arm_R1_operation_of_the_autonomous_laboratory_for_the_accelerated_synthesis_of_novel_materials_(handling_powders_and_slurries_in_the_sample_preparation_station).webm",
+      "author": "Nathan J. Szymanski, Bernardus Rendy, Yuxing Fei, Rishi E. Kumar, Tanjin He, David Milsted, Matthew J. McDermott, Max Gallant, Ekin Dogus Cubuk, Amil Merchant, Haegyeom Kim, Anubhav Jain, Christopher J. Bartel, Kristin Persson, Yan Zeng & Gerbrand Ceder",
+      "stage": "laboratory_material_handling",
+      "orientation": "landscape",
+      "duration_hint_seconds": 48,
+      "page_verified": true,
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "source_type": "wikimedia_commons",
+      "rights_review": "License on source page verified; full footage and third-party review pending; mute original audio. Real research laboratory; original source time-lapse 20x; explicitly label."
+    },
+    {
+      "slug": "lab_crucible",
+      "id": "commons:Robot_arm_R2_operation_of_the_autonomous_laboratory_for_the_accelerated_synthesis_of_novel_materials_(moving_crucibles).webm",
+      "file_name": "Robot arm R2 operation of the autonomous laboratory for the accelerated synthesis of novel materials (moving crucibles).webm",
+      "url": "https://commons.wikimedia.org/wiki/File:Robot_arm_R2_operation_of_the_autonomous_laboratory_for_the_accelerated_synthesis_of_novel_materials_(moving_crucibles).webm",
+      "author": "Nathan J. Szymanski, Bernardus Rendy, Yuxing Fei, Rishi E. Kumar, Tanjin He, David Milsted, Matthew J. McDermott, Max Gallant, Ekin Dogus Cubuk, Amil Merchant, Haegyeom Kim, Anubhav Jain, Christopher J. Bartel, Kristin Persson, Yan Zeng & Gerbrand Ceder",
+      "stage": "laboratory_furnace_tending",
+      "orientation": "landscape",
+      "duration_hint_seconds": 87,
+      "page_verified": true,
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "source_type": "wikimedia_commons",
+      "rights_review": "License on source page verified; full footage and third-party review pending; mute original audio. Time-lapse footage, label as sped up; separate robot and task."
+    },
+    {
+      "slug": "lab_analysis",
+      "id": "commons:Robot_arm_R3_(UR5e)_retrieving_powder_samples_(post-annealing)_and_cooperating_with_an_Aeris_X-ray_diffractometer_for_their_characterization_(autonomous_lab).webm",
+      "file_name": "Robot arm R3 (UR5e) retrieving powder samples (post-annealing) and cooperating with an Aeris X-ray diffractometer for their characterization (autonomous lab).webm",
+      "url": "https://commons.wikimedia.org/wiki/File:Robot_arm_R3_(UR5e)_retrieving_powder_samples_(post-annealing)_and_cooperating_with_an_Aeris_X-ray_diffractometer_for_their_characterization_(autonomous_lab).webm",
+      "author": "Nathan J. Szymanski, Bernardus Rendy, Yuxing Fei, Rishi E. Kumar, Tanjin He, David Milsted, Matthew J. McDermott, Max Gallant, Ekin Dogus Cubuk, Amil Merchant, Haegyeom Kim, Anubhav Jain, Christopher J. Bartel, Kristin Persson, Yan Zeng & Gerbrand Ceder",
+      "stage": "laboratory_sample_analysis",
+      "orientation": "landscape",
+      "duration_hint_seconds": 296,
+      "page_verified": true,
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "source_type": "wikimedia_commons",
+      "rights_review": "License on source page verified; full footage and third-party review pending; mute original audio. Real research laboratory; source time-lapse 12x; label explicitly."
     }
   ],
-  "gate": "Initial leads only, not sufficient for full R3. Do not count short clips, similar views of the same motion, generic machine context, or product photos as sufficient. Acquire eligible originals and extend distinct sources for welding, pick/place, vision inspection, gripper, real arm joint motion. New mechanisms: forward kinematics, encoder feedback, gripper/contact."
+  "gate": "Initial leads only, not sufficient for full R3. Do not count short clips, similar views of the same motion, generic machine context, or product photos as sufficient. Acquire eligible originals and extend distinct sources for welding, pick/place, vision inspection, gripper, real arm joint motion. New mechanisms: forward kinematics, encoder feedback, gripper/contact.",
+  "recovery_note": "Run 46395089164 preserved report: all seven earlier candidates too short. Exclude those exact leads; expand with independently verified longer real robot demonstration sources, distinguish trade show and research laboratory time lapse from industrial production. At least nine distinct matching clips still needed; no release approval."
 }
