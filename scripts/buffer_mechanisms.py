@@ -60,23 +60,42 @@ def draw(d,kind,t,duration):
         txt(d,360,728,"Hot glass stretches as air enters",20,INK,anchor="ma")
         txt(d,360,767,"Section view; shape and wall thickness vary",16,MUTE,anchor="ma")
     elif kind=="glass_annealing":
-        txt(d,360,312,"CONTROLLED COOLING",24,anchor="ma")
-        box(d,(70,367,650,728),"#163448","#7696a6",18)
-        left,top,right,bottom=120,420,615,676
-        line(d,[(left,top),(left,bottom),(right,bottom)],MUTE,3)
-        txt(d,125,386,"TEMPERATURE",16,MUTE)
-        txt(d,609,685,"TIME",16,MUTE,anchor="ra")
-        for k in range(1,4):line(d,[(left,top+k*60),(right,top+k*60)],"#29485c",1)
+        txt(d,360,312,"ANNEALING: CONTROLLED COOLING",23,anchor="ma")
+        box(d,(70,363,650,741),"#163448","#7696a6",18)
+        txt(d,360,379,"GLASS WALL CROSS-SECTION",17,MUTE,anchor="ma")
+        # Conceptual cooling field: surface cools first, core follows.
+        # Color is illustrative, not measured temperature.
+        def shade(v):
+            cold=(65,145,174);hot=(250,142,53)
+            return tuple(int(cold[i]+(hot[i]-cold[i])*max(0,min(1,v))) for i in range(3))
+        core=math.exp(-3.0*u);surface=math.exp(-3.7*u)
+        for i in range(28):
+            frac=i/27
+            v=surface+(core-surface)*frac
+            d.rounded_rectangle((166+i*4,419+i*1,554-i*4,527-i*1),radius=max(2,16-i//2),fill=shade(v))
+        txt(d,360,471,"CORE",19,INK,anchor="mm")
+        for k in range(5):
+            xx=190+k*85
+            travel=(t*.85+k*.17)%1
+            length=12+19*(1-u)
+            arrow(d,(xx,414-travel*18),(xx,414-travel*18-length),GOLD,4)
+            arrow(d,(xx,532+travel*18),(xx,532+travel*18+length),GOLD,4)
+        txt(d,360,559,"SURFACE LOSES HEAT",16,GOLD,anchor="ma")
+        left,top,right,bottom=120,595,608,710
+        line(d,[(left,top),(left,bottom),(right,bottom)],MUTE,2)
         pts1=[];pts2=[]
         for k in range(100):
             p=k/99;x=left+p*(right-left)
-            surface=math.exp(-3.7*p);core=math.exp(-3.0*p)+.035*math.sin(math.pi*p)
-            pts1.append((x,bottom-33-surface*210));pts2.append((x,bottom-33-core*210))
-        line(d,pts1,GOLD,5);line(d,pts2,CYAN,5)
-        idx=min(99,int(u*99));circle(d,*pts1[idx],8,GOLD);circle(d,*pts2[idx],8,CYAN)
-        txt(d,477,451,"CORE",17,CYAN);txt(d,477,477,"SURFACE",17,GOLD)
-        txt(d,360,748,"Gradual cooling limits temperature gradients",17,INK,anchor="ma")
-        txt(d,360,777,"Conceptual curves, not measured values",16,MUTE,anchor="ma")
+            pts1.append((x,bottom-8-math.exp(-3.7*p)*95))
+            pts2.append((x,bottom-8-math.exp(-3.0*p)*95))
+        line(d,pts1,"#375568",2);line(d,pts2,"#375568",2)
+        idx=max(1,min(99,int(u*99)))
+        line(d,pts1[:idx+1],GOLD,5);line(d,pts2[:idx+1],CYAN,5)
+        circle(d,*pts1[idx],6,GOLD);circle(d,*pts2[idx],6,CYAN)
+        txt(d,130,574,"TEMPERATURE",15,MUTE)
+        txt(d,605,714,"TIME",15,MUTE,anchor="ra")
+        txt(d,360,755,"Slow cooling reduces temperature differences",17,INK,anchor="ma")
+        txt(d,360,782,"Conceptual illustration, not measured values",15,MUTE,anchor="ma")
     elif kind=="robot_kinematics":
         txt(d,360,312,"JOINT ANGLES SET THE TOOL POSITION",21,anchor="ma")
         box(d,(66,370,654,730),"#18384a","#77a9b6",18)
