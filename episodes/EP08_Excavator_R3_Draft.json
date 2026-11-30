@@ -1,0 +1,172 @@
+{
+  "episode": "EP08",
+  "revision": "R3",
+  "title": "How Does an Excavator Move Mountains? | Hydraulic Power Explained",
+  "status": "private_candidate_only_source_frames_reviewed_final_rights_motion_qa_pending",
+  "target_duration_seconds": 173.5,
+  "scene_count": 12,
+  "real_scenes": 9,
+  "animated_mechanisms": [
+    "double_acting_cylinder",
+    "metered_hydraulic_flow",
+    "hydraulic_rotary_motor"
+  ],
+  "sources": {
+    "excavator_system": "https://h-cpc.cat.com/cmms/v2?cid=406&f=product&gid=291&it=product&lid=en&nc=1&pid=18341586&sc=R760",
+    "cylinder_force": "https://www.parker.com/content/dam/Parker-com/Literature/Industrial-Cylinder/cylinder/cat/english/Parker_Mobile_Cylinder_Products_Catalog_HY18-1000.pdf",
+    "motor_torque": "https://www.parker.com/content/dam/Parker-com/Literature/Accumulator---Cooler-Division---Americas/Catalogs---Bulletins/GAD-HY10-1630-5-2012/ACD_CoolerCatalog_HY10_1700.pdf",
+    "valve_system": "https://doi.org/10.1186/s44147-026-01023-5",
+    "attachment_and_safety": "https://h-cpc.cat.com/cmms/v2?cid=406&f=product&gid=291&it=product&lid=en&nc=1&pid=18505389&sc=R760",
+    "load_holding": "https://apps.boschrexroth.com/products/compact-hydraulics/ch-catalog/pdf/H-VALVE%206.0_RE18309-28.pdf",
+    "footage_license": "https://www.pexels.com/license/"
+  },
+  "source_review": {
+    "acquisition_run": 46346834944,
+    "source_artifact": 15345021261,
+    "preview_artifact": 15344726898,
+    "unique_candidate_files": 12,
+    "stage_ready": true,
+    "selected_count": 9,
+    "excluded": [
+      "truck_loading: real wheel loader loading truck, not excavator",
+      "demolition: very distant aerial view not suitable for hydraulic mechanism",
+      "urban_dig: little subject motion across sampled frames"
+    ],
+    "release_rights_status": "pending full moving footage and third-party review; source audio discarded; no manufacturer endorsement implied",
+    "source_review_basis": "Actual source contact sheet three decoded frames per source; final selected spans and entire private video still need review."
+  },
+  "scenes": [
+    {
+      "n": 1,
+      "type": "real",
+      "clip_candidates": [
+        "bucket_lift"
+      ],
+      "clip_start": 7,
+      "title": "LIFTING WITHOUT A CABLE",
+      "subtitle": "Real excavator bucket and linkage",
+      "layout": "cover",
+      "narration": "A bucket full of soil rises without a lifting cable. In an excavator, pressurized hydraulic oil acts inside cylinders. These actuators turn engine power into the movement of heavy steel."
+    },
+    {
+      "n": 2,
+      "type": "real",
+      "clip_candidates": [
+        "wide_dig"
+      ],
+      "clip_start": 1,
+      "title": "THREE MOVING JOINTS",
+      "subtitle": "Boom, stick and bucket",
+      "layout": "context",
+      "narration": "Watch the boom, stick and bucket move around separate pivots. Each cylinder changes length, and the linkage translates that motion into the familiar digging arc of the machine."
+    },
+    {
+      "n": 3,
+      "type": "animation",
+      "mechanism": "double_acting_cylinder",
+      "title": "PRESSURE BECOMES FORCE",
+      "subtitle": "Ideal cylinder extension: force equals pressure times area",
+      "narration": "Oil enters one side of a sealed piston and leaves the other. Ideal extension force is pressure times piston area, neglecting opposing pressure and losses. The rod pushes the linkage."
+    },
+    {
+      "n": 4,
+      "type": "real",
+      "clip_candidates": [
+        "red_soil"
+      ],
+      "clip_start": 0,
+      "title": "THE LEVERAGE CHANGES",
+      "subtitle": "Cylinder force acts through pivots",
+      "layout": "context",
+      "narration": "The rod pushes or pulls through a pivot. The same cylinder force can produce different bucket forces as the arm angle changes. Geometry matters just as much as pressure."
+    },
+    {
+      "n": 5,
+      "type": "real",
+      "clip_candidates": [
+        "overhead"
+      ],
+      "clip_start": 14,
+      "title": "TURNING THE UPPER BODY",
+      "subtitle": "Swing separates rotation from travel",
+      "layout": "context",
+      "narration": "From above, notice how the upper body can rotate independently of the undercarriage. That allows the excavator to move its load sideways without driving the tracks around the site."
+    },
+    {
+      "n": 6,
+      "type": "real",
+      "clip_candidates": [
+        "site_alt"
+      ],
+      "clip_start": 0.5,
+      "title": "WHERE THE POWER COMES FROM",
+      "subtitle": "Engine, pump, oil and actuator",
+      "layout": "context",
+      "narration": "An engine drives hydraulic pumps. They deliver oil flow, while resistance to movement builds pressure. The control system directs that flow to different actuators as the machine works."
+    },
+    {
+      "n": 7,
+      "type": "animation",
+      "mechanism": "metered_hydraulic_flow",
+      "title": "FLOW CONTROLS SPEED",
+      "subtitle": "Conceptual hydraulic circuit; speed equals flow divided by area",
+      "narration": "A control valve meters oil into one cylinder chamber and returns oil from the other. More flow makes a piston move faster. Reversing the connections reverses its direction."
+    },
+    {
+      "n": 8,
+      "type": "real",
+      "clip_candidates": [
+        "auger"
+      ],
+      "clip_start": 30,
+      "title": "FROM PUSHING TO ROTATING",
+      "subtitle": "Real rotary auger attachment",
+      "layout": "cover",
+      "narration": "Some attachments use a hydraulic motor instead of a linear cylinder. This real rotating auger drills into soil. The hydraulic system can power a tool that turns continuously."
+    },
+    {
+      "n": 9,
+      "type": "real",
+      "clip_candidates": [
+        "rubble"
+      ],
+      "clip_start": 0.2,
+      "title": "WHEN THE LOAD CHANGES",
+      "subtitle": "Real demolition work",
+      "layout": "context",
+      "narration": "Excavators encounter changing loads when moving rubble. Hydraulic circuits use pressure limits and, where fitted, load holding valves to help control the motion of the heavy working equipment."
+    },
+    {
+      "n": 10,
+      "type": "animation",
+      "mechanism": "hydraulic_rotary_motor",
+      "title": "OIL TURNS A SHAFT",
+      "subtitle": "Simplified hydraulic motor power conversion",
+      "narration": "Hydraulic oil flowing through a motor produces torque and rotation. A bidirectional motor can reverse when flow reverses. Pressure difference and motor displacement determine the ideal torque."
+    },
+    {
+      "n": 11,
+      "type": "real",
+      "clip_candidates": [
+        "truck_alt"
+      ],
+      "clip_start": 4,
+      "title": "ONE COORDINATED MOVEMENT",
+      "subtitle": "Real excavator loading a truck",
+      "layout": "context",
+      "narration": "The operator coordinates boom lift, stick motion, bucket curl and swing to load a truck. Several actuators work together, so the bucket follows a useful path through space."
+    },
+    {
+      "n": 12,
+      "type": "real",
+      "clip_candidates": [
+        "operator_alt"
+      ],
+      "clip_start": 3,
+      "title": "THE SCIENCE BEHIND THE DIG",
+      "subtitle": "Real excavation at a work site",
+      "layout": "context",
+      "narration": "The power is not created from nothing. The engine supplies energy, pumps move oil, and actuators convert hydraulic power into motion. That is how an excavator digs, lifts and turns."
+    }
+  ]
+}
