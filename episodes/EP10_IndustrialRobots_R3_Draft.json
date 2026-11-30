@@ -1,0 +1,155 @@
+{
+  "episode": "EP10",
+  "revision": "R3",
+  "title": "How Industrial Robots Move With Precision",
+  "stage": "private_draft_pending_actual_render_and_QA",
+  "sources": [
+    "https://modernrobotics.northwestern.edu/blog/",
+    "https://www.cambridge.org/core/books/abs/modern-robotics/robot-control/CC6669BBB12A5AAAB2EEA55810D6498D",
+    "https://www.cambridge.org/core/books/modern-robotics/57C3BB1C6D5CB40320FA96E5FA3BCEC6/listing"
+  ],
+  "scenes": [
+    {
+      "n": 1,
+      "type": "real",
+      "clip_candidates": [
+        "neon_arm"
+      ],
+      "title": "PRECISION IN MOTION",
+      "subtitle": "A real robotic arm",
+      "narration": "A robotic arm moves its tool through space by coordinating several joints. The remarkable part is not simply speed, but controlling the position and orientation of the tool.",
+      "source_note": "MODERN ROBOTIC ARM",
+      "clip_start": 0,
+      "layout": "context"
+    },
+    {
+      "n": 2,
+      "type": "real",
+      "clip_candidates": [
+        "siemens_demo"
+      ],
+      "title": "THE JOINT CHAIN",
+      "subtitle": "A mechanism demonstration",
+      "narration": "Each joint changes the direction or position of the next link. Together the links define a workspace, the region the tool can reach without exceeding its joint limits.",
+      "source_note": "ROBOTICS EXHIBITION DEMONSTRATION",
+      "clip_start": 4,
+      "layout": "context"
+    },
+    {
+      "n": 3,
+      "type": "animation",
+      "mechanism": "robot_kinematics",
+      "title": "LINKS AND ANGLES",
+      "subtitle": "Joint angles determine tool position",
+      "narration": "Forward kinematics calculates tool position from measured joint angles and link geometry. Inverse kinematics works the other way, finding joint configurations that reach a desired tool position."
+    },
+    {
+      "n": 4,
+      "type": "real",
+      "clip_candidates": [
+        "pick_place_demo"
+      ],
+      "title": "PICK AND PLACE",
+      "subtitle": "A high speed industrial demonstration",
+      "narration": "A pick and place robot repeats a planned motion between locations. Acceleration, deceleration and timing matter because the tool must arrive accurately without dropping or striking the object.",
+      "source_note": "INDUSTRIAL DEMONSTRATION",
+      "clip_start": 1,
+      "layout": "context"
+    },
+    {
+      "n": 5,
+      "type": "real",
+      "clip_candidates": [
+        "lab_powder"
+      ],
+      "title": "HANDLING MATERIALS",
+      "subtitle": "A real research automation example",
+      "narration": "Automated laboratories can use robotic arms to handle materials in repeatable sequences. This research footage is time lapse, so its displayed speed does not represent normal joint speed.",
+      "source_note": "RESEARCH LAB - TIME LAPSE",
+      "clip_start": 2,
+      "layout": "context"
+    },
+    {
+      "n": 6,
+      "type": "real",
+      "clip_candidates": [
+        "lab_crucible"
+      ],
+      "title": "MOVING BETWEEN STATIONS",
+      "subtitle": "Research laboratory automation",
+      "narration": "A task can require several poses, not just two endpoints. The controller plans the intermediate motion to stay within joint limits and avoid collisions with nearby equipment.",
+      "source_note": "RESEARCH LAB - TIME LAPSE",
+      "clip_start": 4,
+      "layout": "context"
+    },
+    {
+      "n": 7,
+      "type": "animation",
+      "mechanism": "robot_encoder_feedback",
+      "title": "MEASURE AND CORRECT",
+      "subtitle": "A simplified closed-loop servo",
+      "narration": "An encoder measures joint motion. The controller compares the measurement with the commanded position, then adjusts the motor. Feedback helps reduce error as the joint moves toward its target."
+    },
+    {
+      "n": 8,
+      "type": "real",
+      "clip_candidates": [
+        "lab_analysis"
+      ],
+      "title": "COORDINATED TASKS",
+      "subtitle": "Real automated research equipment",
+      "narration": "Robotic work can include placing a tool or sample in equipment, waiting for another operation, and moving to the next station. The displayed research sequence is time lapse.",
+      "source_note": "RESEARCH LAB - TIME LAPSE",
+      "clip_start": 8,
+      "layout": "context"
+    },
+    {
+      "n": 9,
+      "type": "real",
+      "clip_candidates": [
+        "baxter_grasp"
+      ],
+      "title": "GRASPING AN OBJECT",
+      "subtitle": "A real research demonstration",
+      "narration": "A gripper must hold an object securely while the arm changes position. The chosen grip depends on the object shape, contact surfaces, and the forces created during motion.",
+      "source_note": "ROBOTICS RESEARCH DEMONSTRATION",
+      "clip_start": 6,
+      "layout": "context"
+    },
+    {
+      "n": 10,
+      "type": "animation",
+      "mechanism": "robot_gripper_contact",
+      "title": "THE GRIP",
+      "subtitle": "Contact forces resist slipping",
+      "narration": "Gripper fingers apply contact forces to an object. Friction can oppose slipping, but excessive force may damage a delicate part. The grip must match the object and the planned motion."
+    },
+    {
+      "n": 11,
+      "type": "real",
+      "clip_candidates": [
+        "assembly_long_candidate"
+      ],
+      "title": "REPEATING A TASK",
+      "subtitle": "Industrial robot working sequence",
+      "narration": "A repeatable program coordinates the arm with other equipment. Sensors and safety systems can help a cell respond to changing conditions. Precision depends on the complete system, not one motor.",
+      "source_note": "INDUSTRIAL ENGINEERING FOOTAGE",
+      "clip_start": 0,
+      "layout": "context"
+    },
+    {
+      "n": 12,
+      "type": "real",
+      "clip_candidates": [
+        "handling_long_candidate"
+      ],
+      "title": "PRECISION IS A SYSTEM",
+      "subtitle": "Mechanics, sensing and control",
+      "narration": "Accurate robotic motion combines link geometry, measured joint positions, carefully planned trajectories, and suitable tools. These engineering principles turn a programmed instruction into a physical action.",
+      "source_note": "INDUSTRIAL ENGINEERING FOOTAGE",
+      "clip_start": 0,
+      "layout": "context"
+    }
+  ],
+  "source_gap": "Two specific new long industrial scenes must be sourced under the named candidate slugs before private render. Never replace them with a duplicate or fabricated footage."
+}
