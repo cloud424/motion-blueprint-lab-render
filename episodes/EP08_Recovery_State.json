@@ -2,16 +2,16 @@
   "episode": "EP08",
   "revision": "R3",
   "topic": "How Does an Excavator Move Mountains? | Hydraulic Power Explained",
-  "status": "private_render_running_caption_fix",
-  "stage": "private_render",
-  "last_checked_utc": "2026-11-30T09:40:04Z",
+  "status": "render_qa_in_progress",
+  "stage": "render_qa",
+  "last_checked_utc": "2026-11-30T09:48:00Z",
   "attempts": 1,
-  "last_error": "Previous renderer silently omitted captions shorter than 0.48s; corrected with balanced lossless phrases, actual audio sample timing, caption overflow and full-decode guards.",
+  "last_error": null,
   "source_candidates_document": "episodes/EP08_Source_Candidates.json",
   "acquisition_script": "scripts/acquire_EP08_R3_sources.py",
   "source_candidate_count": 16,
   "acquired_source_count": 12,
-  "qa_status": "pending_private_render_not_release_approved",
+  "qa_status": "exact_latest_mp4_sha_full_decode_and_12_frame_visual_sample_pass_rights_audio_motion_review_pending",
   "approval": "pending",
   "four_site_public_verified": false,
   "previous_episode": {
@@ -42,7 +42,7 @@
     "no_terminal_attempt_limit": true,
     "automation_frequency": "hourly Asia/Taipei; existing automation re-enabled 2026-11-30 17:39"
   },
-  "next_action": "Inspect exact latest render run 46392681524; on success immediately advance render_qa and verify actual final media and captions against complete narration, all rights/motion/audio/fact checks. Stage exact SHA only after QA and immediately make up overdue EP08 if dedup/native verification permits. If failure, inspect job logs, repair and continue; retain source artifact.",
+  "next_action": "Resume exact candidate from latest run 46392681524/artifact 15365352434. Finish independent source rights, motion/audio, fact and full caption correspondence QA; do not re-render identical recipe. Stage exact SHA only when full QA passes, then make up overdue head subject to native/dedup checks. Concurrently provision EP09/10 per buffer policy.",
   "source_artifact_run_id": 46346834944,
   "source_artifact_id": 15345021261,
   "preview_artifact_id": 15344726898,
@@ -53,7 +53,7 @@
   "render_workflow": ".github/workflows/render_EP08_R3_excavator.yml",
   "render_workflow_commit": "13d61a0aaf1bb87a834c8503bf42061970a080e6",
   "render_workflow_run_id": 46392681524,
-  "render_workflow_run_status": "in_progress",
+  "render_workflow_run_status": "success",
   "prior_private_render_run_id": 46348949067,
   "prior_candidate": {
     "run_id": 46348949067,
@@ -64,5 +64,18 @@
     "completed_utc": "2026-11-30T03:51:58Z"
   },
   "renderer_commit": "16cc1957f5055261ddd9a9631e8f623944644f5f",
-  "renderer_blob_sha": "c60f2be54c2dbe8558bf1f55662ecc4c8bf4fd75"
+  "renderer_blob_sha": "c60f2be54c2dbe8558bf1f55662ecc4c8bf4fd75",
+  "latest_candidate": {
+    "run_id": 46392681524,
+    "artifact_id": 15365352434,
+    "qa_artifact_id": 15365382407,
+    "sha256": "c4bfa31c599db0dece4756b3fa65686e87bfc074d34eb0a1c106999cae21e40f",
+    "duration_seconds": 173.541667,
+    "elapsed_seconds": 249,
+    "completed_utc": "2026-11-30T09:44:09Z",
+    "caption_word_coverage_exact_reported": true,
+    "actual_latest_mp4_sha_match": true,
+    "full_decode_pass": true,
+    "storyboard_12_frame_sample_inspected": true
+  }
 }
