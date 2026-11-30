@@ -1,0 +1,100 @@
+{
+  "episode": "EP10",
+  "topic": "How Industrial Robots Move With Precision",
+  "status": "candidate_source_research_pending",
+  "license": "https://www.pexels.com/license/",
+  "science_references": [
+    "https://modernrobotics.northwestern.edu/blog/",
+    "https://www.cambridge.org/core/books/abs/modern-robotics/robot-control/CC6669BBB12A5AAAB2EEA55810D6498D",
+    "https://www.cambridge.org/core/books/modern-robotics/57C3BB1C6D5CB40320FA96E5FA3BCEC6/listing"
+  ],
+  "source_candidates": [
+    {
+      "slug": "close_arm",
+      "id": "32386523",
+      "url": "https://www.pexels.com/video/advanced-robotic-arm-in-modern-factory-32386523/",
+      "author": "Usman AbdulrasheedGambo",
+      "stage": "joint_motion",
+      "orientation": "landscape",
+      "page_verified": true,
+      "license": "https://www.pexels.com/license/",
+      "source_type": "pexels",
+      "rights_review": "pending actual footage and third party review; source audio discarded"
+    },
+    {
+      "slug": "clean_room",
+      "id": "32386522",
+      "url": "https://www.pexels.com/video/modern-industrial-robotics-in-action-32386522/",
+      "author": "Usman AbdulrasheedGambo",
+      "stage": "workspace",
+      "orientation": "landscape",
+      "page_verified": true,
+      "license": "https://www.pexels.com/license/",
+      "source_type": "pexels",
+      "rights_review": "pending actual footage and third party review; source audio discarded"
+    },
+    {
+      "slug": "assembly",
+      "id": "32386590",
+      "url": "https://www.pexels.com/video/advanced-robotics-in-automated-factory-32386590/",
+      "author": "Usman AbdulrasheedGambo",
+      "stage": "assembly",
+      "orientation": "landscape",
+      "page_verified": true,
+      "license": "https://www.pexels.com/license/",
+      "source_type": "pexels",
+      "rights_review": "pending actual footage and third party review; source audio discarded"
+    },
+    {
+      "slug": "factory_alt",
+      "id": "32386529",
+      "url": "https://www.pexels.com/video/robotic-arm-in-modern-factory-setting-32386529/",
+      "author": "Usman AbdulrasheedGambo",
+      "stage": "motion_alternative",
+      "orientation": "landscape",
+      "page_verified": true,
+      "license": "https://www.pexels.com/license/",
+      "source_type": "pexels",
+      "rights_review": "pending actual footage and third party review; source audio discarded"
+    },
+    {
+      "slug": "car_line",
+      "id": "6450803",
+      "url": "https://www.pexels.com/video/automated-car-factory-6450803/",
+      "author": "Engin Altundağ",
+      "stage": "car_assembly",
+      "orientation": "landscape",
+      "page_verified": true,
+      "duration_hint_seconds": 8,
+      "license": "https://www.pexels.com/license/",
+      "source_type": "pexels",
+      "rights_review": "pending actual footage and third party review; source audio discarded"
+    },
+    {
+      "slug": "fast_arm",
+      "id": "32386532",
+      "url": "https://www.pexels.com/video/industrial-robot-arm-in-high-tech-factory-32386532/",
+      "author": "Usman AbdulrasheedGambo",
+      "stage": "joint_alternative",
+      "orientation": "landscape",
+      "page_verified": true,
+      "duration_hint_seconds": 9,
+      "license": "https://www.pexels.com/license/",
+      "source_type": "pexels",
+      "rights_review": "pending actual footage and third party review; source audio discarded"
+    },
+    {
+      "slug": "automation_context",
+      "id": "30243440",
+      "url": "https://www.pexels.com/video/industrial-machinery-in-automated-factory-30243440/",
+      "author": "Sergei Starostin",
+      "stage": "illustrative_factory_context",
+      "orientation": "landscape",
+      "page_verified": true,
+      "license": "https://www.pexels.com/license/",
+      "source_type": "pexels",
+      "rights_review": "pending actual footage and third party review; source audio discarded"
+    }
+  ],
+  "gate": "Initial leads only, not sufficient for full R3. Do not count short clips, similar views of the same motion, generic machine context, or product photos as sufficient. Acquire eligible originals and extend distinct sources for welding, pick/place, vision inspection, gripper, real arm joint motion. New mechanisms: forward kinematics, encoder feedback, gripper/contact."
+}
