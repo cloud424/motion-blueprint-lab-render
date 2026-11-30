@@ -159,7 +159,98 @@
       "license": "https://www.pexels.com/license/",
       "source_type": "pexels",
       "rights_review": "pending actual footage and third party review; source audio discarded"
+    },
+    {
+      "slug": "sand_context",
+      "id": "5363397",
+      "url": "https://www.pexels.com/video/video-of-sand-flowing-through-woman-s-hand-5363397/",
+      "author": "Taryn Elliott",
+      "stage": "illustrative_sand_not_verified_batch",
+      "orientation": "unknown",
+      "page_verified": true,
+      "license": "https://www.pexels.com/license/",
+      "source_type": "pexels",
+      "duration_hint_seconds": 27,
+      "rights_review": "Provider page checked; actual video, duration, motion and third-party review pending; mute source audio."
+    },
+    {
+      "slug": "finished_jars",
+      "id": "10615247",
+      "url": "https://www.pexels.com/video/empty-glass-jars-moving-through-conveyor-belt-in-factory-10615247/",
+      "author": "Harry Thomas",
+      "stage": "modern_finished_product_comparison",
+      "orientation": "unknown",
+      "page_verified": true,
+      "license": "https://www.pexels.com/license/",
+      "source_type": "pexels",
+      "rights_review": "Provider page checked; actual video, duration, motion and third-party review pending; mute source audio."
+    },
+    {
+      "slug": "artisan_blow",
+      "id": "32853747",
+      "url": "https://www.pexels.com/video/glassblowing-artisanal-craft-in-action-32853747/",
+      "author": "Alyona Nagel",
+      "stage": "blowpipe_candidate",
+      "orientation": "unknown",
+      "page_verified": true,
+      "license": "https://www.pexels.com/license/",
+      "source_type": "pexels",
+      "rights_review": "Provider page checked; actual video, duration, motion and third-party review pending; mute source audio."
+    },
+    {
+      "slug": "pipe_candidate",
+      "id": "7520876",
+      "url": "https://www.pexels.com/video/a-man-blowing-a-molten-glass-wing-a-blowpipe-7520876/",
+      "author": "cottonbro studio",
+      "stage": "blowpipe_candidate",
+      "orientation": "unknown",
+      "page_verified": true,
+      "license": "https://www.pexels.com/license/",
+      "source_type": "pexels",
+      "rights_review": "Provider page checked; actual video, duration, motion and third-party review pending; mute source audio."
+    },
+    {
+      "slug": "stretch_glass",
+      "id": "7519306",
+      "url": "https://www.pexels.com/video/stretching-molten-glass-7519306/",
+      "author": "cottonbro studio",
+      "stage": "forming_alternative",
+      "orientation": "unknown",
+      "page_verified": true,
+      "license": "https://www.pexels.com/license/",
+      "source_type": "pexels",
+      "duration_hint_seconds": 57,
+      "rights_review": "Provider page checked; actual video, duration, motion and third-party review pending; mute source audio."
+    },
+    {
+      "slug": "museum_body_1",
+      "id": "commons:Glass_blowing-_forming_the_body,_part_1.webm",
+      "file_name": "Glass blowing- forming the body, part 1.webm",
+      "url": "https://commons.wikimedia.org/wiki/File:Glass_blowing-_forming_the_body%2C_part_1.webm",
+      "author": "Sounds of Changes; Konrad Gutkowski / Jonathan Nicolai",
+      "stage": "museum_furnace_body_forming",
+      "orientation": "landscape",
+      "duration_hint_seconds": 177,
+      "page_verified": true,
+      "license": "https://creativecommons.org/licenses/by/3.0/",
+      "source_type": "wikimedia_commons",
+      "rights_review": "License on source page verified; full footage and third-party review pending; mute original audio. LWL Industrial Museum Glashütte Gernheim modern demonstration; YouTubeReviewBot confirmed CC BY 3.0 on 2020-02-14."
+    },
+    {
+      "slug": "museum_body_2",
+      "id": "commons:Glass_blowing_forming_the_body,_part2.webm",
+      "file_name": "Glass blowing forming the body, part2.webm",
+      "url": "https://commons.wikimedia.org/wiki/File:Glass_blowing_forming_the_body%2C_part2.webm",
+      "author": "Sounds of Changes; Konrad Gutkowski / Jonathan Nicolai",
+      "stage": "museum_body_forming_alternative",
+      "orientation": "landscape",
+      "duration_hint_seconds": 94,
+      "page_verified": true,
+      "license": "https://creativecommons.org/licenses/by/3.0/",
+      "source_type": "wikimedia_commons",
+      "rights_review": "License on source page verified; full footage and third-party review pending; mute original audio. Separate file of same museum demonstration; choose only if materially different motion; not archaeological footage."
     }
   ],
-  "gate": "Modern demonstrations only; do not label as footage from antiquity. Torch/lampworking is not ancient furnace blowing: use only for explicit comparison. Need distinct nonoverlapping action, authentic furnace, gather/blowpipe/forming footage, and final rights/motion review. Research more furnace, batch and annealing footage if needed; no fake filling."
+  "gate": "Modern demonstrations only; do not label as footage from antiquity. Torch/lampworking is not ancient furnace blowing: use only for explicit comparison. Need distinct nonoverlapping action, authentic furnace, gather/blowpipe/forming footage, and final rights/motion review. Research more furnace, batch and annealing footage if needed; no fake filling.",
+  "recovery_note": "Previous source run obtained nine actual proxies, but most are modern flameworking rather than furnace blowing. Retain old valid bytes, acquire new historical craft demonstration candidates with individually verified CC BY credits. No claims of actual historical film."
 }
