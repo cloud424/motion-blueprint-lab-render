@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Acquire a small, manually curated licensed episode source set; no publication."""
 from __future__ import annotations
-import hashlib, json, os, re, subprocess, sys, time, urllib.request, urllib.error
+import hashlib, json, os, re, subprocess, sys, time, urllib.request, urllib.error, urllib.parse
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image, ImageDraw, ImageFont
@@ -47,12 +47,16 @@ if REPORT.exists():
 def acquire(item):
     slug=item["slug"]; vid=str(item["id"]); source=item["url"]
     assert re.fullmatch(r"[a-z0-9_]+",slug)
-    assert re.fullmatch(r"[0-9]+",vid)
     target=ROOT/(slug+".mp4")
     incoming=ROOT/(slug+".incoming")
     result={"slug":slug,"id":vid,"stage":item["stage"]}
-    if not item.get("page_verified") or item.get("source_type")!="pexels" or not source.startswith("https://www.pexels.com/video/") or not source.endswith("-"+vid+"/") or item.get("license")!="https://www.pexels.com/license/":
+    provider=item.get("source_type")
+    pexels_allowed=(provider=="pexels" and re.fullmatch(r"[0-9]+",vid) and source.startswith("https://www.pexels.com/video/") and source.endswith("-"+vid+"/") and item.get("license")=="https://www.pexels.com/license/")
+    commons_allowed=(provider=="wikimedia_commons" and source.startswith("https://commons.wikimedia.org/wiki/File:") and item.get("license") in ("https://creativecommons.org/licenses/by/3.0/","https://creativecommons.org/licenses/by/4.0/","https://creativecommons.org/publicdomain/zero/1.0/") and item.get("file_name") and item.get("author"))
+    if not item.get("page_verified") or not (pexels_allowed or commons_allowed):
         return dict(result,result="source_requires_manual_rights_review")
+    if item.get("skip_reason"):
+        return dict(result,result="excluded_by_review",reason=item["skip_reason"])
     if item.get("duration_hint_seconds",1000)<MIN: return dict(result,result="known_too_short")
     c=old.get(slug)
     if c and target.is_file() and c.get("page")==source and str(c.get("pexels_id"))==vid:
@@ -61,7 +65,7 @@ def acquire(item):
                 run(["-v","error","-xerror","-i",str(target),"-an","-f","null","-"],180)
                 return {"result":"downloaded_valid_media_not_release_approved","meta":c}
         except (OSError,ValueError,KeyError,subprocess.TimeoutExpired): pass
-    url=f"https://www.pexels.com/download/video/{vid}/"
+    url=(f"https://www.pexels.com/download/video/{vid}/" if pexels_allowed else "https://commons.wikimedia.org/wiki/Special:FilePath/"+urllib.parse.quote(item["file_name"].replace(" ","_"),safe=""))
     try:
         # Official provider download endpoint only. Do not evade access restrictions,
         # invent CDN paths, scrape catalogs or retry a denied/rate-limited download.
@@ -75,7 +79,7 @@ def acquire(item):
                 if total>MAX: raise ValueError("bounded download exceeds limit")
                 out.write(b)
         original=probe(incoming)
-        if original["duration"]<MIN: raise ValueError("real source shorter than scene")
+        if original["duration"]<MIN: return dict(result,result="unavailable_or_short",actual_duration=original["duration"],error="real source shorter than scene")
         original_sha=sha(incoming)
         original_bytes=incoming.stat().st_size
         tmp=ROOT/(slug+".proxy.mp4")
@@ -84,7 +88,7 @@ def acquire(item):
         if info["duration"]<MIN-0.05: raise ValueError("proxy too short")
         run(["-v","error","-xerror","-i",str(tmp),"-an","-f","null","-"],180)
         os.replace(tmp,target)
-        m=dict(slug=slug,pexels_id=vid,page=source,contributor=item["author"],role=item["stage"],license=item["license"],source_type="pexels",asset_url=url,sha256=sha(target),bytes=target.stat().st_size,original_sha256=original_sha,original_bytes=original_bytes,normalized_edit_proxy=True,rights_qa="pending actual content and third-party rights review",process_visual_qa="pending",audio="source audio removed",**info)
+        m=dict(slug=slug,pexels_id=vid,page=source,contributor=item["author"],role=item["stage"],license=item["license"],source_type=provider,asset_url=url,sha256=sha(target),bytes=target.stat().st_size,original_sha256=original_sha,original_bytes=original_bytes,normalized_edit_proxy=True,rights_qa="pending actual content and third-party rights review",process_visual_qa="pending",audio="source audio removed",**info)
         return {"result":"downloaded_valid_media_not_release_approved","meta":m}
     except urllib.error.HTTPError as e:
         return dict(result,result="provider_rejected_or_limited",http_status=e.code,error=str(e),retry_after=e.headers.get("Retry-After"))
