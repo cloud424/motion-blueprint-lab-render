@@ -1,0 +1,23 @@
+{
+  "episode": "EP10",
+  "topic": "How Industrial Robots Move With Precision",
+  "revision": "R3",
+  "status": "buffer_source_research_pending",
+  "stage": "source_acquisition",
+  "approval": "pending",
+  "qa_status": "pending",
+  "four_site_public_verified": false,
+  "make_queue": {
+    "data_store": 201478,
+    "key": "aeaf3c66b995",
+    "status": "buffer_source_research_pending"
+  },
+  "buffer": true,
+  "predecessor_publication_required_for_private_production": false,
+  "predecessor_publication_required_for_public_release": true,
+  "source_candidates_document": "episodes/EP10_Source_Candidates.json",
+  "acquisition_script": "scripts/acquire_buffer_sources.py",
+  "source_workflow": ".github/workflows/acquire_EP10_R3.yml",
+  "next_action": "Research real footage and exact rights; acquire distinct legal moving clips, validate source quality and create actual private render; do not claim approval or published.",
+  "policy": "editorial/Autonomous_Recovery_Policy.json"
+}
