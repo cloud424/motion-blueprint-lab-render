@@ -1,0 +1,158 @@
+{
+  "episode": "EP09",
+  "revision": "R3",
+  "title": "How Glass Was Made From Sand | Traditional Glassmaking",
+  "stage": "private_draft_pending_actual_render_and_QA",
+  "sources": [
+    "https://info.cmog.org/frequently-asked-questions",
+    "https://press.cmog.org/2023/dig-deeper-discovering-ancient-glass-workshop-opens-may-13-2023",
+    "https://info.cmog.org/publication/glassworking-processes-and-properties",
+    "https://www.cambridge.org/core/books/ancient-glass/glass-as-a-material/31FA1C9DC7880412AAA9477EBF70B316"
+  ],
+  "scenes": [
+    {
+      "n": 1,
+      "type": "real",
+      "clip_candidates": [
+        "traditional_workshop"
+      ],
+      "title": "FROM SAND TO GLASS",
+      "subtitle": "A material shaped by heat",
+      "narration": "Before modern factories, glassmakers learned to turn mineral ingredients into a material that flows when hot and hardens when cool. This modern workshop shows the same principle.",
+      "source_note": "MODERN GLASSWORK",
+      "clip_start": 2,
+      "layout": "context"
+    },
+    {
+      "n": 2,
+      "type": "real",
+      "clip_candidates": [
+        "sand_context"
+      ],
+      "title": "THE MINERAL INGREDIENT",
+      "subtitle": "Silica-rich sand is a starting material",
+      "narration": "Silica is the network forming ingredient in common glass. Ordinary beach sand is shown only as an illustration. Glassmakers need suitable raw materials and carefully selected additives.",
+      "source_note": "ILLUSTRATIVE SAND",
+      "clip_start": 2,
+      "layout": "context"
+    },
+    {
+      "n": 3,
+      "type": "animation",
+      "mechanism": "glass_batch_melt",
+      "title": "MELTING THE BATCH",
+      "subtitle": "Flux lowers the melting temperature",
+      "narration": "In a simplified soda lime glass batch, silica forms the network, soda helps it melt at lower temperatures, and lime improves chemical durability. Heat turns the batch into a workable melt."
+    },
+    {
+      "n": 4,
+      "type": "real",
+      "clip_candidates": [
+        "team_shaping"
+      ],
+      "title": "GATHERING AND REHEATING",
+      "subtitle": "Hot glass stays workable near a furnace",
+      "narration": "A hot glass gather cools as it leaves the furnace. Craftspeople can reheat it and rotate the work to keep the softened material under control while shaping it.",
+      "source_note": "MODERN FURNACE DEMONSTRATION",
+      "clip_start": 4,
+      "layout": "context"
+    },
+    {
+      "n": 5,
+      "type": "real",
+      "clip_candidates": [
+        "artisan_blow",
+        "museum_body_1"
+      ],
+      "title": "WORKING AT THE BENCH",
+      "subtitle": "Tools control the softened glass",
+      "narration": "At the bench, the artisan supports and rotates the work. Tools help control its shape. The temperature and the speed of each movement influence the final form.",
+      "source_note": "MODERN HANDWORK DEMONSTRATION",
+      "clip_start": 0,
+      "layout": "context"
+    },
+    {
+      "n": 6,
+      "type": "real",
+      "clip_candidates": [
+        "pipe_candidate",
+        "museum_body_2"
+      ],
+      "title": "THE HOLLOW PIPE",
+      "subtitle": "Shaping glass by controlled air pressure",
+      "narration": "A hollow pipe allows a glassmaker to introduce air into softened glass. Careful heating, rotation and controlled air pressure help shape a hollow vessel without tearing the wall.",
+      "source_note": "MODERN GLASSWORK DEMONSTRATION",
+      "clip_start": 2,
+      "layout": "context"
+    },
+    {
+      "n": 7,
+      "type": "animation",
+      "mechanism": "glass_blowpipe",
+      "title": "A BUBBLE GROWS",
+      "subtitle": "Internal air pressure stretches hot glass",
+      "narration": "Air pressure expands the bubble while the hot glass flows. As the surface grows, its wall can thin. Rotation, gravity and temperature control help keep the shape even."
+    },
+    {
+      "n": 8,
+      "type": "real",
+      "clip_candidates": [
+        "stretch_glass"
+      ],
+      "title": "VISCOSITY IN ACTION",
+      "subtitle": "Hot glass stretches under a pulling force",
+      "narration": "A softened piece of glass can stretch when pulled. As it cools, viscosity rises and movement becomes harder. That is why shaping must happen within a suitable working temperature range.",
+      "source_note": "MODERN FLAMEWORKING COMPARISON",
+      "clip_start": 6,
+      "layout": "context"
+    },
+    {
+      "n": 9,
+      "type": "real",
+      "clip_candidates": [
+        "torch_control"
+      ],
+      "title": "A SMALLER HEAT SOURCE",
+      "subtitle": "Modern flame work concentrates heat",
+      "narration": "Modern flame working uses a concentrated flame instead of heating the entire object in a large furnace. It demonstrates the same dependence of glass flow on local temperature.",
+      "source_note": "MODERN FLAMEWORKING COMPARISON",
+      "clip_start": 2,
+      "layout": "context"
+    },
+    {
+      "n": 10,
+      "type": "animation",
+      "mechanism": "glass_annealing",
+      "title": "COOL WITHOUT CRACKING",
+      "subtitle": "Controlled cooling reduces thermal stress",
+      "narration": "The outside of a glass object may cool faster than the inside. Uneven contraction can create stress. Annealing uses controlled temperature and cooling to reduce that stress before use."
+    },
+    {
+      "n": 11,
+      "type": "real",
+      "clip_candidates": [
+        "ring_shape"
+      ],
+      "title": "PRECISION BY HAND",
+      "subtitle": "Shape depends on heat and movement",
+      "narration": "Small glass objects can be formed by coordinated movements of the hands, tools and heat source. This is modern flame working, not footage of an ancient glass furnace.",
+      "source_note": "MODERN FLAMEWORKING COMPARISON",
+      "clip_start": 9,
+      "layout": "context"
+    },
+    {
+      "n": 12,
+      "type": "real",
+      "clip_candidates": [
+        "artisan_alt",
+        "team_alt"
+      ],
+      "title": "THE SCIENCE OF GLASS",
+      "subtitle": "Mineral chemistry meets skilled motion",
+      "narration": "From mineral composition to melting, shaping and controlled cooling, glassmaking combines material science with practiced motion. Modern artisans still make visible the physical principles behind this historic craft.",
+      "source_note": "MODERN ARTISAN DEMONSTRATION",
+      "clip_start": 5,
+      "layout": "context"
+    }
+  ]
+}
