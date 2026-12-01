@@ -1,0 +1,55 @@
+{
+  "episode": "EP08",
+  "revision": "R3",
+  "publication_state": "complete",
+  "published_on": "2026-11-30",
+  "verified_at": "2026-12-01T00:58:19.110Z",
+  "title": "How Does an Excavator Move Mountains? | Hydraulic Power Explained",
+  "source_sha256": "c4bfa31c599db0dece4756b3fa65686e87bfc074d34eb0a1c106999cae21e40f",
+  "cloudinary_url": "https://res.cloudinary.com/juhsntij/video/upload/v1796034430/motionblueprintlab/EP08_Excavator_R3_Documentary_173s_FINAL.mp4",
+  "qa_record": "episodes/EP08_R3_Release_QA.json",
+  "source_rights_ledger": "episodes/EP08_R3_Scene_And_Rights_Ledger.md",
+  "staging_proof": "Cloudinary upload execution 412da683e35f4eafbb92d6797a30ead2; GitHub binary readback run 46400191815 artifact 15368304145 exact SHA; 36497849 bytes",
+  "master_dispatch_proof": "Make 7035615 execution f554165dd6eb4b86ac334686393cdf1b; original dispatch locked; no repeated upload",
+  "platforms": {
+    "youtube": {
+      "status": "public_verified",
+      "verification_method": "youtube_api_v3_videos_list",
+      "verified_at": "2026-12-01T00:53:44.153Z",
+      "url": "https://www.youtube.com/shorts/4j9x7RZRc6M",
+      "id": "4j9x7RZRc6M",
+      "channel_id": "UCJuf-bWezi0rsRGY1fIrsTw",
+      "evidence": "Make 7223908 execution dfbde015c8c14babae64dd38186692b3; processed, public, correct title and channel"
+    },
+    "facebook": {
+      "status": "public_verified",
+      "verification_method": "facebook_graph_api_list_videos",
+      "verified_at": "2026-12-01T00:58:19.110Z",
+      "url": "https://www.facebook.com/reel/1755106652253724/",
+      "id": "1755106652253724",
+      "page_id": "1440357612492904",
+      "evidence": "Make 7035502 execution 51dfc154ef0243b4a687f83d103d1cb2; published=true, ready, title EP08, matching native permalink"
+    },
+    "instagram": {
+      "status": "public_verified",
+      "verification_method": "instagram_graph_api_get_media",
+      "verified_at": "2026-12-01T00:53:44.153Z",
+      "url": "https://www.instagram.com/reel/DgXMgA0iOfx/",
+      "id": "18133908745836918",
+      "account_id": "17841422263657367",
+      "evidence": "Make 7223908 execution dfbde015c8c14babae64dd38186692b3; exact native media ID, matching public permalink, username motionblueprintlab"
+    },
+    "tiktok": {
+      "status": "public_verified",
+      "verification_method": "tiktok_native_public_page_html",
+      "verified_at": "2026-12-01T00:58:04.636Z",
+      "url": "https://www.tiktok.com/@motionblueprintlab/video/7713910149043277108",
+      "id": "7713910149043277108",
+      "buffer_post_id": "6b0d5063b03893a75ea9fdd0",
+      "author": "motionblueprintlab",
+      "private": false,
+      "evidence": "Make 7223908 execution dfbde015c8c14babae64dd38186692b3 confirms Buffer sent. Make 7179616 execution e0dfb384d40f4054a1ec589e0fa358a0 native HTTP 200, exact ID, correct EP08 title and author, privateItem false, nativePublicVerified true. Canonical handle independently verified."
+    }
+  },
+  "note": "Four native public receipts verified. Do not republish EP08. Only episode-scoped published artifact cleanup is permitted; preserve source, QA, receipt, Cloudinary master and dedup. EP09 final content review remains pending."
+}
