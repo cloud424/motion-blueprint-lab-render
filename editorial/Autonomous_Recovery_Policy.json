@@ -16,7 +16,7 @@
     "per_invocation": "Bound individual command time, concurrency and transient attempts; respect provider Retry-After and free budget. A command retry limit is not an episode retry limit.",
     "cross_invocation": "Keep original EP, source key, artifacts, hashes, error and next action. Retry unfinished stage on each scheduled recovery until verified success; no overall maximum attempt counter. If deterministic QA/code failure persists, diagnose and revise affected code or real licensed candidates before rerun.",
     "permanent_block": "For permission, billing, revoked license, platform restriction or uncertain post result, preserve blocked state and continue read-only health checks. Do not circumvent authorization or repeatedly upload on ambiguous state. Resume when legitimate prerequisites are restored.",
-    "success": "Immediately continue through all executable stages in the same invocation. Successful private render must advance to render_qa using exact artifact; do not wait for next schedule or rerender identical inputs. Missed release is made up immediately after all gates and native dedup verification.",
+    "success": "Native render completion and hourly selector independently discover actual matching candidate and run speech/caption QA without requiring ChatGPT to set render_qa. Continue remaining mandatory visual, factual, rights and full-media checks before release-ready staging. No gate relaxation.",
     "publication": "Keep fixed M/W/F 02:00 Asia/Taipei slot. Authorized makeup for missed slots only after full QA. Check dedup and native records; retry only missing platform and only when not already accepted/processing; do not blindly replay master. Buffer sent is not TikTok public.",
     "handoff": "Reconcile buffer every recovery round, provision up to two ready future episodes ahead, even before predecessor publishes. After a release, replenish immediately, verify unique queue, checkpoint, workflow deployment and first eligible source run. Keep unfinished provisioning and missing QA pending.",
     "reuse": "Preserve original source bytes and per-scene visual/audio/caption evidence. Separate cache signatures by stage; a caption-only defect must not force fresh acquisition or unrelated animation regeneration. Do not accept stale cache without hash and decode verification.",
@@ -48,7 +48,7 @@
   },
   "schedule": {
     "timezone": "Asia/Taipei",
-    "production_recovery": "Every hour at :00 Asia/Taipei via existing ChatGPT automation; GitHub six-hour schedules are fallback only. Normal release stays Mon Wed Fri 02:00.",
+    "production_recovery": "Native GitHub episode-specific source and render schedules and hourly independent speech QA continue even if ChatGPT task is paused. ChatGPT hourly recovery handles missing editorial provisioning, visual/factual/rights QA and authorized cross-service reconciliation when available. Native Make release remains Mon Wed Fri 02:00 Asia/Taipei.",
     "source_recovery_cron_utc": "10 1,7,13,19 * * *",
     "render_recovery_cron_utc": "40 1,7,13,19 * * *",
     "make_release": "Mon Wed Fri 02:00",
@@ -62,6 +62,15 @@
       "scope": "Earliest unpublished and next two episode acquisition/render runs; only inspection, no publication or self-healing by Make alone",
       "actual_credits_per_test": 4,
       "budget": "Use current included quota only, auto purchasing off; review usage to prevent monitor exhausting shared allowance."
+    },
+    "independent_technical_qa": {
+      "workflow": ".github/workflows/review_render_candidate.yml",
+      "selector": "scripts/select_private_candidate.py",
+      "cron_utc": "25 * * * *",
+      "trigger": "render completion for configured episodes plus hourly discovery of all eligible pending checkpoints",
+      "first_verified_run": 46548833821,
+      "first_verified_episode": "EP09",
+      "scope": "Exact candidate artifact, matching draft/renderer/source/mechanism hashes, independent CPU speech/caption check; no release authorization. Preserve evidence and retry unfinished eligible review."
     }
   },
   "current_example": {
@@ -86,5 +95,11 @@
     "parsed_four_native_guard_module": 13,
     "retired_duplicate_dispatcher": 7090801,
     "validation": "live config readback; end-to-end dry run still needed"
+  },
+  "native_public_verifier": {
+    "scenario_id": 7179616,
+    "scope": "Read-only TikTok native validation, dynamic episode and numeric native ID, fixed motionblueprintlab account. Buffer sent alone is insufficient.",
+    "verified_execution": "e0dfb384d40f4054a1ec589e0fa358a0",
+    "receipt_handoff": "Cross-service receipt/queue writes still need legitimate authorized execution; no automatic native receipt writer deployed by this change."
   }
 }
