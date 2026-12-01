@@ -22,7 +22,7 @@
   "make_queue": {
     "data_store": 201478,
     "key": "7ca60a6d3a7e",
-    "status": "dispatched_pending_public_verification"
+    "status": "published_four_platforms_verified_2026-12-01"
   },
   "recovery": {
     "automation_id": "6af660f40f34819199ff6e00c8532f21",
@@ -42,7 +42,7 @@
     "no_terminal_attempt_limit": true,
     "automation_frequency": "hourly Asia/Taipei; existing automation re-enabled 2026-11-30 17:39"
   },
-  "next_action": "Do not resend EP08. Reconcile queue with receipt; EP09 exact final visual, scientific and rights QA remains pending.",
+  "next_action": "EP08 closed: receipt and Make queue readback verified. Never resend. Continue EP09 final visual, factual and source rights QA; replenish future buffer.",
   "source_artifact_run_id": 46346834944,
   "source_artifact_id": 15345021261,
   "preview_artifact_id": 15344726898,
