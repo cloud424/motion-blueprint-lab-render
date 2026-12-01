@@ -2,9 +2,9 @@
   "episode": "EP08",
   "revision": "R3",
   "topic": "How Does an Excavator Move Mountains? | Hydraulic Power Explained",
-  "status": "dispatched_pending_public_verification",
-  "stage": "publication_verification",
-  "last_checked_utc": "2026-11-30T10:38:00Z",
+  "status": "published_four_platforms_verified_2026-12-01",
+  "stage": "published",
+  "last_checked_utc": "2026-12-01T00:58:19.110Z",
   "attempts": 1,
   "last_error": null,
   "source_candidates_document": "episodes/EP08_Source_Candidates.json",
@@ -13,7 +13,7 @@
   "acquired_source_count": 12,
   "qa_status": "passed_exact_sha_and_independent_speech",
   "approval": "approved",
-  "four_site_public_verified": false,
+  "four_site_public_verified": true,
   "previous_episode": {
     "episode": "EP07",
     "published_receipt": "published/EP07.json",
@@ -42,7 +42,7 @@
     "no_terminal_attempt_limit": true,
     "automation_frequency": "hourly Asia/Taipei; existing automation re-enabled 2026-11-30 17:39"
   },
-  "next_action": "Three native platforms verified. Only poll existing TikTok Buffer post 6b0d5063b03893a75ea9fdd0 with scenario 7223908; never resend accepted post. Obtain and independently verify native TikTok URL before four-platform receipt and cleanup.",
+  "next_action": "Do not resend EP08. Reconcile queue with receipt; EP09 exact final visual, scientific and rights QA remains pending.",
   "source_artifact_run_id": 46346834944,
   "source_artifact_id": 15345021261,
   "preview_artifact_id": 15344726898,
@@ -102,30 +102,45 @@
       "id": "4j9x7RZRc6M",
       "status": "native_public_verified",
       "url": "https://www.youtube.com/shorts/4j9x7RZRc6M",
-      "verification_method": "youtube_api",
-      "verification_execution": "d0c5b3362e244f0eb8e0490fb4b028e3"
+      "verification_method": "youtube_api_v3_videos_list",
+      "verification_execution": "d0c5b3362e244f0eb8e0490fb4b028e3",
+      "native_id": "4j9x7RZRc6M",
+      "verified_at": "2026-12-01T00:53:44.153Z",
+      "evidence": "Make 7223908 execution dfbde015c8c14babae64dd38186692b3; processed, public, correct title and channel"
     },
     "facebook": {
       "run": "e59049531f1242b4b588337047591a61",
       "id": "1755106652253724",
       "status": "native_public_verified",
       "url": "https://www.facebook.com/reel/1755106652253724/",
-      "verification_method": "facebook_graph_api",
-      "verification_execution": "9f4b5156fc354cc6b4f108749472be7b"
+      "verification_method": "facebook_graph_api_list_videos",
+      "verification_execution": "9f4b5156fc354cc6b4f108749472be7b",
+      "native_id": "1755106652253724",
+      "verified_at": "2026-12-01T00:58:19.110Z",
+      "evidence": "Make 7035502 execution 51dfc154ef0243b4a687f83d103d1cb2; published=true, ready, title EP08, matching native permalink"
     },
     "instagram": {
       "run": "99b7d5277e79447da3a5d2b7354063f8",
       "status": "native_public_verified",
       "url": "https://www.instagram.com/reel/DgXMgA0iOfx/",
-      "verification_method": "instagram_graph_api",
-      "verification_execution": "d0c5b3362e244f0eb8e0490fb4b028e3"
+      "verification_method": "instagram_graph_api_get_media",
+      "verification_execution": "d0c5b3362e244f0eb8e0490fb4b028e3",
+      "native_id": "18133908745836918",
+      "verified_at": "2026-12-01T00:53:44.153Z",
+      "evidence": "Make 7223908 execution dfbde015c8c14babae64dd38186692b3; exact native media ID, matching public permalink, username motionblueprintlab"
     },
     "tiktok": {
       "run": "e978dae03fdb44b08698630ec6305272",
       "id": "6b0d5063b03893a75ea9fdd0",
-      "status": "buffer_sending",
+      "status": "native_public_verified",
       "externalLink": null,
-      "verification_execution": "d0c5b3362e244f0eb8e0490fb4b028e3"
+      "verification_execution": "d0c5b3362e244f0eb8e0490fb4b028e3",
+      "native_id": "7713910149043277108",
+      "url": "https://www.tiktok.com/@motionblueprintlab/video/7713910149043277108",
+      "verified_at": "2026-12-01T00:58:04.636Z",
+      "verification_method": "tiktok_native_public_page_html",
+      "evidence": "Make 7223908 execution dfbde015c8c14babae64dd38186692b3 confirms Buffer sent. Make 7179616 execution e0dfb384d40f4054a1ec589e0fa358a0 native HTTP 200, exact ID, correct EP08 title and author, privateItem false, nativePublicVerified true. Canonical handle independently verified."
     }
-  }
+  },
+  "public_receipt": "published/EP08.json"
 }
