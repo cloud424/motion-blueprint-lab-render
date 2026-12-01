@@ -2,10 +2,10 @@
   "episode": "EP09",
   "topic": "How Glass Was Made From Sand | Traditional Glassmaking",
   "revision": "R3",
-  "status": "private_render_repair_pending",
-  "stage": "private_render",
+  "status": "render_qa_pending_visual_rights_review",
+  "stage": "render_qa",
   "approval": "pending",
-  "qa_status": "motion_defect_scene10_repair_required",
+  "qa_status": "speech_machine_pass_visual_rights_pending",
   "four_site_public_verified": false,
   "make_queue": {
     "data_store": 201478,
@@ -18,24 +18,45 @@
   "source_candidates_document": "episodes/EP09_Source_Candidates.json",
   "acquisition_script": "scripts/acquire_buffer_sources.py",
   "source_workflow": ".github/workflows/acquire_EP09_R3.yml",
-  "next_action": "Render revised annealing sequence; inspect new exact MP4 and independent audio/caption/rights evidence. Do not approve or publish old candidate.",
+  "next_action": "Read revised exact MP4, verify annealing scene motion repair, complete visual/scientific/source rights QA. Do not publish until full approval and exact SHA staging.",
   "policy": "editorial/Autonomous_Recovery_Policy.json",
   "source_candidate_count": 19,
   "source_workflow_run_id": 46398760930,
   "source_workflow_run_status": "success",
-  "last_checked_utc": "2026-11-30T10:38:00Z",
+  "last_checked_utc": "2026-12-01T00:53:39.4702617Z",
   "draft": "episodes/EP09_TraditionalGlass_R3_Draft.json",
   "renderer": "scripts/render_buffer_R3.py",
   "render_workflow": ".github/workflows/render_EP09_R3.yml",
   "render_artifact": "EP09_R3_PRIVATE_QA",
   "render_qa_artifact": "EP09_R3_QA_EVIDENCE",
   "partial_render_artifact": "EP09_PARTIAL_RENDER_CHECKPOINT",
-  "render_workflow_run_id": 46400049270,
+  "render_workflow_run_id": 46401907008,
   "source_artifact_id": 15368892155,
   "acquired_source_count": 13,
   "render_workflow_run_status": "success_real_mp4",
   "last_error": "Scene 10 annealing graph shows only small marker motion; insufficient moving mechanism illustration. Preserve previous candidate and actual speech QA; replace graph-only illustration with changing glass cross-section thermal gradient and progressive graph.",
   "latest_candidate": {
+    "run_id": 46401907008,
+    "artifact_id": 15371530784,
+    "qa_artifact_id": 15371890288,
+    "sha256": "0ac8e0380c3c0135e6aaf962fd9efb756bcb36382b0e6299abda564bd462cd4c",
+    "full_decode_pass": true,
+    "caption_word_coverage_exact_reported": true,
+    "storyboard_12_frame_sample_inspected": false
+  },
+  "independent_speech_review": {
+    "status": "pass",
+    "run_id": 46548833821,
+    "artifact_id": 15439404884,
+    "candidate_sha256": "0ac8e0380c3c0135e6aaf962fd9efb756bcb36382b0e6299abda564bd462cd4c",
+    "aligned_word_fraction": 0.9557522123893806,
+    "extra_word_fraction": 0.05309734513274336,
+    "caption_word_timing_p90_seconds": 0
+  },
+  "repair_render_workflow_run_id": 46401907008,
+  "repair_render_commit": "cf910e46d9674671bc12298870dfdd07ef7b8536",
+  "repair_render_status": "success",
+  "prior_candidate": {
     "run_id": 46400049270,
     "artifact_id": 15368379376,
     "qa_artifact_id": 15370045156,
@@ -46,14 +67,11 @@
     "storyboard_12_frame_sample_inspected": true,
     "caption_word_coverage_exact_reported": true
   },
-  "independent_speech_review": {
+  "prior_speech_review": {
     "status": "pass",
     "run_id": 46401293744,
     "artifact_id": 15369364728,
     "candidate_sha256": "5a778fe9c1ea1f76d63ee3c2de565c90352a4e63a229a8cda3dd829928444552",
     "aligned_word_fraction": 0.9528
-  },
-  "repair_render_workflow_run_id": 46401907008,
-  "repair_render_commit": "cf910e46d9674671bc12298870dfdd07ef7b8536",
-  "repair_render_status": "queued"
+  }
 }
