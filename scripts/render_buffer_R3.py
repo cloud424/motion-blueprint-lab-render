@@ -226,20 +226,51 @@ def choose_clips(scenes, footage_dir, records):
     return selected
 
 
+CAPTION_MAX_WIDTH = 600
+CAPTION_MAX_LINES = 3
+
+# Visual-only recipe hash: subtitle/narration changes do not invalidate
+# already decoded, exact-hash chapters. Keep full renderer hash for final QA.
+def visual_recipe_signature():
+    body=pathlib.Path(__file__).read_bytes()
+    prefix, marker, _=body.partition(b"\nCAPTION_MAX_WIDTH = ")
+    if not marker:raise RuntimeError("Visual recipe boundary missing")
+    return hashlib.sha256(prefix+b"\n").hexdigest()
+
+
+def caption_lines(txt, font):
+    lines=[]; cur=""
+    for word in txt.split():
+        if font.getlength(word)>CAPTION_MAX_WIDTH:
+            raise RuntimeError("Caption token exceeds safe width: "+word)
+        proposed=(cur+" "+word).strip()
+        if cur and font.getlength(proposed)>CAPTION_MAX_WIDTH:
+            lines.append(cur);cur=word
+        else:cur=proposed
+    if cur:lines.append(cur)
+    return lines
+
+
 def caption_parts(narration):
-    # Balanced phrases avoid 1-word tails and preserve every original word.
+    # Preserve words, font and actual phrase-level timing. Split BEFORE TTS.
     words=narration.split()
-    if not words:
-        raise RuntimeError("Empty narration")
+    if not words:raise RuntimeError("Empty narration")
+    font=ImageFont.truetype(FONT_BOLD,40)
     count=math.ceil(len(words)/9)
     size,extra=divmod(len(words),count)
-    parts=[]
-    offset=0
+    parts=[];offset=0
     for j in range(count):
         n=size+(j<extra)
-        parts.append(" ".join(words[offset:offset+n]))
-        offset+=n
+        batch=words[offset:offset+n];offset+=n
+        while batch:
+            end=len(batch)
+            while end>0 and len(caption_lines(" ".join(batch[:end]),font))>CAPTION_MAX_LINES:
+                end-=1
+            if not end:raise RuntimeError("Cannot fit safe caption phrase")
+            if len(batch)-end==1 and end>2:end-=1
+            parts.append(" ".join(batch[:end]));batch=batch[end:]
     assert " ".join(parts).split()==words
+    assert all(1<=len(caption_lines(p,font))<=CAPTION_MAX_LINES for p in parts)
     return parts
 
 
@@ -339,15 +370,9 @@ def build_mobile_safe_ass(subtitle_srt,outdir):
     from PIL import ImageFont
     font=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",40)
     def wrap(txt):
-        lines=[];cur=""
-        for word in txt.split():
-            proposed=(cur+" "+word).strip()
-            if font.getlength(proposed)>640 and cur:
-                lines.append(cur);cur=word
-            else:cur=proposed
-        if cur:lines.append(cur)
-        if len(lines)>3 or any(font.getlength(line)>640 for line in lines):
-            raise RuntimeError("Caption overflow")
+        lines=caption_lines(txt,font)
+        if not 1<=len(lines)<=CAPTION_MAX_LINES:
+            raise RuntimeError("Caption overflow after preflight")
         return r"\N".join(lines)
     def conv(ts):
         h,m,x=ts.split(":");sec,ms=x.split(",")
@@ -418,10 +443,14 @@ def main():
     acq=json.loads(acq_path.read_text())
     assert acq["episode"]==EP and acq["stage_ready"] and acq["QA_APPROVED"] is False
     records=[r["meta"] for r in acq["outputs"] if r.get("result")=="downloaded_valid_media_not_release_approved"]
+    for scene in scenes:
+        caption_parts(scene["narration"])
+    print("CAPTION_PIXEL_PREFLIGHT_PASS",EP,flush=True)
     selected=choose_clips(scenes,footage,records)
     out=args.out_dir;out.mkdir(parents=True,exist_ok=True)
     cache=out/f"{EP}_Render_Progress.json"
     sig={"draft_sha256":sha256(DOC),"renderer_sha256":sha256(pathlib.Path(__file__)),"mechanism_sha256":sha256(pathlib.Path(buffer_mechanisms.__file__)),"acquisition_report_sha256":sha256(acq_path)}
+    sig["visual_recipe_sha256"]=visual_recipe_signature()
     progress={"episode":EP,"signature":sig,"completed":{},"qa_approval":"pending"}
     if cache.exists():
         try:
@@ -440,13 +469,19 @@ def main():
     for scene in scenes:
         n=scene["n"];k=str(n);p=out/f"{EP}_chapter_{n:02d}.mp4"
         visual={k:v for k,v in scene.items() if k!="narration"}
-        visual["renderer_sha256"]=sig["renderer_sha256"]
+        visual["renderer_sha256"]=sig["visual_recipe_sha256"]
         if scene["type"]=="animation":visual["mechanism_sha256"]=sig["mechanism_sha256"]
         else:visual["source_sha256"]=selected[n]["sha256"]
         visual_key=hashlib.sha256(json.dumps(visual,sort_keys=True).encode()).hexdigest()
         r=progress["completed"].get(k,{})
+        accepted_keys={visual_key}
+        # One-time migration from exact previous renderer (actual EP10 checkpoint).
+        # Only accept legacy visual keys while the original visual prefix is unchanged.
+        if sig["visual_recipe_sha256"]=="8d0877d83b58d62d2e9eb5e18c7df66245ec81a2d10a84d0c10515e2d69d63be":
+            legacy_visual=dict(visual,renderer_sha256="1aebc07fd9536f645b0f078e252b13a04a657eac99033cf7547a3057eff6902b")
+            accepted_keys.add(hashlib.sha256(json.dumps(legacy_visual,sort_keys=True).encode()).hexdigest())
         ok=False
-        if p.exists() and r.get("visual_key")==visual_key and r.get("sha256")==sha256(p):
+        if p.exists() and r.get("visual_key") in accepted_keys and r.get("sha256")==sha256(p):
             try:verify(p);ok=True
             except Exception as e:print("CACHE_REJECTED",k,str(e)[:200],flush=True)
         if not ok:
@@ -455,7 +490,9 @@ def main():
             else:render_real(scene,footage/(selected[n]["slug"]+".mp4"),p,out)
             verify(p)
             progress["completed"][k]={"visual_key":visual_key,"sha256":sha256(p),"bytes":p.stat().st_size};save()
-        else:print("REUSED_VERIFIED_VISUAL",k,flush=True)
+        else:
+            progress["completed"][k]={"visual_key":visual_key,"sha256":sha256(p),"bytes":p.stat().st_size};save()
+            print("REUSED_VERIFIED_VISUAL",k,flush=True)
         segments.append(p)
     lst=out/f"{EP}_concat.txt";lst.write_text("\n".join("file '"+x.name+"'" for x in segments)+"\n")
     merged=out/f"{EP}_Merged_Silent.mp4"
