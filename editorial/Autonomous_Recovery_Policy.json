@@ -20,7 +20,8 @@
     "publication": "Keep fixed M/W/F 02:00 Asia/Taipei slot. Authorized makeup for missed slots only after full QA. Check dedup and native records; retry only missing platform and only when not already accepted/processing; do not blindly replay master. Buffer sent is not TikTok public.",
     "handoff": "Reconcile buffer every recovery round, provision up to two ready future episodes ahead, even before predecessor publishes. After a release, replenish immediately, verify unique queue, checkpoint, workflow deployment and first eligible source run. Keep unfinished provisioning and missing QA pending.",
     "reuse": "Preserve original source bytes and per-scene visual/audio/caption evidence. Separate cache signatures by stage; a caption-only defect must not force fresh acquisition or unrelated animation regeneration. Do not accept stale cache without hash and decode verification.",
-    "watchdog": "Hourly recovery checks the latest real workflow run, artifacts and stage checkpoint, records actual duration/error/next action, and diagnoses deterministic failures. No cumulative retry ceiling. Never claim enabled if the platform disables the task; genuine authorization is not bypassed."
+    "watchdog": "Hourly recovery checks the latest real workflow run, artifacts and stage checkpoint, records actual duration/error/next action, and diagnoses deterministic failures. No cumulative retry ceiling. Never claim enabled if the platform disables the task; genuine authorization is not bypassed.",
+    "caption_repair": "Shared renderer performs pixel-width preflight and actual TTS phrase splitting while preserving 40px captions and original words; validated EP10 render 46793335995 with 12 exact verified visuals reused. Final real-pixel, semantic and rights QA still mandatory."
   },
   "automation_id": "6af660f40f34819199ff6e00c8532f21",
   "approval": "No release approval from this policy; actual media, facts, license, visual, audio and captions gates remain mandatory.",
@@ -70,7 +71,12 @@
       "trigger": "render completion for configured episodes plus hourly discovery of all eligible pending checkpoints",
       "first_verified_run": 46548833821,
       "first_verified_episode": "EP09",
-      "scope": "Exact candidate artifact, matching draft/renderer/source/mechanism hashes, independent CPU speech/caption check; no release authorization. Preserve evidence and retry unfinished eligible review."
+      "scope": "Exact candidate artifact, matching draft/renderer/source/mechanism hashes, independent CPU speech/caption check; no release authorization. Preserve evidence and retry unfinished eligible review.",
+      "checkpoint_reconciliation": {
+        "script": "scripts/reconcile_native_checkpoint.py",
+        "run": 46794024239,
+        "verified": "EP10 technical candidate and independent speech proof persisted; no release approval granted."
+      }
     },
     "native_release_bridge": {
       "workflow": ".github/workflows/native_release_bridge.yml",
@@ -85,6 +91,18 @@
       "recovery": "Record upload intent before POST; reconcile exact Cloudinary file; retry only definitive failed upload or resolved absence. No blind reissue on timeout. Keep full rights and visual QA before staging; no social publish API in this bridge.",
       "auth_verified_run": 46795621320,
       "auth_verified_at_utc": "2026-12-02T02:31:01.241673Z"
+    },
+    "native_public_verification": {
+      "workflow": ".github/workflows/reconcile_native_publication.yml",
+      "script": "scripts/reconcile_native_publication.py",
+      "cron_utc": "35 * * * *",
+      "scope": "Read-only Make native audit scenarios 7223908, 7035502 and 7179616; future dispatched episode proof, GitHub receipt, unique queue and checkpoint reconciliation. No social publish or replay.",
+      "regression_run": 46796304907,
+      "regression_episode": "EP09",
+      "regression_result": "LIVE_FOUR_NATIVE_PUBLIC_REGRESSION_PASS EP09 NO_MUTATION",
+      "verified_at_utc": "2026-12-02T02:36:33.548160Z",
+      "live_closure_status": "Future first receipt and queue mutation still require real end-to-end verification; no completed episode was republished or changed in regression.",
+      "retry": "No receipt or cleanup for incomplete or ambiguous public evidence; do not replay master. Per-platform confirmed failure recovery remains separate. Scheduled cleanup handles native bot-token receipt pushes."
     }
   },
   "current_example": {
@@ -114,7 +132,7 @@
     "scenario_id": 7179616,
     "scope": "Read-only TikTok native validation, dynamic episode and numeric native ID, fixed motionblueprintlab account. Buffer sent alone is insufficient.",
     "verified_execution": "e0dfb384d40f4054a1ec589e0fa358a0",
-    "receipt_handoff": "Cross-service receipt/queue writes still need legitimate authorized execution; no automatic native receipt writer deployed by this change."
+    "receipt_handoff": "Native script and hourly workflow deployed; live four-platform read-only regression passed on EP09 (46796304907). Automatic closure for a newly dispatched episode is implemented but first real receipt/queue mutation remains untested."
   },
   "integration_policy": {
     "effective": "2026-12-02",
