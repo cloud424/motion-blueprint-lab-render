@@ -1,0 +1,48 @@
+name: Motion Blueprint Lab | Native public verification
+on:
+  workflow_dispatch:
+    inputs:
+      regression:
+        description: 'Read-only regression of most recent complete episode'
+        type: boolean
+        default: false
+  schedule:
+    - cron: '35 * * * *'
+  push:
+    paths:
+      - 'scripts/reconcile_native_publication.py'
+      - '.github/workflows/reconcile_native_publication.yml'
+permissions:
+  contents: read
+concurrency:
+  group: mbl-native-public-verification
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository == 'cloud424/motion-blueprint-lab-render' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate public evidence and rejection guards
+        run: |
+          python -m py_compile scripts/reconcile_native_publication.py
+          python scripts/reconcile_native_publication.py --self-test
+      - name: Verify latest published episode on deployment only, no mutation
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.regression)
+        env:
+          MBL_MAKE_API_TOKEN: ${{ secrets.MBL_MAKE_API_TOKEN || secrets.MOTIONBLUEPRINTLAB }}
+        run: python scripts/reconcile_native_publication.py --regression
+      - name: Reconcile actual dispatched episode only, no social publication
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.regression)
+        env:
+          MBL_MAKE_API_TOKEN: ${{ secrets.MBL_MAKE_API_TOKEN || secrets.MOTIONBLUEPRINTLAB }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python scripts/reconcile_native_publication.py
