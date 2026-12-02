@@ -86,11 +86,16 @@
       "secret_name": "MOTIONBLUEPRINTLAB (existing owner-configured secret; MBL_MAKE_API_TOKEN supported as primary alias)",
       "first_verified_run": 46794443299,
       "self_test": "14 gate checks passed; Python syntax passed",
-      "live_status": "MAKE_AUTH_READONLY_PREFLIGHT_PASS; both active scenario IDs and all three scoped data stores readable; actual upload and queue write not yet tested because EP10 requires final QA.",
+      "live_status": "Scoped Make API read and pending-only write/readback verified; Cloudinary live upload and ready-for-autopublish write still await full release QA.",
       "activation": "Owner supplied authorized Make API credential in GitHub Actions Secrets. Do not request again unless legitimate authorization expires; never read or expose secret value. Verify live upload, exact binary readback and unique queue write when a fully QA-approved episode exists.",
       "recovery": "Record upload intent before POST; reconcile exact Cloudinary file; retry only definitive failed upload or resolved absence. No blind reissue on timeout. Keep full rights and visual QA before staging; no social publish API in this bridge.",
       "auth_verified_run": 46795621320,
-      "auth_verified_at_utc": "2026-12-02T02:31:01.241673Z"
+      "auth_verified_at_utc": "2026-12-02T02:31:01.241673Z",
+      "pending_technical_queue_sync": {
+        "script": "scripts/sync_pending_technical_queue.py",
+        "run": 46798411180,
+        "verified": "EP10 pending-only queue PATCH and readback succeeded; all four quality flags and approval remain pending; GitHub checkpoint reconciled. No upload or social dispatch."
+      }
     },
     "native_public_verification": {
       "workflow": ".github/workflows/reconcile_native_publication.yml",
@@ -103,6 +108,14 @@
       "verified_at_utc": "2026-12-02T02:36:33.548160Z",
       "live_closure_status": "Future first receipt and queue mutation still require real end-to-end verification; no completed episode was republished or changed in regression.",
       "retry": "No receipt or cleanup for incomplete or ambiguous public evidence; do not replay master. Per-platform confirmed failure recovery remains separate. Scheduled cleanup handles native bot-token receipt pushes."
+    },
+    "independent_caption_pixel_qa": {
+      "workflow": ".github/workflows/verify_candidate_pixels.yml",
+      "script": "scripts/verify_candidate_pixels.py",
+      "cron_utc": "15 * * * *",
+      "run": 46798824779,
+      "verified": "EP10 exact MP4 SHA, all 47 cue midpoint glyph/outline/safe-zone tests passed; intentional wrong first caption local negative control rejected. Native staging requires same-candidate current verifier SHA and all cues passed. Does not confer semantic, motion, rights or release approval.",
+      "evidence": "episodes/EPxx_Caption_Pixel_QA.json"
     }
   },
   "current_example": {
