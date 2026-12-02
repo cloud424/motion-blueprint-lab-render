@@ -33,8 +33,25 @@ jobs:
       - name: Reconcile exact approved Cloudinary files and existing queue only
         env:
           GH_TOKEN: ${{ github.token }}
-          MBL_MAKE_API_TOKEN: ${{ secrets.MBL_MAKE_API_TOKEN }}
+          MBL_MAKE_API_TOKEN: ${{ secrets.MBL_MAKE_API_TOKEN || secrets.MOTIONBLUEPRINTLAB }}
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python - <<'PY'
+          import os,sys
+          sys.path.insert(0, 'scripts')
+          import native_release_bridge as b
+          token=os.environ.get("MBL_MAKE_API_TOKEN","").strip()
+          if not token:
+              raise SystemExit("BLOCKED_MAKE_TOKEN_MISSING")
+          api=b.MakeApi(token)
+          for sid in (b.UPLOAD,7091723):
+              info=api.call("GET",f"/scenarios/{sid}").get("scenario",{})
+              b.require(info.get("id")==sid and info.get("teamId")==b.TEAM and info.get("isActive") is True,"SCENARIO_ACCESS_OR_TEAM_MISMATCH")
+              print("MAKE_SCENARIO_READ_OK",sid)
+          for store in (b.QUEUE,b.YT_DEDUP,b.OTHER_DEDUP):
+              rows=api.records(store)
+              print("MAKE_DATASTORE_READ_OK",store,"records",len(rows))
+          print("MAKE_AUTH_READONLY_PREFLIGHT_PASS")
+          PY
           python scripts/native_release_bridge.py
