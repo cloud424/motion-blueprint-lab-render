@@ -1,0 +1,40 @@
+name: Motion Blueprint Lab | Native release bridge
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '5 * * * *'
+  push:
+    paths:
+      - 'scripts/native_release_bridge.py'
+      - '.github/workflows/native_release_bridge.yml'
+      - 'episodes/EP*_Native_Staging.json'
+      - 'episodes/EP*_R3_Release_QA.json'
+permissions:
+  contents: read
+concurrency:
+  group: mbl-native-release-bridge
+  cancel-in-progress: false
+jobs:
+  bridge:
+    if: github.repository == 'cloud424/motion-blueprint-lab-render' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate guarded release bridge
+        run: |
+          python -m py_compile scripts/native_release_bridge.py
+          python scripts/native_release_bridge.py --self-test
+      - name: Reconcile exact approved Cloudinary files and existing queue only
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MBL_MAKE_API_TOKEN: ${{ secrets.MBL_MAKE_API_TOKEN }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python scripts/native_release_bridge.py
