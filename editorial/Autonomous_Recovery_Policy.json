@@ -77,12 +77,14 @@
       "script": "scripts/native_release_bridge.py",
       "cron_utc": "5 * * * *",
       "scope": "Existing Motion Blueprint Lab Make Cloudinary uploader 7025570, verified exact SHA media and unique queue record 201478 only. No social dispatch; existing Make 7091723 remains fixed release scheduler.",
-      "secret_name": "MBL_MAKE_API_TOKEN",
+      "secret_name": "MOTIONBLUEPRINTLAB (existing owner-configured secret; MBL_MAKE_API_TOKEN supported as primary alias)",
       "first_verified_run": 46794443299,
       "self_test": "14 gate checks passed; Python syntax passed",
-      "live_status": "BLOCKED_MAKE_TOKEN_MISSING; no external writes attempted",
-      "activation": "Provide dedicated legitimately authorized Make API token via GitHub Actions Secrets, never in repository, chat or logs. Verify actual scenario access, upload exact approved candidate, native byte readback and queue readback before marking bridge operational.",
-      "recovery": "Record upload intent before POST; reconcile exact Cloudinary file; retry only definitive failed upload or resolved absence. No blind reissue on timeout. Keep full rights and visual QA before staging; no social publish API in this bridge."
+      "live_status": "MAKE_AUTH_READONLY_PREFLIGHT_PASS; both active scenario IDs and all three scoped data stores readable; actual upload and queue write not yet tested because EP10 requires final QA.",
+      "activation": "Owner supplied authorized Make API credential in GitHub Actions Secrets. Do not request again unless legitimate authorization expires; never read or expose secret value. Verify live upload, exact binary readback and unique queue write when a fully QA-approved episode exists.",
+      "recovery": "Record upload intent before POST; reconcile exact Cloudinary file; retry only definitive failed upload or resolved absence. No blind reissue on timeout. Keep full rights and visual QA before staging; no social publish API in this bridge.",
+      "auth_verified_run": 46795621320,
+      "auth_verified_at_utc": "2026-12-02T02:31:01.241673Z"
     }
   },
   "current_example": {
@@ -119,7 +121,7 @@
     "scope": "Motion Blueprint Lab only",
     "drive": "Use authenticated Google Drive API with existing valid authorized connection for optional backups only; no browser interactive Drive flow in routine production. Respect genuine consent and permission boundaries. If unavailable, checkpoint backup_pending and continue independently authorized GitHub/Make/Cloudinary production and release after full QA.",
     "primary_state": "GitHub API checkpoints and artifacts",
-    "delivery": "Native GitHub staging and gated Make API release bridge deployed; live external API blocked until MBL_MAKE_API_TOKEN exists and is verified. Existing Make uploader and scheduled publisher remain available independently.",
+    "delivery": "Native GitHub staging and Make API bridge deployed; scoped read-only API authentication verified, actual upload and queue mutation still pending complete episode QA. Existing release scheduler remains authoritative.",
     "retry": "Retry optional Drive backup on later authorized runs; preserve original media and hashes."
   }
 }
