@@ -1,0 +1,54 @@
+{
+  "episode": "EP09",
+  "revision": "R3",
+  "publication_state": "complete",
+  "published_on": "2026-12-02",
+  "verified_at": "2026-12-02T00:58:18.068Z",
+  "title": "How Glass Was Made From Sand | Traditional Glassmaking",
+  "source_sha256": "0ac8e0380c3c0135e6aaf962fd9efb756bcb36382b0e6299abda564bd462cd4c",
+  "cloudinary_url": "https://res.cloudinary.com/juhsntij/video/upload/v1796171574/motionblueprintlab/EP09_R3_0ac8e0380c3c0135_FINAL.mp4",
+  "qa_record": "episodes/EP09_R3_Release_QA.json",
+  "staging_proof": "episodes/EP09_Native_Staging.json; exact binary readback workflow 46779844098",
+  "master_dispatch_proof": "Make 7035615 execution 80d5428fd787446fa40601be125b0f54; all children executed once",
+  "platforms": {
+    "youtube": {
+      "status": "public_verified",
+      "verification_method": "youtube_api",
+      "verified_at": "2026-12-02T00:58:05.427Z",
+      "url": "https://www.youtube.com/shorts/imQpV1_O8e8",
+      "id": "imQpV1_O8e8",
+      "channel_id": "UCJuf-bWezi0rsRGY1fIrsTw",
+      "evidence": "Make 7223908 execution 63b1af7e81984ff6aa33e1ca0f2de1fc; processed, public, exact EP09 title and channel"
+    },
+    "facebook": {
+      "status": "public_verified",
+      "verification_method": "facebook_graph_api",
+      "verified_at": "2026-12-02T00:52:31.095Z",
+      "url": "https://www.facebook.com/reel/1183167137558205/",
+      "id": "1183167137558205",
+      "page_id": "1440357612492904",
+      "evidence": "Make 7035502 execution e91e92c33a07437088488f14235d83d7; published=true, exact title, matching native permalink"
+    },
+    "instagram": {
+      "status": "public_verified",
+      "verification_method": "instagram_graph_api",
+      "verified_at": "2026-12-02T00:58:05.427Z",
+      "url": "https://www.instagram.com/reel/DgbTuyGOGzW/",
+      "id": "18125669213515488",
+      "account_id": "17841422263657367",
+      "evidence": "Make 7223908 execution 63b1af7e81984ff6aa33e1ca0f2de1fc; native media ID, matching permalink, correct username motionblueprintlab"
+    },
+    "tiktok": {
+      "status": "public_verified",
+      "verification_method": "tiktok_native_page",
+      "verified_at": "2026-12-02T00:58:18.068Z",
+      "url": "https://www.tiktok.com/@motionblueprintlab/video/7714502907437108532",
+      "id": "7714502907437108532",
+      "buffer_post_id": "6b0f6b7fc64318af5254677b",
+      "author": "motionblueprintlab",
+      "private": false,
+      "evidence": "Make 7179616 execution 642ec40fc6f34858aea749db54856b8d; native HTTP 200, exact numeric ID and EP09 title, author motionblueprintlab, privateItem=false, nativePublicVerified=true. Buffer's historic @trisportpulse external link is not the canonical account."
+    }
+  },
+  "note": "Four native public receipts verified. Do not redispatch. Preserve QA, sources, dedup, Cloudinary and public receipts. Only authorized episode-scoped Actions artifact cleanup."
+}
