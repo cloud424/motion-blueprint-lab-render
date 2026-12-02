@@ -192,12 +192,15 @@
     "youtube_dedup_store": 200494,
     "crossplatform_dedup_store": 200693,
     "match_count": 0,
-    "public_receipt_absent": true
+    "public_receipt_absent": true,
+    "sourceKey": "motionblueprintlab:EP09:traditional-glassmaking-r3",
+    "current_match_count": 0,
+    "predecessor": "EP08 complete four-native receipt verified"
   },
   "publication_copy": {
     "title": "EP09 | How Glass Was Made From Sand | Traditional Glassmaking",
     "description": "How do mineral ingredients become workable glass? Discover the chemistry of soda-lime glass, the art of gathering and blowing, and the science of viscosity and annealing. Modern workshop footage illustrates historical craft principles, not archival scenes.\n\nOriginal narration, animated science explanations and captions by Motion Blueprint Lab.\n\nFootage: Helin Gezer — https://www.pexels.com/video/artisan-glassblower-in-industrial-workshop-35301983/\nTaryn Elliott — https://www.pexels.com/video/video-of-sand-flowing-through-woman-s-hand-5363397/\nChris F — https://www.pexels.com/video/a-glassblower-and-an-elderly-woman-shaping-glass-together-16022024/\nAlyona Nagel — https://www.pexels.com/video/glassblowing-artisanal-craft-in-action-32853747/\ncottonbro studio — https://www.pexels.com/video/a-man-blowing-a-molten-glass-wing-a-blowpipe-7520876/\ncottonbro studio — https://www.pexels.com/video/stretching-molten-glass-7519306/\nZeynep Coşkun — https://www.pexels.com/video/artisan-crafting-glass-with-precision-torch-35390633/\ncottonbro studio — https://www.pexels.com/video/making-a-ring-glass-7518828/\ncottonbro studio — https://www.pexels.com/video/man-turning-glass-into-molten-7519300/\nLicense: https://www.pexels.com/license/\nScience references: Corning Museum of Glass — https://info.cmog.org/frequently-asked-questions ; https://allaboutglass.cmog.org/definition/annealing",
-    "sourceKey": "motionblueprintlab:EP09:traditional-glassmaking",
+    "sourceKey": "motionblueprintlab:EP09:traditional-glassmaking-r3",
     "sourceUrl": "https://www.pexels.com/license/"
   },
   "staging_note": "Authorize exact candidate staging; Cloudinary binary readback, predecessor proof and live dedup mandatory before dispatch. Not a public receipt."
