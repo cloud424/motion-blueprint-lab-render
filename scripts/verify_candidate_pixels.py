@@ -24,7 +24,7 @@ def one(root,pattern):
     p=list(root.rglob(pattern));require(len(p)==1,'Expected one '+pattern);return p[0]
 
 def frames(ff,inputs,filters,count):
-    cmd=[ff,'-v','error','-filter_threads','1',*inputs,'-an','-vf',filters,'-vsync','0','-pix_fmt','gray','-f','rawvideo','-']
+    cmd=[ff,'-v','error','-filter_threads','1',*inputs,'-an','-vf',filters,'-fps_mode','passthrough','-pix_fmt','gray','-f','rawvideo','-']
     raw=subprocess.check_output(cmd,timeout=180)
     require(len(raw)==count*720*1280,'Decoded selected frame count mismatch')
     return np.frombuffer(raw,dtype=np.uint8).reshape(count,1280,720)
