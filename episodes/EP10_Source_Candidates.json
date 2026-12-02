@@ -222,7 +222,8 @@
       "page_verified": true,
       "license": "https://www.pexels.com/license/",
       "source_type": "pexels",
-      "rights_review": "Exact free-use Pexels page reviewed, actual length/motion/source suitability must pass acquisition and QA."
+      "rights_review": "Exact free-use Pexels page reviewed, actual length/motion/source suitability must pass acquisition and QA.",
+      "skip_reason": "Actual acquisition run 46572961108, artifact 15450758106: decoded original duration 8.72s, shorter than 14.5s minimum. Do not retry unchanged."
     },
     {
       "slug": "handling_long_candidate",
@@ -246,9 +247,23 @@
       "page_verified": true,
       "license": "https://www.pexels.com/license/",
       "source_type": "pexels",
-      "rights_review": "Exact free-use Pexels page reviewed, actual length/motion/source suitability must pass acquisition and QA."
+      "rights_review": "Exact free-use Pexels page reviewed, actual length/motion/source suitability must pass acquisition and QA.",
+      "skip_reason": "Actual acquisition run 46572961108, artifact 15450758106: decoded original duration 9.50s, shorter than 14.5s minimum. Do not retry unchanged."
+    },
+    {
+      "slug": "automated_process_15s_candidate",
+      "id": "32386521",
+      "url": "https://www.pexels.com/video/automated-manufacturing-process-in-factory-32386521/",
+      "author": "Usman AbdulrasheedGambo",
+      "stage": "industrial_automation_system_candidate",
+      "orientation": "landscape",
+      "duration_hint_seconds": 15,
+      "page_verified": true,
+      "license": "https://www.pexels.com/license/",
+      "source_type": "pexels",
+      "rights_review": "Original Pexels page checked 2026-12-02, duration listed 0:15, 3840x2160, 100fps. Actual downloaded duration, motion, distinctness and third-party review pending; mute source audio. Not release approved."
     }
   ],
   "gate": "Initial leads only, not sufficient for full R3. Do not count short clips, similar views of the same motion, generic machine context, or product photos as sufficient. Acquire eligible originals and extend distinct sources for welding, pick/place, vision inspection, gripper, real arm joint motion. New mechanisms: forward kinematics, encoder feedback, gripper/contact.",
-  "recovery_note": "Run 46398769392 preserved one valid new clip. Commons HTTP 429 Retry-After=10; respect the provider, serialize its requests and back off once. New exact free-use Pexels pages researched for industrial automation and pallet handling; duration is pending actual acquisition, not claimed ready."
+  "recovery_note": "Run 46572961108 artifact 15450758106 has two exact acquired proxies (neon_arm 16.36s, handling_long_candidate 16.25s), Commons HTTP 429 cooldown, and two confirmed too-short Pexels candidates excluded. Retain valid cached proxies; evaluate newly researched 15s industrial automation candidate, no assumed eligibility. Never fill scenes by repeating footage."
 }
