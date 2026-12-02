@@ -24,12 +24,14 @@ jobs:
       actions: read
     steps:
       - uses: actions/checkout@v4
+      - name: Install free bundled FFmpeg for exact decode
+        run: python -m pip install --disable-pip-version-check --retries 2 -q imageio-ffmpeg
       - name: Verify, stage and record only the exact fully approved candidate
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           python - <<'PY'
-          import hashlib, json, pathlib, re, subprocess, tempfile, urllib.parse, urllib.request
+          import hashlib, json, pathlib, re, subprocess, tempfile, urllib.parse, urllib.request, imageio_ffmpeg
           P = pathlib.Path
           REPO = 'cloud424/motion-blueprint-lab-render'
           def read(p): return json.loads(P(p).read_text())
@@ -47,6 +49,7 @@ jobs:
           rotation=read('editorial/Motion_Blueprint_Lab_Rotation.json')
           allowed={x['episode'] for x in rotation['fixed_examples'] if re.fullmatch(r'EP[0-9]{2,}',x['episode'])}
           states=sorted(P('episodes').glob('EP*_Recovery_State.json'), key=lambda p:int(p.name.split('_')[0][2:]))
+          failed=[]
           for p in states:
               s=read(p); ep=s.get('episode','')
               if ep not in allowed or p.name!=f'{ep}_Recovery_State.json': continue
@@ -87,7 +90,7 @@ jobs:
                       reports=list(tmp.rglob(f'{ep}_R3_Technical_Source_QA.json')); require(len(reports)==1,'missing technical report')
                       t=read(reports[0]); require(t.get('episode')==ep and t.get('sha256')==digest and t.get('published') is False,'technical report mismatch')
                       require(t.get('unique_source_ids')==9 and t.get('distinct_original_mechanisms')==3 and t.get('on_screen_caption_events',0)>=30,'technical gate mismatch')
-                      subprocess.run(['ffmpeg','-v','error','-xerror','-i',str(v),'-f','null','-'],check=True,timeout=300)
+                      subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(),'-v','error','-xerror','-i',str(v),'-f','null','-'],check=True,timeout=300)
                       tag=f'mbl-{ep.lower()}-r3-qa-{digest[:16]}'
                       asset=f'{ep}_R3_{digest[:16]}_QA.mp4'; target=tmp/asset; v.rename(target)
                       try:
@@ -104,7 +107,12 @@ jobs:
                       save(ep,record)
               except (ValueError,KeyError,TypeError,OSError,subprocess.SubprocessError) as e:
                   print(ep,'BLOCKED:',type(e).__name__,str(e)[:250])
+                  failed.append(ep)
+                  prior=P('episodes')/f'{ep}_Native_Staging.json'
+                  old=read(prior) if prior.exists() else {}
+                  save(ep,{'episode':ep,'source_sha256':digest,'status':'blocked_retry_pending','publication_allowed':False,'error_type':type(e).__name__,'last_good_stage':old.get('status') if old.get('status')!='blocked_retry_pending' else old.get('last_good_stage')})
                   # No upload replay on ambiguous delivery; continue other approved episodes.
+          P('native_stage_failure.txt').write_text(' '.join(failed))
           PY
       - name: Persist native staging evidence only, never approval or publication receipts
         run: |
@@ -116,4 +124,10 @@ jobs:
           else
             git commit -m 'Record native exact-SHA staging evidence'
             git push origin HEAD:main
+          fi
+      - name: Mark real staging errors as failed after persisting evidence
+        run: |
+          if test -s native_stage_failure.txt; then
+            echo "Pending staging failures: $(cat native_stage_failure.txt)"
+            exit 1
           fi
