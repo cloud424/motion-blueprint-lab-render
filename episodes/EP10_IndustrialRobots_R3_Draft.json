@@ -128,12 +128,12 @@
       "n": 11,
       "type": "real",
       "clip_candidates": [
-        "assembly_long_candidate"
+        "automated_process_15s_candidate"
       ],
       "title": "REPEATING A TASK",
       "subtitle": "Industrial robot working sequence",
       "narration": "A repeatable program coordinates the arm with other equipment. Sensors and safety systems can help a cell respond to changing conditions. Precision depends on the complete system, not one motor.",
-      "source_note": "INDUSTRIAL ENGINEERING FOOTAGE",
+      "source_note": "INDUSTRIAL AUTOMATION - ACTUAL FOOTAGE REVIEW REQUIRED",
       "clip_start": 0,
       "layout": "context"
     },
@@ -151,5 +151,5 @@
       "layout": "context"
     }
   ],
-  "source_gap": "Two specific new long industrial scenes must be sourced under the named candidate slugs before private render. Never replace them with a duplicate or fabricated footage."
+  "source_gap": "Scene 11 now uses newly researched 15-second industrial automation candidate instead of the proven 8.72-second rejected clip; eligibility remains pending actual decoded duration, visual match and rights QA. Other unresolved scene sources must also pass. No repeat or fabricated footage."
 }
