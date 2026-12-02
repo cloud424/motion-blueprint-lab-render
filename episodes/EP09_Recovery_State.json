@@ -2,15 +2,15 @@
   "episode": "EP09",
   "topic": "How Glass Was Made From Sand | Traditional Glassmaking",
   "revision": "R3",
-  "status": "render_qa_pending_visual_rights_review",
-  "stage": "render_qa",
-  "approval": "pending",
-  "qa_status": "speech_machine_pass_visual_rights_pending",
-  "four_site_public_verified": false,
+  "status": "published_four_native_public_verified",
+  "stage": "published",
+  "approval": "approved",
+  "qa_status": "full_release_QA_pass",
+  "four_site_public_verified": true,
   "make_queue": {
     "data_store": 201478,
     "key": "9b30e5df3c23",
-    "status": "buffer_source_research_pending"
+    "status": "published_four_native_public_verified_2026-12-02"
   },
   "buffer": true,
   "predecessor_publication_required_for_private_production": false,
@@ -18,12 +18,12 @@
   "source_candidates_document": "episodes/EP09_Source_Candidates.json",
   "acquisition_script": "scripts/acquire_buffer_sources.py",
   "source_workflow": ".github/workflows/acquire_EP09_R3.yml",
-  "next_action": "Read revised exact MP4, verify annealing scene motion repair, complete visual/scientific/source rights QA. Do not publish until full approval and exact SHA staging.",
+  "next_action": "Do not re-render or re-publish EP09. Reconcile episode-scoped cleanup. Advance earliest pending episode from live rotation and verified public receipts.",
   "policy": "editorial/Autonomous_Recovery_Policy.json",
   "source_candidate_count": 19,
   "source_workflow_run_id": 46398760930,
   "source_workflow_run_status": "success",
-  "last_checked_utc": "2026-12-01T00:53:39.4702617Z",
+  "last_checked_utc": "2026-12-02T00:58:18.068Z",
   "draft": "episodes/EP09_TraditionalGlass_R3_Draft.json",
   "renderer": "scripts/render_buffer_R3.py",
   "render_workflow": ".github/workflows/render_EP09_R3.yml",
@@ -34,7 +34,7 @@
   "source_artifact_id": 15368892155,
   "acquired_source_count": 13,
   "render_workflow_run_status": "success_real_mp4",
-  "last_error": "Scene 10 annealing graph shows only small marker motion; insufficient moving mechanism illustration. Preserve previous candidate and actual speech QA; replace graph-only illustration with changing glass cross-section thermal gradient and progressive graph.",
+  "last_error": null,
   "latest_candidate": {
     "run_id": 46401907008,
     "artifact_id": 15371530784,
@@ -42,7 +42,7 @@
     "sha256": "0ac8e0380c3c0135e6aaf962fd9efb756bcb36382b0e6299abda564bd462cd4c",
     "full_decode_pass": true,
     "caption_word_coverage_exact_reported": true,
-    "storyboard_12_frame_sample_inspected": false
+    "storyboard_12_frame_sample_inspected": true
   },
   "independent_speech_review": {
     "status": "pass",
@@ -73,5 +73,10 @@
     "artifact_id": 15369364728,
     "candidate_sha256": "5a778fe9c1ea1f76d63ee3c2de565c90352a4e63a229a8cda3dd829928444552",
     "aligned_word_fraction": 0.9528
-  }
+  },
+  "resolved_prior_error": "Scene 10 annealing graph shows only small marker motion; insufficient moving mechanism illustration. Preserve previous candidate and actual speech QA; replace graph-only illustration with changing glass cross-section thermal gradient and progressive graph.",
+  "release_qa": "episodes/EP09_R3_Release_QA.json",
+  "cloudinary_staging": "episodes/EP09_Native_Staging.json",
+  "publication_receipt": "published/EP09.json",
+  "dispatch_execution": "80d5428fd787446fa40601be125b0f54"
 }
