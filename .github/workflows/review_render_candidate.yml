@@ -10,6 +10,7 @@ on:
     paths:
       - 'scripts/review_render_candidate.py'
       - 'scripts/select_private_candidate.py'
+      - 'scripts/reconcile_native_checkpoint.py'
       - '.github/workflows/review_render_candidate.yml'
 permissions:
   contents: read
@@ -19,6 +20,10 @@ concurrency:
   cancel-in-progress: false
 jobs:
   review:
+    if: github.repository == 'cloud424/motion-blueprint-lab-render' && github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || (github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.event != 'pull_request'))
+    permissions:
+      contents: write
+      actions: read
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -31,7 +36,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          python -m py_compile scripts/select_private_candidate.py scripts/review_render_candidate.py
+          python -m py_compile scripts/select_private_candidate.py scripts/review_render_candidate.py scripts/reconcile_native_checkpoint.py
+          python scripts/reconcile_native_checkpoint.py --self-test
           python scripts/select_private_candidate.py
       - name: Download existing exact private candidate
         if: steps.candidate.outputs.needed == 'true'
@@ -58,6 +64,21 @@ jobs:
           path: qa/*.json
           if-no-files-found: warn
           retention-days: 10
+      - name: Reconcile verified technical checkpoint without release approval
+        if: always() && !cancelled() && steps.candidate.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python scripts/reconcile_native_checkpoint.py --evidence-dir qa
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -u -- 'episodes/EP*_Recovery_State.json'
+          if git diff --cached --quiet; then
+            echo 'No technical checkpoint change.'
+          else
+            git commit -m 'Reconcile exact native technical QA checkpoints, no release approval'
+            git push origin HEAD:main
+          fi
       - name: Preserve actual independent recovery decision even when blocked
         if: always()
         uses: actions/upload-artifact@v4
