@@ -101,5 +101,13 @@
     "scope": "Read-only TikTok native validation, dynamic episode and numeric native ID, fixed motionblueprintlab account. Buffer sent alone is insufficient.",
     "verified_execution": "e0dfb384d40f4054a1ec589e0fa358a0",
     "receipt_handoff": "Cross-service receipt/queue writes still need legitimate authorized execution; no automatic native receipt writer deployed by this change."
+  },
+  "integration_policy": {
+    "effective": "2026-12-02",
+    "scope": "Motion Blueprint Lab only",
+    "drive": "Use authenticated Google Drive API with existing valid authorized connection for optional backups only; no browser interactive Drive flow in routine production. Respect genuine consent and permission boundaries. If unavailable, checkpoint backup_pending and continue independently authorized GitHub/Make/Cloudinary production and release after full QA.",
+    "primary_state": "GitHub API checkpoints and artifacts",
+    "delivery": "Cloudinary API and existing Make publisher",
+    "retry": "Retry optional Drive backup on later authorized runs; preserve original media and hashes."
   }
 }
