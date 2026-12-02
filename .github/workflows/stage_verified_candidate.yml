@@ -1,0 +1,119 @@
+name: Motion Blueprint Lab | Native verified-candidate staging
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '45 * * * *'
+  push:
+    paths:
+      - '.github/workflows/stage_verified_candidate.yml'
+      - 'episodes/EP*_R3_Release_QA.json'
+      - 'episodes/EP*_Cloudinary_Staging.json'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mbl-native-approved-staging
+  cancel-in-progress: false
+jobs:
+  stage:
+    if: github.repository == 'cloud424/motion-blueprint-lab-render' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify, stage and record only the exact fully approved candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import hashlib, json, pathlib, re, subprocess, tempfile, urllib.parse, urllib.request
+          P = pathlib.Path
+          REPO = 'cloud424/motion-blueprint-lab-render'
+          def read(p): return json.loads(P(p).read_text())
+          def sha(p): return hashlib.sha256(P(p).read_bytes()).hexdigest()
+          def gh(*args):
+              return subprocess.check_output(['gh', *map(str,args)], text=True, timeout=240).strip()
+          def require(ok, message):
+              if not ok: raise ValueError(message)
+          def save(ep, record):
+              p=P('episodes')/f'{ep}_Native_Staging.json'
+              text=json.dumps(record,indent=2,sort_keys=True)+'\n'
+              if not p.exists() or p.read_text()!=text:
+                  p.write_text(text)
+          gates=('final_real_pixel_caption_review','real_scene_visual_review','rights_and_creator_review','history_and_science_review','complete_audio_video_review','originality_review')
+          rotation=read('editorial/Motion_Blueprint_Lab_Rotation.json')
+          allowed={x['episode'] for x in rotation['fixed_examples'] if re.fullmatch(r'EP[0-9]{2,}',x['episode'])}
+          states=sorted(P('episodes').glob('EP*_Recovery_State.json'), key=lambda p:int(p.name.split('_')[0][2:]))
+          for p in states:
+              s=read(p); ep=s.get('episode','')
+              if ep not in allowed or p.name!=f'{ep}_Recovery_State.json': continue
+              if (P('published')/f'{ep}.json').exists(): continue
+              qpath=P('episodes')/f'{ep}_R3_Release_QA.json'
+              if not qpath.is_file():
+                  print(ep,'BLOCKED: full release QA not recorded; no staging')
+                  continue
+              q=read(qpath); digest=q.get('source_sha256','')
+              try:
+                  require(q.get('episode')==ep and q.get('release_authorized') is True and q.get('published') is False,'release QA not authorized')
+                  require(all(q.get(k)=='passed' for k in gates) and q.get('native_dedup_preflight')=='verified','QA or dedup evidence incomplete')
+                  require(re.fullmatch(r'[a-f0-9]{64}',digest) and len(set(q.get('real_source_ids',[])))==9,'invalid source signature or count')
+                  require(165<=float(q['duration_seconds'])<=175 and q['on_screen_cue_count']>=30,'duration/caption gate')
+                  prod=q['production']; run=int(prod['final_render_run_id']); aid=int(prod['final_artifact_id'])
+                  name=s.get('render_artifact') or s.get('recovery',{}).get('render_artifact')
+                  require(isinstance(name,str) and re.fullmatch(ep+r'_[A-Za-z0-9_-]+',name),'artifact not episode scoped')
+                  record={'episode':ep,'source_sha256':digest,'render_run_id':run,'artifact_id':aid,'publication_allowed':False}
+                  cloud=P('episodes')/f'{ep}_Cloudinary_Staging.json'
+                  if cloud.exists():
+                      c=read(cloud); url=c['url']; u=urllib.parse.urlsplit(url)
+                      require(c.get('episode')==ep and c.get('expected_sha256')==digest,'Cloudinary QA SHA mismatch')
+                      require(u.scheme=='https' and u.netloc=='res.cloudinary.com' and u.path.startswith('/juhsntij/video/upload/') and f'/motionblueprintlab/{ep}_' in u.path,'Cloudinary namespace mismatch')
+                      with tempfile.TemporaryDirectory() as tmp:
+                          v=P(tmp)/'readback.mp4'
+                          subprocess.run(['curl','--fail','--location','--proto','=https','--proto-redir','=https','--max-time','180','--retry','2',url,'-o',str(v)],check=True,timeout=220)
+                          require(sha(v)==digest and v.stat().st_size==int(c['expected_bytes']),'Cloudinary exact byte readback mismatch')
+                          record.update(status='cloudinary_exact_binary_verified',cloudinary_url=url,bytes=v.stat().st_size)
+                          save(ep,record)
+                      continue
+                  require(gh('run','view',run,'--repo',REPO,'--json','conclusion','--jq','.conclusion')=='success','render not successful')
+                  a=json.loads(gh('api',f'repos/{REPO}/actions/runs/{run}/artifacts?per_page=100'))['artifacts']
+                  require(any(x['id']==aid and x['name']==name and not x['expired'] for x in a),'exact artifact missing or expired')
+                  with tempfile.TemporaryDirectory() as tmp:
+                      tmp=P(tmp); gh('run','download',run,'--repo',REPO,'--name',name,'--dir',str(tmp))
+                      videos=list(tmp.rglob('*.mp4')); require(len(videos)==1,'expected exactly one MP4')
+                      v=videos[0]; require(v.name.startswith(ep+'_') and sha(v)==digest,'artifact bytes differ from QA SHA')
+                      reports=list(tmp.rglob(f'{ep}_R3_Technical_Source_QA.json')); require(len(reports)==1,'missing technical report')
+                      t=read(reports[0]); require(t.get('episode')==ep and t.get('sha256')==digest and t.get('published') is False,'technical report mismatch')
+                      require(t.get('unique_source_ids')==9 and t.get('distinct_original_mechanisms')==3 and t.get('on_screen_caption_events',0)>=30,'technical gate mismatch')
+                      subprocess.run(['ffmpeg','-v','error','-xerror','-i',str(v),'-f','null','-'],check=True,timeout=300)
+                      tag=f'mbl-{ep.lower()}-r3-qa-{digest[:16]}'
+                      asset=f'{ep}_R3_{digest[:16]}_QA.mp4'; target=tmp/asset; v.rename(target)
+                      try:
+                          release=json.loads(gh('release','view',tag,'--repo',REPO,'--json','assets'))
+                      except subprocess.CalledProcessError:
+                          gh('release','create',tag,str(target),'--repo',REPO,'--title',f'{ep} approved QA staging (not platform published)','--notes','Exact fully reviewed media for existing Motion Blueprint Lab Cloudinary staging. Not a four-platform publication receipt.','--latest=false')
+                          release=json.loads(gh('release','view',tag,'--repo',REPO,'--json','assets'))
+                      matches=[x for x in release['assets'] if x['name']==asset]
+                      require(len(matches)==1,'existing release incomplete; inspect before retrying upload')
+                      verify=tmp/'readback'; verify.mkdir()
+                      gh('release','download',tag,'--repo',REPO,'--pattern',asset,'--dir',str(verify))
+                      require(sha(verify/asset)==digest,'staging asset readback mismatch')
+                      record.update(status='exact_qa_asset_staged',release_tag=tag,asset_url=matches[0]['url'],bytes=target.stat().st_size)
+                      save(ep,record)
+              except (ValueError,KeyError,TypeError,OSError,subprocess.SubprocessError) as e:
+                  print(ep,'BLOCKED:',type(e).__name__,str(e)[:250])
+                  # No upload replay on ambiguous delivery; continue other approved episodes.
+          PY
+      - name: Persist native staging evidence only, never approval or publication receipts
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          find episodes -maxdepth 1 -type f -name 'EP*_Native_Staging.json' -print0 | xargs -0 -r git add --
+          if git diff --cached --quiet; then
+            echo 'No new native staging evidence; no commit.'
+          else
+            git commit -m 'Record native exact-SHA staging evidence'
+            git push origin HEAD:main
+          fi
