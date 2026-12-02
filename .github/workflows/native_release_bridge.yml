@@ -6,6 +6,7 @@ on:
   push:
     paths:
       - 'scripts/native_release_bridge.py'
+      - 'scripts/sync_pending_technical_queue.py'
       - '.github/workflows/native_release_bridge.yml'
       - 'episodes/EP*_Native_Staging.json'
       - 'episodes/EP*_R3_Release_QA.json'
@@ -30,6 +31,8 @@ jobs:
         run: |
           python -m py_compile scripts/native_release_bridge.py
           python scripts/native_release_bridge.py --self-test
+          python -m py_compile scripts/sync_pending_technical_queue.py
+          python scripts/sync_pending_technical_queue.py --self-test
       - name: Reconcile exact approved Cloudinary files and existing queue only
         env:
           GH_TOKEN: ${{ github.token }}
@@ -54,4 +57,5 @@ jobs:
               print("MAKE_DATASTORE_READ_OK",store,"records",len(rows))
           print("MAKE_AUTH_READONLY_PREFLIGHT_PASS")
           PY
+          python scripts/sync_pending_technical_queue.py
           python scripts/native_release_bridge.py
