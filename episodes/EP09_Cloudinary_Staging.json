@@ -1,0 +1,10 @@
+{
+  "episode": "EP09",
+  "status": "uploaded_readback_pending",
+  "url": "https://res.cloudinary.com/juhsntij/video/upload/v1796171574/motionblueprintlab/EP09_R3_0ac8e0380c3c0135_FINAL.mp4",
+  "public_id": "motionblueprintlab/EP09_R3_0ac8e0380c3c0135_FINAL",
+  "expected_sha256": "0ac8e0380c3c0135e6aaf962fd9efb756bcb36382b0e6299abda564bd462cd4c",
+  "expected_bytes": 19845922,
+  "upload_execution": "c1e4e01843474b6ab6244e01f9e10e7f",
+  "stage_run_id": 46779727461
+}
