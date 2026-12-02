@@ -71,6 +71,18 @@
       "first_verified_run": 46548833821,
       "first_verified_episode": "EP09",
       "scope": "Exact candidate artifact, matching draft/renderer/source/mechanism hashes, independent CPU speech/caption check; no release authorization. Preserve evidence and retry unfinished eligible review."
+    },
+    "native_release_bridge": {
+      "workflow": ".github/workflows/native_release_bridge.yml",
+      "script": "scripts/native_release_bridge.py",
+      "cron_utc": "5 * * * *",
+      "scope": "Existing Motion Blueprint Lab Make Cloudinary uploader 7025570, verified exact SHA media and unique queue record 201478 only. No social dispatch; existing Make 7091723 remains fixed release scheduler.",
+      "secret_name": "MBL_MAKE_API_TOKEN",
+      "first_verified_run": 46794443299,
+      "self_test": "14 gate checks passed; Python syntax passed",
+      "live_status": "BLOCKED_MAKE_TOKEN_MISSING; no external writes attempted",
+      "activation": "Provide dedicated legitimately authorized Make API token via GitHub Actions Secrets, never in repository, chat or logs. Verify actual scenario access, upload exact approved candidate, native byte readback and queue readback before marking bridge operational.",
+      "recovery": "Record upload intent before POST; reconcile exact Cloudinary file; retry only definitive failed upload or resolved absence. No blind reissue on timeout. Keep full rights and visual QA before staging; no social publish API in this bridge."
     }
   },
   "current_example": {
@@ -107,7 +119,7 @@
     "scope": "Motion Blueprint Lab only",
     "drive": "Use authenticated Google Drive API with existing valid authorized connection for optional backups only; no browser interactive Drive flow in routine production. Respect genuine consent and permission boundaries. If unavailable, checkpoint backup_pending and continue independently authorized GitHub/Make/Cloudinary production and release after full QA.",
     "primary_state": "GitHub API checkpoints and artifacts",
-    "delivery": "Cloudinary API and existing Make publisher",
+    "delivery": "Native GitHub staging and gated Make API release bridge deployed; live external API blocked until MBL_MAKE_API_TOKEN exists and is verified. Existing Make uploader and scheduled publisher remain available independently.",
     "retry": "Retry optional Drive backup on later authorized runs; preserve original media and hashes."
   }
 }
