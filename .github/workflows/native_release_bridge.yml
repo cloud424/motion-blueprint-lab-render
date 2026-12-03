@@ -2,7 +2,7 @@ name: Motion Blueprint Lab | Native release bridge
 on:
   workflow_dispatch:
   schedule:
-    - cron: '5 * * * *'
+    - cron: '5,35 * * * *'
   push:
     paths:
       - 'scripts/native_release_bridge.py'
