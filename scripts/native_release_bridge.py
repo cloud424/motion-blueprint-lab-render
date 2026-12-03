@@ -307,7 +307,11 @@ def main():
         if ep not in allowed or p.name!=f"{ep}_Recovery_State.json" or Path("published",f"{ep}.json").exists():continue
         qpath=ROOT/f"{ep}_R3_Release_QA.json";spath=ROOT/f"{ep}_Native_Staging.json"
         if not qpath.exists() or not spath.exists():
-            print(ep,"WAIT_FULL_QA_AND_NATIVE_STAGING");continue
+            missing=[str(x) for x in (qpath,spath) if not x.exists()]
+            print(ep,"BLOCKED_MISSING_RELEASE_PREREQUISITES",",".join(missing), "NEXT_ACTION",state.get("next_action","review checkpoint"))
+            if state.get("stage") in {"render_qa","cloudinary_staging","release_ready"}:
+                failures.append(ep)
+            continue
         try:bridge(ep,state,read(qpath),read(spath),api)
         except (Blocked,KeyError,TypeError,ValueError,OSError,subprocess.SubprocessError) as exc:
             failures.append(ep)
