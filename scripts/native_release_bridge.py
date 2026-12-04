@@ -172,7 +172,13 @@ def save(path,doc):
     path.write_text(value,encoding="utf-8")
     subprocess.run(["git","add","--",str(path)],check=True)
     subprocess.run(["git","commit","-m",f"Record native release handoff evidence: {path.stem}"],check=True)
-    subprocess.run(["git","push","origin","HEAD:main"],check=True,timeout=90)
+    for attempt in range(3):
+        if subprocess.run(["git","push","origin","HEAD:main"],timeout=90).returncode==0:return
+        subprocess.run(["git","fetch","origin","main"],check=True,timeout=90)
+        if subprocess.run(["git","rebase","origin/main"],timeout=90).returncode:
+            subprocess.run(["git","rebase","--abort"],check=True)
+            raise Blocked("CONCURRENT_EVIDENCE_CONFLICT_RECONCILE_NEXT_RUN")
+    raise Blocked("EVIDENCE_PUSH_UNVERIFIED")
 
 def ready_payload(ep,q,record,url,source_key,digest):
     ledger=q["rights_evidence"]["source_ledger"]
@@ -299,12 +305,18 @@ def main():
     api=MakeApi(token)
     for sid in (UPLOAD,7091723):
         info=api.call("GET",f"/scenarios/{sid}").get("scenario",{})
-        require(info.get("id")==sid and info.get("teamId")==TEAM and info.get("isActive") is True,"MAKE_SCENARIO_NOT_ACTIVE_OR_WRONG_TEAM")
+        policy_path=Path("editorial/Native_Dispatch_Policy.json")
+        migrated=policy_path.exists() and read(policy_path).get("enabled") is True
+        require(info.get("id")==sid and info.get("teamId")==TEAM and (info.get("isActive") is True if sid==UPLOAD or not migrated else info.get("isActive") is False),"MAKE_SCENARIO_STATE_OR_TEAM_MISMATCH")
     print("MAKE_READONLY_AUTH_OK")
     failures=[]
+    queue_rows=api.records(QUEUE)
     for p in sorted(ROOT.glob("EP*_Recovery_State.json")):
         state=read(p);ep=state.get("episode","")
         if ep not in allowed or p.name!=f"{ep}_Recovery_State.json" or Path("published",f"{ep}.json").exists():continue
+        rows=[x for x in queue_rows if x.get("data",{}).get("episode")==ep]
+        if len(rows)==1 and rows[0]["data"].get("status") in {"dispatch_intent_pending","dispatch_in_progress","dispatched_pending_public_verification"}:
+            print(ep,"ALREADY_DISPATCHED_NATIVE_VERIFICATION_ONLY");continue
         qpath=ROOT/f"{ep}_R3_Release_QA.json";spath=ROOT/f"{ep}_Native_Staging.json"
         if not qpath.exists() or not spath.exists():
             missing=[str(x) for x in (qpath,spath) if not x.exists()]
