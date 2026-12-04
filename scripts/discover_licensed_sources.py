@@ -121,6 +121,8 @@ def gap_priority(ep,state,sources,plan):
         d=load(path)
         if d.get("episode")==ep and d.get("report_sha256")==state.get("last_source_result",{}).get("report_sha256") and d.get("status")=="private_role_coverage_incomplete":
             missing={x["role"] for x in d.get("source_role_coverage",{}).values() if isinstance(x,dict) and x.get("actual_options")==0}
+            missing.update(x for x in d.get("unmatched_roles",[]) if isinstance(x,str))
+            print(ep,"DISTINCT_ROLE_ASSIGNMENT",d.get("maximum_distinct_assignments","legacy"),"of",d.get("required_distinct_assignments",9),"conflict",d.get("conflict_roles",[]))
     acquired=set(state.get("last_source_result",{}).get("roles",[]))
     print(ep,"EXACT_SOURCE_ROLE_GAPS",",".join(sorted(missing)) or "no_current_gap_record")
     return sorted(plan.items(),key=lambda kv:(kv[0] not in missing,("discovery_"+kv[0]) in acquired,sum(x.get("stage")=="discovery_"+kv[0] and not x.get("skip_reason") for x in sources)))
