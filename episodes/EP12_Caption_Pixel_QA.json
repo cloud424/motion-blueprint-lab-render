@@ -1,0 +1,521 @@
+{
+  "ass_sha256": "c78375860ee6024071fb411734b9b5afa89946245db1ef8dafc3776b5a5bf761",
+  "candidate_artifact_id": 15815881552,
+  "candidate_run_id": 47280889274,
+  "candidate_sha256": "947136d3e989496082027581108272a57496daf7ab86c6d9e49a1bdd2a967595",
+  "caption_pixel_gate": "pass",
+  "cue_count": 36,
+  "cue_pass_count": 36,
+  "episode": "EP12",
+  "release_approval": "pending",
+  "samples": [
+    {
+      "bbox": [
+        148,
+        898,
+        568,
+        1018
+      ],
+      "cue": 1,
+      "outline_hit": 1.0,
+      "pass": true,
+      "sample_sec": 2.3333333333333335,
+      "shifted_negative_hit": 0.2833,
+      "white_hit": 1.0
+    },
+    {
+      "bbox": [
+        121,
+        938,
+        599,
+        1011
+      ],
+      "cue": 2,
+      "outline_hit": 1.0,
+      "pass": true,
+      "sample_sec": 5.916666666666667,
+      "shifted_negative_hit": 0.308,
+      "white_hit": 1.0
+    },
+    {
+      "bbox": [
+        160,
+        938,
+        560,
+        1019
+      ],
+      "cue": 3,
+      "outline_hit": 1.0,
+      "pass": true,
+      "sample_sec": 9.125,
+      "shifted_negative_hit": 0.3056,
+      "white_hit": 1.0
+    },
+    {
+      "bbox": [
+        115,
+        938,
+        603,
+        1018
+      ],
+      "cue": 4,
+      "outline_hit": 1.0,
+      "pass": true,
+      "sample_sec": 16.333333333333332,
+      "shifted_negative_hit": 0.3022,
+      "white_hit": 1.0
+    },
+    {
+      "bbox": [
+        113,
+        938,
+        607,
+        1011
+      ],
+      "cue": 5,
+      "outline_hit": 1.0,
+      "pass": true,
+      "sample_sec": 19.5,
+      "shifted_negative_hit": 0.3456,
+      "white_hit": 1.0
+    },
+    {
+      "bbox": [
+        149,
+        898,
+        572,
+        1012
+      ],
+      "cue": 6,
+      "outline_hit": 1.0,
+      "pass": true,
+      "sample_sec": 23.041666666666668,
+      "shifted_negative_hit": 0.3241,
+      "white_hit": 1.0
+    },
+    {
+      "bbox": [
+        108,
+        938,
+        609,
+        1012
+      ],
+      "cue": 7,
+      "outline_hit": 1.0,
+      "pass": true,
+      "sample_sec": 31.166666666666668,
+      "shifted_negative_hit": 0.3072,
+      "white_hit": 1.0
+    },
+    {
+      "bbox": [
+        111,
+        898,
+        609,
+        1011
+      ],
+      "cue": 8,
+      "outline_hit": 1.0,
+      "pass": true,
+      "sample_sec": 34.958333333333336,
+      "shifted_negative_hit": 0.3747,
+      "white_hit": 1.0
+    },
+    {
+      "bbox": [
+        167,
+        898,
+        552,
+        1011
+      ],
+      "cue": 9,
+      "outline_hit": 1.0,
+      "pass": true,
+      "sample_sec": 38.5,
+      "shifted_negative_hit": 0.3588,
+      "white_hit": 1.0
+    },
+    {
+      "bbox": [
+        110,
+        938,
+        607,
+        1019
+      ],
+      "cue": 10,
+      "outline_hit": 1.0,
+      "pass": true,
+      "sample_sec": 45.5,
+      "shifted_negative_hit": 0.3469,
+      "white_hit": 1.0
+    },
+    {
+      "bbox": [
+        133,
+        938,
+        586,
+        1012
+      ],
+      "cue": 11,
+      "outline_hit": 1.0,
+      "pass": true,
+      "sample_sec": 48.666666666666664,
+      "shifted_negative_hit": 0.3238,
+      "white_hit": 1.0
+    },
+    {
+      "bbox": [
+        122,
+        938,
+        599,
+        1019
+      ],
+      "cue": 12,
+      "outline_hit": 1.0,
+      "pass": true,
+      "sample_sec": 51.791666666666664,
+      "shifted_negative_hit": 0.299,
+      "white_hit": 1.0
+    },
+    {
+      "bbox": [
+        124,
+        938,
+        594,
+        1018
+      ],
+      "cue": 13,
+      "outline_hit": 1.0,
+      "pass": true,
+      "sample_sec": 59.75,
+      "shifted_negative_hit": 0.3109,
+      "white_hit": 1.0
+    },
+    {
+      "bbox": [
+        138,
+        938,
+        579,
+        1012
+      ],
+      "cue": 14,
+      "outline_hit": 1.0,
+      "pass": true,
+      "sample_sec": 62.875,
+      "shifted_negative_hit": 0.3295,
+      "white_hit": 1.0
+    },
+    {
+      "bbox": [
+        111,
+        938,
+        607,
+        1018
+      ],
+      "cue": 15,
+      "outline_hit": 1.0,
+      "pass": true,
+      "sample_sec": 66.0,
+      "shifted_negative_hit": 0.3065,
+      "white_hit": 1.0
+    },
+    {
+      "bbox": [
+        147,
+        938,
+        570,
+        1018
+      ],
+      "cue": 16,
+      "outline_hit": 1.0,
+      "pass": true,
+      "sample_sec": 74.375,
+      "shifted_negative_hit": 0.3005,
+      "white_hit": 1.0
+    },
+    {
+      "bbox": [
+        115,
+        938,
+        603,
+        1018
+      ],
+      "cue": 17,
+      "outline_hit": 1.0,
+      "pass": true,
+      "sample_sec": 77.54166666666667,
+      "shifted_negative_hit": 0.2856,
+      "white_hit": 1.0
+    },
+    {
+      "bbox": [
+        108,
+        898,
+        610,
+        1011
+      ],
+      "cue": 18,
+      "outline_hit": 1.0,
+      "pass": true,
+      "sample_sec": 80.875,
+      "shifted_negative_hit": 0.3354,
+      "white_hit": 1.0
+    },
+    {
+      "bbox": [
+        139,
+        898,
+        579,
+        1011
+      ],
+      "cue": 19,
+      "outline_hit": 1.0,
+      "pass": true,
+      "sample_sec": 89.29166666666667,
+      "shifted_negative_hit": 0.3013,
+      "white_hit": 1.0
+    },
+    {
+      "bbox": [
+        135,
+        938,
+        582,
+        1011
+      ],
+      "cue": 20,
+      "outline_hit": 1.0,
+      "pass": true,
+      "sample_sec": 93.0,
+      "shifted_negative_hit": 0.3619,
+      "white_hit": 1.0
+    },
+    {
+      "bbox": [
+        138,
+        938,
+        583,
+        1012
+      ],
+      "cue": 21,
+      "outline_hit": 1.0,
+      "pass": true,
+      "sample_sec": 96.08333333333333,
+      "shifted_negative_hit": 0.325,
+      "white_hit": 1.0
+    },
+    {
+      "bbox": [
+        113,
+        938,
+        608,
+        1018
+      ],
+      "cue": 22,
+      "outline_hit": 1.0,
+      "pass": true,
+      "sample_sec": 103.08333333333333,
+      "shifted_negative_hit": 0.2507,
+      "white_hit": 1.0
+    },
+    {
+      "bbox": [
+        120,
+        898,
+        600,
+        1018
+      ],
+      "cue": 23,
+      "outline_hit": 1.0,
+      "pass": true,
+      "sample_sec": 106.5,
+      "shifted_negative_hit": 0.3386,
+      "white_hit": 1.0
+    },
+    {
+      "bbox": [
+        105,
+        938,
+        612,
+        1018
+      ],
+      "cue": 24,
+      "outline_hit": 1.0,
+      "pass": true,
+      "sample_sec": 110.16666666666667,
+      "shifted_negative_hit": 0.3258,
+      "white_hit": 1.0
+    },
+    {
+      "bbox": [
+        172,
+        898,
+        547,
+        1011
+      ],
+      "cue": 25,
+      "outline_hit": 1.0,
+      "pass": true,
+      "sample_sec": 118.0,
+      "shifted_negative_hit": 0.3287,
+      "white_hit": 1.0
+    },
+    {
+      "bbox": [
+        108,
+        898,
+        612,
+        1011
+      ],
+      "cue": 26,
+      "outline_hit": 1.0,
+      "pass": true,
+      "sample_sec": 122.20833333333333,
+      "shifted_negative_hit": 0.3384,
+      "white_hit": 0.9999
+    },
+    {
+      "bbox": [
+        130,
+        938,
+        592,
+        1018
+      ],
+      "cue": 27,
+      "outline_hit": 1.0,
+      "pass": true,
+      "sample_sec": 126.45833333333333,
+      "shifted_negative_hit": 0.2879,
+      "white_hit": 0.999
+    },
+    {
+      "bbox": [
+        130,
+        938,
+        588,
+        1019
+      ],
+      "cue": 28,
+      "outline_hit": 1.0,
+      "pass": true,
+      "sample_sec": 132.04166666666666,
+      "shifted_negative_hit": 0.3176,
+      "white_hit": 1.0
+    },
+    {
+      "bbox": [
+        102,
+        938,
+        619,
+        1011
+      ],
+      "cue": 29,
+      "outline_hit": 1.0,
+      "pass": true,
+      "sample_sec": 135.29166666666666,
+      "shifted_negative_hit": 0.3622,
+      "white_hit": 0.9999
+    },
+    {
+      "bbox": [
+        160,
+        898,
+        560,
+        1012
+      ],
+      "cue": 30,
+      "outline_hit": 1.0,
+      "pass": true,
+      "sample_sec": 138.70833333333334,
+      "shifted_negative_hit": 0.3254,
+      "white_hit": 1.0
+    },
+    {
+      "bbox": [
+        107,
+        938,
+        611,
+        1018
+      ],
+      "cue": 31,
+      "outline_hit": 1.0,
+      "pass": true,
+      "sample_sec": 146.75,
+      "shifted_negative_hit": 0.3558,
+      "white_hit": 1.0
+    },
+    {
+      "bbox": [
+        113,
+        938,
+        605,
+        1018
+      ],
+      "cue": 32,
+      "outline_hit": 1.0,
+      "pass": true,
+      "sample_sec": 150.16666666666666,
+      "shifted_negative_hit": 0.345,
+      "white_hit": 1.0
+    },
+    {
+      "bbox": [
+        136,
+        938,
+        583,
+        1011
+      ],
+      "cue": 33,
+      "outline_hit": 1.0,
+      "pass": true,
+      "sample_sec": 153.41666666666666,
+      "shifted_negative_hit": 0.3376,
+      "white_hit": 1.0
+    },
+    {
+      "bbox": [
+        134,
+        938,
+        584,
+        1019
+      ],
+      "cue": 34,
+      "outline_hit": 1.0,
+      "pass": true,
+      "sample_sec": 161.20833333333334,
+      "shifted_negative_hit": 0.3066,
+      "white_hit": 1.0
+    },
+    {
+      "bbox": [
+        123,
+        938,
+        596,
+        1019
+      ],
+      "cue": 35,
+      "outline_hit": 1.0,
+      "pass": true,
+      "sample_sec": 164.79166666666666,
+      "shifted_negative_hit": 0.2546,
+      "white_hit": 1.0
+    },
+    {
+      "bbox": [
+        106,
+        938,
+        614,
+        1019
+      ],
+      "cue": 36,
+      "outline_hit": 1.0,
+      "pass": true,
+      "sample_sec": 168.625,
+      "shifted_negative_hit": 0.3457,
+      "white_hit": 1.0
+    }
+  ],
+  "scope": "Actual final encoded caption pixels vs expected libass reference at every cue midpoint; semantic, full-motion, rights and final visual review remain mandatory.",
+  "srt_sha256": "b969351e30f04996923e539eafa12c6c567999296d8d19eb5e362b5a031aac0a",
+  "verification_run_id": 47296473614,
+  "verifier_sha256": "421a45b0adfc7affbd8031af55fc269c48252cf8d0c56975adb151bb92cd7906"
+}
