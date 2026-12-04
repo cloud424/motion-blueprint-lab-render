@@ -38,6 +38,50 @@ def role_match(scene,m,item):
     v=reviewed_window(m,item)
     return v is not None and any(role in scene["aliases"] or role.startswith("discovery_") and role[10:] in scene["aliases"] for role in v["roles"])
 
+def distinct_role_coverage(scenes,rows,items):
+    """Maximum matching over conservative independent-source equivalence groups.
+    Count group conflicts, not just roles with zero candidates. Metadata-only
+    edges are private candidates, never observations or release approval.
+    """
+    scenes=[s for s in scenes if s["type"]=="real"]
+    parent=list(range(len(rows)))
+    def root(i):
+        while parent[i]!=i:
+            parent[i]=parent[parent[i]];i=parent[i]
+        return i
+    seen={}
+    for i,m in enumerate(rows):
+        item=items[m["slug"]]
+        keys=[("id",str(m["pexels_id"])),("hash",m["original_sha256"])]
+        if item.get("source_group"):keys.append(("group",item["source_group"]))
+        for k in keys:
+            if k in seen:parent[root(i)]=root(seen[k])
+            else:seen[k]=i
+    groups={root(i) for i in range(len(rows))}
+    options={};reviewed={};counts={}
+    for s in scenes:
+        n=s["n"];opts=[i for i,m in enumerate(rows) if role_match(s,m,items[m["slug"]])]
+        options[n]=sorted({root(i) for i in opts})
+        reviewed[n]={root(i) for i in opts if reviewed_window(rows[i],items[rows[i]["slug"]])["basis"]=="exact_proxy_visual_review"}
+        counts[n]=len(opts)
+    matched={}
+    def augment(n,visited):
+        for g in options[n]:
+            if g in visited:continue
+            visited.add(g)
+            if g not in matched or augment(matched[g],visited):
+                matched[g]=n;return True
+        return False
+    for s in sorted(scenes,key=lambda s:(len(options[s["n"]]),s["n"])):
+        augment(s["n"],set())
+    assigned=set(matched.values())
+    details={str(s["n"]):{"role":s["role"],"actual_options":counts[s["n"]],"independent_options":len(options[s["n"]]),"exact_reviewed_independent_options":len(reviewed[s["n"]]),"maximum_assignment_matched":s["n"] in assigned} for s in scenes}
+    return {"independent_source_groups":len(groups),"maximum_distinct_assignments":len(assigned),
+        "required_distinct_assignments":len(scenes),"missing_roles":sorted({s["role"] for s in scenes if not options[s["n"]]}),
+        "unmatched_roles":sorted({s["role"] for s in scenes if s["n"] not in assigned}),
+        "conflict_roles":sorted({s["role"] for s in scenes if options[s["n"]] and s["n"] not in assigned}),
+        "source_role_coverage":details,"semantic_release_approval":False}
+
 def choose(scenes,rows,items):
     scenes=[s for s in scenes if s["type"]=="real"]
     options={}
@@ -117,7 +161,9 @@ def process(plan):
         selected,gaps=choose(plan["scenes"],good,items)
         if selected is None:
             gap_path=ROOT/f"{ep}_Source_Role_Gaps.json"
-            persist(gap_path,{"episode":ep,"report_sha256":digest(rp),"source_role_coverage":gaps,"actual_proxy_count":len(good),"independent_source_groups":len({items[m["slug"]].get("source_group") or str(m["pexels_id"]) for m in good}),"approval":"pending","status":"private_role_coverage_incomplete"})
+            coverage=distinct_role_coverage(plan["scenes"],good,items)
+            persist(gap_path,{"episode":ep,"report_sha256":digest(rp),"actual_proxy_count":len(good),**coverage,"approval":"pending","status":"private_role_coverage_incomplete"})
+            print(ep,"SOURCE_ROLE_MAXIMUM_ASSIGNMENT",coverage["maximum_distinct_assignments"],"of",coverage["required_distinct_assignments"],"conflicts",coverage["conflict_roles"])
             print(ep,"SOURCE_ROLE_COVERAGE_BLOCKED",json.dumps(gaps));return
         req(report.get("stage_ready") is True,"acquisition count/roles threshold not reached")
         draft={k:v for k,v in plan.items() if k!="scenes"}
@@ -168,6 +214,16 @@ def selftest():
     assert choose(scenes,rows,items)[0]
     rows[0]["sha256"]="changed";assert choose(scenes,rows,items)[0] is None
     rows[0]["sha256"]="s";items["one"]["reviewed_proxy_window"]["end_seconds"]=10;assert choose(scenes,rows,items)[0] is None
+    # Two individually covered roles can still conflict on the same shoot.
+    items={"one":{"stage":"a","source_group":"same"},"two":{"stage":"b","source_group":"same"}}
+    rows=[{"slug":"one","pexels_id":"1","original_sha256":"x"},{"slug":"two","pexels_id":"2","original_sha256":"y"}]
+    g=distinct_role_coverage(scenes,rows,items)
+    assert g["independent_source_groups"]==1 and g["maximum_distinct_assignments"]==1 and len(g["conflict_roles"])==1
+    items["two"]["source_group"]="distinct"
+    g=distinct_role_coverage(scenes,rows,items)
+    assert g["maximum_distinct_assignments"]==2 and not g["unmatched_roles"]
+    rows[1]["original_sha256"]="x"
+    assert distinct_role_coverage(scenes,rows,items)["independent_source_groups"]==1
     print("SOURCE_LED_ASSIGNMENT_SELF_TEST_PASS")
 
 if __name__=="__main__":
