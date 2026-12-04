@@ -11,6 +11,7 @@ on:
       - 'episodes/EP12_Source_Candidates.json'
       - 'scripts/acquire_buffer_sources.py'
       - 'scripts/source_provider_policy.py'
+      - 'scripts/public_archive_sources.py'
       - 'scripts/persist_source_checkpoint.py'
       - '.github/workflows/acquire_EP12_R3.yml'
 permissions:
@@ -38,8 +39,9 @@ jobs:
       - name: Verify unique editorial slot and private production checkpoint
         id: pending
         run: |
-          python -m py_compile scripts/acquire_buffer_sources.py scripts/persist_source_checkpoint.py scripts/source_provider_policy.py
+          python -m py_compile scripts/acquire_buffer_sources.py scripts/persist_source_checkpoint.py scripts/source_provider_policy.py scripts/public_archive_sources.py
           python scripts/source_provider_policy.py
+          python scripts/public_archive_sources.py
           python - <<'PY'
           import json,os
           from pathlib import Path
