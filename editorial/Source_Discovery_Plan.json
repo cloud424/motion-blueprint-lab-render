@@ -3,29 +3,126 @@
   "note": "Only actual video candidates and exact provider metadata. Source selection, visual meaning, science and third-party review remain independent.",
   "topics": {
     "paper": {
-      "fiber_prep": "\"paper making\" bark fibers",
-      "beating": "\"papermaking\" beating pulp",
-      "sheet_forming": "\"papermaking\" mould screen",
-      "couching": "\"papermaking\" couching",
-      "pressing": "\"paper making\" press",
-      "drying": "\"papermaking\" drying",
-      "washi": "\"washi\" paper making",
-      "craft": "\"paper making\" traditional craft",
-      "vat": "\"paper making\" pulp vat",
-      "finished_sheet": "\"handmade paper\" finished sheet",
-      "european": "\"Papier\" Schöpfsieb Herstellung"
+      "fiber_prep": [
+        "\"paper making\" bark fibers",
+        "washi kozo fiber preparation",
+        "Papierherstellung Lumpen",
+        "手漉き和紙 原料",
+        "incategory:\"Hand-made paper manufacturing\""
+      ],
+      "beating": [
+        "papermaking beating pulp",
+        "washi fiber beating",
+        "Papierherstellung Stampfen",
+        "和紙 叩解",
+        "fabrication papier pâte"
+      ],
+      "sheet_forming": [
+        "papermaking mould screen",
+        "washi paper making",
+        "\"paper making\" mould",
+        "Papier schöpfen",
+        "手漉き和紙 紙漉き"
+      ],
+      "couching": [
+        "papermaking couching",
+        "handmade paper wet sheet felt",
+        "Papierherstellung Gautschen",
+        "papier artisanal feutre"
+      ],
+      "pressing": [
+        "handmade paper press",
+        "papermaking screw press",
+        "Papierherstellung Pressen",
+        "和紙 圧搾"
+      ],
+      "drying": [
+        "papermaking drying",
+        "washi paper drying",
+        "Papierherstellung Trocknen",
+        "和紙 乾燥"
+      ],
+      "washi": [
+        "washi paper making",
+        "和紙 紙漉き",
+        "incategory:\"Washi\""
+      ],
+      "craft": [
+        "incategory:\"Papermaking\"",
+        "incategory:\"Hand-made paper manufacturing\"",
+        "traditional papermaking craft",
+        "fabrication du papier à la main",
+        "手漉き和紙"
+      ],
+      "vat": [
+        "papermaking pulp vat",
+        "handmade paper mixing vat",
+        "washi sukibune",
+        "Papiermacherei Bütte"
+      ],
+      "finished_sheet": [
+        "handmade paper finished sheet",
+        "washi craft finished paper",
+        "hand papermaking sheets",
+        "papier artisanal feuille"
+      ],
+      "european": [
+        "Papier Schöpfsieb Herstellung",
+        "papier moulin fabrication",
+        "geschept papier maken"
+      ]
     },
     "material_extrusion_3d_printing": {
-      "filament": "\"3D printer\" filament spool",
-      "extrusion": "\"3D printer\" extrusion nozzle",
-      "layers": "\"3D printing\" layer deposition",
-      "build": "\"3D printing\" filament print",
-      "bed": "\"3D printer\" build plate",
-      "part": "\"3D printing\" finished object",
-      "infill": "\"3D printing\" infill",
-      "context": "\"3D printer\" working",
-      "removal": "\"3D print\" removing build plate",
-      "fff": "\"fused filament fabrication\""
+      "filament": [
+        "\"3D printer\" filament spool",
+        "\"FDM printer\" filament feed",
+        "\"3D-Druck\" Filament"
+      ],
+      "extrusion": [
+        "\"3D printer\" extrusion nozzle",
+        "\"fused filament fabrication\" nozzle",
+        "3D printer extruder close-up"
+      ],
+      "layers": [
+        "\"3D printing\" layer deposition",
+        "\"FDM printing\" layer",
+        "\"3D printer\" deposition"
+      ],
+      "build": [
+        "\"3D printing\" filament print",
+        "\"Fused filament fabrication\"",
+        "incategory:\"Fused deposition modeling\""
+      ],
+      "bed": [
+        "\"3D printer\" build plate",
+        "\"FDM\" first layer",
+        "\"3D printer\" bed adhesion"
+      ],
+      "part": [
+        "\"3D printing\" finished object",
+        "\"3D printed\" finished part",
+        "\"FDM printing\" object"
+      ],
+      "infill": [
+        "\"3D printing\" infill",
+        "\"FDM printer\" infill",
+        "\"3D printer\" interior pattern"
+      ],
+      "context": [
+        "incategory:\"3D printing\"",
+        "\"3D printer\" operating",
+        "\"FDM printer\" working"
+      ],
+      "removal": [
+        "\"3D print\" removing build plate",
+        "\"3D printing\" part removal",
+        "\"FDM printer\" remove print"
+      ],
+      "fff": [
+        "\"fused filament fabrication\"",
+        "\"fused deposition modeling\"",
+        "incategory:\"Fused deposition modeling\""
+      ]
     },
     "cement": {
       "raw_material": "limestone cement manufacturing",
