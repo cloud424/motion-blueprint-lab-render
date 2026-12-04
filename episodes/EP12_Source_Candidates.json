@@ -164,6 +164,46 @@
       "orientation": "landscape",
       "page_verified": true,
       "rights_review": "Provider source page, author and duration checked. Must confirm actual thermoplastic filament extrusion, distinctness from other clips by same author and third-party rights; no release approval."
+    },
+    {
+      "slug": "commons_fefba26f190d4c0f2a",
+      "id": "commons:Robot_3D_print_timelapse_on_RepRapPro_Fisher.webm",
+      "file_name": "Robot 3D print timelapse on RepRapPro Fisher.webm",
+      "url": "https://commons.wikimedia.org/wiki/File:Robot_3D_print_timelapse_on_RepRapPro_Fisher.webm",
+      "author": "RepRapPro",
+      "stage": "discovery_context",
+      "orientation": "unknown",
+      "page_verified": true,
+      "license": "https://creativecommons.org/licenses/by/3.0/",
+      "source_type": "wikimedia_commons",
+      "provider_metadata": {
+        "page_id": 45334835,
+        "file_sha1": "068c4c47c48ef351cee1083530787988278b55bf",
+        "license_short_name": "CC BY 3.0",
+        "description": "A RepRapPro Fisher 3D printer printing a small Make robot.",
+        "original_bytes": 819774
+      },
+      "rights_review": "Official Commons API declared file author and exact supported license; actual media, semantic relevance, embedded and third-party rights review still pending. Do not treat metadata as release approval."
+    },
+    {
+      "slug": "commons_eccb83d8d130137629",
+      "id": "commons:3D_parts_on_GitHub_by_Adafruit_for_open_source_3D_printing.webm",
+      "file_name": "3D parts on GitHub by Adafruit for open source 3D printing.webm",
+      "url": "https://commons.wikimedia.org/wiki/File:3D_parts_on_GitHub_by_Adafruit_for_open_source_3D_printing.webm",
+      "author": "Adafruit Industries",
+      "stage": "discovery_context",
+      "orientation": "unknown",
+      "page_verified": true,
+      "license": "https://creativecommons.org/licenses/by/3.0/",
+      "source_type": "wikimedia_commons",
+      "provider_metadata": {
+        "page_id": 152468315,
+        "file_sha1": "7e50802a452b4acd99b71881aa8272c1bdf66b73",
+        "license_short_name": "CC BY 3.0",
+        "description": "You can design custom enclosures for your DIY projects using 3D models from Adafruit. 3D CAD Parts on GitHub https://github.com/adafruit/Adafruit_CAD_Parts Learn guide https://learn.adafruit.com/how-to-use-3d-parts-github-repo Visit the Adafruit shop online - http://www.adafruit.com LIVE CHAT IS HERE! http://adafru.it/discord Adafruit on Instagram: https://www.instagram.com/adafruit Subscribe to Adafruit on YouTube: http://adafru.it/subscribe New tutorials on the Adafruit Learning System: http://learn.adafruit.com/",
+        "original_bytes": 56968739
+      },
+      "rights_review": "Official Commons API declared file author and exact supported license; actual media, semantic relevance, embedded and third-party rights review still pending. Do not treat metadata as release approval."
     }
   ],
   "source_gaps": [
