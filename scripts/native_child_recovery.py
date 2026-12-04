@@ -100,6 +100,7 @@ def run_recovery(api,ep,row,intent,presence):
     require(row["data"]["status"] in DISPATCHED,"RECOVERY_QUEUE_NOT_LOCKED")
     require(intent and intent.get("master_execution_id") and intent.get("episode")==ep,"NO_EXACT_MASTER_INTENT")
     state=read(ROOT/f"{ep}_Recovery_State.json");q=read(ROOT/f"{ep}_R3_Release_QA.json")
+    if state.get("stage")=="publication_verification":state=dict(state,stage="render_qa")
     st=read(ROOT/f"{ep}_Native_Staging.json");bridge=read(ROOT/f"{ep}_Native_Bridge.json")
     cap=read(ROOT/f"{ep}_Caption_Pixel_QA.json");motion=read(ROOT/f"{ep}_Motion_Signal_QA.json")
     digest,size,key=preflight(ep,state,q,st,bridge,row,cap,motion)
@@ -160,7 +161,38 @@ def selftest():
     assert not safe_failure(detail,log,ops,site,eid,{"blueprint":{"flow":[{"id":4,"module":"different"}]}})
     print("CHILD_RECOVERY_SELF_TEST_PASS_NO_SOCIAL_CALL")
 
+def probe():
+    from native_dispatch import DispatchApi
+    api=DispatchApi(os.environ.get("MBL_MAKE_API_TOKEN","").strip())
+    api.check()
+    candidates=[]
+    for p in Path("published").glob("EP*.json"):
+        d=read(p);ep=d.get("episode","")
+        if not re.fullmatch(r"EP[0-9]{2,}",ep) or d.get("publication_state")!="complete":continue
+        ip=ROOT/f"{ep}_Makeup_Dispatch.json"
+        if ip.exists() and read(ip).get("child_execution_ids"):
+            candidates.append((int(ep[2:]),ep,read(ip)))
+    if not candidates:
+        print("NO_PUBLISHED_CHILD_EXECUTION_REGRESSION_AVAILABLE");return
+    _,ep,intent=max(candidates,key=lambda x:x[0])
+    ids=child_ids(api,intent)
+    for site in SITES:
+        sid=CHILDREN[site];eid=ids[site]
+        d=execution(api,sid,eid)
+        e,status,outputs,err=normalize(d)
+        log=request(api,"GET",f"/scenarios/{sid}/logs/{eid}")
+        ops=request(api,"GET",f"/scenarios/{sid}/modules/4/logs?pg%5Blimit%5D=100")
+        bp=request(api,"GET",f"/scenarios/{sid}/blueprint")
+        sl=log.get("scenarioLog",{})
+        require(str(status) in {"1","success"} and str(sl.get("status")) in {"1","success"},"PUBLISHED_CHILD_EXECUTION_STATUS_NOT_PROVEN")
+        require(isinstance(ops.get("moduleLogs"),list),"MODULE_LOG_SCHEMA_UNSUPPORTED")
+        print("LIVE_CHILD_LOG_SCHEMA",ep,site,"execution_keys",sorted(e.keys()),"log_keys",sorted(sl.keys()),
+              "module_log_count",len(ops["moduleLogs"]),"publishing_module_seen",any(x.get("executionId")==eid for x in ops["moduleLogs"]),
+              "linear_blueprint_match",blueprint_ok(bp,site),"NO_SOCIAL_CALL")
+    print("CHILD_RECOVERY_LIVE_READONLY_REGRESSION_PASS")
+
 if __name__=="__main__":
-    ap=argparse.ArgumentParser();ap.add_argument("--self-test",action="store_true")
+    ap=argparse.ArgumentParser();ap.add_argument("--self-test",action="store_true");ap.add_argument("--probe",action="store_true")
     args=ap.parse_args()
     if args.self_test:selftest()
+    elif args.probe:probe()
