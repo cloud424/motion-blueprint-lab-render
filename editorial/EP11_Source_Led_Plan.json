@@ -1,0 +1,154 @@
+{
+  "episode": "EP11",
+  "revision": "R3",
+  "topic": "paper",
+  "title": "How People Turned Plant Fibers Into Paper",
+  "sources": [
+    "https://paper.gatech.edu/early-papermaking",
+    "https://paper.lib.uiowa.edu/european.php",
+    "https://www.mfa.org/programs/community-programs/art-making-at-home/handmade-paper",
+    "https://www.handpapermaking.org/magazine-articles/thirty-one-years-of-field-research-in-traditional-hand-papermaking"
+  ],
+  "science_scope": "Traditional hand papermaking physical principles; specific materials and equipment varied with region and period. Modern demonstration or reenactment must be labeled; never call it historical footage.",
+  "scenes": [
+    {
+      "n": 1,
+      "type": "real",
+      "role": "craft",
+      "aliases": [
+        "craft",
+        "traditional_bamboo_mould",
+        "preindustrial_craft_reenactment_candidate",
+        "contemporary_craft_alternative"
+      ],
+      "title": "PAPER FROM FIBERS",
+      "subtitle": "A craft practiced in many regions",
+      "narration": "Paper begins with tiny plant fibers. Long before industrial paper machines, craftspeople made individual sheets using water, a forming surface and methods that varied across regions and centuries.",
+      "layout": "context"
+    },
+    {
+      "n": 2,
+      "type": "real",
+      "role": "fiber_prep",
+      "aliases": [
+        "fiber_prep"
+      ],
+      "title": "PREPARING FIBERS",
+      "subtitle": "Cellulose-rich raw material",
+      "narration": "The starting material might be bark fibers, cotton or linen rags. Papermakers cleaned and prepared the fibers so they could be separated and dispersed in water. Materials varied between traditions.",
+      "layout": "context"
+    },
+    {
+      "n": 3,
+      "type": "animation",
+      "mechanism": "paper_fiber_dispersion",
+      "title": "FIBERS IN WATER",
+      "subtitle": "Separating and dispersing the stock",
+      "narration": "The goal is a suspension of separated fibers rather than a tangled mass. Mixing in water helps spread the fibers. Their distribution influences how evenly the finished sheet is formed."
+    },
+    {
+      "n": 4,
+      "type": "real",
+      "role": "beating",
+      "aliases": [
+        "beating"
+      ],
+      "title": "WORKING THE PULP",
+      "subtitle": "Preparing fibers by beating",
+      "narration": "Repeated mechanical working changes the fibers and helps prepare the pulp for forming. Different workshops used hand tools or powered stampers. The choice depended on the material and available equipment.",
+      "layout": "context"
+    },
+    {
+      "n": 5,
+      "type": "real",
+      "role": "vat",
+      "aliases": [
+        "vat",
+        "pulp_mixing"
+      ],
+      "title": "THE PAPERMAKER'S VAT",
+      "subtitle": "Dilute pulp before forming",
+      "narration": "Water carries the fibers so they can move freely. The papermaker distributes the stock before forming each sheet. The amount of fiber affects thickness and the evenness of the paper.",
+      "layout": "context"
+    },
+    {
+      "n": 6,
+      "type": "real",
+      "role": "sheet_forming",
+      "aliases": [
+        "sheet_forming",
+        "contemporary_sheet_forming_candidate",
+        "washi"
+      ],
+      "title": "FORMING A WET SHEET",
+      "subtitle": "A mould or screen",
+      "narration": "In one common hand method, the maker lifts a screen through the stock. Fibers collect across the screen. Other traditions pour stock onto a mould instead of dipping it.",
+      "layout": "context"
+    },
+    {
+      "n": 7,
+      "type": "animation",
+      "mechanism": "paper_screen_drainage",
+      "title": "FIBERS STAY ON THE SCREEN",
+      "subtitle": "Water drains through the mesh",
+      "narration": "The screen holds a mat of fibers while excess water drains through. The wet layer is fragile, but the fibers overlap and begin to form a continuous network across the surface."
+    },
+    {
+      "n": 8,
+      "type": "real",
+      "role": "couching",
+      "aliases": [
+        "couching"
+      ],
+      "title": "TRANSFER THE WET SHEET",
+      "subtitle": "A supported fragile layer",
+      "narration": "In traditional European hand papermaking, the wet sheet was transferred from the mould to a felt. Makers could stack successive sheets with absorbent layers separating them before pressing.",
+      "layout": "context"
+    },
+    {
+      "n": 9,
+      "type": "real",
+      "role": "pressing",
+      "aliases": [
+        "pressing"
+      ],
+      "title": "PRESSING OUT WATER",
+      "subtitle": "Wet sheets under compression",
+      "narration": "A press forces excess water out of the stack. In some European mills a large screw press supplied the force. Other papermaking traditions use different supports and pressing methods.",
+      "layout": "context"
+    },
+    {
+      "n": 10,
+      "type": "animation",
+      "mechanism": "paper_press_dewater",
+      "title": "PRESS AND DRAIN",
+      "subtitle": "Alternating sheet and felt layers",
+      "narration": "Compression reduces the thickness of the wet stack and helps remove water before drying. The illustrated layers show one traditional arrangement. It is not a universal press design."
+    },
+    {
+      "n": 11,
+      "type": "real",
+      "role": "drying",
+      "aliases": [
+        "drying"
+      ],
+      "title": "DRYING THE SHEETS",
+      "subtitle": "Water leaves the fiber network",
+      "narration": "Once a sheet can support itself, remaining moisture must leave it. Makers have dried paper on lines, boards or screens. The suitable method depends on the fibers and local practice.",
+      "layout": "context"
+    },
+    {
+      "n": 12,
+      "type": "real",
+      "role": "finished_sheet",
+      "aliases": [
+        "finished_sheet",
+        "finished"
+      ],
+      "title": "THE FINISHED PAPER",
+      "subtitle": "An interwoven fiber network",
+      "narration": "A dry sheet can be used, sized or finished for particular purposes. Its properties reflect fiber preparation, sheet formation, pressing and drying. These linked operations made paper possible before modern factories.",
+      "layout": "context"
+    }
+  ]
+}
