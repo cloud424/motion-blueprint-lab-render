@@ -1,0 +1,13 @@
+{
+  "artifact_id": 15815881552,
+  "asset_url": "https://github.com/cloud424/motion-blueprint-lab-render/releases/download/mbl-ep12-r3-qa-947136d3e9894960/EP12_R3_947136d3e9894960_QA.mp4",
+  "bytes": 20850353,
+  "caption_pixel_proof_sha256": "ab368007400f96c724b9e17724cc04ff02d9def5230618857346da3f16f41a94",
+  "episode": "EP12",
+  "motion_signal_proof_sha256": "677a955d6c6af7cd0a1319dcf93fe2d6e90d1aa3098b42bf5844160815a9950c",
+  "publication_allowed": false,
+  "release_tag": "mbl-ep12-r3-qa-947136d3e9894960",
+  "render_run_id": 47280889274,
+  "source_sha256": "947136d3e989496082027581108272a57496daf7ab86c6d9e49a1bdd2a967595",
+  "status": "exact_qa_asset_staged"
+}
