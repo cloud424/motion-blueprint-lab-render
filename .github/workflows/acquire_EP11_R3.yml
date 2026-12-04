@@ -1,5 +1,8 @@
 name: EP11 R3 | Private Traditional Papermaking Source Acquisition and QA
 on:
+  workflow_run:
+    workflows: ["Motion Blueprint Lab | Official licensed-source candidate discovery"]
+    types: [completed]
   workflow_dispatch:
   schedule:
     - cron: '10 1,7,13,19 * * *'
@@ -7,6 +10,7 @@ on:
     paths:
       - 'episodes/EP11_Source_Candidates.json'
       - 'scripts/acquire_buffer_sources.py'
+      - 'scripts/persist_source_checkpoint.py'
       - '.github/workflows/acquire_EP11_R3.yml'
 permissions:
   contents: read
@@ -16,6 +20,10 @@ concurrency:
   cancel-in-progress: false
 jobs:
   acquire:
+    if: github.repository == 'cloud424/motion-blueprint-lab-render' && github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || (github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.event != 'pull_request'))
+    permissions:
+      contents: write
+      actions: read
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -26,7 +34,7 @@ jobs:
       - name: Verify unique editorial slot and private production checkpoint
         id: pending
         run: |
-          python -m py_compile scripts/acquire_buffer_sources.py
+          python -m py_compile scripts/acquire_buffer_sources.py scripts/persist_source_checkpoint.py
           python - <<'PY'
           import json,os
           from pathlib import Path
@@ -88,6 +96,7 @@ jobs:
         if: steps.pending.outputs.needed == 'true' && steps.cache.outputs.reuse != 'true'
         run: python scripts/acquire_buffer_sources.py EP11
       - name: Preserve actual private source bytes and review evidence
+        id: source_artifact
         if: always() && steps.pending.outputs.needed == 'true' && steps.cache.outputs.reuse != 'true'
         uses: actions/upload-artifact@v4
         with:
@@ -111,3 +120,11 @@ jobs:
           with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as out:
               out.write(f"Source candidates: {r['unique_downloaded_video_files']}; acquisition ready: {r['stage_ready']}; independent visual and rights QA remains pending. NO PUBLISH.\n")
           PY
+      - name: Persist actual native acquisition checkpoint, even when source count is insufficient
+        if: always() && !cancelled() && steps.source_artifact.outputs.artifact-id != ''
+        env:
+          ARTIFACT: ${{ steps.source_artifact.outputs.artifact-id }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python scripts/persist_source_checkpoint.py --episode EP11 --run "$GITHUB_RUN_ID" --artifact "$ARTIFACT"
