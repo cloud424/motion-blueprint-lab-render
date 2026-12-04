@@ -261,7 +261,16 @@
       "first_error": "FFmpeg absent on runner",
       "repair_commit": "36d1e4c5a6d4680be042960dcb07c771e8d4da32",
       "repaired_run": 47301901239,
-      "state": "deployed, repaired run in progress at checkpoint"
+      "state": "actual repaired GitHub run success; artifact downloaded and independently checked",
+      "verified_run": 47301901239,
+      "artifact_id": 15825635434,
+      "artifact_zip_sha256": "4a2b843eafc96ac44827c59a39ceea31e389c80c2e60aa2d44c0d0c00e10eed8",
+      "candidate_sha256": "947136d3e989496082027581108272a57496daf7ab86c6d9e49a1bdd2a967595",
+      "verified_actual_scenes": 12,
+      "verified_real_sources": 9,
+      "verified_temporal_frames": 72,
+      "verified_image_hashes": 84,
+      "release_approval": "pending"
     }
   },
   "current_example": {
@@ -420,7 +429,13 @@
         "motion_gate": "pass 12/12",
         "pixel_motion_run": 47296473614,
         "approval": "pending",
-        "ready": false
+        "ready": false,
+        "semantic_review_packet": {
+          "run_id": 47301901239,
+          "artifact_id": 15825635434,
+          "verified_image_hashes": 84,
+          "release_approval": "pending"
+        }
       }
     ],
     "release_gate": "No approval. EP11 earliest unpublished: 3/9 independent role assignments. EP12 technical gates passed for exact candidate; final semantic, factual, originality, rights and staging remain pending. No paid calls or unauthorized duplicate dispatch.",
