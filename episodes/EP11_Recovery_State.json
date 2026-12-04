@@ -12,7 +12,7 @@
   "source_candidates_document": "episodes/EP11_Source_Candidates.json",
   "source_candidate_count": 3,
   "selected_real_source_count": 0,
-  "acquired_source_count": 0,
+  "acquired_source_count": 2,
   "acquisition_script": "scripts/acquire_buffer_sources.py",
   "source_workflow": ".github/workflows/acquire_EP11_R3.yml",
   "source_artifact": "EP11_R3_REAL_ENGINEERING_SOURCES_PRIVATE",
@@ -24,7 +24,20 @@
   },
   "predecessor_publication_required_for_private_production": false,
   "predecessor_publication_required_for_public_release": true,
-  "last_error": "Insufficient source coverage for nine distinct moving clips. Seed candidate pages only; no media or draft approval.",
-  "next_action": "Acquire and verify actual seed source bytes, then add distinct licensed candidates for missing physical process roles. Provision complete source-led draft, three mechanisms and private render workflow only when inputs exist.",
-  "render_provisioning": "pending; do not count as ready buffer"
+  "last_error": "Actual first source job acquired two distinct source proxies; insufficient for nine-source/7-role private-render threshold.",
+  "next_action": "Preserve and reuse valid partial bytes; expand genuinely licensed source candidates and distinct roles, verify full decode and duration; complete independent draft, mechanisms and render workflow before private rendering. Retry at existing six-hour source schedule; do not publish.",
+  "render_provisioning": "pending; do not count as ready buffer",
+  "source_workflow_run_id": 47233436678,
+  "source_artifact_id": 15787661198,
+  "source_workflow_run_status": "source_stage_pending_partial_artifact_preserved",
+  "last_source_result": {
+    "run_id": 47233436678,
+    "artifact_id": 15787661198,
+    "unique_downloaded_video_files": 2,
+    "roles": [
+      "contemporary_craft_alternative",
+      "contemporary_sheet_forming_candidate"
+    ],
+    "stage_ready": false
+  }
 }
