@@ -1,0 +1,30 @@
+{
+  "episode": "EP11",
+  "revision": "R3",
+  "topic": "How People Turned Plant Fibers Into Paper",
+  "stage": "source_acquisition",
+  "status": "buffer_source_research_pending",
+  "qa_status": "incomplete_verified_candidate_coverage",
+  "approval": "pending",
+  "four_site_public_verified": false,
+  "buffer": true,
+  "policy": "editorial/Autonomous_Recovery_Policy.json",
+  "source_candidates_document": "episodes/EP11_Source_Candidates.json",
+  "source_candidate_count": 3,
+  "selected_real_source_count": 0,
+  "acquired_source_count": 0,
+  "acquisition_script": "scripts/acquire_buffer_sources.py",
+  "source_workflow": ".github/workflows/acquire_EP11_R3.yml",
+  "source_artifact": "EP11_R3_REAL_ENGINEERING_SOURCES_PRIVATE",
+  "renderer": "scripts/render_buffer_R3.py",
+  "make_queue": {
+    "data_store": 201478,
+    "key": "223931fb555e",
+    "status": "buffer_source_research_pending"
+  },
+  "predecessor_publication_required_for_private_production": false,
+  "predecessor_publication_required_for_public_release": true,
+  "last_error": "Insufficient source coverage for nine distinct moving clips. Seed candidate pages only; no media or draft approval.",
+  "next_action": "Acquire and verify actual seed source bytes, then add distinct licensed candidates for missing physical process roles. Provision complete source-led draft, three mechanisms and private render workflow only when inputs exist.",
+  "render_provisioning": "pending; do not count as ready buffer"
+}
