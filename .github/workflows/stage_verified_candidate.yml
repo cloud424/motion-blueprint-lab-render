@@ -1,5 +1,8 @@
 name: Motion Blueprint Lab | Native verified-candidate staging
 on:
+  workflow_run:
+    workflows: ["Motion Blueprint Lab | Exact reviewed evidence compiler"]
+    types: [completed]
   workflow_dispatch:
   schedule:
     - cron: '15,45 * * * *'
@@ -18,7 +21,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   stage:
-    if: github.repository == 'cloud424/motion-blueprint-lab-render' && github.ref == 'refs/heads/main'
+    if: github.repository == 'cloud424/motion-blueprint-lab-render' && github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || (github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.event != 'pull_request' && github.event.workflow_run.conclusion == 'success'))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -26,6 +29,9 @@ jobs:
       actions: read
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
       - name: Install free bundled FFmpeg for exact decode
         run: python -m pip install --disable-pip-version-check --retries 2 -q imageio-ffmpeg
       - name: Verify, stage and record only the exact fully approved candidate
@@ -66,6 +72,11 @@ jobs:
                   require(all(q.get(k)=='passed' for k in gates) and q.get('native_dedup_preflight')=='verified','QA or dedup evidence incomplete')
                   require(re.fullmatch(r'[a-f0-9]{64}',digest) and len(set(q.get('real_source_ids',[])))==9,'invalid source signature or count')
                   require(165<=float(q['duration_seconds'])<=175 and q['on_screen_cue_count']>=30,'duration/caption gate')
+                  if s.get('renderer')=='scripts/render_buffer_R3.py':
+                      review=P('episodes')/f'{ep}_Editorial_Review.json'
+                      evidence=q.get('editorial_evidence',{})
+                      require(review.is_file() and evidence.get('review_sha256')==sha(review),'exact editorial review evidence missing or changed')
+                      require(read(review).get('candidate_sha256')==digest,'editorial review candidate changed')
                   prod=q['production']; run=int(prod['final_render_run_id']); aid=int(prod['final_artifact_id'])
                   pixel=read(P('episodes')/f'{ep}_Caption_Pixel_QA.json')
                   require(pixel.get('episode')==ep and pixel.get('candidate_sha256')==digest and pixel.get('candidate_run_id')==run and pixel.get('candidate_artifact_id')==aid,'independent pixel proof candidate mismatch')
