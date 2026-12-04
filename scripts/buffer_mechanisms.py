@@ -120,20 +120,55 @@ def draw(d,kind,t,duration):
         txt(d,360,312,"CLOSED-LOOP POSITION CONTROL",22,anchor="ma")
         box(d,(70,375,650,735),"#173748","#7a9cac",18)
         for x,label,col in [(165,"TARGET",GOLD),(360,"CONTROLLER",CYAN),(555,"MOTOR",INK)]:
-            box(d,(x-83,410,x+83,479),"#294956",col)
-            txt(d,x,433,label,16,col,anchor="ma")
-        arrow(d,(249,444),(276,444),GOLD);arrow(d,(444,444),(470,444),CYAN)
-        box(d,(427,557,610,621),"#294956",CYAN)
-        txt(d,518,579,"ENCODER",16,CYAN,anchor="ma")
-        arrow(d,(555,480),(555,553),INK)
-        line(d,[(427,589),(360,589),(360,483)],CYAN,5);arrow(d,(360,515),(360,483),CYAN)
-        error=math.exp(-5*u)
-        box(d,(105,535,292,647),"#203744",MUTE)
-        txt(d,198,551,"POSITION ERROR",15,INK,anchor="ma")
-        d.rectangle((120,595,277,614),fill="#294c58")
-        d.rectangle((120,595,120+157*error,614),fill=GOLD)
+            box(d,(x-83,399,x+83,461),"#294956",col)
+            txt(d,x,420,label,16,col,anchor="ma")
+        arrow(d,(249,430),(276,430),GOLD);arrow(d,(444,430),(470,430),CYAN)
+        # Three step commands, with a continuous first-order illustrative response.
+        # The moving shaft/encoder is the measured position, not decorative motion.
+        q=0.08; target=q; prev=0.0
+        for at,command in [(0.0,0.84),(duration*0.34,0.28),(duration*0.67,0.93)]:
+            if t<at:break
+            q=target+(q-target)*math.exp(-(at-prev)/1.5)
+            target=command;prev=at
+        q=target+(q-target)*math.exp(-max(0,t-prev)/1.5)
+        center=(360,599);radius=99
+        circle(d,*center,radius,"#112638",MUTE,3)
+        for j in range(7):
+            angle=math.radians(150+40*j)
+            a=(360+84*math.cos(angle),599+84*math.sin(angle))
+            b=(360+94*math.cos(angle),599+94*math.sin(angle))
+            line(d,[a,b],MUTE,3)
+        def pointer(value,length):
+            angle=math.radians(150+240*value)
+            return (360+length*math.cos(angle),599+length*math.sin(angle))
+        line(d,[center,pointer(target,94)],GOLD,7)
+        circle(d,*pointer(target,94),6,GOLD)
+        arrow(d,center,pointer(q,79),CYAN,10)
+        circle(d,*center,11,INK)
+        txt(d,360,704,"JOINT / ENCODER ANGLE",16,INK,anchor="ma")
+        txt(d,164,505,"COMMAND",15,GOLD,anchor="ma")
+        txt(d,164,529,f"{target*120:.0f} deg",24,GOLD,anchor="ma")
+        txt(d,164,580,"MEASURED",15,CYAN,anchor="ma")
+        txt(d,164,604,f"{q*120:.0f} deg",24,CYAN,anchor="ma")
+        txt(d,555,500,"ERROR",15,INK,anchor="ma")
+        txt(d,555,523,f"{(target-q)*120:+.0f} deg",22,GOLD,anchor="ma")
+        box(d,(505,582,604,625),"#294956",CYAN)
+        txt(d,555,595,"ENCODER",13,CYAN,anchor="ma")
+        arrow(d,(555,462),(555,490),INK,5)
+        line(d,[(459,599),(502,599)],CYAN,5)
+        line(d,[(555,625),(555,675),(224,675),(224,470)],CYAN,4)
+        arrow(d,(224,470),(277,448),CYAN,4)
+        # Pulse traverses the feedback wire while position is measured and corrected.
+        z=(t*.75)%1
+        pts=[(555,625),(555,675),(224,675),(224,470),(277,448)]
+        lengths=[math.hypot(b[0]-a[0],b[1]-a[1]) for a,b in zip(pts,pts[1:])]
+        dist=z*sum(lengths)
+        for a,b,ln in zip(pts,pts[1:],lengths):
+            if dist<=ln:
+                k=dist/ln;circle(d,a[0]+k*(b[0]-a[0]),a[1]+k*(b[1]-a[1]),7,CYAN);break
+            dist-=ln
         txt(d,360,750,"Measure, compare, correct, repeat",20,INK,anchor="ma")
-        txt(d,360,779,"Illustrative response; real gains vary",16,MUTE,anchor="ma")
+        txt(d,360,779,"Illustrative position response; real gains vary",15,MUTE,anchor="ma")
     elif kind=="robot_gripper_contact":
         txt(d,360,312,"GRIP, CONTACT AND LIFT",23,anchor="ma")
         box(d,(69,372,651,735),"#183648","#8ba7b3",18)
