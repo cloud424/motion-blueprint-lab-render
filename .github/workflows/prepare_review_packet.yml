@@ -1,0 +1,49 @@
+name: Motion Blueprint Lab | Exact private semantic review evidence
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '22,52 * * * *'
+  workflow_run:
+    workflows: ["Motion Blueprint Lab | Independent caption pixel QA"]
+    types: [completed]
+  push:
+    paths:
+      - 'scripts/prepare_review_packet.py'
+      - '.github/workflows/prepare_review_packet.yml'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mbl-semantic-review-packet
+  cancel-in-progress: false
+jobs:
+  packet:
+    if: github.repository == 'cloud424/motion-blueprint-lab-render' && github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || (github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.event != 'pull_request'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install free image evidence dependency and verify runner
+        run: |
+          python -m pip install --disable-pip-version-check --retries 2 -q Pillow
+          ffmpeg -version
+          python -m py_compile scripts/prepare_review_packet.py
+          python scripts/prepare_review_packet.py --self-test
+      - name: Assemble actual current pending candidate evidence
+        id: packet
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/prepare_review_packet.py
+      - name: Preserve exact actual source and scene evidence
+        if: steps.packet.outputs.needed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.packet.outputs.artifact }}
+          path: review_packet/
+          if-no-files-found: error
+          retention-days: 10
