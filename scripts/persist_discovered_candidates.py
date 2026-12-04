@@ -6,6 +6,7 @@ Never force push. Reconstruct each merge against latest main on conflict.
 """
 import argparse, json, re, subprocess, time
 from pathlib import Path
+from urllib.parse import unquote,urlsplit
 from source_provider_policy import CC_LICENSES
 ROOT=Path("episodes")
 ALLOWED={"wikimedia_commons":set(CC_LICENSES),"internet_archive":set(CC_LICENSES),"figshare":set(CC_LICENSES),"pexels":{"https://www.pexels.com/license/"}}
@@ -13,16 +14,26 @@ ALLOWED={"wikimedia_commons":set(CC_LICENSES),"internet_archive":set(CC_LICENSES
 def read(p):return json.loads(p.read_text(encoding="utf-8"))
 def write(p,d):p.write_text(json.dumps(d,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 def git(*a,check=True):return subprocess.run(["git",*a],check=check,timeout=90)
+def source_url_key(url):
+    # Commons file links can differ only by percent escaping, spaces or
+    # trailing slash; explicit source exclusions must survive rediscovery.
+    try:
+        u=urlsplit(str(url))
+        return (u.hostname or "").lower(),unquote(u.path).replace(" ","_").rstrip("/")
+    except ValueError:
+        return "",""
+
 def merge(current,proposals,used):
     rows=current["source_candidates"]
     ids={str(x["id"]) for x in rows}
     slugs={x["slug"] for x in rows}
+    excluded={source_url_key(x.get("url","")) for x in current.get("excluded_research",[]) if x.get("url")}
     additions=[]
     active=sum(not x.get("skip_reason") for x in rows)
     for x in proposals:
         if active>=30:break
         sid=str(x.get("id",""));slug=x.get("slug","");provider=x.get("source_type")
-        if not sid or sid in ids or sid in used or slug in slugs:continue
+        if not sid or sid in ids or sid in used or slug in slugs or source_url_key(x.get("url","")) in excluded:continue
         if not re.fullmatch(r"[a-z0-9_]+",slug) or x.get("skip_reason") or x.get("page_verified") is not True:continue
         if provider not in ALLOWED or x.get("license") not in ALLOWED[provider]:continue
         if not x.get("author") or not str(x.get("url","")).startswith("https://"):continue
@@ -73,6 +84,9 @@ def selftest():
     d={"source_candidates":[old,row("2")]}
     assert [x["id"] for x in merge(d,[row("1"),row("2"),row("3"),row("4")],{"4"})]==["3"]
     assert old["skip_reason"]=="owner exclusion"
+    d["excluded_research"]=[{"url":"https://www.pexels.com/video/example-3","reason":"too short"}]
+    assert merge(d,[row("3")],set())==[]
+    assert source_url_key("https://commons.wikimedia.org/wiki/File:A%20B.ogv")==source_url_key("https://commons.wikimedia.org/wiki/File:A_B.ogv")
     print("DISCOVERY_MERGE_SELF_TEST_PASS")
 if __name__=="__main__":
     p=argparse.ArgumentParser();p.add_argument("--self-test",action="store_true")
