@@ -87,6 +87,21 @@ if REPORT.exists():
             if r["result"]=="downloaded_valid_media_not_release_approved": old[r["meta"]["slug"]]=r["meta"]
     except (ValueError,KeyError,OSError): pass
 
+def source_window(item, duration):
+    # One contiguous proxy per original source. Long films must have a
+    # documented relevant source interval, not automatically use the intro.
+    w=item.get("source_window")
+    if w is None:
+        if duration>300:
+            raise ValueError("long source needs a documented candidate interval")
+        return 0.0,float(duration)
+    if not isinstance(w,dict) or not str(w.get("basis","")).strip():
+        raise ValueError("source window requires evidence")
+    start=float(w["start_seconds"]); length=float(w["duration_seconds"])
+    if not 0<=start<duration or not MIN<=length<=120 or start+length>duration+.05:
+        raise ValueError("candidate interval outside original source")
+    return start,min(length,duration-start)
+
 def acquire(item):
     slug=item["slug"]; vid=str(item["id"]); source=item["url"]
     assert re.fullmatch(r"[a-z0-9_]+",slug)
@@ -104,7 +119,7 @@ def acquire(item):
         return dict(result,result="excluded_by_review",reason=item["skip_reason"])
     if item.get("duration_hint_seconds",1000)<MIN: return dict(result,result="known_too_short")
     c=old.get(slug)
-    if c and target.is_file() and c.get("page")==source and str(c.get("pexels_id"))==vid and c.get("license")==item.get("license") and c.get("contributor")==item.get("author") and c.get("source_type")==provider:
+    if c and target.is_file() and c.get("page")==source and str(c.get("pexels_id"))==vid and c.get("license")==item.get("license") and c.get("contributor")==item.get("author") and c.get("source_type")==provider and c.get("source_window")==item.get("source_window"):
         try:
             if sha(target)==c["sha256"] and probe(target)["duration"]>=MIN:
                 run(["-v","error","-xerror","-i",str(target),"-an","-f","null","-"],180)
@@ -137,18 +152,21 @@ def acquire(item):
         original_sha=sha(incoming)
         original_bytes=incoming.stat().st_size
         tmp=ROOT/(slug+".proxy.mp4")
-        run(["-loglevel","error","-xerror","-y","-i",str(incoming),"-map","0:v:0","-an","-vf","scale=1280:1280:force_original_aspect_ratio=decrease:force_divisible_by=2,setsar=1","-c:v","libx264","-preset","fast","-crf","23","-pix_fmt","yuv420p",str(tmp)],240)
+        offset,length=source_window(item,original["duration"])
+        run(["-loglevel","error","-xerror","-y","-ss",str(offset),"-i",str(incoming),"-t",str(length),"-map","0:v:0","-an","-vf","scale=1280:1280:force_original_aspect_ratio=decrease:force_divisible_by=2,setsar=1,fps=24","-c:v","libx264","-preset","veryfast","-crf","23","-pix_fmt","yuv420p",str(tmp)],240)
         info=probe(tmp)
         if info["duration"]<MIN-0.05: raise ValueError("proxy too short")
         run(["-v","error","-xerror","-i",str(tmp),"-an","-f","null","-"],180)
         os.replace(tmp,target)
-        m=dict(slug=slug,pexels_id=vid,page=source,contributor=item["author"],role=item["stage"],license=item["license"],source_type=provider,asset_url=url,sha256=sha(target),bytes=target.stat().st_size,original_sha256=original_sha,original_bytes=original_bytes,normalized_edit_proxy=True,rights_qa="pending actual content and third-party rights review",process_visual_qa="pending",audio="source audio removed",**info)
+        m=dict(slug=slug,pexels_id=vid,page=source,contributor=item["author"],role=item["stage"],license=item["license"],source_type=provider,asset_url=url,sha256=sha(target),bytes=target.stat().st_size,original_sha256=original_sha,original_bytes=original_bytes,original_duration=original["duration"],source_window=item.get("source_window"),source_time_offset_seconds=offset,normalized_edit_proxy=True,rights_qa="pending actual content and third-party rights review",process_visual_qa="pending",audio="source audio removed",**info)
         if official_meta:m["provider_identity"]=official_meta
         if item.get("government_rights_evidence"):m["government_rights_evidence"]=item["government_rights_evidence"]
         return {"result":"downloaded_valid_media_not_release_approved","meta":m}
     except urllib.error.HTTPError as e:
         return dict(result,result="provider_rejected_or_limited",http_status=e.code,error=str(e),retry_after=e.headers.get("Retry-After"))
-    except (OSError,ValueError,KeyError,TypeError,subprocess.TimeoutExpired) as e:
+    except subprocess.TimeoutExpired as e:
+        return dict(result,result="transcode_or_probe_timeout",error="Media operation timed out after "+str(e.timeout)+" seconds; original interval remains pending")
+    except (OSError,ValueError,KeyError,TypeError) as e:
         return dict(result,result="unavailable_or_short",error=str(e)[:300])
     finally:
         incoming.unlink(missing_ok=True)
