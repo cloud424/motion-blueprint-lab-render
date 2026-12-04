@@ -1,6 +1,8 @@
 {
+  "actual_proxy_count": 9,
   "approval": "pending",
   "episode": "EP12",
+  "independent_source_groups": 9,
   "report_sha256": "017453a2217ae1df97614a7f5bd62e59f4f4a1d81e72b04605f9cda3913c05e8",
   "source_role_coverage": {
     "1": {
