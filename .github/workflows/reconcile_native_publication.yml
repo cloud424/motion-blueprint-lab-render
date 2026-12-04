@@ -1,5 +1,8 @@
 name: Motion Blueprint Lab | Native public verification
 on:
+  workflow_run:
+    workflows: ["Motion Blueprint Lab | Single native dispatch controller"]
+    types: [completed]
   workflow_dispatch:
     inputs:
       regression:
@@ -7,7 +10,7 @@ on:
         type: boolean
         default: false
   schedule:
-    - cron: '35 * * * *'
+    - cron: '15,45 * * * *'
   push:
     paths:
       - 'scripts/reconcile_native_publication.py'
@@ -19,7 +22,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   verify:
-    if: github.repository == 'cloud424/motion-blueprint-lab-render' && github.ref == 'refs/heads/main'
+    if: github.repository == 'cloud424/motion-blueprint-lab-render' && github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || (github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.event != 'pull_request'))
     runs-on: ubuntu-latest
     timeout-minutes: 12
     permissions:
@@ -34,12 +37,12 @@ jobs:
           python -m py_compile scripts/reconcile_native_publication.py
           python scripts/reconcile_native_publication.py --self-test
       - name: Verify latest published episode on deployment only, no mutation
-        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.regression)
+        if: github.event_name == 'workflow_dispatch' && inputs.regression
         env:
           MBL_MAKE_API_TOKEN: ${{ secrets.MBL_MAKE_API_TOKEN || secrets.MOTIONBLUEPRINTLAB }}
         run: python scripts/reconcile_native_publication.py --regression
       - name: Reconcile actual dispatched episode only, no social publication
-        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.regression)
+        if: github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_run' || (github.event_name == 'workflow_dispatch' && !inputs.regression)
         env:
           MBL_MAKE_API_TOKEN: ${{ secrets.MBL_MAKE_API_TOKEN || secrets.MOTIONBLUEPRINTLAB }}
         run: |
