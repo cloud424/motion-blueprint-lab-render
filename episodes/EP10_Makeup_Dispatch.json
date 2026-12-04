@@ -1,0 +1,12 @@
+{
+  "episode": "EP10",
+  "sourceKey": "motionblueprintlab:EP10:industrial-robot-precision-r3",
+  "source_sha256": "57f59cec14527141e1d8f8631a1642e4acf81ce2e19310dd4f54fc377886bc65",
+  "queue_key": "aeaf3c66b995",
+  "scenario_id": 7035615,
+  "scheduled_slot": "2026-12-04T02:00:00+08:00",
+  "status": "dispatch_intent_recorded",
+  "cloudinary_url": "https://res.cloudinary.com/juhsntij/video/upload/v1796343879/motionblueprintlab/EP10_R3_57f59cec14527141_FINAL.mp4",
+  "publication_verified": false,
+  "rule": "Never replay master on unknown result. Reconcile individual platform dedup and native public proofs."
+}
