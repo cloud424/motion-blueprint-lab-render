@@ -293,5 +293,61 @@
       }
     ],
     "remaining": "Public archive/research live acquisition test, remaining actual role-complete footage and final semantic/factual/third-party rights evidence. First live scheduled dispatch and ambiguous-post native reconciliation remain unproven."
+  },
+  "source_role_recovery_contract": {
+    "updated": "2026-12-04",
+    "rule": "Always inspect actual current report SHA/run/artifact and live source manifest. Separate raw proxy bytes, eligible distinct original files, independent source groups, complete scene assignments, private render and full release QA. Old gap records from different report hashes are historical only. Never turn downloaded count or metadata-only role assignment into final approval.",
+    "reviewed_proxy_window": {
+      "status": "reviewed_private_window",
+      "fields": [
+        "proxy_sha256",
+        "original_sha256",
+        "start_seconds",
+        "end_seconds",
+        "roles",
+        "source_note"
+      ],
+      "scope": "Exact current normalized proxy and original hashes, continuous adequate real motion interval, observed role only, short source note. Metadata-only assignment is private planning, not visual evidence."
+    },
+    "dedup": "Distinct original source IDs, original SHA-256, and independent source_group. Same shoot/repost/edit counted once; visually compare temporal content.",
+    "recovery": "Persist current source-role gaps even below nine downloads, prioritize missing roles, adapt source-led plan to actually visible physical processes without changing locked topic. No arbitrary filler or weakened standards. Freeze exact provisioned private render inputs; recover expired artifacts without altering release-approved material.",
+    "completion": "Nine unique genuine video sources, three distinct kinetic cutaways, 165–175 seconds, 70–80% real footage, actual final speech/caption/motion, semantic science/history/third-party rights and exact Cloudinary proof. Full autonomy not proven until real scheduled dispatch, four native public proofs, two complete QA-ready buffers and exercised safe child recovery."
+  },
+  "last_source_role_checkpoint": {
+    "date": "2026-12-04",
+    "read_from": "Current per-episode recovery states, not older last_recovery_verified snapshot",
+    "buffers": [
+      {
+        "episode": "EP11",
+        "stage": "source_acquisition",
+        "eligible_downloaded_sources": 5,
+        "selected_real_source_count": 0,
+        "source_run_id": 47260444602,
+        "source_artifact_id": 15806475570,
+        "source_report_sha256": "d537ff753bc7d9d7f0a09932a158b056bb7ef40b22c9ce1040b13f3c5308199f",
+        "source_manifest_current": true,
+        "render_provisioning": "pending; do not count as ready buffer",
+        "approval": "pending",
+        "ready": false
+      },
+      {
+        "episode": "EP12",
+        "stage": "render_pending",
+        "eligible_downloaded_sources": 9,
+        "selected_real_source_count": 9,
+        "source_run_id": 47260451521,
+        "source_artifact_id": 15806028989,
+        "source_report_sha256": "010087fbf729cc5481c70dcaea4c8dcb8a85045e47c35d5001e2ee271029485c",
+        "source_manifest_current": true,
+        "render_provisioning": "private_source_led_draft_ready",
+        "approval": "pending",
+        "ready": false
+      }
+    ],
+    "release_gate": "pending; exact actual full final QA not established",
+    "discovery_public_providers_live_test": {
+      "run_id": 47253504276,
+      "result": "success; archive and research searches returned zero new eligible candidates in that execution"
+    }
   }
 }
