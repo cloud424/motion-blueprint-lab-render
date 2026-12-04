@@ -5,7 +5,7 @@ import argparse, json, os, re, subprocess, urllib.error, urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
-from native_release_bridge import MakeApi, Blocked, require, read, save, exact_qa, native_stage, REPO, MAKE, TEAM, QUEUE, YT_DEDUP, OTHER_DEDUP, EP, FLAGS
+from native_release_bridge import make_json, MakeApi, Blocked, require, read, save, exact_qa, native_stage, REPO, MAKE, TEAM, QUEUE, YT_DEDUP, OTHER_DEDUP, EP, FLAGS
 
 AUDITS = {
     7223908: "MBL exact YouTube Buffer Instagram native verification (READ ONLY)",
@@ -30,7 +30,7 @@ class AuditApi(MakeApi):
             "Authorization":"Token "+self._token,"Accept":"application/json","Content-Type":"application/json",
             "User-Agent":"MBL-native-public-audit"})
         try:
-            with self._opener.open(req,timeout=55) as r:return json.load(r)
+            return make_json(self._opener,req,55)
         except urllib.error.HTTPError as e:raise Blocked("AUDIT_HTTP_"+str(e.code)) from None
         except (ValueError,OSError) as e:raise Blocked("AUDIT_RESPONSE_UNCERTAIN_"+type(e).__name__) from None
     def audit(self,sid,inputs):
