@@ -1,0 +1,49 @@
+name: Motion Blueprint Lab | Single native dispatch controller
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        type: boolean
+        default: true
+        description: "Read-only verification without publishing"
+  schedule:
+    - cron: '0,30 * * * *'
+  push:
+    paths:
+      - 'scripts/native_dispatch.py'
+      - 'editorial/Native_Dispatch_Policy.json'
+      - '.github/workflows/native_dispatch.yml'
+permissions:
+  contents: read
+concurrency:
+  group: mbl-single-native-dispatch
+  cancel-in-progress: false
+jobs:
+  dispatch:
+    if: github.repository == 'cloud424/motion-blueprint-lab-render' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify native timing, sequencing and fail-closed receipt guards
+        run: |
+          python -m py_compile scripts/native_dispatch.py
+          python scripts/native_dispatch.py --self-test
+      - name: Read actual production state and preflight
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.dry_run)
+        env:
+          MBL_MAKE_API_TOKEN: ${{ secrets.MBL_MAKE_API_TOKEN || secrets.MOTIONBLUEPRINTLAB }}
+        run: python scripts/native_dispatch.py --dry-run
+      - name: Dispatch earliest overdue fully verified head only
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.dry_run)
+        env:
+          MBL_MAKE_API_TOKEN: ${{ secrets.MBL_MAKE_API_TOKEN || secrets.MOTIONBLUEPRINTLAB }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python scripts/native_dispatch.py
