@@ -33,8 +33,8 @@ def topic_match(topic,title,description):
     text=(title+" "+description).lower().replace("_"," ")
     if re.search(r"\b(blender|tutorial animation|animated tutorial|simulation|screen recording|computer animation|cad tutorial|cake recipe|cake baking|origami)\b",text):return False
     terms={
-        "paper":r"\b(papermaking|paper[ -]making|handmade paper|hand[ -]made paper|paper pulp|washi|paper mould|paper mold|paper maker|paper mill|paper making)\b",
-        "material_extrusion_3d_printing":r"\b(3d[ -]print(?:er|ing|ed)?|fused deposition|material extrusion|fused filament fabrication|fdm printer|fff printer)\b",
+        "paper":r"(\b(papermaking|paper[ -]making|handmade paper|hand[ -]made paper|paper pulp|washi|paper mould|paper mold|paper maker|paper mill|papierherstellung|papiermacherei|papierschöpfen|papier schöpfen|geschept papier|fabrication du papier|fabrication papier)\b|手漉き和紙|紙漉き|手工造紙|手工造纸)",
+        "material_extrusion_3d_printing":r"\b(3d[ -]print(?:er|ing|ed)?|3d[ -]druck(?:er)?|fused deposition|material extrusion|fused filament fabrication|fdm printer|fff printer)\b",
         "cement":r"\b(cement (?:kiln|manufactur|mill|plant|grind|production)|lime kiln|lime mortar|lime burning|limestone kiln|clinker)\w*\b",
     }
     return topic in terms and bool(re.search(terms[topic],text))
@@ -133,6 +133,8 @@ def selftest():
     assert not topic_match("paper","PortoBay Christmas Tips King Cake Recipe","drying")
     assert not topic_match("material_extrusion_3d_printing","Extrude Blender 2.80 Fundamentals","software tutorial")
     assert topic_match("paper","Washi Paper Making","actual craft")
+    assert topic_match("paper","Herstellung","Papierherstellung mit Schöpfsieb")
+    assert topic_match("paper","手漉き和紙","伝統工芸")
     assert topic_match("material_extrusion_3d_printing","3D printer operating","filament deposition")
     assert not topic_match("material_extrusion_3d_printing","3D printer simulation","software animation")
     p["imageinfo"][0]["extmetadata"]["Restrictions"]["value"]="Trademarked"
