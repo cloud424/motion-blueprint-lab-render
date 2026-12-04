@@ -192,7 +192,7 @@
       "script": "scripts/discover_licensed_sources.py",
       "plan": "editorial/Source_Discovery_Plan.json",
       "cron_utc": "0 1,7,13,19 * * *",
-      "state": "direct category and metadata-derived role search verified; public archive and research API integration deployed, live result not yet verified",
+      "state": "Official Commons, Internet Archive and Figshare live metadata queries verified; rotating archive/research pages and alternate search expressions deployed and tested. Latest search returned zero new eligible candidates; not a source acquisition pass.",
       "scope": "Official Commons API supported commercial license metadata; candidate discovery only, not actual rights clearance or full semantic QA",
       "provider_policy": "scripts/source_provider_policy.py",
       "public_provider_script": "scripts/public_archive_sources.py",
@@ -206,7 +206,16 @@
       "guard": "Commercial-adaptation license must match explicit supported CC BY/CC0 or narrow separately documented government public domain; original file and author/rights identifiers verified; no final approval. Reject food rice paper, bioprinting, metal/powder/resin printing and unrelated software footage.",
       "verified_discovery_run": 47252952753,
       "verified_discovery_merge_selftest_run": 47253223298,
-      "download_policy": "EP11/EP12 shared acquisition concurrency, persistent Commons Retry-After cooldown, official original metadata checksum and exact current manifest cache identity. No alternative host for rate-limited file."
+      "download_policy": "EP11/EP12 shared acquisition concurrency, persistent Commons Retry-After cooldown, official original metadata checksum and exact current manifest cache identity. No alternative host for rate-limited file.",
+      "latest_verified_run": 47300743002,
+      "latest_result": {
+        "archive_page": 6,
+        "archive_total_metadata_results": 207,
+        "research_page": 2,
+        "new_eligible_candidates": 0,
+        "distinct_assignment": 3,
+        "required": 9
+      }
     },
     "source_led_private_provisioning": {
       "workflow": ".github/workflows/provision_source_led_draft.yml",
@@ -221,7 +230,7 @@
         ".github/workflows/render_EP12_R3.yml"
       ],
       "gate": "Exact source artifact ID, manifest/report SHA, nine distinct original file hashes and complete role matching; six new original physical mechanisms; only private draft/render, never final approval.",
-      "state": "Await nine distinct eligible moving source files and role coverage. Excluded files from stale artifacts must not count toward acquisition. Current source-state checkpoint script preserves raw vs eligible counts.",
+      "state": "Maximum independent-group/identity/hash assignment and per-role gap diagnosis verified on actual EP11 partial acquisition. EP12 has nine selected real sources and current technical QA pass; final rights/semantic/factual review and staging remain pending.",
       "verified_mechanism_run": 47250399655,
       "mechanism_motion_peak": {
         "fff_hotend_flow": 0.0821,
@@ -230,7 +239,29 @@
         "paper_fiber_dispersion": 0.1168,
         "paper_press_dewater": 0.1385,
         "paper_screen_drainage": 0.1008
-      }
+      },
+      "latest_verified_run": 47300434966
+    },
+    "autonomous_speech_recovery": {
+      "workflow": ".github/workflows/recover_speech_recipe.yml",
+      "script": "scripts/recover_speech_recipe.py",
+      "cron_utc": "12,42 * * * *",
+      "trigger": "trusted main independent speech QA completion and scheduled recovery",
+      "verified_run": 47300208926,
+      "verification": "Actual runner self-test passed; no live failed candidate eligible after EP12 repair, so no actual draft mutation in this run.",
+      "rule": "Read exact failed speech proof and current recipe/source; try distinct supported voice speeds only, preserving words and prior failures. No repeated identical failed recipe, no approval or publication. Exhausted variants stay pending with per-scene failure diagnostics and require a different legitimate repair, not a false pass."
+    },
+    "semantic_review_evidence": {
+      "workflow": ".github/workflows/prepare_review_packet.yml",
+      "script": "scripts/prepare_review_packet.py",
+      "cron_utc": "22,52 * * * *",
+      "trigger": "trusted main caption pixel QA completion and scheduled recovery",
+      "rule": "Verify actual final MP4, independent technical proofs, source archive, nine distinct source identities/groups, attribution and EDL against current hashes; produce 72 exact temporal samples and twelve sheets. Does not imply final semantic, factual, originality, rights or release approval.",
+      "first_run": 47301821885,
+      "first_error": "FFmpeg absent on runner",
+      "repair_commit": "36d1e4c5a6d4680be042960dcb07c771e8d4da32",
+      "repaired_run": 47301901239,
+      "state": "deployed, repaired run in progress at checkpoint"
     }
   },
   "current_example": {
@@ -283,22 +314,48 @@
       {
         "episode": "EP11",
         "stage": "source_acquisition",
-        "actual_sources": 3,
+        "eligible_downloaded_sources": 7,
+        "independent_groups": 5,
+        "maximum_distinct_assignments": 3,
+        "required": 9,
+        "missing_roles": [
+          "beating",
+          "couching",
+          "drying",
+          "fiber_prep",
+          "finished_sheet",
+          "pressing"
+        ],
+        "source_run_id": 47280728641,
+        "source_artifact_id": 15815900617,
+        "source_report_sha256": "f69d20c98688149e20c66c661cfad879f4ca3c0c7b6cbebb31909849c2ee9167",
+        "approval": "pending",
         "ready": false
       },
       {
         "episode": "EP12",
-        "stage": "source_acquisition",
-        "actual_sources": 6,
-        "raw_old_artifact_sources": 7,
-        "excluded_old_artifact_source": "Can you 3D print organs.webm",
-        "run_id": 47252881863,
-        "artifact_id": 15802807351,
-        "verified_proxy_hashes": 7,
+        "stage": "render_qa",
+        "eligible_downloaded_sources": 9,
+        "selected_real_source_count": 9,
+        "source_run_id": 47260451521,
+        "source_artifact_id": 15806028989,
+        "source_report_sha256": "010087fbf729cc5481c70dcaea4c8dcb8a85045e47c35d5001e2ee271029485c",
+        "render_run_id": 47280889274,
+        "private_artifact_id": 15815881552,
+        "candidate_sha256": "947136d3e989496082027581108272a57496daf7ab86c6d9e49a1bdd2a967595",
+        "duration_seconds": 173.54,
+        "real_ratio": 0.75,
+        "speech_review_run": 47281625850,
+        "aligned_word_fraction": 0.9570957095709571,
+        "speech_gate": "pass",
+        "caption_pixel_gate": "pass 36/36",
+        "motion_gate": "pass 12/12",
+        "pixel_motion_run": 47296473614,
+        "approval": "pending",
         "ready": false
       }
     ],
-    "remaining": "Public archive/research live acquisition test, remaining actual role-complete footage and final semantic/factual/third-party rights evidence. First live scheduled dispatch and ambiguous-post native reconciliation remain unproven."
+    "remaining": "EP11 distinct role-complete licensed moving footage; EP12 final rights, science/semantic/originality review and exact Cloudinary staging. Real scheduled release and actual safe failed-child retry remain unproven."
   },
   "source_role_recovery_contract": {
     "updated": "2026-12-04",
@@ -326,13 +383,22 @@
         "episode": "EP11",
         "stage": "source_acquisition",
         "eligible_downloaded_sources": 7,
-        "independent_groups_maximum": 5,
-        "source_run_id": 47279417995,
-        "source_artifact_id": 15814573407,
-        "source_report_sha256": "5db5b2b2c7eaccf84b5921b57c146c3a792f82218d0500b7cd5f3c86b6ff575b",
+        "independent_groups": 5,
+        "maximum_distinct_assignments": 3,
+        "required": 9,
+        "missing_roles": [
+          "beating",
+          "couching",
+          "drying",
+          "fiber_prep",
+          "finished_sheet",
+          "pressing"
+        ],
+        "source_run_id": 47280728641,
+        "source_artifact_id": 15815900617,
+        "source_report_sha256": "f69d20c98688149e20c66c661cfad879f4ca3c0c7b6cbebb31909849c2ee9167",
         "approval": "pending",
-        "ready": false,
-        "remaining": "Distinct authentic footage and complete actual role evidence; both modern mill alternatives represent one source group; 12-second museum clip rejected."
+        "ready": false
       },
       {
         "episode": "EP12",
@@ -341,34 +407,37 @@
         "selected_real_source_count": 9,
         "source_run_id": 47260451521,
         "source_artifact_id": 15806028989,
-        "render_run_id": 47278954805,
-        "private_artifact_id": 15814503386,
-        "candidate_sha256": "3bd68a17ac1ac13f3d519ebf578cd5315f495489c6e851f9d4d99a3565cb104c",
+        "source_report_sha256": "010087fbf729cc5481c70dcaea4c8dcb8a85045e47c35d5001e2ee271029485c",
+        "render_run_id": 47280889274,
+        "private_artifact_id": 15815881552,
+        "candidate_sha256": "947136d3e989496082027581108272a57496daf7ab86c6d9e49a1bdd2a967595",
         "duration_seconds": 173.54,
         "real_ratio": 0.75,
-        "local_motion_scene_pass": 12,
-        "local_motion_scene_total": 12,
-        "speech_review_run": 47279502459,
-        "aligned_word_fraction": 0.93048128342246,
-        "speech_gate": "review_required",
-        "repair_commit": "ef7fd0764a1144f8c3343752328c73173872071b",
-        "new_render_run_id": 47280599175,
+        "speech_review_run": 47281625850,
+        "aligned_word_fraction": 0.9570957095709571,
+        "speech_gate": "pass",
+        "caption_pixel_gate": "pass 36/36",
+        "motion_gate": "pass 12/12",
+        "pixel_motion_run": 47296473614,
         "approval": "pending",
         "ready": false
       }
     ],
-    "release_gate": "No approval; EP11 remains earliest unpublished; new EP12 audio, independent exact-pixel/motion, semantic/factual/rights QA and staging required.",
+    "release_gate": "No approval. EP11 earliest unpublished: 3/9 independent role assignments. EP12 technical gates passed for exact candidate; final semantic, factual, originality, rights and staging remain pending. No paid calls or unauthorized duplicate dispatch.",
     "discovery_repairs": {
       "category_inventory_run": 47279245225,
       "expanded_license_metadata_run": 47279308379,
-      "exclusion_guard_commit": "f0a9cd5c518473463efeaf5ca43b633630fa0a39"
+      "exclusion_guard_commit": "f0a9cd5c518473463efeaf5ca43b633630fa0a39",
+      "independent_role_matching": "f3fb5b2738cbc705e3c56e5b10f218c80798e7b3",
+      "rotating_public_search": "03b2ffc991a5eddef083829bbdc9748ab5f9ecd1"
     },
     "technical_repairs": {
       "render_EP11": "c59a89f6ee36499f9b4a56586bf38b605847815c",
       "render_EP12": "6c6b6e83fd98005b13391de53c221192b2463d60",
       "selector": "d35039b21ca2b52cd2a239962e531fa1a73a686d",
       "reconcile": "c011b69c18886296b8a07eaba8e962c1af02bfad",
-      "bounded_voice_speed": "1e453d8b346192ed91eb0c9d764063d7a937bcbf"
+      "bounded_voice_speed": "1e453d8b346192ed91eb0c9d764063d7a937bcbf",
+      "autonomous_speech": "e684670cf7d85e0a3432f7f4ca631d3e78f68259"
     }
   }
 }
