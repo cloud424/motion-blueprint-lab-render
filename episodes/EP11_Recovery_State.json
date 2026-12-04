@@ -1,25 +1,27 @@
 {
-  "acquired_source_count": 3,
+  "acquired_source_count": 5,
   "acquisition_script": "scripts/acquire_buffer_sources.py",
   "approval": "pending",
   "buffer": true,
   "episode": "EP11",
   "four_site_public_verified": false,
-  "last_checked_utc": "2026-12-04T02:42:05.294432+00:00",
+  "last_checked_utc": "2026-12-04T02:46:41.692993+00:00",
   "last_error": "Source acquisition incomplete or candidate manifest changed; retain valid bytes and continue native discovery.",
   "last_source_result": {
-    "artifact_id": 15801372581,
-    "candidate_manifest_current": false,
-    "report_sha256": "8a5f872af100bed9fe55549159ebf23135106cb788824e4101a4a4ab1a320055",
+    "artifact_id": 15801993224,
+    "artifact_raw_unique_downloaded_video_files": 5,
+    "candidate_manifest_current": true,
+    "report_sha256": "64b2a933a20bba96674507593fe2e2baece2ea887dd697857f708dbdee52abd9",
     "roles": [
       "contemporary_craft_alternative",
       "contemporary_sheet_forming_candidate",
+      "discovery_sheet_forming",
       "traditional_bamboo_mould"
     ],
-    "run_id": 47253005176,
+    "run_id": 47254029689,
     "stage_ready": false,
-    "unique_downloaded_video_files": 3,
-    "verified_proxy_hashes": 3
+    "unique_downloaded_video_files": 5,
+    "verified_proxy_hashes": 5
   },
   "make_queue": {
     "data_store": 201478,
@@ -41,8 +43,8 @@
   "revision": "R3",
   "selected_real_source_count": 0,
   "source_artifact": "EP11_R3_REAL_ENGINEERING_SOURCES_PRIVATE",
-  "source_artifact_id": 15801372581,
-  "source_candidate_count": 5,
+  "source_artifact_id": 15801993224,
+  "source_candidate_count": 6,
   "source_candidates_document": "episodes/EP11_Source_Candidates.json",
   "source_failure_evidence": [
     {
@@ -50,17 +52,10 @@
       "result": "excluded_by_review",
       "slug": "commons_ce3484987bd0f2be0e",
       "stage": "discovery_drying"
-    },
-    {
-      "error": "Command '['/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/imageio_ffmpeg/binaries/ffmpeg-linux-x86_64-v9.0.2', '-hide_banner', '-loglevel', 'error', '-xerror', '-y', '-i', 'out_EP11_sources/museum_screen_reconstruction.incoming', '-map', '0:v:0', '-an', '-vf', 'scale=1280:1280:",
-      "id": "commons:Herstellung_von_Papier_mit_dem_Sch\u00f6pfsieb_und_auf_der_Papiermaschine.webm",
-      "result": "unavailable_or_short",
-      "slug": "museum_screen_reconstruction",
-      "stage": "preindustrial_craft_reenactment_candidate"
     }
   ],
   "source_workflow": ".github/workflows/acquire_EP11_R3.yml",
-  "source_workflow_run_id": 47253005176,
+  "source_workflow_run_id": 47254029689,
   "source_workflow_run_status": "source_stage_pending_partial_artifact_preserved",
   "stage": "source_acquisition",
   "status": "buffer_source_research_pending",
