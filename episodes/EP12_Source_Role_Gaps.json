@@ -1,0 +1,44 @@
+{
+  "approval": "pending",
+  "episode": "EP12",
+  "report_sha256": "c4b29669747bc6d7532275fff67196eb61d2f29cc683a73d22e396884287e187",
+  "source_role_coverage": {
+    "1": {
+      "actual_options": 3,
+      "role": "context"
+    },
+    "11": {
+      "actual_options": 0,
+      "role": "removal"
+    },
+    "12": {
+      "actual_options": 0,
+      "role": "part"
+    },
+    "2": {
+      "actual_options": 0,
+      "role": "filament"
+    },
+    "4": {
+      "actual_options": 2,
+      "role": "extrusion"
+    },
+    "5": {
+      "actual_options": 0,
+      "role": "bed"
+    },
+    "6": {
+      "actual_options": 2,
+      "role": "build"
+    },
+    "8": {
+      "actual_options": 2,
+      "role": "layers"
+    },
+    "9": {
+      "actual_options": 0,
+      "role": "infill"
+    }
+  },
+  "status": "private_role_coverage_incomplete"
+}
