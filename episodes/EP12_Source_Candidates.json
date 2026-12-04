@@ -149,7 +149,21 @@
         "description": "These scientists can 3D-print living cells – a first step to printing our own organs. Professor Adam Perriman and his team at the Australian National University Research School of Chemistry and The John Curtin School of Medical Research are harnessing the power of this emerging technology, called bioprinting, to transform medical research. For more visit: https://science.anu.edu.au/news-events/news/3d-printed-organs-its-not-far-fetched-you-think https://science.anu.edu.au/ STEM #Science",
         "original_bytes": 28064769
       },
-      "rights_review": "Official Commons API declared file author and exact supported license; actual media, semantic relevance, embedded and third-party rights review still pending. Do not treat metadata as release approval."
+      "rights_review": "Official Commons API declared file author and exact supported license; actual media, semantic relevance, embedded and third-party rights review still pending. Do not treat metadata as release approval.",
+      "skip_reason": "Actual source description is living-cell bioprinting, not thermoplastic filament deposition. Reject from EP12."
+    },
+    {
+      "slug": "factory_printer_closeup",
+      "id": "30899795",
+      "url": "https://www.pexels.com/video/high-tech-3d-printer-manufacturing-process-30899795/",
+      "author": "Jakub Zerdzicki",
+      "stage": "discovery_extrusion",
+      "duration_hint_seconds": 20,
+      "license": "https://www.pexels.com/license/",
+      "source_type": "pexels",
+      "orientation": "landscape",
+      "page_verified": true,
+      "rights_review": "Provider source page, author and duration checked. Must confirm actual thermoplastic filament extrusion, distinctness from other clips by same author and third-party rights; no release approval."
     }
   ],
   "source_gaps": [
