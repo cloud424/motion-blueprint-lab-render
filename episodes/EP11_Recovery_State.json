@@ -5,18 +5,18 @@
   "buffer": true,
   "episode": "EP11",
   "four_site_public_verified": false,
-  "last_checked_utc": "2026-12-04T02:41:02.869826+00:00",
+  "last_checked_utc": "2026-12-04T02:42:05.294432+00:00",
   "last_error": "Source acquisition incomplete or candidate manifest changed; retain valid bytes and continue native discovery.",
   "last_source_result": {
-    "artifact_id": 15802922317,
+    "artifact_id": 15801372581,
     "candidate_manifest_current": false,
-    "report_sha256": "531ce421fb038b722a52580c7a5c5acd58c3edd6927c1b0a2bd307d0dcbf9e60",
+    "report_sha256": "8a5f872af100bed9fe55549159ebf23135106cb788824e4101a4a4ab1a320055",
     "roles": [
       "contemporary_craft_alternative",
       "contemporary_sheet_forming_candidate",
       "traditional_bamboo_mould"
     ],
-    "run_id": 47252881867,
+    "run_id": 47253005176,
     "stage_ready": false,
     "unique_downloaded_video_files": 3,
     "verified_proxy_hashes": 3
@@ -30,17 +30,37 @@
   "policy": "editorial/Autonomous_Recovery_Policy.json",
   "predecessor_publication_required_for_private_production": false,
   "predecessor_publication_required_for_public_release": true,
+  "provider_cooldowns": {
+    "wikimedia_commons": {
+      "retry_not_before_epoch": 0.0
+    }
+  },
   "qa_status": "incomplete_verified_candidate_coverage",
   "render_provisioning": "pending; do not count as ready buffer",
   "renderer": "scripts/render_buffer_R3.py",
   "revision": "R3",
   "selected_real_source_count": 0,
   "source_artifact": "EP11_R3_REAL_ENGINEERING_SOURCES_PRIVATE",
-  "source_artifact_id": 15802922317,
-  "source_candidate_count": 3,
+  "source_artifact_id": 15801372581,
+  "source_candidate_count": 5,
   "source_candidates_document": "episodes/EP11_Source_Candidates.json",
+  "source_failure_evidence": [
+    {
+      "id": "commons:PortoBay_Christmas_Tips_--_King_Cake_\"Bolo-Rei\"_Recipe.webm",
+      "result": "excluded_by_review",
+      "slug": "commons_ce3484987bd0f2be0e",
+      "stage": "discovery_drying"
+    },
+    {
+      "error": "Command '['/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/imageio_ffmpeg/binaries/ffmpeg-linux-x86_64-v9.0.2', '-hide_banner', '-loglevel', 'error', '-xerror', '-y', '-i', 'out_EP11_sources/museum_screen_reconstruction.incoming', '-map', '0:v:0', '-an', '-vf', 'scale=1280:1280:",
+      "id": "commons:Herstellung_von_Papier_mit_dem_Sch\u00f6pfsieb_und_auf_der_Papiermaschine.webm",
+      "result": "unavailable_or_short",
+      "slug": "museum_screen_reconstruction",
+      "stage": "preindustrial_craft_reenactment_candidate"
+    }
+  ],
   "source_workflow": ".github/workflows/acquire_EP11_R3.yml",
-  "source_workflow_run_id": 47252881867,
+  "source_workflow_run_id": 47253005176,
   "source_workflow_run_status": "source_stage_pending_partial_artifact_preserved",
   "stage": "source_acquisition",
   "status": "buffer_source_research_pending",
