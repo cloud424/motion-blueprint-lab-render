@@ -3,6 +3,7 @@
 import argparse, hashlib, html, json, re, sys, time, urllib.parse, urllib.request, urllib.error
 import os
 from source_provider_policy import CC_LICENSES, AGENT, commons_query, norm_license
+from public_archive_sources import archive_search, figshare_search
 from pathlib import Path
 from html.parser import HTMLParser
 
@@ -166,6 +167,35 @@ def main():
             except (ValueError,OSError) as ex:print(ep,"COMMONS_CATEGORY_PENDING",type(ex).__name__)
             if len(added)>=8 or active_count+len(added)>=30:break
             time.sleep(2)
+        # Independent public repositories do not consume Commons request quota.
+        # Never infer commercial reuse rights from a search result alone.
+        # Reserve part of each cycle for new providers even when Commons found candidates.
+        archive_terms={"paper":'"papermaking" OR "paper making" OR "handmade paper" OR "washi"', "material_extrusion_3d_printing":'"fused filament fabrication" OR "3D printer" OR "3D printing"', "cement":'"lime kiln" OR "cement manufacturing"'}
+        research_terms={"paper":["papermaking","handmade paper","pulp fiber"],"material_extrusion_3d_printing":["fused filament fabrication","material extrusion 3D printing","3D printer filament"],"cement":["cement manufacturing","lime kiln"]}
+        if topic in archive_terms and active_count+len(added)<30:
+            try:
+                extra=archive_search(archive_terms[topic],infer_role,topic,ids|used)
+                for obj in extra[:max(0,min(4,30-active_count-len(added)))]:
+                    if obj["id"] not in ids and obj["id"] not in used:
+                        ids.add(obj["id"]);added.append(obj)
+                print(ep,"PUBLIC_ARCHIVE_NEW",len(extra))
+            except urllib.error.HTTPError as ex:
+                print(ep,"PUBLIC_ARCHIVE_DEFERRED",ex.code)
+            except (OSError,ValueError,KeyError,TypeError) as ex:
+                print(ep,"PUBLIC_ARCHIVE_PENDING",type(ex).__name__)
+        if topic in research_terms and active_count+len(added)<30:
+            terms=research_terms[topic]
+            query=terms[int(time.time()//21600)%len(terms)]
+            try:
+                extra=figshare_search(query,infer_role,topic,ids|used)
+                for obj in extra[:max(0,min(4,30-active_count-len(added)))]:
+                    if obj["id"] not in ids and obj["id"] not in used:
+                        ids.add(obj["id"]);added.append(obj)
+                print(ep,"PUBLIC_RESEARCH_NEW",len(extra))
+            except urllib.error.HTTPError as ex:
+                print(ep,"PUBLIC_RESEARCH_DEFERRED",ex.code)
+            except (OSError,ValueError,KeyError,TypeError) as ex:
+                print(ep,"PUBLIC_RESEARCH_PENDING",type(ex).__name__)
         # Rotate across roles already represented in the current manifest; use a
         # fixed bounded batch so repeated runs do not exhaust shared provider quotas.
         acquired=set(s.get("last_source_result",{}).get("roles",[]))
