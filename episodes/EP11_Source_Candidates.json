@@ -1,0 +1,69 @@
+{
+  "status": "candidate_source_research_pending",
+  "license": "https://www.pexels.com/license/",
+  "episode": "EP11",
+  "topic": "How People Turned Plant Fibers Into Paper",
+  "science_references": [
+    "https://paper.gatech.edu/early-papermaking",
+    "https://technikmuseum.berlin/en/program/permanent-exhibitions/papermaking",
+    "https://paper.lib.uiowa.edu/european.php"
+  ],
+  "source_candidates": [
+    {
+      "slug": "craft_pulp_color",
+      "id": "37329039",
+      "url": "https://www.pexels.com/video/colorful-handmade-paper-creation-process-37329039/",
+      "author": "Lies",
+      "stage": "contemporary_sheet_forming_candidate",
+      "orientation": "portrait",
+      "page_verified": true,
+      "license": "https://www.pexels.com/license/",
+      "source_type": "pexels",
+      "duration_hint_seconds": 68,
+      "rights_review": "Provider page and free modification license checked. Actual content, duration, source identity, third-party rights and motion pending; discard source audio."
+    },
+    {
+      "slug": "craft_alternative",
+      "id": "37329044",
+      "url": "https://www.pexels.com/video/colorful-handmade-paper-crafting-process-37329044/",
+      "author": "Lies",
+      "stage": "contemporary_craft_alternative",
+      "orientation": "portrait",
+      "page_verified": true,
+      "license": "https://www.pexels.com/license/",
+      "source_type": "pexels",
+      "duration_hint_seconds": 69,
+      "rights_review": "Provider page and free modification license checked. Actual content, duration, source identity, third-party rights and motion pending; discard source audio."
+    },
+    {
+      "slug": "bhutan_nagashizuki",
+      "id": "commons:Papermaking_in_Bhutan,_April_2015.webm",
+      "file_name": "Papermaking in Bhutan, April 2015.webm",
+      "url": "https://commons.wikimedia.org/wiki/File:Papermaking_in_Bhutan%2C_April_2015.webm",
+      "author": "KhadiPapers",
+      "stage": "traditional_bamboo_mould",
+      "orientation": "landscape",
+      "page_verified": true,
+      "license": "https://creativecommons.org/licenses/by/3.0/",
+      "source_type": "wikimedia_commons",
+      "duration_hint_seconds": 98,
+      "rights_review": "Commons file description and exact license checked; original bytes, actual relevance, third-party rights and motion pending; discard source audio."
+    }
+  ],
+  "source_gaps": [
+    "fiber preparation",
+    "pulp beating",
+    "distinct sheet forming",
+    "couching",
+    "pressing",
+    "drying",
+    "finished sheet"
+  ],
+  "excluded_research": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Washi_Paper_Making,_Miwa,_Iwakuni,_Japan,_2025_(987591).webm",
+      "reason": "US-government public-domain candidate; existing downloader has no specific PD-US-gov verification. Do not mislabel as CC0."
+    }
+  ],
+  "note": "Initial independently checked candidate pages only; two same-author clips are alternatives until actual non-duplicate process review. Not nine qualified clips. Need more distinct authentic moving sources."
+}
