@@ -1,12 +1,12 @@
 {
   "artifact_id": 15787294191,
-  "asset_url": "https://github.com/cloud424/motion-blueprint-lab-render/releases/download/mbl-ep10-r3-qa-57f59cec14527141/EP10_R3_57f59cec14527141_QA.mp4",
   "bytes": 17917330,
   "caption_pixel_proof_sha256": "faaf1804de71025938fc44ccb256388ec37581db281f7c8a28ed0a8a0d2eeca6",
+  "cloudinary_url": "https://res.cloudinary.com/juhsntij/video/upload/v1796343879/motionblueprintlab/EP10_R3_57f59cec14527141_FINAL.mp4",
   "episode": "EP10",
+  "motion_signal_proof_sha256": "95c15a845c1108eeef40cdb5684efd96fa28c7a3b35383194dc4831edb52d6b9",
   "publication_allowed": false,
-  "release_tag": "mbl-ep10-r3-qa-57f59cec14527141",
   "render_run_id": 47232878653,
   "source_sha256": "57f59cec14527141e1d8f8631a1642e4acf81ce2e19310dd4f54fc377886bc65",
-  "status": "exact_qa_asset_staged"
+  "status": "cloudinary_exact_binary_verified"
 }
