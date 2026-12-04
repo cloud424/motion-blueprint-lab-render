@@ -51,7 +51,20 @@ def process(plan):
     sp=ROOT/f"{ep}_Recovery_State.json"
     if not sp.exists() or Path("published",ep+".json").exists():return
     state=read(sp)
-    if state.get("approval")!="pending" or state.get("stage")!="source_acquisition":return
+    if state.get("approval")!="pending":return
+    if state.get("stage")=="render_pending":
+        # Existing valid source artifact is reused until the renderer advances.
+        # If it expired, reopen acquisition without granting any approval.
+        run=state.get("last_source_result",{}).get("run_id")
+        aid=state.get("last_source_result",{}).get("artifact_id")
+        if run and aid and artifacts(run).get(state.get("source_artifact",""),{}).get("id")==aid:
+            print(ep,"EXACT_RENDER_INPUT_ALREADY_PROVISIONED");return
+        state.update(stage="source_acquisition",render_provisioning="reacquire_expired_private_source",
+                     last_error="Private source artifact expired; reacquire exact or alternate eligible sources before new private draft.",
+                     next_action="Resume native acquisition; no release approval.")
+        state["last_source_result"]["stage_ready"]=False
+        persist(sp,state);return
+    if state.get("stage")!="source_acquisition":return
     proof=state.get("last_source_result",{})
     if not proof.get("stage_ready"):
         print(ep,"WAIT_NINE_ACTUAL_SOURCE_PROXIES",state.get("acquired_source_count",0));return
@@ -101,12 +114,14 @@ def process(plan):
     # Do not move from acquisition to release; speech and full QA still pending.
     dp=ROOT/f"{ep}_SourceLed_R3_Draft.json"
     if dp.exists() and read(dp)!=draft:
-        print(ep,"EXISTING_DRAFT_DIFFERENT_NO_OVERWRITE");return
-    if not dp.exists():persist(dp,draft)
+        req(state.get("render_provisioning")=="reacquire_expired_private_source","existing private draft differs without explicit expired-source recovery")
+        req(not (ROOT/f"{ep}_R3_Release_QA.json").exists(),"release QA already exists; do not replace draft")
+        persist(dp,draft)
+    elif not dp.exists():persist(dp,draft)
     if Path("published",ep+".json").exists():return
     current=read(sp)
     req(current.get("approval")=="pending" and current.get("stage")=="source_acquisition" and current.get("last_source_result",{}).get("artifact_id")==aid,"source checkpoint advanced")
-    current.update(draft=str(dp),render_workflow=f".github/workflows/render_{ep}_R3.yml",
+    current.update(stage="render_pending",draft=str(dp),render_workflow=f".github/workflows/render_{ep}_R3.yml",
         render_artifact=f"{ep}_R3_PRIVATE_QA",render_qa_artifact=f"{ep}_R3_QA_EVIDENCE",selected_real_source_count=9,
         render_provisioning="private_source_led_draft_ready",next_action="Run private R3 rendering on exact nine role-matched source proxies; independent actual audio, visuals, science and rights final QA remains pending.")
     persist(sp,current)
