@@ -33,8 +33,22 @@ def field(meta,k):return plain(meta.get(k,{}).get("value",""))
 def norm_license(s):
     u=urllib.parse.urlsplit(s or "")
     if u.scheme not in {"https","http"} or u.netloc!="creativecommons.org":return None
-    v="https://creativecommons.org"+u.path.rstrip("/")+"/"
+    # Normalize official translated deed URLs without admitting BY-SA/NC/ND.
+    path=u.path.rstrip("/")
+    path=re.sub(r"/deed(?:\.[a-zA-Z-]{2,20})?$","",path)
+    v="https://creativecommons.org"+path+"/"
     return v if v in CC_LICENSES else None
+
+def license_name_matches(license,name):
+    # Commons reports CC0 as either CC0 or CC0 1.0. The exact URL still
+    # has to identify the supported license; never accept generic "PD".
+    if not license or license not in CC_LICENSES:return False
+    return name==CC_LICENSES[license] or (license=="https://creativecommons.org/publicdomain/zero/1.0/" and name=="CC0")
+
+def commons_video_mime(mime,title):
+    # Ogg Theora video is commonly served as application/ogg. Accept only
+    # explicit .ogv files in that container; FFmpeg must still prove video.
+    return str(mime).startswith("video/") or (mime=="application/ogg" and str(title).lower().endswith(".ogv"))
 
 def retry_seconds(headers,minimum=900):
     raw=headers.get("Retry-After","")
@@ -65,7 +79,7 @@ def canonical_commons_asset(item):
     info=pages[0].get("imageinfo",[])
     if len(info)!=1:raise ValueError("Commons original missing")
     i=info[0];e=i.get("extmetadata",{})
-    if not str(i.get("mime","")).startswith("video/"):raise ValueError("Commons non-video original")
+    if not commons_video_mime(i.get("mime",""),pages[0]["title"]):raise ValueError("Commons non-video original")
     if not 0<int(i.get("size",0))<=380000000:raise ValueError("Commons original exceeds bounded size")
     if field(e,"Restrictions").lower() not in ("","none","no restrictions"):raise ValueError("Commons restrictions require separate review")
     if not field(e,"Artist"):raise ValueError("Commons author missing")
@@ -77,7 +91,7 @@ def canonical_commons_asset(item):
             raise ValueError("government public-domain evidence mismatch")
     else:
         lic=norm_license(field(e,"LicenseUrl"))
-        if lic!=item.get("license") or field(e,"LicenseShortName")!=CC_LICENSES.get(lic):raise ValueError("Commons current license mismatch")
+        if lic!=item.get("license") or not license_name_matches(lic,field(e,"LicenseShortName")):raise ValueError("Commons current license mismatch")
     url=i["url"];u=urllib.parse.urlsplit(url)
     if u.scheme!="https" or u.netloc!="upload.wikimedia.org" or not u.path.startswith("/wikipedia/commons/"):raise ValueError("Commons original URL outside official media")
     raw=i.get("sha1","")
@@ -97,6 +111,12 @@ def selftest():
     assert norm_license("http://creativecommons.org/licenses/by/2.0")=="https://creativecommons.org/licenses/by/2.0/"
     assert norm_license("https://creativecommons.org/licenses/by-nc/4.0/") is None
     assert norm_license("https://creativecommons.org/licenses/by-sa/4.0/") is None
+    assert norm_license("https://creativecommons.org/publicdomain/zero/1.0/deed.en")=="https://creativecommons.org/publicdomain/zero/1.0/"
+    assert norm_license("https://creativecommons.org/licenses/by-nc/4.0/deed.en") is None
+    assert license_name_matches("https://creativecommons.org/publicdomain/zero/1.0/","CC0")
+    assert not license_name_matches("https://creativecommons.org/licenses/by/4.0/","PD")
+    assert commons_video_mime("application/ogg","File:test.ogv")
+    assert not commons_video_mime("application/ogg","File:sound.ogg")
     assert retry_seconds({"Retry-After":"10"})==900
     assert retry_seconds({"Retry-After":"3600"})>=3600
     with tempfile.TemporaryDirectory() as t:
