@@ -92,6 +92,7 @@ class MakeApi:
     def call(self, method, path, data=None):
         # Hardcoded scope: no arbitrary API destinations or scenario IDs.
         allowed=re.fullmatch(r"/scenarios/(7025570|7091723)(/run)?",path)
+        allowed=allowed or (method=="GET" and re.fullmatch(r"/scenarios/7025570/executions/[a-f0-9]{32}",path))
         allowed=allowed or re.fullmatch(r"/data-stores/(201478|200494|200693|218326)/data(?:/[A-Za-z0-9._%:-]+|\?pg%5Blimit%5D=100&pg%5Boffset%5D=\d+)?",path)
         require(allowed,"MAKE_ENDPOINT_OUT_OF_SCOPE")
         if method=="POST":
@@ -228,6 +229,46 @@ def ready_payload(ep,q,record,url,source_key,digest):
             "storyboard":f"Exact approved SHA256 {digest}; source credits and QA: https://github.com/{REPO}/blob/main/episodes/{ep}_R3_Release_QA.json ; source key {source_key}.",
             "lastUpdated":datetime.now(ZoneInfo("Asia/Taipei")).date().isoformat()}
 
+def exact_upload_url(result,eid,pid,size):
+    # Only a completed execution of the existing scoped uploader may supply
+    # its versioned Cloudinary delivery URL. Still verify actual media bytes.
+    execution=result.get("execution",result)
+    if not isinstance(execution,dict) or execution.get("id")!=eid:
+        return None
+    if str(execution.get("status","")).lower() not in {"1","success"}:
+        return None
+    out=result.get("outputs",result.get("output",execution.get("outputs",execution.get("output"))))
+    if not isinstance(out,dict) or out.get("publicId")!=pid or out.get("bytes")!=size or out.get("width")!=720 or out.get("height")!=1280:
+        return None
+    u=out.get("cloudinaryUrl","")
+    if not isinstance(u,str) or not re.fullmatch(re.escape(CDN)+r"v[0-9]+/"+re.escape(pid)+r"\.mp4",u):
+        return None
+    return u
+
+def recover_upload(ep,digest,size,pid,cloud,intent,api):
+    url=CDN+pid+".mp4"
+    execution="native deterministic publicId readback"
+    previous=read(intent) if intent.exists() else {}
+    if previous:
+        require(previous.get("source_sha256")==digest and previous.get("public_id")==pid,"BRIDGE_INTENT_IDENTITY_CONFLICT")
+        eid=previous.get("execution_id")
+        if isinstance(eid,str) and re.fullmatch(r"[a-f0-9]{32}",eid):
+            try:
+                reply=api.call("GET",f"/scenarios/{UPLOAD}/executions/{eid}")
+                verified_url=exact_upload_url(reply,eid,pid,size)
+                if verified_url:
+                    url=verified_url;execution=eid
+            except Blocked as exc:
+                print(ep,"UPLOAD_EXECUTION_READ_DEFERRED",str(exc))
+                # Deterministic exact-byte readback is still safe. Never
+                # convert a missing/failed receipt into another POST.
+    if media_matches(url,digest,size):
+        save(cloud,{"episode":ep,"status":"uploaded_readback_pending","url":url,
+             "public_id":pid,"expected_sha256":digest,"expected_bytes":size,
+             "upload_execution":execution})
+        print(ep,"CDN_BYTES_FOUND_WAIT_NATIVE_GATE");return True
+    return False
+
 def bridge(ep,state,q,stage,api):
     digest,size,key=exact_qa(ep,state,q)
     native_stage(ep,q,stage,digest,size)
@@ -261,12 +302,8 @@ def bridge(ep,state,q,stage,api):
         c=read(cloud)
         require(c.get("expected_sha256")==digest and c.get("expected_bytes")==size,"CLOUD_STAGING_CONFLICT")
         print(ep,"WAIT_NATIVE_EXACT_READBACK");return
-    # Reconcile actual delivery before starting/retrying any upload.
-    if media_matches(url,digest,size):
-        save(cloud,{"episode":ep,"status":"uploaded_readback_pending","url":url,
-             "public_id":pid,"expected_sha256":digest,"expected_bytes":size,
-             "upload_execution":"native deterministic publicId readback"})
-        print(ep,"CDN_BYTES_FOUND_WAIT_NATIVE_GATE");return
+    # Recover an accepted upload by exact versioned receipt or exact deterministic bytes.
+    if recover_upload(ep,digest,size,pid,cloud,intent,api):return
     if intent.exists():
         previous=read(intent)
         require(previous.get("source_sha256")==digest,"BRIDGE_INTENT_SHA_CONFLICT")
@@ -287,8 +324,10 @@ def bridge(ep,state,q,stage,api):
     pending.update(execution_id=execution,status="confirmed_upload_failed" if status=="3" else "upload_accepted_readback_pending")
     save(intent,pending)
     print(ep,"UPLOAD_RECORDED",status)
-    # Even an accepted upload does not queue publication. Exact native readback
-    # runs independently on the next staging schedule; there is no social POST.
+    # Reconcile immediately when synchronous upload has finished. Independent
+    # staging still verifies exact binary before queue approval.
+    if pending["status"]=="upload_accepted_readback_pending":
+        recover_upload(ep,digest,size,pid,cloud,intent,api)
 
 def selftest():
     digest="a"*64; ep="EP99"; state={"episode":ep,"four_site_public_verified":False,"stage":"render_qa","latest_candidate":{"sha256":digest}}
@@ -321,7 +360,16 @@ def selftest():
     rejects(api.call,"POST","/scenarios/7035615/run",{})
     rejects(api.call,"PATCH","/data-stores/200494/data/x",{})
     rejects(api.call,"GET","/scenarios/123")
-    print("NATIVE_BRIDGE_SELF_TEST_PASS: 14 gate checks")
+    eid="a"*32;pid="motionblueprintlab/EP99_R3_example_FINAL"
+    versioned=CDN+"v123/"+pid+".mp4"
+    out={"cloudinaryUrl":versioned,"publicId":pid,"bytes":123456,"width":720,"height":1280}
+    response={"execution":{"id":eid,"status":"success"},"outputs":out}
+    assert exact_upload_url(response,eid,pid,123456)==versioned
+    assert exact_upload_url(dict(response,outputs=dict(out,bytes=123457)),eid,pid,123456) is None
+    assert exact_upload_url(dict(response,outputs=dict(out,cloudinaryUrl="https://example.org/video.mp4")),eid,pid,123456) is None
+    assert exact_upload_url(response,"b"*32,pid,123456) is None
+    rejects(api.call,"POST","/scenarios/7025570/executions/"+eid,{})
+    print("NATIVE_BRIDGE_SELF_TEST_PASS: exact upload receipt and scope controls")
 
 def main():
     ap=argparse.ArgumentParser();ap.add_argument("--self-test",action="store_true");args=ap.parse_args()
