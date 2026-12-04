@@ -100,11 +100,14 @@ jobs:
                   if cloud.exists():
                       c=read(cloud); url=c['url']; u=urllib.parse.urlsplit(url)
                       require(c.get('episode')==ep and c.get('expected_sha256')==digest,'Cloudinary QA SHA mismatch')
-                      require(u.scheme=='https' and u.netloc=='res.cloudinary.com' and u.path.startswith('/juhsntij/video/upload/') and f'/motionblueprintlab/{ep}_' in u.path,'Cloudinary namespace mismatch')
+                      expected_public_id=f'motionblueprintlab/{ep}_R3_{digest[:16]}_FINAL'
+                      require(c.get('public_id')==expected_public_id and int(c['expected_bytes'])==int(q['actual_media']['bytes']),'Cloudinary exact approved identity or size mismatch')
+                      require(u.scheme=='https' and u.netloc=='res.cloudinary.com' and not u.query and not u.fragment and re.fullmatch(r'/juhsntij/video/upload/(?:v[0-9]+/)?'+re.escape(expected_public_id)+r'\.mp4',u.path),'Cloudinary exact namespace mismatch')
                       with tempfile.TemporaryDirectory() as tmp:
                           v=P(tmp)/'readback.mp4'
                           subprocess.run(['curl','--fail','--location','--proto','=https','--proto-redir','=https','--max-time','180','--retry','2',url,'-o',str(v)],check=True,timeout=220)
                           require(sha(v)==digest and v.stat().st_size==int(c['expected_bytes']),'Cloudinary exact byte readback mismatch')
+                          print(ep,'CLOUDINARY_EXACT_BINARY_VERIFIED',digest,v.stat().st_size)
                           record.update(status='cloudinary_exact_binary_verified',cloudinary_url=url,bytes=v.stat().st_size)
                           save(ep,record)
                       continue
