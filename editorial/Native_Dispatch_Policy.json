@@ -1,8 +1,30 @@
 {
-  "project": "Motion Blueprint Lab",
-  "enabled": false,
+  "anchor": {
+    "episode": "EP10",
+    "previous_episode": "EP09",
+    "scheduled_slot": "2026-12-04T02:00:00+08:00"
+  },
+  "children": {
+    "facebook": 7023251,
+    "instagram": 7023627,
+    "tiktok": 7024536,
+    "youtube": 7020474
+  },
+  "cutover_contract": "On trusted main-branch Actions after local self-tests and live read-only Make preflight, outside the old release window, stop only legacy scheduler 7091723. Read back inactive state and persist enabled policy. Retry safely after interruption. Never dispatch in the cutover run. Existing master and child scenarios stay active.",
+  "cutover_head": "EP11",
+  "cutover_requested": false,
+  "cutover_verified_utc": "2026-12-04T01:08:46.683954+00:00",
+  "dedup": [
+    200494,
+    200693
+  ],
+  "enabled": true,
+  "legacy_scheduler": 7091723,
+  "master": 7035615,
   "owner_authorization": "2026-12-04 autonomous GitHub Actions + Make migration",
-  "timezone": "Asia/Taipei",
+  "project": "Motion Blueprint Lab",
+  "queue": 201478,
+  "recovery": "Every 30 minutes; persistent intent before external mutation, unique queue lock, exact full QA and Cloudinary SHA. No blind replay on unknown acceptance. Retain all real public receipts; only proven missing/failed child may retry. No paid services.",
   "regular_days": [
     0,
     2,
@@ -10,26 +32,6 @@
   ],
   "regular_hour": 2,
   "regular_minute": 0,
-  "anchor": {
-    "episode": "EP10",
-    "scheduled_slot": "2026-12-04T02:00:00+08:00",
-    "previous_episode": "EP09"
-  },
-  "legacy_scheduler": 7091723,
-  "master": 7035615,
-  "children": {
-    "youtube": 7020474,
-    "facebook": 7023251,
-    "instagram": 7023627,
-    "tiktok": 7024536
-  },
-  "queue": 201478,
-  "dedup": [
-    200494,
-    200693
-  ],
   "rule": "Exactly one dispatcher. GitHub dispatch is blocked until Make 7091723 is inactive and this policy is enabled. Earliest incomplete episode only, native proof of predecessor required. Assign next regular slot strictly after prior verified dispatch/publication; overdue head can dispatch on recovery after full QA. Never send future slot early.",
-  "recovery": "Every 30 minutes; persistent intent before external mutation, unique queue lock, exact full QA and Cloudinary SHA. No blind replay on unknown acceptance. Retain all real public receipts; only proven missing/failed child may retry. No paid services.",
-  "cutover_requested": true,
-  "cutover_contract": "On trusted main-branch Actions after local self-tests and live read-only Make preflight, outside the old release window, stop only legacy scheduler 7091723. Read back inactive state and persist enabled policy. Retry safely after interruption. Never dispatch in the cutover run. Existing master and child scenarios stay active."
+  "timezone": "Asia/Taipei"
 }
