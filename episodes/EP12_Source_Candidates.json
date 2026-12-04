@@ -1,0 +1,75 @@
+{
+  "status": "candidate_source_research_pending",
+  "license": "https://www.pexels.com/license/",
+  "episode": "EP12",
+  "topic": "How 3D Printers Build Objects Layer by Layer",
+  "science_references": [
+    "https://www.nist.gov/additive-manufacturing/research-areas/technologies/material-extrusion",
+    "https://www.nist.gov/additive-manufacturing/additive-manufacturing-faqs",
+    "https://www.nist.gov/programs-projects/polymer-advanced-manufacturing-and-rheology"
+  ],
+  "source_candidates": [
+    {
+      "slug": "nozzle_extrusion",
+      "id": "18876492",
+      "url": "https://www.pexels.com/video/3d-printer-extruder-18876492/",
+      "author": "Jakub Zerdzicki",
+      "stage": "nozzle_closeup",
+      "orientation": "landscape",
+      "page_verified": true,
+      "license": "https://www.pexels.com/license/",
+      "source_type": "pexels",
+      "duration_hint_seconds": 27,
+      "rights_review": "Provider page and free modification license checked. Actual content, duration, source identity, third-party rights and motion pending; discard source audio."
+    },
+    {
+      "slug": "yellow_part",
+      "id": "26621090",
+      "url": "https://www.pexels.com/video/a-3d-printer-is-printing-a-yellow-object-26621090/",
+      "author": "Matheus Bertelli",
+      "stage": "layer_deposition",
+      "orientation": "portrait",
+      "page_verified": true,
+      "license": "https://www.pexels.com/license/",
+      "source_type": "pexels",
+      "duration_hint_seconds": 16,
+      "rights_review": "Provider page and free modification license checked. Actual content, duration, source identity, third-party rights and motion pending; discard source audio."
+    },
+    {
+      "slug": "library_printer",
+      "id": "commons:3D_Printing_at_FIMS_Library.webm",
+      "file_name": "3D Printing at FIMS Library.webm",
+      "url": "https://commons.wikimedia.org/wiki/File:3D_Printing_at_FIMS_Library.webm",
+      "author": "Gogerr",
+      "stage": "printer_context",
+      "orientation": "landscape",
+      "page_verified": true,
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "source_type": "wikimedia_commons",
+      "duration_hint_seconds": 18,
+      "rights_review": "Commons file description and exact license checked; original bytes, actual relevance, third-party rights and motion pending; discard source audio."
+    },
+    {
+      "slug": "poppy_hand",
+      "id": "commons:3D_printing_on_replicator_2.webm",
+      "file_name": "3D printing on replicator 2.webm",
+      "url": "https://commons.wikimedia.org/wiki/File:3D_printing_on_replicator_2.webm",
+      "author": "Steve Nguyen, Alexandre Le Falher, Matthieu Lapeyre",
+      "stage": "part_build_timelapse",
+      "orientation": "landscape",
+      "page_verified": true,
+      "license": "https://creativecommons.org/licenses/by/3.0/",
+      "source_type": "wikimedia_commons",
+      "duration_hint_seconds": 19.916,
+      "rights_review": "Commons file description and exact license checked; original bytes, actual relevance, third-party rights and motion pending; discard source audio."
+    }
+  ],
+  "source_gaps": [
+    "filament feed",
+    "different build path",
+    "bed adhesion",
+    "infill",
+    "finished part"
+  ],
+  "note": "Initial real-video candidates only; verify source bytes and avoid related/repeated material. Label time-lapse as time-lapse. No release approval."
+}
