@@ -1,0 +1,166 @@
+#!/usr/bin/env python3
+"""Retry only one definitively failed child whose publishing operation never began.
+A missing dedup key, a timeout or a successful Make run is not proof of absence.
+Never replay master, clear dedup, or retry an ambiguous publishing-module error.
+"""
+import argparse, json, os, re, urllib.request, urllib.error
+from pathlib import Path
+from native_release_bridge import MakeApi, Blocked, require, read, media_matches, exact_qa, native_stage, MAKE, TEAM, QUEUE, FLAGS
+from native_dispatch import CHILDREN, MASTER, DISPATCHED, SITES, ROOT, persist, utcnow, preflight
+
+EID=re.compile(r"[a-f0-9]{32}")
+# From the actual installed child blueprints. Refuse changed module layouts;
+# identity check is done before any recovery call.
+EXPECTED={
+ "youtube":{"publish":4,"pre":{1,2,3,6},"module":"youtube:uploadVideo"},
+ "facebook":{"publish":4,"pre":{1,3},"module":"facebook-pages:uploadAReel"},
+ "instagram":{"publish":4,"pre":{1,3},"module":"instagram-business:CreateAReelPost"},
+ "tiktok":{"publish":4,"pre":{1,2,3,7},"module":"http:MakeRequest"},
+}
+
+def request(api,method,path,body=None):
+    # Read-only logs, blueprint and execution details, or a single child run.
+    ids="|".join(str(x) for x in CHILDREN.values())
+    if method=="GET":
+        ok=re.fullmatch(r"/scenarios/("+ids+"|"+str(MASTER)+r")/(?:executions/[a-f0-9]{32}|logs/[a-f0-9]{32}|blueprint|modules/4/logs\?pg%5Blimit%5D=100)",path)
+    else:
+        ok=method=="POST" and re.fullmatch(r"/scenarios/("+ids+r")/run",path)
+    require(ok,"CHILD_RECOVERY_API_OUT_OF_SCOPE")
+    req=urllib.request.Request(MAKE+path,method=method,data=json.dumps(body).encode() if body is not None else None,headers={
+        "Authorization":"Token "+api._token,"Accept":"application/json","Content-Type":"application/json","User-Agent":"MBL-child-recovery"})
+    try:
+        with api._opener.open(req,timeout=50) as res:return json.load(res)
+    except urllib.error.HTTPError as e:raise Blocked("CHILD_RECOVERY_HTTP_"+str(e.code)) from None
+    except (OSError,ValueError) as e:raise Blocked("CHILD_RECOVERY_RESPONSE_UNKNOWN_"+type(e).__name__) from None
+
+def execution(api,sid,eid):
+    require(isinstance(eid,str) and EID.fullmatch(eid),"CHILD_EXECUTION_ID_INVALID")
+    return request(api,"GET",f"/scenarios/{sid}/executions/{eid}")
+
+def normalize(result):
+    # Only accept explicit documented execution status, not absence of output.
+    e=result.get("execution",result)
+    status=e.get("status")
+    out=result.get("outputs",result.get("output",e.get("outputs",e.get("output"))))
+    err=result.get("error",e.get("error"))
+    return e,status,out,err
+
+def child_ids(api,intent):
+    old=intent.get("child_execution_ids")
+    if old is not None:
+        require(set(old)==set(SITES) and len(set(old.values()))==4 and all(EID.fullmatch(str(x)) for x in old.values()),"CHILD_IDS_INVALID")
+        return old
+    eid=intent.get("master_execution_id")
+    e,status,outputs,err=normalize(execution(api,MASTER,eid))
+    require(str(status) in {"1","success"} and isinstance(outputs,dict),"MASTER_NOT_FINISHED_OR_OUTPUTS_UNKNOWN")
+    require(outputs.get("episode")==intent["episode"] and outputs.get("videoUrl")==intent["cloudinary_url"] and outputs.get("status")=="dispatch-accepted-not-public-verified","MASTER_OUTPUT_EPISODE_MISMATCH")
+    ids={k:outputs.get(k+"ExecutionId") for k in SITES}
+    require(all(isinstance(x,str) and EID.fullmatch(x) for x in ids.values()) and len(set(ids.values()))==4,"MASTER_CHILD_EXECUTION_IDS_UNAVAILABLE")
+    return ids
+
+def blueprint_ok(raw,site):
+    bp=raw.get("response",raw).get("blueprint")
+    if isinstance(bp,str):
+        try:bp=json.loads(bp)
+        except ValueError:return False
+    if not isinstance(bp,dict):return False
+    # Only a linear installed child blueprint, no hidden alternate routes.
+    flow=bp.get("flow")
+    if not isinstance(flow,list) or any(not isinstance(x,dict) or x.get("routes") or x.get("onerror") or x.get("branches") for x in flow):return False
+    ids=[x.get("id") for x in flow]
+    cfg=EXPECTED[site]
+    if ids.count(cfg["publish"])!=1:return False
+    pos=ids.index(cfg["publish"])
+    return set(ids[:pos])==cfg["pre"] and flow[pos].get("module")==cfg["module"]
+
+def safe_failure(detail,log,ops,site,eid,blueprint):
+    e,status,out,err=normalize(detail)
+    if str(status) not in {"3","error"} or not isinstance(err,dict) or out:return False
+    if e.get("id",e.get("executionId",eid))!=eid:return False
+    sl=log.get("scenarioLog")
+    if not isinstance(sl,dict) or sl.get("id")!=eid or str(sl.get("status")) not in {"3","error"} or not isinstance(sl.get("duration"),(int,float)):return False
+    module=err.get("moduleId")
+    if module not in EXPECTED[site]["pre"]:return False
+    if not blueprint_ok(blueprint,site):return False
+    # Absence must be backed by an explicit complete module-log response covering
+    # the failed execution interval. A truncated/missing page is never evidence.
+    items=ops.get("moduleLogs")
+    pg=ops.get("pg")
+    if not isinstance(items,list) or not isinstance(pg,dict) or len(items)>=100 or pg.get("showLast") is True:return False
+    if any(not isinstance(x,dict) or not x.get("executionId") for x in items):return False
+    if any(x["executionId"]==eid for x in items):return False
+    # Require explicit terminal operation details; an error module ID on its own
+    # cannot exclude a prior publishing cycle. Only single-cycle executions.
+    cycles=e.get("cyclesTotal",detail.get("cyclesTotal",sl.get("cyclesTotal")))
+    if cycles!=1:return False
+    return True
+
+def run_recovery(api,ep,row,intent,presence):
+    if all(presence.values()):return
+    require(row["data"]["status"] in DISPATCHED,"RECOVERY_QUEUE_NOT_LOCKED")
+    require(intent and intent.get("master_execution_id") and intent.get("episode")==ep,"NO_EXACT_MASTER_INTENT")
+    state=read(ROOT/f"{ep}_Recovery_State.json");q=read(ROOT/f"{ep}_R3_Release_QA.json")
+    st=read(ROOT/f"{ep}_Native_Staging.json");bridge=read(ROOT/f"{ep}_Native_Bridge.json")
+    cap=read(ROOT/f"{ep}_Caption_Pixel_QA.json");motion=read(ROOT/f"{ep}_Motion_Signal_QA.json")
+    digest,size,key=preflight(ep,state,q,st,bridge,row,cap,motion)
+    require(intent.get("sourceKey")==key and intent.get("source_sha256")==digest and intent.get("cloudinary_url")==st["cloudinary_url"],"RECOVERY_INTENT_MEDIA_MISMATCH")
+    require(not Path("published",ep+".json").exists(),"ALREADY_PUBLIC")
+    ids=child_ids(api,intent)
+    ip=ROOT/f"{ep}_Makeup_Dispatch.json"
+    if intent.get("child_execution_ids")!=ids:
+        intent["child_execution_ids"]=ids;persist(ip,intent)
+    for site in SITES:
+        if presence[site]:continue
+        sid=CHILDREN[site]
+        retries=intent.setdefault("child_retries",{}).setdefault(site,[])
+        if retries and not retries[-1].get("execution_id"):
+            print(ep,site,"CHILD_RETRY_RESPONSE_UNKNOWN_NO_REPLAY");continue
+        eid=retries[-1]["execution_id"] if retries else ids[site]
+        detail=execution(api,sid,eid)
+        _,status,_,err=normalize(detail)
+        if str(status) not in {"3","error"}:
+            print(ep,site,"WAIT_EXISTING_CHILD_OR_DEDUP",str(status));continue
+        log=request(api,"GET",f"/scenarios/{sid}/logs/{eid}")
+        ops=request(api,"GET",f"/scenarios/{sid}/modules/4/logs?pg%5Blimit%5D=100")
+        bp=request(api,"GET",f"/scenarios/{sid}/blueprint")
+        if not safe_failure(detail,log,ops,site,eid,bp):
+            print(ep,site,"BLOCKED_NO_DEFINITIVE_PREPUBLICATION_FAILURE_EVIDENCE");continue
+        require(media_matches(st["cloudinary_url"],digest,size),"RECOVERY_MEDIA_UNAVAILABLE")
+        require(api.fresh(ep,row["key"])==row["data"],"RECOVERY_QUEUE_CHANGED")
+        require(not api.dedup_presence(key)[site],"RECOVERY_DEDUP_PRESENT")
+        proof={"previous_execution_id":eid,"failure_module_id":err["moduleId"],"status":"attempt_started_no_replay","attempted_utc":utcnow()}
+        retries.append(proof);persist(ip,intent)
+        # This is the only non-idempotent call. It uses existing child guards and
+        # only the exact failed site's verified sourceKey and media.
+        copy=q["publication_copy"];title=copy["title"];credit=copy["sourceUrl"]
+        desc=title+"\n\nOriginal engineering documentary. Credits, licenses and edits: "+credit
+        result=request(api,"POST",f"/scenarios/{sid}/run",{"responsive":False,"data":{
+            "videoUrl":st["cloudinary_url"],"videoTitle":title,"videoDescription":desc,
+            "sourceKey":key,"sourceUrl":credit,**{x:"verified" for x in FLAGS}}})
+        new=result.get("executionId")
+        require(isinstance(new,str) and EID.fullmatch(new) and new!=eid,"RETRY_EXECUTION_UNKNOWN")
+        proof.update(status="accepted_native_verification_pending",execution_id=new)
+        persist(ip,intent);print(ep,site,"SINGLE_CHILD_RETRY_ACCEPTED",new)
+        # At most one retry per run; subsequent polls continue safely without
+        # a lifetime retry limit. Never send a second master.
+        return
+    raise Blocked("NO_SAFE_CHILD_RETRY_AVAILABLE")
+
+def selftest():
+    eid="a"*32; site="youtube"
+    detail={"execution":{"id":eid,"status":3,"cyclesTotal":1},"error":{"moduleId":3}}
+    log={"scenarioLog":{"id":eid,"status":3,"duration":400}}
+    ops={"moduleLogs":[],"pg":{"limit":100,"showLast":False}}
+    bp={"blueprint":{"flow":[{"id":i,"module":EXPECTED[site]["module"] if i==4 else "pre"} for i in [1,2,6,3,4,7,5]]}}
+    assert safe_failure(detail,log,ops,site,eid,bp)
+    assert not safe_failure(dict(detail,error={"moduleId":4}),log,ops,site,eid,bp)
+    assert not safe_failure(dict(detail,execution={"id":eid,"status":3}),log,ops,site,eid,bp)
+    assert not safe_failure(detail,log,{"moduleLogs":[{"executionId":eid}],"pg":{}},site,eid,bp)
+    assert not safe_failure(detail,log,{"moduleLogs":[]},site,eid,bp)
+    assert not safe_failure(detail,log,ops,site,eid,{"blueprint":{"flow":[{"id":4,"module":"different"}]}})
+    print("CHILD_RECOVERY_SELF_TEST_PASS_NO_SOCIAL_CALL")
+
+if __name__=="__main__":
+    ap=argparse.ArgumentParser();ap.add_argument("--self-test",action="store_true")
+    args=ap.parse_args()
+    if args.self_test:selftest()
