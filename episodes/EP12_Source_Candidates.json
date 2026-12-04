@@ -110,6 +110,26 @@
       "orientation": "landscape",
       "page_verified": true,
       "source_type": "wikimedia_commons"
+    },
+    {
+      "slug": "commons_8b02c6af87bbbc2f60",
+      "id": "commons:U.S._Army_Scientist's_Invention_Leads_to_Fused_Filament_Fabrication_Downrange_nxuFJ8MfNOc.webm",
+      "file_name": "U.S. Army Scientist's Invention Leads to Fused Filament Fabrication Downrange nxuFJ8MfNOc.webm",
+      "url": "https://commons.wikimedia.org/wiki/File:U.S._Army_Scientist%27s_Invention_Leads_to_Fused_Filament_Fabrication_Downrange_nxuFJ8MfNOc.webm",
+      "author": "The U.S. Army",
+      "stage": "discovery_build",
+      "orientation": "unknown",
+      "page_verified": true,
+      "license": "https://creativecommons.org/licenses/by/3.0/",
+      "source_type": "wikimedia_commons",
+      "provider_metadata": {
+        "page_id": 96241431,
+        "file_sha1": "8fffbe18fbba058fec805bba42220ac6549a1f20",
+        "license_short_name": "CC BY 3.0",
+        "description": "Fused filament fabrication may soon enable 3D printing of durable repair parts downrange. Dr. Eric Wetzel has been researching the physics of why most plastics do not bond with strength on inexpensive 3D printers. His invention of the thermal draw tower at the Army Research Laboratory has allowed him to fuse a polycarbonate with a low-temperature ABS polymer to form a filament that can print parts that are twice as strong and up to 20 times as durable as anything else produced using fused filament 3D printers. The items can be hardened with heat and do not melt or lose their shape like normal plastics. Dr. Wetzel believes his fused filament can soon be used in the field to fabricate durable ",
+        "original_bytes": 369092917
+      },
+      "rights_review": "Official Commons API declared file author and exact supported license; actual media, semantic relevance, embedded and third-party rights review still pending. Do not treat metadata as release approval."
     }
   ],
   "source_gaps": [
