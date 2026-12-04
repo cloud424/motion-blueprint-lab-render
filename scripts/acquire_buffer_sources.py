@@ -8,6 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 from PIL import Image, ImageDraw, ImageFont
 import imageio_ffmpeg
 from source_provider_policy import AGENT, CC_LICENSES, DVIDS_TERMS, canonical_commons_asset, retry_seconds, sha1_matches
+from public_archive_sources import archive_asset, figshare_asset, identity_matches
 
 EP=sys.argv[1]
 assert re.fullmatch(r"EP[0-9]{2,}",EP)
@@ -95,7 +96,9 @@ def acquire(item):
     provider=item.get("source_type")
     pexels_allowed=(provider=="pexels" and re.fullmatch(r"[0-9]+",vid) and source.startswith("https://www.pexels.com/video/") and source.endswith("-"+vid+"/") and item.get("license")=="https://www.pexels.com/license/")
     commons_allowed=(provider=="wikimedia_commons" and source.startswith("https://commons.wikimedia.org/wiki/File:") and item.get("license") in (*CC_LICENSES,DVIDS_TERMS) and item.get("file_name") and item.get("author"))
-    if not item.get("page_verified") or not (pexels_allowed or commons_allowed):
+    archive_allowed=(provider=="internet_archive" and vid.startswith("archive:") and source.startswith("https://archive.org/details/") and item.get("license") in CC_LICENSES and item.get("provider_metadata"))
+    figshare_allowed=(provider=="figshare" and vid.startswith("figshare:") and source.startswith("https://doi.org/") and item.get("license") in CC_LICENSES and item.get("provider_metadata"))
+    if not item.get("page_verified") or not (pexels_allowed or commons_allowed or archive_allowed or figshare_allowed):
         return dict(result,result="source_requires_manual_rights_review")
     if item.get("skip_reason"):
         return dict(result,result="excluded_by_review",reason=item["skip_reason"])
@@ -122,9 +125,13 @@ def acquire(item):
                 except urllib.error.HTTPError as e:
                     if e.code in (429,503):open_cooldown(e)
                     raise
+        if archive_allowed:url,official_meta=archive_asset(item)
+        if figshare_allowed:url,official_meta=figshare_asset(item)
         req=urllib.request.Request(url,headers={"User-Agent":AGENT,"Accept":"video/*,application/octet-stream"})
         download_official(req, incoming, commons_allowed)
-        if official_meta and (incoming.stat().st_size!=int(official_meta["bytes"]) or not sha1_matches(incoming,official_meta["sha1"])):raise ValueError("Official original media size/SHA1 mismatch")
+        if official_meta:
+            same=(incoming.stat().st_size==int(official_meta["bytes"]) and sha1_matches(incoming,official_meta["sha1"])) if commons_allowed else identity_matches(incoming,official_meta)
+            if not same:raise ValueError("Official original media size/checksum mismatch")
         original=probe(incoming)
         if original["duration"]<MIN: return dict(result,result="unavailable_or_short",actual_duration=original["duration"],error="real source shorter than scene")
         original_sha=sha(incoming)
@@ -141,7 +148,7 @@ def acquire(item):
         return {"result":"downloaded_valid_media_not_release_approved","meta":m}
     except urllib.error.HTTPError as e:
         return dict(result,result="provider_rejected_or_limited",http_status=e.code,error=str(e),retry_after=e.headers.get("Retry-After"))
-    except (OSError,ValueError,subprocess.TimeoutExpired) as e:
+    except (OSError,ValueError,KeyError,TypeError,subprocess.TimeoutExpired) as e:
         return dict(result,result="unavailable_or_short",error=str(e)[:300])
     finally:
         incoming.unlink(missing_ok=True)
