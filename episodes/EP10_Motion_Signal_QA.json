@@ -1,0 +1,185 @@
+{
+  "candidate_artifact_id": 15787294191,
+  "candidate_run_id": 47232878653,
+  "candidate_sha256": "57f59cec14527141e1d8f8631a1642e4acf81ce2e19310dd4f54fc377886bc65",
+  "episode": "EP10",
+  "manifest_sha256": "b4ea55c42b475a9c6528ac0e2e0cf6698abc2524d57c9cf5f37161f20700d4d0",
+  "motion_signal_gate": "pass",
+  "real_ratio": 0.75,
+  "release_approval": "pending",
+  "samples": [
+    {
+      "active_interval_fraction": 1.0,
+      "identity": "30318844",
+      "kind": "real",
+      "motion_signal_pass": true,
+      "one_second_change_peak": 0.43911,
+      "sample_count": 80,
+      "scene": 1,
+      "third_coverage": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "active_interval_fraction": 1.0,
+      "identity": "commons:Robocup_2016_Leipzig_-_SIEMENS_Robot.ogv",
+      "kind": "real",
+      "motion_signal_pass": true,
+      "one_second_change_peak": 0.7901,
+      "sample_count": 81,
+      "scene": 2,
+      "third_coverage": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "active_interval_fraction": 1.0,
+      "identity": "robot_kinematics",
+      "kind": "animation",
+      "motion_signal_pass": true,
+      "one_second_change_peak": 0.04175,
+      "sample_count": 81,
+      "scene": 3,
+      "third_coverage": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "active_interval_fraction": 1.0,
+      "identity": "commons:Staubli_TP80_pick_and_place.ogv",
+      "kind": "real",
+      "motion_signal_pass": true,
+      "one_second_change_peak": 0.41936,
+      "sample_count": 81,
+      "scene": 4,
+      "third_coverage": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "active_interval_fraction": 0.94595,
+      "identity": "commons:Robot_arm_R1_operation_of_the_autonomous_laboratory_for_the_accelerated_synthesis_of_novel_materials_(handling_powders_and_slurries_in_the_sample_preparation_station).webm",
+      "kind": "real",
+      "motion_signal_pass": true,
+      "one_second_change_peak": 0.28355,
+      "sample_count": 80,
+      "scene": 5,
+      "third_coverage": [
+        1.0,
+        1.0,
+        0.83333
+      ]
+    },
+    {
+      "active_interval_fraction": 1.0,
+      "identity": "commons:Robot_arm_R2_operation_of_the_autonomous_laboratory_for_the_accelerated_synthesis_of_novel_materials_(moving_crucibles).webm",
+      "kind": "real",
+      "motion_signal_pass": true,
+      "one_second_change_peak": 0.93709,
+      "sample_count": 81,
+      "scene": 6,
+      "third_coverage": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "active_interval_fraction": 0.89333,
+      "identity": "robot_encoder_feedback",
+      "kind": "animation",
+      "motion_signal_pass": true,
+      "one_second_change_peak": 0.0446,
+      "sample_count": 81,
+      "scene": 7,
+      "third_coverage": [
+        0.88,
+        0.8,
+        1.0
+      ]
+    },
+    {
+      "active_interval_fraction": 0.93333,
+      "identity": "commons:Robot_arm_R3_(UR5e)_retrieving_powder_samples_(post-annealing)_and_cooperating_with_an_Aeris_X-ray_diffractometer_for_their_characterization_(autonomous_lab).webm",
+      "kind": "real",
+      "motion_signal_pass": true,
+      "one_second_change_peak": 0.20076,
+      "sample_count": 81,
+      "scene": 8,
+      "third_coverage": [
+        0.92,
+        1.0,
+        0.88
+      ]
+    },
+    {
+      "active_interval_fraction": 1.0,
+      "identity": "commons:Baxter_full.webm",
+      "kind": "real",
+      "motion_signal_pass": true,
+      "one_second_change_peak": 0.42496,
+      "sample_count": 80,
+      "scene": 9,
+      "third_coverage": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "active_interval_fraction": 1.0,
+      "identity": "robot_gripper_contact",
+      "kind": "animation",
+      "motion_signal_pass": true,
+      "one_second_change_peak": 0.02988,
+      "sample_count": 81,
+      "scene": 10,
+      "third_coverage": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "active_interval_fraction": 1.0,
+      "identity": "32386521",
+      "kind": "real",
+      "motion_signal_pass": true,
+      "one_second_change_peak": 0.47797,
+      "sample_count": 81,
+      "scene": 11,
+      "third_coverage": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "active_interval_fraction": 1.0,
+      "identity": "16938947",
+      "kind": "real",
+      "motion_signal_pass": true,
+      "one_second_change_peak": 0.4554,
+      "sample_count": 81,
+      "scene": 12,
+      "third_coverage": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  ],
+  "scene_count": 12,
+  "scene_pass_count": 12,
+  "scope": "Independent temporal pixel variation in main content region, exact EDL/identity/coverage checks. Does not establish genuine source motion, semantic relevance, science, rights, or release approval.",
+  "verification_run_id": 47234319803,
+  "verifier_sha256": "302412d321d7906bd9845b1c6a73b3ca15ffd362911f1a2510d6df0dcd679e35"
+}
