@@ -54,20 +54,23 @@
     {
       "episode": "EP10",
       "lane": "modern_engineering",
-      "topic": "choose_non_duplicate",
-      "state": "planned"
+      "topic": "industrial_robot_precision",
+      "state": "private_render_repair_pending",
+      "recovery_state": "episodes/EP10_Recovery_State.json"
     },
     {
       "episode": "EP11",
       "lane": "traditional_manufacturing",
       "topic": "paper",
-      "state": "planned"
+      "state": "source_acquisition_pending",
+      "recovery_state": "episodes/EP11_Recovery_State.json"
     },
     {
       "episode": "EP12",
       "lane": "modern_engineering",
-      "topic": "choose_non_duplicate",
-      "state": "planned"
+      "topic": "material_extrusion_3d_printing",
+      "state": "source_acquisition_pending",
+      "recovery_state": "episodes/EP12_Recovery_State.json"
     },
     {
       "episode": "EP13",
@@ -183,7 +186,7 @@
     }
   ],
   "visual_standard": "EP03 R3 adopted: 70-80% real licensed moving original footage, ideal nine uniquely sourced videos used ONCE each + 20-30% original kinetic engineering/craft cutaways; factual historical technologies verified to correct place/time; no fake historical film; 165-175 sec vertical English narration/subtitles; no publishing until full QA.",
-  "publication": "Monday Wednesday Friday 02:00 Asia/Taipei; hourly production/recovery via existing ChatGPT Automation 6af660f40f34819199ff6e00c8532f21; keep two fully QA-ready unpublished episodes, with earliest unpublished plus next two in production window; catch up only overdue head once and verify four native links.",
-  "state_policy": "As of 2026-11-28: EP07 successfully released on YouTube Facebook Instagram TikTok with independent native-public receipts in GitHub published/EP07.json. Current next EP08 = modern engineering, topic must be genuinely new (not EP02 Panama, EP04 wind turbines, EP05 hydropower, EP06 buoyancy). Before starting any new work, read live published inventory and Make dedup; never re-render or post EP07. Production/Make automation may be run with verified QA, retried for actual failures without duplicate per-platform replays. Next following EP08 is EP09 traditional glass.",
+  "publication": "Monday Wednesday Friday 02:00 Asia/Taipei; GitHub native recovery and release bridge, preserve chronological public release. Prepare next two editorial slots in parallel. Never count pending source research as ready.",
+  "state_policy": "Always determine earliest unpublished episode from native-public receipts and current queue, never from historical fixed_examples status. EP10 remains head; EP11 and EP12 are private buffer only, no advance public dispatch.",
   "buffer_policy": "editorial/Autonomous_Recovery_Policy.json"
 }
