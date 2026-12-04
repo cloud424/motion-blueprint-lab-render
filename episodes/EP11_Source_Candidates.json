@@ -190,6 +190,26 @@
       "source_type": "wikimedia_commons",
       "orientation": "landscape",
       "page_verified": true
+    },
+    {
+      "slug": "commons_46a9cef19a5d9f7310",
+      "id": "commons:Pulping_machines_at_the_Museu_Molí_Paperer_de_Capellades.ogv",
+      "file_name": "Pulping machines at the Museu Molí Paperer de Capellades.ogv",
+      "url": "https://commons.wikimedia.org/wiki/File:Pulping_machines_at_the_Museu_Mol%C3%AD_Paperer_de_Capellades.ogv",
+      "author": "Mx. Granger",
+      "stage": "discovery_beating",
+      "orientation": "unknown",
+      "page_verified": true,
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_type": "wikimedia_commons",
+      "provider_metadata": {
+        "page_id": 48620430,
+        "file_sha1": "16b8f609fde2bf5305a53fc2b831cf1593124d6d",
+        "license_short_name": "CC0",
+        "description": "Pulping machines (used to make fabric into pulp for papermaking) at the Capellades Paper Mill Museum . For a still photo, see File:Pulping machine at the Museu Molí Paperer de Capellades.jpg .",
+        "original_bytes": 2884072
+      },
+      "rights_review": "Official Commons API declared file author and exact supported license; actual media, semantic relevance, embedded and third-party rights review still pending. Do not treat metadata as release approval."
     }
   ],
   "source_gaps": [
