@@ -1,0 +1,53 @@
+name: Motion Blueprint Lab | Autonomous speech recipe repair
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '12,42 * * * *'
+  workflow_run:
+    workflows: ["Motion Blueprint Lab | Independent candidate speech QA"]
+    types: [completed]
+  push:
+    paths:
+      - 'scripts/recover_speech_recipe.py'
+      - '.github/workflows/recover_speech_recipe.yml'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mbl-autonomous-speech-repair
+  cancel-in-progress: false
+jobs:
+  repair:
+    if: github.repository == 'cloud424/motion-blueprint-lab-render' && github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || (github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.event != 'pull_request'))
+    permissions:
+      contents: write
+      actions: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Test exact failure binding and distinct repair strategies
+        run: |
+          python -m py_compile scripts/recover_speech_recipe.py
+          python scripts/recover_speech_recipe.py --self-test
+      - name: Recover current private speech failure without semantic changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python scripts/recover_speech_recipe.py
+      - name: Preserve real recovery decision even if blocked
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: MBL_Auto_Speech_Recovery
+          path: qa/MBL_Auto_Speech_Recovery.json
+          if-no-files-found: warn
+          retention-days: 10
