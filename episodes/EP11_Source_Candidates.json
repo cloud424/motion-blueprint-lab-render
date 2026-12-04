@@ -83,6 +83,29 @@
       "orientation": "landscape",
       "page_verified": true,
       "source_type": "wikimedia_commons"
+    },
+    {
+      "slug": "washi_iwakuni_demonstration",
+      "file_name": "Washi Paper Making, Miwa, Iwakuni, Japan, 2025 (987591).webm",
+      "author": "U.S. Marine Corps video by Lance Cpl. Eliza Fremont",
+      "stage": "discovery_sheet_forming",
+      "duration_hint_seconds": 59,
+      "license": "https://www.dvidshub.net/about/copyright",
+      "government_rights_evidence": {
+        "basis": "US federal employee official duties",
+        "official_page": "https://www.dvidshub.net/video/987591/washi-paper-making-miwa-iwakuni-japan-2025",
+        "official_video_id": "987591",
+        "virin": "250221-M-MJ417-2001",
+        "non_endorsement_disclaimer_required": true,
+        "disclaimer": "The appearance of U.S. Department of War (DoW) visual information does not imply or constitute DoW endorsement.",
+        "limitations": "Third-party copyright, publicity/privacy, trademarks and distinctive military markings require separate review. Do not imply endorsement."
+      },
+      "rights_review": "Commons file and independent DVIDS original page explicitly identify US federal employee official-duty public-domain footage. Private acquisition only, not CC0. Modern craft demonstration; select only actual papermaking physical process, discard source audio. Must satisfy exact source-specific non-endorsement and third-party restrictions before release.",
+      "id": "commons:Washi_Paper_Making,_Miwa,_Iwakuni,_Japan,_2025_(987591).webm",
+      "url": "https://commons.wikimedia.org/wiki/File:Washi_Paper_Making%2C_Miwa%2C_Iwakuni%2C_Japan%2C_2025_(987591).webm",
+      "source_type": "wikimedia_commons",
+      "orientation": "landscape",
+      "page_verified": true
     }
   ],
   "source_gaps": [
@@ -94,11 +117,6 @@
     "drying",
     "finished sheet"
   ],
-  "excluded_research": [
-    {
-      "url": "https://commons.wikimedia.org/wiki/File:Washi_Paper_Making,_Miwa,_Iwakuni,_Japan,_2025_(987591).webm",
-      "reason": "US-government public-domain candidate; existing downloader has no specific PD-US-gov verification. Do not mislabel as CC0."
-    }
-  ],
-  "note": "Initial independently checked candidate pages only; two same-author clips are alternatives until actual non-duplicate process review. Not nine qualified clips. Need more distinct authentic moving sources."
+  "excluded_research": [],
+  "note": "Initial independently checked candidate pages only; two same-author clips are alternatives until actual non-duplicate process review. Not nine qualified clips. Need more distinct authentic moving sources. Independently documented government public-domain candidate added under its own license and specific restrictions, never CC0."
 }
