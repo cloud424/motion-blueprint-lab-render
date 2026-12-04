@@ -83,7 +83,7 @@ def main():
         # Rotate across roles already represented in the current manifest; use a
         # fixed bounded batch so repeated runs do not exhaust shared provider quotas.
         queries=sorted(plan.items(),key=lambda kv:sum(x.get("stage")=="discovery_"+kv[0] for x in sources))
-        for role,query in queries[:4]:
+        for role,query in queries:
             for page in search(query):
                 obj=candidate(page,role)
                 if obj and obj["id"] not in ids and obj["id"] not in used:
