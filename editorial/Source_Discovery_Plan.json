@@ -3,24 +3,29 @@
   "note": "Only actual video candidates and exact provider metadata. Source selection, visual meaning, science and third-party review remain independent.",
   "topics": {
     "paper": {
-      "fiber_prep": "papermaking bark fiber",
-      "beating": "papermaking pulp beating",
-      "sheet_forming": "hand papermaking mould",
-      "couching": "papermaking couching",
-      "pressing": "handmade paper pressing",
-      "drying": "traditional paper drying",
-      "washi": "Washi paper making",
-      "craft": "traditional papermaking process"
+      "fiber_prep": "\"paper making\" bark fibers",
+      "beating": "\"papermaking\" beating pulp",
+      "sheet_forming": "\"papermaking\" mould screen",
+      "couching": "\"papermaking\" couching",
+      "pressing": "\"paper making\" press",
+      "drying": "\"papermaking\" drying",
+      "washi": "\"washi\" paper making",
+      "craft": "\"paper making\" traditional craft",
+      "vat": "\"paper making\" pulp vat",
+      "finished_sheet": "\"handmade paper\" finished sheet",
+      "european": "\"Papier\" Schöpfsieb Herstellung"
     },
     "material_extrusion_3d_printing": {
-      "filament": "filament 3D printer extruder",
-      "extrusion": "FDM 3D printing nozzle",
-      "layers": "Fused deposition modeling printing",
-      "build": "3D printing FDM time lapse",
-      "bed": "3D printing first layer",
-      "part": "3D printer completed part",
-      "infill": "3D printing infill",
-      "context": "3D printer working"
+      "filament": "\"3D printer\" filament spool",
+      "extrusion": "\"3D printer\" extrusion nozzle",
+      "layers": "\"3D printing\" layer deposition",
+      "build": "\"3D printing\" filament print",
+      "bed": "\"3D printer\" build plate",
+      "part": "\"3D printing\" finished object",
+      "infill": "\"3D printing\" infill",
+      "context": "\"3D printer\" working",
+      "removal": "\"3D print\" removing build plate",
+      "fff": "\"fused filament fabrication\""
     },
     "cement": {
       "raw_material": "limestone cement manufacturing",
