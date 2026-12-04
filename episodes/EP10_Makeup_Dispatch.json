@@ -10,5 +10,12 @@
   "publication_verified": false,
   "rule": "Never replay master on unknown result. Reconcile individual platform dedup and native public proofs.",
   "master_execution_id": "7fbac532da514dfda64b93b413239128",
-  "master_response_status": "success"
+  "master_response_status": "success",
+  "child_execution_ids": {
+    "youtube": "dd32e110b82a486a84ed3d33e5e94716",
+    "facebook": "03a091bca3e449538d08e2236fec0ada",
+    "instagram": "502c17b4a87d40d1915c4b34d3d9fcfe",
+    "tiktok": "8a7fb7c1cb63472ab79b94b80de39b4d"
+  },
+  "child_execution_evidence": "Read back exact master 7035615 modules 4/5/6/7, all four child run IDs confirmed; published receipt already complete. No replay."
 }
