@@ -12,6 +12,7 @@ on:
     paths:
       - 'scripts/native_dispatch.py'
       - 'scripts/native_child_recovery.py'
+      - 'scripts/publication_copy.py'
       - 'editorial/Native_Dispatch_Policy.json'
       - '.github/workflows/native_dispatch.yml'
 permissions:
@@ -36,7 +37,8 @@ jobs:
           python-version: '3.11'
       - name: Verify native timing, sequencing and fail-closed receipt guards
         run: |
-          python -m py_compile scripts/native_dispatch.py scripts/native_child_recovery.py
+          python -m py_compile scripts/native_dispatch.py scripts/native_child_recovery.py scripts/publication_copy.py
+          python scripts/publication_copy.py
           python scripts/native_dispatch.py --self-test
           python scripts/native_child_recovery.py --self-test
       - name: Read actual production state and preflight
