@@ -1,0 +1,113 @@
+name: EP12 R3 | Private Material Extrusion 3D Printing Source Acquisition and QA
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '20 1,7,13,19 * * *'
+  push:
+    paths:
+      - 'episodes/EP12_Source_Candidates.json'
+      - 'scripts/acquire_buffer_sources.py'
+      - '.github/workflows/acquire_EP12_R3.yml'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mbl-ep12-source-acquisition
+  cancel-in-progress: false
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify unique editorial slot and private production checkpoint
+        id: pending
+        run: |
+          python -m py_compile scripts/acquire_buffer_sources.py
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          ep='EP12'
+          x=json.load(open(f'episodes/{ep}_Recovery_State.json'))
+          d=json.load(open(f'episodes/{ep}_Source_Candidates.json'))
+          assert x['episode']==d['episode']==ep
+          assert x['make_queue']['key']
+          rotation=json.load(open('editorial/Motion_Blueprint_Lab_Rotation.json'))
+          assert any(z['episode']==ep for z in rotation['fixed_examples'])
+          receipt=Path(f'published/{ep}.json')
+          done=False
+          if receipt.exists():
+              p=json.loads(receipt.read_text())
+              assert p['episode']==ep and p['publication_state']=='complete'
+              assert all(p['platforms'][s]['status']=='public_verified' for s in ('youtube','facebook','instagram','tiktok'))
+              done=True
+          stage=x.get('stage','')
+          needed=not done and stage not in ('render_qa','cloudinary_staging','release_ready','publication_verification','published')
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              f.write('needed='+str(needed).lower()+'\n')
+          print('Private source work may run before predecessor publishes:',needed)
+          PY
+      - name: Recover latest exact-hash source cache
+        if: steps.pending.outputs.needed == 'true'
+        id: cache
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CURRENT: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          mkdir -p out_EP12_sources
+          echo 'reuse=false' >> "$GITHUB_OUTPUT"
+          for RUN in $(gh run list --workflow acquire_EP12_R3.yml --limit 15 --json databaseId,status --jq '.[]|select(.status=="completed")|.databaseId'); do
+            [ "$RUN" != "$CURRENT" ] || continue
+            if gh run download "$RUN" --name EP12_R3_REAL_ENGINEERING_SOURCES_PRIVATE --dir out_EP12_sources 2>/dev/null; then
+              if python - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          try:
+              r=json.load(open('out_EP12_sources/EP12_Source_Acquisition_Report.json'))
+              assert r['episode']=='EP12' and r['stage_ready'] is True and r['QA_APPROVED'] is False
+              assert r['candidate_manifest_sha256']==hashlib.sha256(Path('episodes/EP12_Source_Candidates.json').read_bytes()).hexdigest()
+              assert r['acquisition_code_sha256']==hashlib.sha256(Path('scripts/acquire_buffer_sources.py').read_bytes()).hexdigest()
+          except (OSError,KeyError,AssertionError,ValueError):
+              raise SystemExit(1)
+          PY
+              then
+                echo 'reuse=true' >> "$GITHUB_OUTPUT"
+                echo "Reusing prior complete private source artifact $RUN (not release approved)." >> "$GITHUB_STEP_SUMMARY"
+              fi
+              break
+            fi
+          done
+      - name: Install open tools
+        if: steps.pending.outputs.needed == 'true' && steps.cache.outputs.reuse != 'true'
+        run: python -m pip install --retries 3 -q --disable-pip-version-check imageio-ffmpeg Pillow
+      - name: Acquire actual curated footage and preserve per-source evidence
+        if: steps.pending.outputs.needed == 'true' && steps.cache.outputs.reuse != 'true'
+        run: python scripts/acquire_buffer_sources.py EP12
+      - name: Preserve actual private source bytes and review evidence
+        if: always() && steps.pending.outputs.needed == 'true' && steps.cache.outputs.reuse != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: EP12_R3_REAL_ENGINEERING_SOURCES_PRIVATE
+          path: |
+            out_EP12_sources/EP12_Source_Acquisition_Report.json
+            out_EP12_sources/EP12_Source_RealFrames.jpg
+            out_EP12_sources/*.mp4
+          retention-days: 7
+          if-no-files-found: warn
+      - name: Record next action without approval or publication
+        if: always() && steps.pending.outputs.needed == 'true' && steps.cache.outputs.reuse != 'true'
+        run: |
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          f=Path('out_EP12_sources/EP12_Source_Acquisition_Report.json')
+          if not f.exists(): raise SystemExit('SOURCE_STAGE_PENDING: no report; preserve checkpoint and retry.')
+          r=json.loads(f.read_text())
+          assert r['QA_APPROVED'] is False
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as out:
+              out.write(f"Source candidates: {r['unique_downloaded_video_files']}; acquisition ready: {r['stage_ready']}; independent visual and rights QA remains pending. NO PUBLISH.\n")
+          PY
