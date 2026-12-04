@@ -2,7 +2,7 @@
 """Bounded Commons API source discovery; never make semantic or release claims from metadata."""
 import argparse, hashlib, html, json, re, sys, time, urllib.parse, urllib.request, urllib.error
 import os
-from source_provider_policy import CC_LICENSES, AGENT, commons_query, norm_license
+from source_provider_policy import CC_LICENSES, AGENT, commons_query, norm_license, license_name_matches, commons_video_mime
 from public_archive_sources import archive_search, figshare_search
 from pathlib import Path
 from html.parser import HTMLParser
@@ -19,12 +19,7 @@ def plain(value):
 def field(ext,k):
     return plain(ext.get(k,{}).get("value",""))
 
-def normalized_license(value):
-    u=urllib.parse.urlsplit(value)
-    if u.netloc!="creativecommons.org" or u.scheme not in ("http","https"):return None
-    path=u.path.rstrip("/")+"/"
-    val="https://creativecommons.org"+path
-    return val if val in LIC else None
+def normalized_license(value):return norm_license(value)
 
 def topic_match(topic,title,description):
     # Search relevance is not source relevance: require topic-specific terms
@@ -44,14 +39,14 @@ def candidate(page,role,topic=None):
     images=page.get("imageinfo",[])
     if len(images)!=1:return None
     i=images[0];e=i.get("extmetadata",{})
-    if not str(i.get("mime","")).startswith("video/"):return None
+    if not commons_video_mime(i.get("mime",""),title):return None
     if not (0<int(i.get("size",0))<=380000000):return None
     license=normalized_license(field(e,"LicenseUrl"))
     name=field(e,"LicenseShortName")
     artist=field(e,"Artist")
     description=field(e,"ImageDescription")
     if topic is not None and not topic_match(topic,title,description):return None
-    if not license or name!=LIC[license] or not artist or artist.lower() in ("unknown","unknown author","various","anonymous"):return None
+    if not license_name_matches(license,name) or not artist or artist.lower() in ("unknown","unknown author","various","anonymous"):return None
     restrictions=field(e,"Restrictions")
     if restrictions and restrictions.lower() not in ("none","no restrictions"):return None
     filename=title[5:]
