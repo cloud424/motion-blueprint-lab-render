@@ -1,0 +1,33 @@
+{
+  "project": "Motion Blueprint Lab",
+  "enabled": false,
+  "owner_authorization": "2026-12-04 autonomous GitHub Actions + Make migration",
+  "timezone": "Asia/Taipei",
+  "regular_days": [
+    0,
+    2,
+    4
+  ],
+  "regular_hour": 2,
+  "regular_minute": 0,
+  "anchor": {
+    "episode": "EP10",
+    "scheduled_slot": "2026-12-04T02:00:00+08:00",
+    "previous_episode": "EP09"
+  },
+  "legacy_scheduler": 7091723,
+  "master": 7035615,
+  "children": {
+    "youtube": 7020474,
+    "facebook": 7023251,
+    "instagram": 7023627,
+    "tiktok": 7024536
+  },
+  "queue": 201478,
+  "dedup": [
+    200494,
+    200693
+  ],
+  "rule": "Exactly one dispatcher. GitHub dispatch is blocked until Make 7091723 is inactive and this policy is enabled. Earliest incomplete episode only, native proof of predecessor required. Assign next regular slot strictly after prior verified dispatch/publication; overdue head can dispatch on recovery after full QA. Never send future slot early.",
+  "recovery": "Every 30 minutes; persistent intent before external mutation, unique queue lock, exact full QA and Cloudinary SHA. No blind replay on unknown acceptance. Retain all real public receipts; only proven missing/failed child may retry. No paid services."
+}
