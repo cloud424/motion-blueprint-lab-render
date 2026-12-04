@@ -13,30 +13,52 @@ def read(p):return json.loads(Path(p).read_text())
 def req(x,msg):
     if not x:raise ValueError(msg)
 
-def role_match(scene,item):
-    role=item.get("stage","")
-    return role in scene["aliases"] or role.startswith("discovery_") and role[10:] in scene["aliases"]
+SCENE_SECONDS=347/24
+
+def reviewed_window(m,item):
+    # A reviewed interval is bound to the actual normalized proxy, not merely
+    # its source title. It is private scene evidence, never release clearance.
+    v=item.get("reviewed_proxy_window")
+    if v is None:
+        return {"start_seconds":0.0,"roles":[item.get("stage","")],"source_note":label(item),"basis":"metadata_candidate_only"}
+    if v.get("status")!="reviewed_private_window" or v.get("proxy_sha256")!=m.get("sha256") or v.get("original_sha256")!=m.get("original_sha256"):
+        return None
+    try:
+        start=float(v["start_seconds"]);end=float(v["end_seconds"])
+        duration=float(m["duration"])
+        if not (0<=start<end<=duration+.001 and end-start>=SCENE_SECONDS+.02 and start+SCENE_SECONDS+.02<=duration):return None
+    except (ValueError,TypeError,KeyError):return None
+    roles=v.get("roles")
+    if not isinstance(roles,list) or not roles or not all(isinstance(x,str) and x for x in roles):return None
+    note=v.get("source_note")
+    if not isinstance(note,str) or not note or len(note)>64:return None
+    return {"start_seconds":start,"end_seconds":end,"roles":roles,"source_note":note,"basis":"exact_proxy_visual_review"}
+
+def role_match(scene,m,item):
+    v=reviewed_window(m,item)
+    return v is not None and any(role in scene["aliases"] or role.startswith("discovery_") and role[10:] in scene["aliases"] for role in v["roles"])
 
 def choose(scenes,rows,items):
     scenes=[s for s in scenes if s["type"]=="real"]
     options={}
     for s in scenes:
-        options[s["n"]]=[m for m in rows if role_match(s,items[m["slug"]])]
+        options[s["n"]]=[m for m in rows if role_match(s,m,items[m["slug"]])]
     # Solve a complete distinct assignment; not greedy reuse of one source
     # across several film beats. Deterministic tie order.
     order=sorted(scenes,key=lambda s:(len(options[s["n"]]),s["n"]))
     selected={}
-    def dfs(i,ids,hashes):
+    def dfs(i,ids,hashes,groups):
         if i==len(order):return True
         n=order[i]["n"]
         for m in options[n]:
             id=str(m["pexels_id"]);h=m["original_sha256"]
-            if id in ids or h in hashes:continue
+            group=items[m["slug"]].get("source_group") or id
+            if id in ids or h in hashes or group in groups:continue
             selected[n]=m
-            if dfs(i+1,ids|{id},hashes|{h}):return True
+            if dfs(i+1,ids|{id},hashes|{h},groups|{group}):return True
             selected.pop(n,None)
         return False
-    if not dfs(0,set(),set()):
+    if not dfs(0,set(),set(),set()):
         return None,{str(s["n"]):{"role":s["role"],"actual_options":len(options[s["n"]])} for s in scenes}
     return selected,{}
 
@@ -66,8 +88,8 @@ def process(plan):
         persist(sp,state);return
     if state.get("stage")!="source_acquisition":return
     proof=state.get("last_source_result",{})
-    if not proof.get("stage_ready"):
-        print(ep,"WAIT_NINE_ACTUAL_SOURCE_PROXIES",state.get("acquired_source_count",0));return
+    if not proof.get("run_id") or not proof.get("artifact_id"):
+        print(ep,"WAIT_ACTUAL_SOURCE_ARTIFACT",state.get("acquired_source_count",0));return
     run=int(proof["run_id"]);aid=int(proof["artifact_id"])
     name=state["source_artifact"]
     a=artifacts(run).get(name,{})
@@ -80,7 +102,7 @@ def process(plan):
         root=Path(temp);paths=list(root.rglob(f"{ep}_Source_Acquisition_Report.json"))
         req(len(paths)==1,"source report missing")
         rp=paths[0];report=read(rp)
-        req(report["episode"]==ep and report["stage_ready"] is True and report["QA_APPROVED"] is False,"source report unready")
+        req(report["episode"]==ep and report["QA_APPROVED"] is False,"source report invalid")
         req(digest(rp)==proof["report_sha256"] and report["candidate_manifest_sha256"]==digest(cand_path),"source report stale")
         good=[]
         for x in report["outputs"]:
@@ -95,8 +117,9 @@ def process(plan):
         selected,gaps=choose(plan["scenes"],good,items)
         if selected is None:
             gap_path=ROOT/f"{ep}_Source_Role_Gaps.json"
-            persist(gap_path,{"episode":ep,"report_sha256":digest(rp),"source_role_coverage":gaps,"approval":"pending","status":"private_role_coverage_incomplete"})
+            persist(gap_path,{"episode":ep,"report_sha256":digest(rp),"source_role_coverage":gaps,"actual_proxy_count":len(good),"independent_source_groups":len({items[m["slug"]].get("source_group") or str(m["pexels_id"]) for m in good}),"approval":"pending","status":"private_role_coverage_incomplete"})
             print(ep,"SOURCE_ROLE_COVERAGE_BLOCKED",json.dumps(gaps));return
+        req(report.get("stage_ready") is True,"acquisition count/roles threshold not reached")
         draft={k:v for k,v in plan.items() if k!="scenes"}
         draft.update(stage="private_draft_pending_actual_render_and_QA",selected_acquisition_report_sha256=digest(rp),
                      selected_source_run_id=run,selected_source_artifact_id=aid,source_role_selection_only=True)
@@ -105,7 +128,10 @@ def process(plan):
             s={k:v for k,v in x.items() if k not in ("role","aliases")}
             if x["type"]=="real":
                 m=selected[x["n"]];item=items[m["slug"]]
-                s.update(clip_candidates=[m["slug"]],clip_start=0,source_note=label(item),source_role=x["role"])
+                v=reviewed_window(m,item);req(v is not None,"reviewed interval changed")
+                s.update(clip_candidates=[m["slug"]],clip_start=v["start_seconds"],source_note=v["source_note"],source_role=x["role"],source_selection_basis=v["basis"])
+                if v["basis"]=="exact_proxy_visual_review":
+                    s["reviewed_proxy_window"]={"sha256":m["sha256"],"original_sha256":m["original_sha256"],"start_seconds":v["start_seconds"],"end_seconds":v["end_seconds"]}
             else:req(s["mechanism"] in SUPPORTED,"unsupported mechanism")
             scenes.append(s)
         req(len(scenes)==12 and len(selected)==9 and len({s["mechanism"] for s in scenes if s["type"]=="animation"})==3,"invalid plan")
@@ -133,6 +159,15 @@ def selftest():
     items={"one":{"stage":"a"},"two":{"stage":"b"}}
     x,g=choose(scenes,rows,items);assert x and x[1]["slug"]=="one" and x[2]["slug"]=="two"
     rows[1]["original_sha256"]="x";assert choose(scenes,rows,items)[0] is None
+    rows[1]["original_sha256"]="y";items["one"]["source_group"]=items["two"]["source_group"]="same_shoot"
+    assert choose(scenes,rows,items)[0] is None
+    items["two"]["source_group"]="different_shoot"
+    rows[0].update(sha256="s",duration=30)
+    items["one"]["reviewed_proxy_window"]={"status":"reviewed_private_window","proxy_sha256":"s","original_sha256":"x","start_seconds":2,"end_seconds":18,"roles":["a"],"source_note":"REAL PROCESS"}
+    assert reviewed_window(rows[0],items["one"])["start_seconds"]==2
+    assert choose(scenes,rows,items)[0]
+    rows[0]["sha256"]="changed";assert choose(scenes,rows,items)[0] is None
+    rows[0]["sha256"]="s";items["one"]["reviewed_proxy_window"]["end_seconds"]=10;assert choose(scenes,rows,items)[0] is None
     print("SOURCE_LED_ASSIGNMENT_SELF_TEST_PASS")
 
 if __name__=="__main__":
