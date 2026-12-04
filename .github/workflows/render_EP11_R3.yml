@@ -44,7 +44,7 @@ jobs:
               with open(os.environ['GITHUB_OUTPUT'],'a') as f: f.write('needed=false\n')
               print('WAIT_SOURCE_LED_ROLE_COMPLETE_DRAFT_NO_RENDER')
               raise SystemExit(0)
-          draft=json.load(dp)
+          draft=json.loads(dp.read_text(encoding='utf-8'))
           assert draft['episode']=='EP11' and len(draft['scenes'])==12
           real=[x for x in draft['scenes'] if x['type']=='real']
           assert len(real)==9 and len({x['clip_candidates'][0] for x in real})==9
@@ -58,11 +58,11 @@ jobs:
               done=True
           state=json.load(open('episodes/EP11_Recovery_State.json'))
           assert state['episode']=='EP11' and state['make_queue']['key']
-          needed=not done and state.get('stage') not in ('cloudinary_staging','publication_verification','published')
+          needed=not done and state.get('stage') in ('render_pending','render_qa') and state.get('approval')=='pending'
           with open(os.environ['GITHUB_OUTPUT'],'a') as f:
               f.write('needed='+str(needed).lower()+'\n')
           PY
-      - name: Resolve successful source run and exact source manifest
+      - name: Resolve pinned source artifact and verify exact source manifest
         if: steps.pending.outputs.needed == 'true'
         id: source
         env:
@@ -70,39 +70,37 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/ep11-source-report"
-          RUNS=$(gh run list --repo cloud424/motion-blueprint-lab-render --workflow acquire_EP11_R3.yml --status success --limit 30 --json databaseId --jq '.[].databaseId')
-          for RUN in $RUNS; do
-            rm -rf "$RUNNER_TEMP/ep11-source-report"
-            mkdir -p "$RUNNER_TEMP/ep11-source-report"
-            N=$(gh api "repos/cloud424/motion-blueprint-lab-render/actions/runs/$RUN/artifacts" --jq '[.artifacts[]|select(.name=="EP11_R3_REAL_ENGINEERING_SOURCES_PRIVATE" and .expired==false)]|length')
-            [ "$N" -gt 0 ] || continue
-            if ! gh run download "$RUN" --repo cloud424/motion-blueprint-lab-render --name EP11_R3_REAL_ENGINEERING_SOURCES_PRIVATE --dir "$RUNNER_TEMP/ep11-source-report"; then
-              continue
-            fi
-            if python - "$RUNNER_TEMP/ep11-source-report/EP11_Source_Acquisition_Report.json" <<'PY'
+          read -r SRC_RUN SRC_AID SRC_SHA < <(python - <<'PY'
+          import json,re
+          from pathlib import Path
+          s=json.loads(Path('episodes/EP11_Recovery_State.json').read_text())
+          d=json.loads(Path('episodes/EP11_SourceLed_R3_Draft.json').read_text())
+          p=s['last_source_result']
+          run=d['selected_source_run_id']; aid=d['selected_source_artifact_id']; sha=d['selected_acquisition_report_sha256']
+          assert s['stage'] in ('render_pending','render_qa') and s['approval']=='pending'
+          assert (run,aid,sha)==(p['run_id'],p['artifact_id'],p['report_sha256'])
+          assert type(run) is int and run>0 and type(aid) is int and aid>0 and re.fullmatch(r'[0-9a-f]{64}',sha)
+          print(run,aid,sha)
+          PY
+          )
+          ACTUAL=$(gh api "repos/cloud424/motion-blueprint-lab-render/actions/runs/$SRC_RUN/artifacts" --jq "[.artifacts[] | select(.name==\"EP11_R3_REAL_ENGINEERING_SOURCES_PRIVATE\" and .expired==false and .id==$SRC_AID)] | length")
+          test "$ACTUAL" = 1
+          gh run download "$SRC_RUN" --repo cloud424/motion-blueprint-lab-render --name EP11_R3_REAL_ENGINEERING_SOURCES_PRIVATE --dir "$RUNNER_TEMP/ep11-source-report"
+          echo "$SRC_SHA  $RUNNER_TEMP/ep11-source-report/EP11_Source_Acquisition_Report.json" | sha256sum -c -
+          python - "$RUNNER_TEMP/ep11-source-report/EP11_Source_Acquisition_Report.json" <<'PY'
           import hashlib,json,sys
           from pathlib import Path
-          try:
-              a=json.load(open(sys.argv[1]))
-              d=json.load(open('episodes/EP11_SourceLed_R3_Draft.json'))
-              assert a['episode']=='EP11' and a['stage_ready'] is True and a['QA_APPROVED'] is False
-              assert hashlib.sha256(Path(sys.argv[1]).read_bytes()).hexdigest()==d['selected_acquisition_report_sha256']
-              assert a['candidate_manifest_sha256']==hashlib.sha256(Path('episodes/EP11_Source_Candidates.json').read_bytes()).hexdigest()
-              slugs={x['meta']['slug'] for x in a['outputs'] if x.get('result')=='downloaded_valid_media_not_release_approved'}
-              assert all(any(s in slugs for s in x['clip_candidates']) for x in d['scenes'] if x['type']=='real')
-          except (OSError,ValueError,KeyError,AssertionError):
-              sys.exit(1)
+          a=json.loads(Path(sys.argv[1]).read_text())
+          d=json.loads(Path('episodes/EP11_SourceLed_R3_Draft.json').read_text())
+          assert a['episode']=='EP11' and a['stage_ready'] is True and a['QA_APPROVED'] is False
+          assert a['candidate_manifest_sha256']==hashlib.sha256(Path('episodes/EP11_Source_Candidates.json').read_bytes()).hexdigest()
+          slugs={x['meta']['slug'] for x in a['outputs'] if x.get('result')=='downloaded_valid_media_not_release_approved'}
+          assert all(len(x['clip_candidates'])==1 and x['clip_candidates'][0] in slugs for x in d['scenes'] if x['type']=='real')
           PY
-            then
-              echo "run=$RUN" >> "$GITHUB_OUTPUT"
-              echo 'ready=true' >> "$GITHUB_OUTPUT"
-              echo "SHA=$(sha256sum "$RUNNER_TEMP/ep11-source-report/EP11_Source_Acquisition_Report.json" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-          done
-          echo 'SOURCE_STAGE_BLOCKED: no suitable complete source artifact; next acquisition or scheduled render will retry' >&2
-          echo 'ready=false' >> "$GITHUB_OUTPUT"
-          echo 'Source coverage still pending; no render or release.' >> "$GITHUB_STEP_SUMMARY"
+          echo "run=$SRC_RUN" >> "$GITHUB_OUTPUT"
+          echo "SHA=$SRC_SHA" >> "$GITHUB_OUTPUT"
+          echo 'ready=true' >> "$GITHUB_OUTPUT"
+          echo "PINNED_SOURCE_ARTIFACT_VERIFIED EP11 run=$SRC_RUN artifact=$SRC_AID sha=$SRC_SHA"
       - name: Skip re-render when same renderer, draft and source already produced a private candidate
         if: steps.pending.outputs.needed == 'true' && steps.source.outputs.ready == 'true'
         id: reuse
