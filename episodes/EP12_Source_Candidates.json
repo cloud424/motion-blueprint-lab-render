@@ -96,6 +96,20 @@
       "source_type": "pexels",
       "duration_hint_seconds": 70,
       "rights_review": "Provider page and creator verified; actual extrusion process, source duration, motion, third-party rights and distinctness pending."
+    },
+    {
+      "slug": "pla_cnt_microcoil",
+      "file_name": "3D printing of PLA-CNT microcoil.webm",
+      "author": "Shuang-zhuang Guo et al.",
+      "stage": "specialized_material_extrusion_research_candidate",
+      "duration_hint_seconds": 43,
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "rights_review": "Original Commons source page lists CC BY 4.0 and supplemental research. Exact process and article must be verified before scientific narration; use only one distinct moving source, discard source audio.",
+      "id": "commons:3D_printing_of_PLA-CNT_microcoil.webm",
+      "url": "https://commons.wikimedia.org/wiki/File:3D_printing_of_PLA-CNT_microcoil.webm",
+      "orientation": "landscape",
+      "page_verified": true,
+      "source_type": "wikimedia_commons"
     }
   ],
   "source_gaps": [
