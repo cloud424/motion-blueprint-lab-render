@@ -2,13 +2,14 @@ name: Motion Blueprint Lab | Native verified-candidate staging
 on:
   workflow_dispatch:
   schedule:
-    - cron: '45 * * * *'
+    - cron: '15,45 * * * *'
   push:
     paths:
       - '.github/workflows/stage_verified_candidate.yml'
       - 'episodes/EP*_R3_Release_QA.json'
       - 'episodes/EP*_Cloudinary_Staging.json'
       - 'episodes/EP*_Caption_Pixel_QA.json'
+      - 'episodes/EP*_Motion_Signal_QA.json'
 permissions:
   contents: read
   actions: read
@@ -70,9 +71,20 @@ jobs:
                   require(pixel.get('episode')==ep and pixel.get('candidate_sha256')==digest and pixel.get('candidate_run_id')==run and pixel.get('candidate_artifact_id')==aid,'independent pixel proof candidate mismatch')
                   require(pixel.get('verifier_sha256')==sha(P('scripts/verify_candidate_pixels.py')) and pixel.get('caption_pixel_gate')=='pass' and pixel.get('release_approval')=='pending','independent pixel proof missing or stale')
                   require(pixel.get('cue_count')==pixel.get('cue_pass_count')==q['on_screen_cue_count'] and len(pixel.get('samples',[]))==q['on_screen_cue_count'] and all(x.get('pass') is True for x in pixel['samples']),'independent caption pixel gate incomplete')
+                  latest=s.get('latest_candidate',{})
+                  require(latest.get('sha256')==digest and latest.get('run_id')==run and latest.get('artifact_id')==aid,'current checkpoint candidate mismatch')
+                  motionpath=P('episodes')/f'{ep}_Motion_Signal_QA.json'
+                  motion=read(motionpath)
+                  require(motion.get('episode')==ep and motion.get('candidate_sha256')==digest and motion.get('candidate_run_id')==run and motion.get('candidate_artifact_id')==aid,'independent motion proof candidate mismatch')
+                  require(motion.get('verifier_sha256')==sha(P('scripts/verify_candidate_motion.py')) and motion.get('motion_signal_gate')=='pass' and motion.get('release_approval')=='pending','independent motion proof missing or stale')
+                  require(motion.get('scene_count')==motion.get('scene_pass_count')==12 and len(motion.get('samples',[]))==12 and all(x.get('motion_signal_pass') is True for x in motion['samples']),'independent motion signal gate incomplete')
+                  recipe=latest.get('recipe',{})
+                  require(recipe.get('draft_sha256')==sha(P(s['draft'])) and recipe.get('renderer_sha256')==sha(P(s['renderer'])),'current recipe changed')
+                  if P(s['renderer']).name=='render_buffer_R3.py':
+                      require(recipe.get('mechanism_sha256')==sha(P('scripts/buffer_mechanisms.py')),'mechanism recipe changed')
                   name=s.get('render_artifact') or s.get('recovery',{}).get('render_artifact')
                   require(isinstance(name,str) and re.fullmatch(ep+r'_[A-Za-z0-9_-]+',name),'artifact not episode scoped')
-                  record={'episode':ep,'source_sha256':digest,'render_run_id':run,'artifact_id':aid,'caption_pixel_proof_sha256':sha(P('episodes')/f'{ep}_Caption_Pixel_QA.json'),'publication_allowed':False}
+                  record={'episode':ep,'source_sha256':digest,'render_run_id':run,'artifact_id':aid,'caption_pixel_proof_sha256':sha(P('episodes')/f'{ep}_Caption_Pixel_QA.json'),'motion_signal_proof_sha256':sha(motionpath),'publication_allowed':False}
                   cloud=P('episodes')/f'{ep}_Cloudinary_Staging.json'
                   if cloud.exists():
                       c=read(cloud); url=c['url']; u=urllib.parse.urlsplit(url)
