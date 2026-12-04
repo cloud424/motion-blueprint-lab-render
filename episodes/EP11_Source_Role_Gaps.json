@@ -1,9 +1,9 @@
 {
-  "actual_proxy_count": 5,
+  "actual_proxy_count": 7,
   "approval": "pending",
   "episode": "EP11",
-  "independent_source_groups": 4,
-  "report_sha256": "d537ff753bc7d9d7f0a09932a158b056bb7ef40b22c9ce1040b13f3c5308199f",
+  "independent_source_groups": 5,
+  "report_sha256": "f69d20c98688149e20c66c661cfad879f4ca3c0c7b6cbebb31909849c2ee9167",
   "source_role_coverage": {
     "1": {
       "actual_options": 4,
