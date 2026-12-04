@@ -5,16 +5,15 @@
   "buffer": true,
   "episode": "EP12",
   "four_site_public_verified": false,
-  "last_checked_utc": "2026-12-04T02:47:36.431617+00:00",
+  "last_checked_utc": "2026-12-04T03:38:01.893074+00:00",
   "last_error": null,
   "last_source_result": {
-    "artifact_id": 15803317981,
+    "artifact_id": 15806028989,
     "artifact_raw_unique_downloaded_video_files": 9,
     "candidate_manifest_current": true,
-    "report_sha256": "017453a2217ae1df97614a7f5bd62e59f4f4a1d81e72b04605f9cda3913c05e8",
+    "report_sha256": "010087fbf729cc5481c70dcaea4c8dcb8a85045e47c35d5001e2ee271029485c",
     "roles": [
       "discovery_build",
-      "discovery_context",
       "discovery_extrusion",
       "large_scale_build_candidate",
       "layer_deposition",
@@ -23,7 +22,7 @@
       "printer_context",
       "specialized_material_extrusion_research_candidate"
     ],
-    "run_id": 47254076830,
+    "run_id": 47260451521,
     "stage_ready": true,
     "unique_downloaded_video_files": 9,
     "verified_proxy_hashes": 9
@@ -48,8 +47,8 @@
   "revision": "R3",
   "selected_real_source_count": 0,
   "source_artifact": "EP12_R3_REAL_ENGINEERING_SOURCES_PRIVATE",
-  "source_artifact_id": 15803317981,
-  "source_candidate_count": 12,
+  "source_artifact_id": 15806028989,
+  "source_candidate_count": 13,
   "source_candidates_document": "episodes/EP12_Source_Candidates.json",
   "source_failure_evidence": [
     {
@@ -65,15 +64,20 @@
       "stage": "discovery_context"
     },
     {
-      "error": "real source shorter than scene",
       "id": "commons:Robot_3D_print_timelapse_on_RepRapPro_Fisher.webm",
-      "result": "unavailable_or_short",
+      "result": "excluded_by_review",
       "slug": "commons_fefba26f190d4c0f2a",
+      "stage": "discovery_context"
+    },
+    {
+      "id": "commons:3D_parts_on_GitHub_by_Adafruit_for_open_source_3D_printing.webm",
+      "result": "excluded_by_review",
+      "slug": "commons_eccb83d8d130137629",
       "stage": "discovery_context"
     }
   ],
   "source_workflow": ".github/workflows/acquire_EP12_R3.yml",
-  "source_workflow_run_id": 47254076830,
+  "source_workflow_run_id": 47260451521,
   "source_workflow_run_status": "complete_private_source_candidate_artifact",
   "stage": "source_acquisition",
   "status": "buffer_source_research_pending",
