@@ -34,6 +34,10 @@ def main(ep,run,aid):
         print(ep,"NEWER_ACQUISITION_ALREADY_RECORDED");return
     current=sha(Path("episodes",ep+"_Source_Candidates.json"))==report["candidate_manifest_sha256"]
     ready=bool(report["stage_ready"] and current and count>=9 and len(report["roles"])>=7)
+    failures=[{k:x[k] for k in ("slug","id","stage","result","http_status","error","retry_after") if k in x} for x in report["outputs"] if x["result"]!="downloaded_valid_media_not_release_approved"]
+    state["provider_cooldowns"]=report.get("provider_cooldowns",{})
+    state["source_failure_evidence"]=failures
+    state["source_candidate_count"]=len(report["outputs"])
     state.update(acquired_source_count=count,source_workflow_run_id=run,source_artifact_id=aid,
                  source_workflow_run_status="complete_private_source_candidate_artifact" if ready else "source_stage_pending_partial_artifact_preserved",
                  last_source_result={"run_id":run,"artifact_id":aid,"unique_downloaded_video_files":count,
