@@ -82,6 +82,13 @@ class DispatchApi(MakeApi):
             with self._opener.open(req,timeout=55) as res:return json.load(res)
         except urllib.error.HTTPError as e:raise Blocked("DISPATCH_HTTP_"+str(e.code)) from None
         except (ValueError,OSError) as e:raise Blocked("DISPATCH_RESULT_UNKNOWN_"+type(e).__name__) from None
+    def retire_legacy(self):
+        # Explicit owner-authorized cutover, never mutate any other scenario.
+        req=urllib.request.Request(MAKE+f"/scenarios/{LEGACY}/stop",method="POST",headers={"Authorization":"Token "+self._token,"Accept":"application/json","User-Agent":"MotionBlueprintLab-native-cutover"})
+        try:
+            with self._opener.open(req,timeout=55) as res:return json.load(res)
+        except urllib.error.HTTPError as e:raise Blocked("LEGACY_STOP_HTTP_"+str(e.code)) from None
+        except (OSError,ValueError) as e:raise Blocked("LEGACY_STOP_UNCERTAIN_"+type(e).__name__) from None
     def check(self):
         info={}
         for sid in (LEGACY,MASTER,*CHILDREN.values()):
@@ -115,7 +122,7 @@ def preflight(ep,state,q,stage,bridge,row,caption,motion):
     require(caption.get("cue_pass_count")==caption.get("cue_count")==q["on_screen_cue_count"] and motion.get("scene_count")==motion.get("scene_pass_count")==12,"INDEPENDENT_QA_INCOMPLETE")
     return digest_value,size,key
 
-def main(dry=False):
+def main(dry=False,cutover=False):
     policy=read(POLICY)
     require(policy["project"]=="Motion Blueprint Lab" and policy["legacy_scheduler"]==LEGACY and policy["master"]==MASTER and policy["children"]==CHILDREN and policy["queue"]==QUEUE and policy["dedup"]==[YT_DEDUP,OTHER_DEDUP],"POLICY_SCOPE_MISMATCH")
     api=DispatchApi(os.environ.get("MBL_MAKE_API_TOKEN","").strip())
@@ -127,11 +134,25 @@ def main(dry=False):
         print("BLOCKED_NEXT_EP_NOT_PROVISIONED",ep);return
     require(len(rows)==1,"QUEUE_NOT_UNIQUE")
     row=rows[0];d=row["data"];key=f"motionblueprintlab:{ep}:{d['slug']}"
-    status=d.get("status")
+    status=str(d.get("status",""))
     presence=api.dedup_presence(key)
     print("QUEUE",status,"PLATFORM_DEDUP_PRESENCE",json.dumps(presence))
-    if dry or not policy["enabled"]:
+    if dry:
         print("READ_ONLY_PREFLIGHT_OK_NO_MUTATION");return
+    if not policy["enabled"]:
+        require(cutover and policy.get("cutover_requested") is True,"CUTOVER_NOT_ENABLED")
+        # Cut over only outside the legacy execution window and after checking all
+        # target scenario identities, native receipt ordering and unique queue.
+        now=datetime.now(TZ)
+        require(not(now.weekday() in (0,2,4) and ((now.hour==1 and now.minute>=45) or now.hour==2)),"LEGACY_WINDOW_CUTOVER_DEFERRED")
+        require(status in DISPATCHED or status=="ready_for_autopublish" or status in {"buffer_source_research_pending","render_qa_pending_visual_rights_review","render_qa_pending","cloudinary_staging"},"UNKNOWN_HEAD_STATE")
+        if info[LEGACY]:api.retire_legacy()
+        require(api.check()[LEGACY] is False,"LEGACY_STOP_NOT_VERIFIED")
+        policy.update(enabled=True,cutover_requested=False,cutover_verified_utc=utcnow(),cutover_head=ep)
+        persist(POLICY,policy)
+        print("SINGLE_DISPATCH_CUTOVER_VERIFIED",ep,"LEGACY_INACTIVE")
+        # Never dispatch in the same execution that retires the old scheduler.
+        return
     require(not info[LEGACY],"LEGACY_SCHEDULER_STILL_ACTIVE_NO_DISPATCH")
     if datetime.now(TZ)<slot:
         print("NOT_DUE_NO_DISPATCH");return
@@ -145,11 +166,15 @@ def main(dry=False):
             require(api.fresh(ep,row["key"]).get("status")=="dispatched_pending_public_verification","DISPATCH_LOCK_READBACK")
         print("ALL_FOUR_LEDGER_IDS_PRESENT_NATIVE_VERIFICATION_REQUIRED");return
     if any(presence.values()) or status in DISPATCHED:
-        print("DISPATCH_IN_FLIGHT_OR_PARTIAL_NO_MASTER_REPLAY",ep)
-        raise Blocked("WAIT_EXACT_CHILD_ACCEPTANCE_OR_FAILURE_EVIDENCE")
+        # A recorded intent without the separate pre-POST attempt marker is safe
+        # to resume ONLY when the locked queue has no platform dedup at all.
+        safe_prepost=not any(presence.values()) and status=="dispatch_intent_pending" and prior and prior.get("status")=="dispatch_intent_recorded" and not prior.get("master_execution_id")
+        if not safe_prepost:
+            print("DISPATCH_IN_FLIGHT_OR_PARTIAL_NO_MASTER_REPLAY",ep)
+            raise Blocked("WAIT_EXACT_CHILD_ACCEPTANCE_OR_FAILURE_EVIDENCE")
     if status.startswith("published"):
         raise Blocked("QUEUE_PUBLISHED_BUT_NATIVE_RECEIPT_MISSING")
-    if status!="ready_for_autopublish":
+    if status not in {"ready_for_autopublish","dispatch_intent_pending"}:
         print("BLOCKED_PRODUCTION_OR_QA",ep,status);return
     state=read(ROOT/f"{ep}_Recovery_State.json");q=read(ROOT/f"{ep}_R3_Release_QA.json")
     st=read(ROOT/f"{ep}_Native_Staging.json");bridge=read(ROOT/f"{ep}_Native_Bridge.json")
@@ -169,7 +194,7 @@ def main(dry=False):
         persist(ip,prior)
     require(api.fresh(ep,row["key"])==d,"QUEUE_CHANGED")
     require(not any(api.dedup_presence(key).values()),"DEDUP_FOUND_BEFORE_DISPATCH")
-    api.patch(row["key"],{"status":"dispatch_intent_pending"})
+    if status=="ready_for_autopublish":api.patch(row["key"],{"status":"dispatch_intent_pending"})
     require(api.fresh(ep,row["key"]).get("status")=="dispatch_intent_pending","LOCK_NOT_PERSISTED")
     # Persist a conservative attempt state BEFORE the external POST. A lost response never triggers a second master.
     prior.update(status="dispatch_attempt_started_no_replay",attempted_utc=utcnow())
@@ -204,7 +229,7 @@ def selftest():
     print("NATIVE_DISPATCH_SELF_TEST_PASS")
 
 if __name__=="__main__":
-    ap=argparse.ArgumentParser();ap.add_argument("--self-test",action="store_true");ap.add_argument("--dry-run",action="store_true");a=ap.parse_args()
-    try:selftest() if a.self_test else main(a.dry_run)
+    ap=argparse.ArgumentParser();ap.add_argument("--self-test",action="store_true");ap.add_argument("--dry-run",action="store_true");ap.add_argument("--activate-if-ready",action="store_true");a=ap.parse_args()
+    try:selftest() if a.self_test else main(a.dry_run,a.activate_if_ready)
     except (Blocked,KeyError,TypeError,ValueError,OSError,subprocess.SubprocessError) as e:
         print("NATIVE_DISPATCH_BLOCKED",str(e) if isinstance(e,Blocked) else type(e).__name__);raise SystemExit(1)
