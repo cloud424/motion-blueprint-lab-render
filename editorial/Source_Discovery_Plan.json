@@ -1,0 +1,34 @@
+{
+  "project": "Motion Blueprint Lab",
+  "note": "Only actual video candidates and exact provider metadata. Source selection, visual meaning, science and third-party review remain independent.",
+  "topics": {
+    "paper": {
+      "fiber_prep": "papermaking bark fiber",
+      "beating": "papermaking pulp beating",
+      "sheet_forming": "hand papermaking mould",
+      "couching": "papermaking couching",
+      "pressing": "handmade paper pressing",
+      "drying": "traditional paper drying",
+      "washi": "Washi paper making",
+      "craft": "traditional papermaking process"
+    },
+    "material_extrusion_3d_printing": {
+      "filament": "filament 3D printer extruder",
+      "extrusion": "FDM 3D printing nozzle",
+      "layers": "Fused deposition modeling printing",
+      "build": "3D printing FDM time lapse",
+      "bed": "3D printing first layer",
+      "part": "3D printer completed part",
+      "infill": "3D printing infill",
+      "context": "3D printer working"
+    },
+    "cement": {
+      "raw_material": "limestone cement manufacturing",
+      "kiln": "cement rotary kiln",
+      "grinding": "cement grinding mill",
+      "mixing": "lime mortar mixing",
+      "historical": "traditional lime kiln",
+      "setting": "lime mortar construction"
+    }
+  }
+}
