@@ -130,6 +130,26 @@
         "original_bytes": 369092917
       },
       "rights_review": "Official Commons API declared file author and exact supported license; actual media, semantic relevance, embedded and third-party rights review still pending. Do not treat metadata as release approval."
+    },
+    {
+      "slug": "commons_69a01be71150735298",
+      "id": "commons:Can_you_3D_print_organs.webm",
+      "file_name": "Can you 3D print organs.webm",
+      "url": "https://commons.wikimedia.org/wiki/File:Can_you_3D_print_organs.webm",
+      "author": "ANU TV",
+      "stage": "discovery_context",
+      "orientation": "unknown",
+      "page_verified": true,
+      "license": "https://creativecommons.org/licenses/by/3.0/",
+      "source_type": "wikimedia_commons",
+      "provider_metadata": {
+        "page_id": 181214142,
+        "file_sha1": "7bee7640f7b55b4a2d73de22dd86bdd8173832cc",
+        "license_short_name": "CC BY 3.0",
+        "description": "These scientists can 3D-print living cells – a first step to printing our own organs. Professor Adam Perriman and his team at the Australian National University Research School of Chemistry and The John Curtin School of Medical Research are harnessing the power of this emerging technology, called bioprinting, to transform medical research. For more visit: https://science.anu.edu.au/news-events/news/3d-printed-organs-its-not-far-fetched-you-think https://science.anu.edu.au/ STEM #Science",
+        "original_bytes": 28064769
+      },
+      "rights_review": "Official Commons API declared file author and exact supported license; actual media, semantic relevance, embedded and third-party rights review still pending. Do not treat metadata as release approval."
     }
   ],
   "source_gaps": [
