@@ -1,0 +1,118 @@
+#!/usr/bin/env python3
+"""Bounded Commons API source discovery; never make semantic or release claims from metadata."""
+import argparse, hashlib, html, json, re, sys, time, urllib.parse, urllib.request, urllib.error
+from pathlib import Path
+from html.parser import HTMLParser
+
+ROOT=Path("episodes")
+API="https://commons.wikimedia.org/w/api.php"
+LIC={
+    "https://creativecommons.org/licenses/by/3.0/":"CC BY 3.0",
+    "https://creativecommons.org/licenses/by/4.0/":"CC BY 4.0",
+    "https://creativecommons.org/publicdomain/zero/1.0/":"CC0 1.0",
+}
+class Plain(HTMLParser):
+    def __init__(self):super().__init__();self.parts=[]
+    def handle_data(self,d):self.parts.append(d)
+def plain(value):
+    p=Plain();p.feed(str(value or ""));return " ".join(" ".join(p.parts).split()).strip()
+
+def field(ext,k):
+    return plain(ext.get(k,{}).get("value",""))
+
+def normalized_license(value):
+    u=urllib.parse.urlsplit(value)
+    if u.netloc!="creativecommons.org" or u.scheme not in ("http","https"):return None
+    path=u.path.rstrip("/")+"/"
+    val="https://creativecommons.org"+path
+    return val if val in LIC else None
+
+def candidate(page,role):
+    title=page.get("title","")
+    if not title.startswith("File:") or not re.search(r"\.(webm|ogv|ogg|mp4)$",title,re.I):return None
+    images=page.get("imageinfo",[])
+    if len(images)!=1:return None
+    i=images[0];e=i.get("extmetadata",{})
+    if not str(i.get("mime","")).startswith("video/"):return None
+    if not (0<int(i.get("size",0))<=380000000):return None
+    license=normalized_license(field(e,"LicenseUrl"))
+    name=field(e,"LicenseShortName")
+    artist=field(e,"Artist")
+    if not license or name!=LIC[license] or not artist or artist.lower() in ("unknown","unknown author","various","anonymous"):return None
+    restrictions=field(e,"Restrictions")
+    if restrictions and restrictions.lower() not in ("none","no restrictions"):return None
+    filename=title[5:]
+    identifier="commons:"+filename.replace(" ","_")
+    url="https://commons.wikimedia.org/wiki/File:"+urllib.parse.quote(filename.replace(" ","_"),safe="")
+    return {"slug":"commons_"+hashlib.sha256(identifier.encode()).hexdigest()[:18],"id":identifier,"file_name":filename,"url":url,
+            "author":artist[:600],"stage":"discovery_"+role,"orientation":"unknown","page_verified":True,"license":license,
+            "source_type":"wikimedia_commons","provider_metadata":{"page_id":page.get("pageid"),"file_sha1":i.get("sha1"),"license_short_name":name,"description":field(e,"ImageDescription")[:700],"original_bytes":i.get("size")},
+            "rights_review":"Official Commons API declared file author and exact supported license; actual media, semantic relevance, embedded and third-party rights review still pending. Do not treat metadata as release approval."}
+
+def search(query):
+    params={"action":"query","format":"json","formatversion":2,"generator":"search","gsrnamespace":6,
+            "gsrsearch":query+" filetype:video","gsrlimit":10,"prop":"imageinfo",
+            "iiprop":"url|mime|size|sha1|extmetadata","iiextmetadatafilter":"Artist|LicenseUrl|LicenseShortName|Restrictions|ImageDescription"}
+    req=urllib.request.Request(API+"?"+urllib.parse.urlencode(params),headers={"User-Agent":"MotionBlueprintLab/1.0 (https://github.com/cloud424/motion-blueprint-lab-render; educational licensed footage research)","Accept":"application/json"})
+    with urllib.request.urlopen(req,timeout=30) as res:
+        data=json.load(res)
+    if "error" in data:raise ValueError("Commons API "+str(data["error"].get("code")))
+    return data.get("query",{}).get("pages",[])
+
+def load(p):return json.loads(p.read_text())
+def main():
+    plans=load(Path("editorial/Source_Discovery_Plan.json"))
+    rotation=load(Path("editorial/Motion_Blueprint_Lab_Rotation.json"))
+    topics={x["episode"]:x["topic"] for x in rotation["fixed_examples"]}
+    used=set()
+    for p in ROOT.glob("EP*_R3_Release_QA.json"):
+        used.update(str(x) for x in load(p).get("real_source_ids",[]))
+    changes=0
+    for p in sorted(ROOT.glob("EP*_Source_Candidates.json")):
+        d=load(p);ep=d.get("episode","")
+        sp=ROOT/f"{ep}_Recovery_State.json"
+        if not sp.exists() or (Path("published")/(ep+".json")).exists():continue
+        s=load(sp)
+        if s.get("stage")!="source_acquisition" or s.get("approval")!="pending":continue
+        plan=plans["topics"].get(topics.get(ep))
+        if not plan:print(ep,"DISCOVERY_PLAN_MISSING");continue
+        sources=d["source_candidates"]
+        if len(sources)>=30:print(ep,"CANDIDATE_LIMIT_REACHED_NEEDS_SELECTION");continue
+        ids={str(x["id"]) for x in sources}
+        added=[]
+        # Rotate across roles already represented in the current manifest; use a
+        # fixed bounded batch so repeated runs do not exhaust shared provider quotas.
+        queries=sorted(plan.items(),key=lambda kv:sum(x.get("stage")=="discovery_"+kv[0] for x in sources))
+        for role,query in queries[:4]:
+            for page in search(query):
+                obj=candidate(page,role)
+                if obj and obj["id"] not in ids and obj["id"] not in used:
+                    ids.add(obj["id"]);added.append(obj)
+                    if sum(x["stage"]=="discovery_"+role for x in added)>=2:break
+            time.sleep(2)
+            if len(sources)+len(added)>=30 or len(added)>=8:break
+        if added:
+            d["source_candidates"]=sources+added[:30-len(sources)]
+            p.write_text(json.dumps(d,indent=2,ensure_ascii=False)+"\n")
+            changes+=1
+        print(ep,"DISCOVERY_NEW",len(added[:30-len(sources)]),"METADATA_ONLY_NO_APPROVAL")
+    print("DISCOVERY_MANIFEST_CHANGES",changes)
+
+def selftest():
+    p={"title":"File:Test.webm","pageid":1,"imageinfo":[{"mime":"video/webm","size":1000,"sha1":"test","extmetadata":{"Artist":{"value":"<a>Example Creator</a>"},"LicenseUrl":{"value":"https://creativecommons.org/licenses/by/4.0/"},"LicenseShortName":{"value":"CC BY 4.0"},"Restrictions":{"value":""}}}]}
+    assert candidate(p,"test")["author"]=="Example Creator"
+    p["imageinfo"][0]["extmetadata"]["Restrictions"]["value"]="Trademarked"
+    assert candidate(p,"test") is None
+    p["imageinfo"][0]["extmetadata"]["Restrictions"]["value"]=""
+    p["imageinfo"][0]["extmetadata"]["LicenseUrl"]["value"]="https://creativecommons.org/licenses/by-nc/4.0/"
+    assert candidate(p,"test") is None
+    print("SOURCE_DISCOVERY_SELF_TEST_PASS")
+
+if __name__=="__main__":
+    ap=argparse.ArgumentParser();ap.add_argument("--self-test",action="store_true");a=ap.parse_args()
+    try:selftest() if a.self_test else main()
+    except urllib.error.HTTPError as ex:
+        print("SOURCE_PROVIDER_BLOCKED",ex.code,"RETRY_AFTER",ex.headers.get("Retry-After","not supplied"),"next scheduled run; do not evade provider limits")
+        raise SystemExit(1)
+    except (OSError,ValueError,KeyError) as ex:
+        print("SOURCE_DISCOVERY_PENDING",type(ex).__name__);raise SystemExit(1)
