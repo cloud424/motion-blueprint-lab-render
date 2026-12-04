@@ -74,7 +74,7 @@
       "slug": "museum_screen_reconstruction",
       "file_name": "Herstellung von Papier mit dem Schöpfsieb und auf der Papiermaschine.webm",
       "author": "Alois Döring, Sabine Schachtner / LVR-Institut für Landeskunde und Regionalgeschichte; attribution: Alltagskulturen im Rheinland",
-      "stage": "preindustrial_craft_reenactment_candidate",
+      "stage": "discovery_sheet_forming",
       "duration_hint_seconds": 1654,
       "license": "https://creativecommons.org/licenses/by/3.0/",
       "rights_review": "Source page explicitly credits museum reconstruction, CC BY 3.0 and required attribution. Use only one continuous 14.5-second historical-process demonstration from this long film; label modern reenactment, discard source audio. Actual appropriate time segment must be selected by real-media review.",
@@ -82,7 +82,13 @@
       "url": "https://commons.wikimedia.org/wiki/File:Herstellung_von_Papier_mit_dem_Sch%C3%B6pfsieb_und_auf_der_Papiermaschine.webm",
       "orientation": "landscape",
       "page_verified": true,
-      "source_type": "wikimedia_commons"
+      "source_type": "wikimedia_commons",
+      "source_window": {
+        "start_seconds": 486,
+        "duration_seconds": 60,
+        "basis": "Commons original LVR source description marks 8:06 as Büttenpapier, before the industrial paper machine chapter at 14:22. Candidate segment of the modern historical reconstruction; exact action and third-party rights still require visual review.",
+        "source": "https://commons.wikimedia.org/wiki/File:Herstellung_von_Papier_mit_dem_Sch%C3%B6pfsieb_und_auf_der_Papiermaschine.webm"
+      }
     },
     {
       "slug": "washi_iwakuni_demonstration",
