@@ -5,12 +5,13 @@
   "buffer": true,
   "episode": "EP12",
   "four_site_public_verified": false,
-  "last_checked_utc": "2026-12-04T02:45:21.389098+00:00",
+  "last_checked_utc": "2026-12-04T02:47:36.431617+00:00",
   "last_error": null,
   "last_source_result": {
-    "artifact_id": 15802697921,
+    "artifact_id": 15803317981,
+    "artifact_raw_unique_downloaded_video_files": 9,
     "candidate_manifest_current": true,
-    "report_sha256": "c4b29669747bc6d7532275fff67196eb61d2f29cc683a73d22e396884287e187",
+    "report_sha256": "017453a2217ae1df97614a7f5bd62e59f4f4a1d81e72b04605f9cda3913c05e8",
     "roles": [
       "discovery_build",
       "discovery_context",
@@ -22,7 +23,7 @@
       "printer_context",
       "specialized_material_extrusion_research_candidate"
     ],
-    "run_id": 47253520756,
+    "run_id": 47254076830,
     "stage_ready": true,
     "unique_downloaded_video_files": 9,
     "verified_proxy_hashes": 9
@@ -47,7 +48,7 @@
   "revision": "R3",
   "selected_real_source_count": 0,
   "source_artifact": "EP12_R3_REAL_ENGINEERING_SOURCES_PRIVATE",
-  "source_artifact_id": 15802697921,
+  "source_artifact_id": 15803317981,
   "source_candidate_count": 12,
   "source_candidates_document": "episodes/EP12_Source_Candidates.json",
   "source_failure_evidence": [
@@ -72,7 +73,7 @@
     }
   ],
   "source_workflow": ".github/workflows/acquire_EP12_R3.yml",
-  "source_workflow_run_id": 47253520756,
+  "source_workflow_run_id": 47254076830,
   "source_workflow_run_status": "complete_private_source_candidate_artifact",
   "stage": "source_acquisition",
   "status": "buffer_source_research_pending",
