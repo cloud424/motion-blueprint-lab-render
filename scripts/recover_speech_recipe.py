@@ -67,6 +67,7 @@ def repair(d,c,proof,report):
 
 def run():
     evidence=[]
+    mutation_failed=False
     for p in sorted(ROOT.glob("EP*_Recovery_State.json")):
         s=read(p);ep=s.get("episode","")
         if not re.fullmatch(r"EP[0-9]{2,}",ep) or p.name!=ep+"_Recovery_State.json":continue
@@ -86,19 +87,26 @@ def run():
             if new is None:continue
             # No rebase of a stale mutation; the next scheduled run re-evaluates
             # against current main. Only the exact eligible private draft changes.
+            base=subprocess.check_output(["git","rev-parse","HEAD"],text=True,timeout=30).strip()
+            subprocess.run(["git","fetch","origin","main"],check=True,timeout=60)
+            if subprocess.check_output(["git","rev-parse","origin/main"],text=True,timeout=30).strip()!=base:
+                e["decision"]="current_main_advanced_recompute_next_run";break
+            mutation_failed=True
             dp.write_text(json.dumps(new,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
             subprocess.run(["git","add","--",str(dp)],check=True,timeout=30)
             subprocess.run(["git","commit","-m",ep+" recover exact failed speech recipe; no approval"],check=True,timeout=30)
             subprocess.run(["git","push","origin","HEAD:main"],check=True,timeout=90)
             e["persisted"]=True
+            mutation_failed=False
             break
         except (ValueError,KeyError,OSError,RuntimeError,TypeError,subprocess.SubprocessError) as exc:
             evidence.append({"episode":ep,"decision":"recheck_next_run","error":str(exc)[:350]})
             # Do not continue after an uncertain local Git mutation.
-            if subprocess.run(["git","status","--porcelain"],capture_output=True,text=True,check=True).stdout.strip():break
+            if mutation_failed:break
     out={"checked_utc":utc(),"release_approval":"pending","decisions":evidence}
     Path("qa").mkdir(exist_ok=True);Path("qa/MBL_Auto_Speech_Recovery.json").write_text(json.dumps(out,indent=2)+"\n")
     print(json.dumps(out,ensure_ascii=False))
+    if mutation_failed:raise SystemExit("AUTO_SPEECH_RECOVERY_WRITE_NOT_VERIFIED")
 
 def selftest():
     ep="EP99";d={"episode":ep,"scenes":[{"n":n,"narration":"A real moving machine makes a part.","type":"animation" if n in (3,7,10) else "real"} for n in range(1,13)]}
