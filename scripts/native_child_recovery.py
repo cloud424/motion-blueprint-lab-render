@@ -189,6 +189,8 @@ def run_recovery(api,ep,row,intent,presence):
     digest,size,key=preflight(ep,state,q,st,bridge,row,cap,motion)
     require(intent.get("sourceKey")==key and intent.get("source_sha256")==digest and intent.get("cloudinary_url")==st["cloudinary_url"],"RECOVERY_INTENT_MEDIA_MISMATCH")
     require(not Path("published",ep+".json").exists(),"ALREADY_PUBLIC")
+    title,desc,credit=build_publication_copy(ep,q)
+    require(intent.get("publication_copy_sha256")==copy_fingerprint(title,desc,credit),"RECOVERY_PUBLIC_COPY_CHANGED_OR_UNBOUND")
     ids=child_ids(api,intent)
     ip=ROOT/f"{ep}_Makeup_Dispatch.json"
     if intent.get("child_execution_ids")!=ids:
@@ -224,8 +226,6 @@ def run_recovery(api,ep,row,intent,presence):
         retries.append(proof);persist(ip,intent)
         # This is the only non-idempotent call. It uses existing child guards and
         # only the exact failed site's verified sourceKey and media.
-        title,desc,credit=build_publication_copy(ep,q)
-        require(intent.get("publication_copy_sha256")==copy_fingerprint(title,desc,credit),"RECOVERY_PUBLIC_COPY_CHANGED_OR_UNBOUND")
         result=request(api,"POST",f"/scenarios/{sid}/run",{"responsive":False,"data":{
             "videoUrl":st["cloudinary_url"],"videoTitle":title,"videoDescription":desc,
             "sourceKey":key,"sourceUrl":credit,**{x:"verified" for x in FLAGS}}})
