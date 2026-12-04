@@ -287,7 +287,10 @@ def caption_parts(narration):
     return parts
 
 
-def voice_scenes(scenes,outdir):
+def voice_scenes(scenes,outdir,voice_speed=1.24):
+    voice_speed=float(voice_speed)
+    if not math.isfinite(voice_speed) or not 1.0<=voice_speed<=1.24:
+        raise RuntimeError('Voice speed outside approved range')
     from kokoro import KPipeline
     pipe=KPipeline(lang_code="a",repo_id="hexgrad/Kokoro-82M")
     sr=24000
@@ -300,7 +303,7 @@ def voice_scenes(scenes,outdir):
         parts=caption_parts(s["narration"])
         samples=[]
         for phrase in parts:
-            phash=hashlib.sha256(("Kokoro-82M|am_michael|1.24|"+phrase).encode()).hexdigest()
+            phash=hashlib.sha256((f"Kokoro-82M|am_michael|{voice_speed:.2f}|"+phrase).encode()).hexdigest()
             cp=outdir/f"{EP}_phrase_{phash}.wav"
             marker=cp.with_suffix(".sha256")
             segment=None
@@ -314,7 +317,7 @@ def voice_scenes(scenes,outdir):
                 except (OSError,ValueError,RuntimeError): pass
             if segment is None:
                 packets=[np.asarray(w,dtype=np.float32).reshape(-1)
-                         for _gr,_ph,w in pipe(phrase,voice="am_michael",speed=1.24)]
+                         for _gr,_ph,w in pipe(phrase,voice="am_michael",speed=voice_speed)]
                 if not packets: raise RuntimeError("No audio for phrase "+phrase)
                 segment=np.concatenate(packets)
                 if len(segment)<int(.2*sr) or not np.isfinite(segment).all():
@@ -510,7 +513,7 @@ def main():
     lst=out/f"{EP}_concat.txt";lst.write_text("\n".join("file '"+x.name+"'" for x in segments)+"\n")
     merged=out/f"{EP}_Merged_Silent.mp4"
     run(["ffmpeg","-v","error","-y","-f","concat","-safe","0","-i",lst,"-c","copy",merged])
-    vox,cues,sr,data=voice_scenes(scenes,out)
+    vox,cues,sr,data=voice_scenes(scenes,out,raw.get('voice_speed',1.24))
     mus=ambience(sr,len(data),out)
     sub,nc=subtitles(scenes,cues,out);ass,hard=build_mobile_safe_ass(sub,out);assert nc==hard
     final=out/f"{EP}_R3_Documentary_173s_PRIVATE_QA.mp4"
