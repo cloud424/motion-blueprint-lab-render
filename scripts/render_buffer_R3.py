@@ -172,7 +172,8 @@ def render_real(scene, input_path, dest, outdir):
     dur=float(info["format"]["duration"])
     if dur < SCENE_SEC:
         raise RuntimeError(f"Real clip too short; no retiming or freeze: {input_path}")
-    ss=max(0.0,min(float(scene.get("clip_start",0)),dur-SCENE_SEC-.02))
+    ss=checked_clip_start(scene,dur)
+
     if scene.get("layout")=="context":
         # Retain wide working geometry, with a dim moving extension of the same footage.
         vf=(f"[0:v]setpts=PTS-STARTPTS,split=2[bg0][fg0];"
@@ -195,6 +196,17 @@ def render_real(scene, input_path, dest, outdir):
     if abs(duration-SCENE_SEC)>.08:
         raise RuntimeError(f"Unexpected film scene duration {i}: {duration}")
 
+def checked_clip_start(scene,duration,record=None):
+    start=float(scene.get("clip_start",0))
+    proof=scene.get("reviewed_proxy_window")
+    if proof is None:
+        return max(0.0,min(start,duration-SCENE_SEC-.02))
+    if record is not None and (proof.get("sha256")!=record.get("sha256") or proof.get("original_sha256")!=record.get("original_sha256")):
+        raise RuntimeError("Reviewed proxy identity changed")
+    if abs(start-float(proof["start_seconds"]))>1e-6 or not (0<=start and start+SCENE_SEC+.02<=float(proof["end_seconds"])+.001 and float(proof["end_seconds"])<=duration+.001):
+        raise RuntimeError("Reviewed proxy interval invalid; never clamp into unreviewed footage")
+    return start
+
 def choose_clips(scenes, footage_dir, records):
     byslug={r["slug"]:r for r in records}
     usedids=set()
@@ -214,6 +226,7 @@ def choose_clips(scenes, footage_dir, records):
                and float(r["duration"])>=SCENE_SEC
                and r.get("sha256")==sha256(f)
                and (r.get("original_sha256") or r["sha256"]) not in usedhash):
+                checked_clip_start(scene,float(r['duration']),r)
                 match=r;break
         if not match:
             raise RuntimeError("Cannot fill original real scene "+str(scene["n"])+
@@ -516,7 +529,7 @@ def main():
     for s in scenes:
         n=s["n"];row={"start":(n-1)*SCENE_SEC,"end":n*SCENE_SEC,"kind":s["type"],"motion_confirmed":False}
         if s["type"]=="real":
-            r=selected[n];row.update(source_id=str(r["pexels_id"]),source_url=r["page"],source_sha256=r["sha256"],original_sha256=r.get("original_sha256"),creator=r["contributor"],license_url=r["license"],source_duration=r.get("original_duration",r["duration"]),source_start=float(r.get("source_time_offset_seconds",0))+max(0.0,min(float(s.get("clip_start",0)),float(r["duration"])-SCENE_SEC-.02)),proxy_duration=r["duration"],proxy_start=max(0.0,min(float(s.get("clip_start",0)),float(r["duration"])-SCENE_SEC-.02)),source_time_offset_seconds=float(r.get("source_time_offset_seconds",0)),source_window=r.get("source_window"),licensed=False,modification="trimmed, reframed, original audio removed; original narration and captions added")
+            r=selected[n];row.update(source_id=str(r["pexels_id"]),source_url=r["page"],source_sha256=r["sha256"],original_sha256=r.get("original_sha256"),creator=r["contributor"],license_url=r["license"],source_duration=r.get("original_duration",r["duration"]),source_start=float(r.get("source_time_offset_seconds",0))+checked_clip_start(s,float(r["duration"]),r),proxy_duration=r["duration"],proxy_start=checked_clip_start(s,float(r["duration"]),r),source_time_offset_seconds=float(r.get("source_time_offset_seconds",0)),source_window=r.get("source_window"),licensed=False,modification="trimmed, reframed, original audio removed; original narration and captions added")
         else:row["mechanism"]=s["mechanism"]
         edl.append(row)
     (out/f"{EP}_R3_Edit_Manifest_PENDING.json").write_text(json.dumps({"episode":EP,"duration_seconds":duration,"scenes":edl,"status":"pending independent rights and motion review"},indent=2))
