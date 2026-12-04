@@ -8,7 +8,7 @@ import argparse, json, re, subprocess, time
 from pathlib import Path
 from source_provider_policy import CC_LICENSES
 ROOT=Path("episodes")
-ALLOWED={"wikimedia_commons":set(CC_LICENSES),"pexels":{"https://www.pexels.com/license/"}}
+ALLOWED={"wikimedia_commons":set(CC_LICENSES),"internet_archive":set(CC_LICENSES),"figshare":set(CC_LICENSES),"pexels":{"https://www.pexels.com/license/"}}
 
 def read(p):return json.loads(p.read_text(encoding="utf-8"))
 def write(p,d):p.write_text(json.dumps(d,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
