@@ -29,5 +29,7 @@
     200693
   ],
   "rule": "Exactly one dispatcher. GitHub dispatch is blocked until Make 7091723 is inactive and this policy is enabled. Earliest incomplete episode only, native proof of predecessor required. Assign next regular slot strictly after prior verified dispatch/publication; overdue head can dispatch on recovery after full QA. Never send future slot early.",
-  "recovery": "Every 30 minutes; persistent intent before external mutation, unique queue lock, exact full QA and Cloudinary SHA. No blind replay on unknown acceptance. Retain all real public receipts; only proven missing/failed child may retry. No paid services."
+  "recovery": "Every 30 minutes; persistent intent before external mutation, unique queue lock, exact full QA and Cloudinary SHA. No blind replay on unknown acceptance. Retain all real public receipts; only proven missing/failed child may retry. No paid services.",
+  "cutover_requested": true,
+  "cutover_contract": "On trusted main-branch Actions after local self-tests and live read-only Make preflight, outside the old release window, stop only legacy scheduler 7091723. Read back inactive state and persist enabled policy. Retry safely after interruption. Never dispatch in the cutover run. Existing master and child scenarios stay active."
 }
