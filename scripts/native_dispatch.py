@@ -122,7 +122,7 @@ def preflight(ep,state,q,stage,bridge,row,caption,motion):
     require(caption.get("cue_pass_count")==caption.get("cue_count")==q["on_screen_cue_count"] and motion.get("scene_count")==motion.get("scene_pass_count")==12,"INDEPENDENT_QA_INCOMPLETE")
     return digest_value,size,key
 
-def main(dry=False,cutover=False):
+def main(dry=False,cutover=False,cutover_only=False):
     policy=read(POLICY)
     require(policy["project"]=="Motion Blueprint Lab" and policy["legacy_scheduler"]==LEGACY and policy["master"]==MASTER and policy["children"]==CHILDREN and policy["queue"]==QUEUE and policy["dedup"]==[YT_DEDUP,OTHER_DEDUP],"POLICY_SCOPE_MISMATCH")
     api=DispatchApi(os.environ.get("MBL_MAKE_API_TOKEN","").strip())
@@ -153,6 +153,9 @@ def main(dry=False,cutover=False):
         print("SINGLE_DISPATCH_CUTOVER_VERIFIED",ep,"LEGACY_INACTIVE")
         # Never dispatch in the same execution that retires the old scheduler.
         return
+    if cutover_only:
+        require(not info[LEGACY],"LEGACY_REACTIVATED")
+        print("SINGLE_DISPATCH_ALREADY_MIGRATED");return
     require(not info[LEGACY],"LEGACY_SCHEDULER_STILL_ACTIVE_NO_DISPATCH")
     if datetime.now(TZ)<slot:
         print("NOT_DUE_NO_DISPATCH");return
@@ -229,7 +232,7 @@ def selftest():
     print("NATIVE_DISPATCH_SELF_TEST_PASS")
 
 if __name__=="__main__":
-    ap=argparse.ArgumentParser();ap.add_argument("--self-test",action="store_true");ap.add_argument("--dry-run",action="store_true");ap.add_argument("--activate-if-ready",action="store_true");a=ap.parse_args()
-    try:selftest() if a.self_test else main(a.dry_run,a.activate_if_ready)
+    ap=argparse.ArgumentParser();ap.add_argument("--self-test",action="store_true");ap.add_argument("--dry-run",action="store_true");ap.add_argument("--activate-if-ready",action="store_true");ap.add_argument("--cutover-only",action="store_true");a=ap.parse_args()
+    try:selftest() if a.self_test else main(a.dry_run,a.activate_if_ready or a.cutover_only,a.cutover_only)
     except (Blocked,KeyError,TypeError,ValueError,OSError,subprocess.SubprocessError) as e:
         print("NATIVE_DISPATCH_BLOCKED",str(e) if isinstance(e,Blocked) else type(e).__name__);raise SystemExit(1)
