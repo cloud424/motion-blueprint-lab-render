@@ -63,9 +63,9 @@ def candidate(page,role,topic=None):
             "source_type":"wikimedia_commons","provider_metadata":{"page_id":page.get("pageid"),"file_sha1":i.get("sha1"),"license_short_name":name,"description":field(e,"ImageDescription")[:700],"original_bytes":i.get("size")},
             "rights_review":"Official Commons API declared file author and exact supported license; actual media, semantic relevance, embedded and third-party rights review still pending. Do not treat metadata as release approval."}
 
-def search(query):
+def search(query,offset=0):
     params={"action":"query","format":"json","formatversion":2,"generator":"search","gsrnamespace":6,
-            "gsrsearch":query+" filetype:video","gsrlimit":10,"prop":"imageinfo",
+            "gsrsearch":query+" filetype:video","gsrlimit":10,"gsroffset":int(offset),"prop":"imageinfo",
             "iiprop":"url|mime|size|sha1|extmetadata","iiextmetadatafilter":"Artist|LicenseUrl|LicenseShortName|Restrictions|ImageDescription"}
     req=urllib.request.Request(API+"?"+urllib.parse.urlencode(params),headers={"User-Agent":"MotionBlueprintLab/1.0 (https://github.com/cloud424/motion-blueprint-lab-render; educational licensed footage research)","Accept":"application/json"})
     with urllib.request.urlopen(req,timeout=30) as res:
@@ -99,9 +99,21 @@ def main():
         added=[]
         # Rotate across roles already represented in the current manifest; use a
         # fixed bounded batch so repeated runs do not exhaust shared provider quotas.
-        queries=sorted(plan.items(),key=lambda kv:sum(x.get("stage")=="discovery_"+kv[0] for x in sources))
-        for role,query in queries:
-            for page in search(query):
+        acquired=set(s.get("last_source_result",{}).get("roles",[]))
+        queries=sorted(plan.items(),key=lambda kv:(("discovery_"+kv[0]) in acquired, sum(x.get("stage")=="discovery_"+kv[0] and not x.get("skip_reason") for x in sources)))
+        # Do not endlessly search the identical top ten records. Alternate
+        # multilingual/category queries and pagination in each six-hour slot.
+        tick=int(time.time()//21600)
+        for role,variants in queries:
+            if isinstance(variants,str):variants=[variants]
+            if not isinstance(variants,list) or not variants or not all(isinstance(v,str) and v.strip() for v in variants):raise ValueError("bad query variants")
+            index=(tick+int(hashlib.sha256(role.encode()).hexdigest()[:4],16))%(len(variants)*4)
+            query=variants[index%len(variants)]
+            offset=(index//len(variants))*10
+            # First page catches new uploads; alternate pages/terms recover scarce topics.
+            pages=search(query,offset)
+            if not pages and offset:pages=search(query,0)
+            for page in pages:
                 obj=candidate(page,role,topics.get(ep))
                 if obj and obj["id"] not in ids and obj["id"] not in used:
                     ids.add(obj["id"]);added.append(obj)
