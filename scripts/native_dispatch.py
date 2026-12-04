@@ -4,7 +4,7 @@ import argparse, json, os, re, subprocess, urllib.error, urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
-from native_release_bridge import MakeApi, Blocked, require, read, exact_qa, native_stage, media_matches, REPO, MAKE, TEAM, QUEUE, YT_DEDUP, OTHER_DEDUP, FLAGS, EP
+from native_release_bridge import make_json, MakeApi, Blocked, require, read, exact_qa, native_stage, media_matches, REPO, MAKE, TEAM, QUEUE, YT_DEDUP, OTHER_DEDUP, FLAGS, EP
 from select_private_candidate import expected_recipe, digest
 
 TZ=ZoneInfo("Asia/Taipei")
@@ -79,14 +79,14 @@ class DispatchApi(MakeApi):
             "Authorization":"Token "+self._token,"Accept":"application/json","Content-Type":"application/json",
             "User-Agent":"MotionBlueprintLab-native-dispatch"})
         try:
-            with self._opener.open(req,timeout=55) as res:return json.load(res)
+            return make_json(self._opener,req,55)
         except urllib.error.HTTPError as e:raise Blocked("DISPATCH_HTTP_"+str(e.code)) from None
         except (ValueError,OSError) as e:raise Blocked("DISPATCH_RESULT_UNKNOWN_"+type(e).__name__) from None
     def retire_legacy(self):
         # Explicit owner-authorized cutover, never mutate any other scenario.
         req=urllib.request.Request(MAKE+f"/scenarios/{LEGACY}/stop",method="POST",headers={"Authorization":"Token "+self._token,"Accept":"application/json","User-Agent":"MotionBlueprintLab-native-cutover"})
         try:
-            with self._opener.open(req,timeout=55) as res:return json.load(res)
+            return make_json(self._opener,req,55)
         except urllib.error.HTTPError as e:raise Blocked("LEGACY_STOP_HTTP_"+str(e.code)) from None
         except (OSError,ValueError) as e:raise Blocked("LEGACY_STOP_UNCERTAIN_"+type(e).__name__) from None
     def check(self):
