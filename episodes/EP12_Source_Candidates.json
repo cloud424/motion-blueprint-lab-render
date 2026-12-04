@@ -20,7 +20,22 @@
       "license": "https://www.pexels.com/license/",
       "source_type": "pexels",
       "duration_hint_seconds": 27,
-      "rights_review": "Provider page and free modification license checked. Actual content, duration, source identity, third-party rights and motion pending; discard source audio."
+      "rights_review": "Provider page and free modification license checked. Actual content, duration, source identity, third-party rights and motion pending; discard source audio.",
+      "reviewed_proxy_window": {
+        "status": "reviewed_private_window",
+        "proxy_sha256": "6e6266912e1d9fe568c976856405f67e7be1c5058737413a5cb3b9a6032c48d9",
+        "original_sha256": "90627c8b61290f154fe8ec3f21a19e098a2a43361627326325be5b34900e2b22",
+        "start_seconds": 0.5,
+        "end_seconds": 20,
+        "roles": [
+          "filament",
+          "extrusion"
+        ],
+        "source_note": "REAL FILAMENT PRINTER",
+        "observation": "Orange filament enters moving printhead; spool and internal feed mechanism are not visible.",
+        "review_method": "Actual acquired proxy temporal frame samples; no final motion, science or rights approval",
+        "artifact_id": 15803317981
+      }
     },
     {
       "slug": "yellow_part",
@@ -33,7 +48,21 @@
       "license": "https://www.pexels.com/license/",
       "source_type": "pexels",
       "duration_hint_seconds": 16,
-      "rights_review": "Provider page and free modification license checked. Actual content, duration, source identity, third-party rights and motion pending; discard source audio."
+      "rights_review": "Provider page and free modification license checked. Actual content, duration, source identity, third-party rights and motion pending; discard source audio.",
+      "reviewed_proxy_window": {
+        "status": "reviewed_private_window",
+        "proxy_sha256": "640db3af264e3c57ec7f8d8ed32483b7ee0e9c61c2b54d0aabb6860131c0f78c",
+        "original_sha256": "2904173a7cd880f7075ec2f98588ac86b2031622a3d8178282a45f627faede87",
+        "start_seconds": 0.25,
+        "end_seconds": 15.5,
+        "roles": [
+          "layers"
+        ],
+        "source_note": "REAL LAYER DEPOSITION",
+        "observation": "Nozzle working on yellow cylindrical shape, visible accumulated layers.",
+        "review_method": "Actual acquired proxy temporal frame samples; no final motion, science or rights approval",
+        "artifact_id": 15803317981
+      }
     },
     {
       "slug": "library_printer",
@@ -47,7 +76,22 @@
       "license": "https://creativecommons.org/licenses/by/4.0/",
       "source_type": "wikimedia_commons",
       "duration_hint_seconds": 18,
-      "rights_review": "Commons file description and exact license checked; original bytes, actual relevance, third-party rights and motion pending; discard source audio."
+      "rights_review": "Commons file description and exact license checked; original bytes, actual relevance, third-party rights and motion pending; discard source audio.",
+      "reviewed_proxy_window": {
+        "status": "reviewed_private_window",
+        "proxy_sha256": "208e707095df9de412b627f1a82111e2a07db898830dceeb54d6213f8a3eab6a",
+        "original_sha256": "bf62c04c0a1023ebe8e36315737205977c89fe12f71cf0d473440d1fb27dae54",
+        "start_seconds": 0.25,
+        "end_seconds": 16,
+        "roles": [
+          "bed",
+          "context"
+        ],
+        "source_note": "REAL BUILD PLATE AND NOZZLE",
+        "observation": "Yellow outline deposited close to the build plate; no claim about a particular adhesive.",
+        "review_method": "Actual acquired proxy temporal frame samples; no final motion, science or rights approval",
+        "artifact_id": 15803317981
+      }
     },
     {
       "slug": "poppy_hand",
@@ -61,7 +105,22 @@
       "license": "https://creativecommons.org/licenses/by/3.0/",
       "source_type": "wikimedia_commons",
       "duration_hint_seconds": 19.916,
-      "rights_review": "Commons file description and exact license checked; original bytes, actual relevance, third-party rights and motion pending; discard source audio."
+      "rights_review": "Commons file description and exact license checked; original bytes, actual relevance, third-party rights and motion pending; discard source audio.",
+      "reviewed_proxy_window": {
+        "status": "reviewed_private_window",
+        "proxy_sha256": "51ac432350bf581d91f912426f18e080138dab0c112a90df5884993502803148",
+        "original_sha256": "f295e7da2560326c34b09c8843c08a1ad04c14bd0553f157e7c6eb18a21aeb24",
+        "start_seconds": 0,
+        "end_seconds": 14.5,
+        "roles": [
+          "layers",
+          "part"
+        ],
+        "source_note": "REAL PRINT BUILD - TIME LAPSE",
+        "observation": "Print grows and completed hand visible, before credits fade in at approximately 15 seconds. Motion and final rights pending.",
+        "review_method": "Actual acquired proxy temporal frame samples; no final motion, science or rights approval",
+        "artifact_id": 15803317981
+      }
     },
     {
       "slug": "commons_33ad708c9eb0a3081c",
@@ -95,7 +154,22 @@
       "license": "https://www.pexels.com/license/",
       "source_type": "pexels",
       "duration_hint_seconds": 70,
-      "rights_review": "Provider page and creator verified; actual extrusion process, source duration, motion, third-party rights and distinctness pending."
+      "rights_review": "Provider page and creator verified; actual extrusion process, source duration, motion, third-party rights and distinctness pending.",
+      "reviewed_proxy_window": {
+        "status": "reviewed_private_window",
+        "proxy_sha256": "f93ce327f51335a176043447b75ae06fbe6d197624e76d3f5f5baaf8ea6935d9",
+        "original_sha256": "cfd233b6415af455faf20b76f737143242d3f86867b96b46a23babf5ef86b40d",
+        "start_seconds": 20,
+        "end_seconds": 50,
+        "roles": [
+          "build",
+          "context"
+        ],
+        "source_note": "REAL LARGE OBJECT PRINTING",
+        "observation": "Nozzle deposits material on tall orange object. No claim of completed removal.",
+        "review_method": "Actual acquired proxy temporal frame samples; no final motion, science or rights approval",
+        "artifact_id": 15803317981
+      }
     },
     {
       "slug": "pla_cnt_microcoil",
@@ -109,7 +183,21 @@
       "url": "https://commons.wikimedia.org/wiki/File:3D_printing_of_PLA-CNT_microcoil.webm",
       "orientation": "landscape",
       "page_verified": true,
-      "source_type": "wikimedia_commons"
+      "source_type": "wikimedia_commons",
+      "reviewed_proxy_window": {
+        "status": "reviewed_private_window",
+        "proxy_sha256": "f74f15e9d9bb7cfa3686799fe35edc1ed8951fbc543463ac5bfbcbe9b29fd733",
+        "original_sha256": "d5980d98721058ce558560181786b2785d48570ab5f647d3af1bbf5daff7b11c",
+        "start_seconds": 5,
+        "end_seconds": 27,
+        "roles": [
+          "research_extrusion"
+        ],
+        "source_note": "RESEARCH MICROCOIL - NOT REAL TIME",
+        "observation": "Specialized PLA-CNT conductive microcoil deposition; clearly distinct from ordinary planar layer-by-layer printing. Original paper attribution and labels required.",
+        "review_method": "Actual acquired proxy temporal frame samples; no final motion, science or rights approval",
+        "artifact_id": 15803317981
+      }
     },
     {
       "slug": "commons_8b02c6af87bbbc2f60",
@@ -129,7 +217,22 @@
         "description": "Fused filament fabrication may soon enable 3D printing of durable repair parts downrange. Dr. Eric Wetzel has been researching the physics of why most plastics do not bond with strength on inexpensive 3D printers. His invention of the thermal draw tower at the Army Research Laboratory has allowed him to fuse a polycarbonate with a low-temperature ABS polymer to form a filament that can print parts that are twice as strong and up to 20 times as durable as anything else produced using fused filament 3D printers. The items can be hardened with heat and do not melt or lose their shape like normal plastics. Dr. Wetzel believes his fused filament can soon be used in the field to fabricate durable ",
         "original_bytes": 369092917
       },
-      "rights_review": "Official Commons API declared file author and exact supported license; actual media, semantic relevance, embedded and third-party rights review still pending. Do not treat metadata as release approval."
+      "rights_review": "Official Commons API declared file author and exact supported license; actual media, semantic relevance, embedded and third-party rights review still pending. Do not treat metadata as release approval.",
+      "reviewed_proxy_window": {
+        "status": "reviewed_private_window",
+        "proxy_sha256": "46a65dfa1985770a33ddeb4de49356205565c8e22fb1662e99704adc2d101157",
+        "original_sha256": "29fa6901e09519384537290435e832572ccbf1a398a1f64d23996e2e5774c496",
+        "start_seconds": 110,
+        "end_seconds": 126.5,
+        "roles": [
+          "filament",
+          "research_material"
+        ],
+        "source_note": "RESEARCH FILAMENT HANDLING",
+        "observation": "Actual spool and filament preparation and feed handling. Selected section excludes tank and unrelated interview footage. Source military mark and non-endorsement require final rights/visual review.",
+        "review_method": "Actual acquired proxy temporal frame samples; no final motion, science or rights approval",
+        "artifact_id": 15803317981
+      }
     },
     {
       "slug": "commons_69a01be71150735298",
@@ -163,7 +266,22 @@
       "source_type": "pexels",
       "orientation": "landscape",
       "page_verified": true,
-      "rights_review": "Provider source page, author and duration checked. Must confirm actual thermoplastic filament extrusion, distinctness from other clips by same author and third-party rights; no release approval."
+      "rights_review": "Provider source page, author and duration checked. Must confirm actual thermoplastic filament extrusion, distinctness from other clips by same author and third-party rights; no release approval.",
+      "reviewed_proxy_window": {
+        "status": "reviewed_private_window",
+        "proxy_sha256": "5c7976511a8d43fe7afe7776bf81abb56a267fd1766994fe23d0d2cf3dbf1a31",
+        "original_sha256": "723ddcdf67c4b366e25451054d75cf1543cd0c7a874fcd1b3d0f8e4bcba45198",
+        "start_seconds": 0,
+        "end_seconds": 17,
+        "roles": [
+          "extrusion",
+          "build"
+        ],
+        "source_note": "REAL PRINTER TOOLPATH",
+        "observation": "Printer traverses a deposited pattern; internal infill is not established.",
+        "review_method": "Actual acquired proxy temporal frame samples; no final motion, science or rights approval",
+        "artifact_id": 15803317981
+      }
     },
     {
       "slug": "commons_fefba26f190d4c0f2a",
@@ -183,7 +301,8 @@
         "description": "A RepRapPro Fisher 3D printer printing a small Make robot.",
         "original_bytes": 819774
       },
-      "rights_review": "Official Commons API declared file author and exact supported license; actual media, semantic relevance, embedded and third-party rights review still pending. Do not treat metadata as release approval."
+      "rights_review": "Official Commons API declared file author and exact supported license; actual media, semantic relevance, embedded and third-party rights review still pending. Do not treat metadata as release approval.",
+      "skip_reason": "Actual acquisition decoded duration shorter than required 14.5-second real scene; no loop or slowdown."
     },
     {
       "slug": "commons_eccb83d8d130137629",
@@ -203,7 +322,20 @@
         "description": "You can design custom enclosures for your DIY projects using 3D models from Adafruit. 3D CAD Parts on GitHub https://github.com/adafruit/Adafruit_CAD_Parts Learn guide https://learn.adafruit.com/how-to-use-3d-parts-github-repo Visit the Adafruit shop online - http://www.adafruit.com LIVE CHAT IS HERE! http://adafru.it/discord Adafruit on Instagram: https://www.instagram.com/adafruit Subscribe to Adafruit on YouTube: http://adafru.it/subscribe New tutorials on the Adafruit Learning System: http://learn.adafruit.com/",
         "original_bytes": 56968739
       },
-      "rights_review": "Official Commons API declared file author and exact supported license; actual media, semantic relevance, embedded and third-party rights review still pending. Do not treat metadata as release approval."
+      "rights_review": "Official Commons API declared file author and exact supported license; actual media, semantic relevance, embedded and third-party rights review still pending. Do not treat metadata as release approval.",
+      "skip_reason": "Actual proxy visual review confirms CAD/GitHub software tutorial instead of physical filament printing. Reject."
+    },
+    {
+      "slug": "white_filament_detail",
+      "id": "35374693",
+      "url": "https://www.pexels.com/video/3d-printer-creating-detailed-white-filament-object-35374693/",
+      "author": "GregoriaN G",
+      "stage": "discovery_build",
+      "orientation": "unknown",
+      "page_verified": true,
+      "license": "https://www.pexels.com/license/",
+      "source_type": "pexels",
+      "rights_review": "Exact Pexels page and author verified. Actual duration, real motion, distinctness and specific process pending; no release approval."
     }
   ],
   "source_gaps": [
