@@ -1,0 +1,47 @@
+name: Motion Blueprint Lab | Exact reviewed evidence compiler
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '8,38 * * * *'
+  push:
+    paths:
+      - 'episodes/EP*_Editorial_Review.json'
+      - 'scripts/compile_release_evidence.py'
+      - 'scripts/publication_copy.py'
+      - '.github/workflows/compile_release_evidence.yml'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mbl-exact-release-evidence
+  cancel-in-progress: false
+jobs:
+  compile:
+    if: github.repository == 'cloud424/motion-blueprint-lab-render' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify evidence compiler and direct source credits
+        run: |
+          python -m pip install --disable-pip-version-check --retries 2 -q Pillow
+          python -m py_compile scripts/compile_release_evidence.py scripts/publication_copy.py
+          python scripts/publication_copy.py
+          python scripts/compile_release_evidence.py --self-test
+      - name: Compile exact independently reviewed private candidate; no social calls
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MBL_MAKE_API_TOKEN: ${{ secrets.MBL_MAKE_API_TOKEN || secrets.MOTIONBLUEPRINTLAB }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python scripts/compile_release_evidence.py
