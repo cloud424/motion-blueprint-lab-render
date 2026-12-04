@@ -75,14 +75,19 @@
       "checkpoint_reconciliation": {
         "script": "scripts/reconcile_native_checkpoint.py",
         "run": 46794024239,
-        "verified": "EP10 technical candidate and independent speech proof persisted; no release approval granted."
+        "verified": "EP10 technical candidate and independent speech proof persisted; no release approval granted.",
+        "latest_verified_repair": {
+          "commit": "c011b69c18886296b8a07eaba8e962c1af02bfad",
+          "run_id": 47280547087,
+          "verified": "Native self-test and actual EP12 render_pending -> render_qa; failed speech proof persisted with approval pending."
+        }
       }
     },
     "native_release_bridge": {
       "workflow": ".github/workflows/native_release_bridge.yml",
       "script": "scripts/native_release_bridge.py",
       "cron_utc": "5,35 * * * *",
-      "scope": "Existing Motion Blueprint Lab Make Cloudinary uploader 7025570, verified exact SHA media and unique queue record 201478 only. No social dispatch; existing Make 7091723 remains fixed release scheduler.",
+      "scope": "Existing Motion Blueprint Lab Make Cloudinary uploader 7025570, verified exact SHA media and unique queue record 201478 only. No social dispatch; GitHub native_dispatch.yml is the sole release clock; legacy Make 7091723 retired.",
       "secret_name": "MOTIONBLUEPRINTLAB (existing owner-configured secret; MBL_MAKE_API_TOKEN supported as primary alias)",
       "first_verified_run": 46794443299,
       "self_test": "14 gate checks passed; Python syntax passed",
@@ -249,7 +254,8 @@
     "previous_receipt_http_module": 12,
     "parsed_four_native_guard_module": 13,
     "retired_duplicate_dispatcher": 7090801,
-    "validation": "live config readback; end-to-end dry run still needed"
+    "validation": "live config readback; end-to-end dry run still needed",
+    "status": "legacy Make schedule retired; native dispatch policy and immediate-predecessor four-native receipt guard authoritative"
   },
   "native_public_verifier": {
     "scenario_id": 7179616,
@@ -315,39 +321,54 @@
   },
   "last_source_role_checkpoint": {
     "date": "2026-12-04",
-    "read_from": "Current per-episode recovery states, not older last_recovery_verified snapshot",
     "buffers": [
       {
         "episode": "EP11",
         "stage": "source_acquisition",
-        "eligible_downloaded_sources": 5,
-        "selected_real_source_count": 0,
-        "source_run_id": 47260444602,
-        "source_artifact_id": 15806475570,
-        "source_report_sha256": "d537ff753bc7d9d7f0a09932a158b056bb7ef40b22c9ce1040b13f3c5308199f",
-        "source_manifest_current": true,
-        "render_provisioning": "pending; do not count as ready buffer",
+        "eligible_downloaded_sources": 7,
+        "independent_groups_maximum": 5,
+        "source_run_id": 47279417995,
+        "source_artifact_id": 15814573407,
+        "source_report_sha256": "5db5b2b2c7eaccf84b5921b57c146c3a792f82218d0500b7cd5f3c86b6ff575b",
         "approval": "pending",
-        "ready": false
+        "ready": false,
+        "remaining": "Distinct authentic footage and complete actual role evidence; both modern mill alternatives represent one source group; 12-second museum clip rejected."
       },
       {
         "episode": "EP12",
-        "stage": "render_pending",
+        "stage": "render_qa",
         "eligible_downloaded_sources": 9,
         "selected_real_source_count": 9,
         "source_run_id": 47260451521,
         "source_artifact_id": 15806028989,
-        "source_report_sha256": "010087fbf729cc5481c70dcaea4c8dcb8a85045e47c35d5001e2ee271029485c",
-        "source_manifest_current": true,
-        "render_provisioning": "private_source_led_draft_ready",
+        "render_run_id": 47278954805,
+        "private_artifact_id": 15814503386,
+        "candidate_sha256": "3bd68a17ac1ac13f3d519ebf578cd5315f495489c6e851f9d4d99a3565cb104c",
+        "duration_seconds": 173.54,
+        "real_ratio": 0.75,
+        "local_motion_scene_pass": 12,
+        "local_motion_scene_total": 12,
+        "speech_review_run": 47279502459,
+        "aligned_word_fraction": 0.93048128342246,
+        "speech_gate": "review_required",
+        "repair_commit": "ef7fd0764a1144f8c3343752328c73173872071b",
+        "new_render_run_id": 47280599175,
         "approval": "pending",
         "ready": false
       }
     ],
-    "release_gate": "pending; exact actual full final QA not established",
-    "discovery_public_providers_live_test": {
-      "run_id": 47253504276,
-      "result": "success; archive and research searches returned zero new eligible candidates in that execution"
+    "release_gate": "No approval; EP11 remains earliest unpublished; new EP12 audio, independent exact-pixel/motion, semantic/factual/rights QA and staging required.",
+    "discovery_repairs": {
+      "category_inventory_run": 47279245225,
+      "expanded_license_metadata_run": 47279308379,
+      "exclusion_guard_commit": "f0a9cd5c518473463efeaf5ca43b633630fa0a39"
+    },
+    "technical_repairs": {
+      "render_EP11": "c59a89f6ee36499f9b4a56586bf38b605847815c",
+      "render_EP12": "6c6b6e83fd98005b13391de53c221192b2463d60",
+      "selector": "d35039b21ca2b52cd2a239962e531fa1a73a686d",
+      "reconcile": "c011b69c18886296b8a07eaba8e962c1af02bfad",
+      "bounded_voice_speed": "1e453d8b346192ed91eb0c9d764063d7a937bcbf"
     }
   }
 }
