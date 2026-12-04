@@ -11,6 +11,7 @@ on:
       - 'scripts/review_render_candidate.py'
       - 'scripts/select_private_candidate.py'
       - 'scripts/reconcile_native_checkpoint.py'
+      - 'episodes/EP*_Recovery_State.json'
       - '.github/workflows/review_render_candidate.yml'
 permissions:
   contents: read
