@@ -1,0 +1,64 @@
+name: Motion Blueprint Lab | Source-led private draft provisioning
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '20,50 * * * *'
+  workflow_run:
+    workflows: ["EP11 R3 | Private Traditional Papermaking Source Acquisition and QA", "EP12 R3 | Private Material Extrusion 3D Printing Source Acquisition and QA"]
+    types: [completed]
+  push:
+    paths:
+      - 'editorial/EP*_Source_Led_Plan.json'
+      - 'scripts/provision_source_led_draft.py'
+      - '.github/workflows/provision_source_led_draft.yml'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mbl-source-led-provision
+  cancel-in-progress: false
+jobs:
+  provision:
+    if: github.repository == 'cloud424/motion-blueprint-lab-render' && github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || (github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.event != 'pull_request'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install local original mechanism drawing dependencies
+        run: python -m pip install --disable-pip-version-check --retries 2 -q Pillow numpy
+      - name: Validate source assignment and six distinct moving mechanism definitions
+        run: |
+          python -m py_compile scripts/provision_source_led_draft.py scripts/buffer_mechanisms.py
+          python scripts/provision_source_led_draft.py --self-test
+          python - <<'PY'
+          import sys,numpy as np
+          from PIL import Image,ImageDraw
+          sys.path.insert(0,'scripts')
+          from buffer_mechanisms import draw,SUPPORTED
+          for k in sorted(SUPPORTED):
+              if not k.startswith(('paper_','fff_')):continue
+              a=[]
+              for t in [0.2,2,4,6,8,10,12,14]:
+                  im=Image.new('RGB',(720,1280),'#112b40')
+                  draw(ImageDraw.Draw(im),k,t,14.458333)
+                  a.append(np.asarray(im.crop((0,290,720,866))).astype('int16'))
+              changes=[float(np.mean(np.max(np.abs(y-x),axis=2)>16)) for x,y in zip(a,a[1:])]
+              assert max(changes)>=0.02 and sum(v>=0.008 for v in changes)>=4,(k,changes)
+              print('ORIGINAL_MECHANISM_TEMPORAL_PREFLIGHT',k,round(max(changes),4))
+          PY
+      - name: Materialize actual role-complete source-led draft and durable private-render checkpoint
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python scripts/provision_source_led_draft.py
