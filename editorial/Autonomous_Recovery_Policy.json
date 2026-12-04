@@ -91,7 +91,7 @@
       "secret_name": "MOTIONBLUEPRINTLAB (existing owner-configured secret; MBL_MAKE_API_TOKEN supported as primary alias)",
       "first_verified_run": 46794443299,
       "self_test": "14 gate checks passed; Python syntax passed",
-      "live_status": "Run 47231483758 verified authorized Make read/pending-only queue sync, failed visibly at missing release QA/staging prerequisites. No social dispatch.",
+      "live_status": "EP12 actual Cloudinary upload succeeded, independent exact-binary stage passed, unique existing Make queue PATCH/readback verified ready_for_autopublish. No social dispatch.",
       "activation": "Owner supplied authorized Make API credential in GitHub Actions Secrets. Do not request again unless legitimate authorization expires; never read or expose secret value. Verify live upload, exact binary readback and unique queue write when a fully QA-approved episode exists.",
       "recovery": "Record upload intent before POST; reconcile exact Cloudinary file; retry only definitive failed upload or resolved absence. No blind reissue on timeout. Keep full rights and visual QA before staging; no social publish API in this bridge.",
       "auth_verified_run": 46795621320,
@@ -100,6 +100,21 @@
         "script": "scripts/sync_pending_technical_queue.py",
         "run": 46798411180,
         "verified": "EP10 pending-only queue PATCH and readback succeeded; all four quality flags and approval remain pending; GitHub checkpoint reconciled. No upload or social dispatch."
+      },
+      "delivery_reconciliation": {
+        "upload_execution": "953b38d9e3aa4554b02d763164b3b2f7",
+        "upload_scenario": 7025570,
+        "bridge_readback_run": 47309763495,
+        "stage_run": 47310181371,
+        "queue_key": "bf10e3c7de56",
+        "queue_state": "ready_for_autopublish",
+        "sha256": "947136d3e989496082027581108272a57496daf7ab86c6d9e49a1bdd2a967595",
+        "bytes": 20850353,
+        "bridge_evidence": "episodes/EP12_Native_Bridge.json",
+        "staging_evidence": "episodes/EP12_Native_Staging.json",
+        "interrupted_queue_recovery_commit": "173d61ecc1c490ad7f91f6386c52fab2b8a1b82f",
+        "exact_identity_stage_commit": "12cb0f19669698afc57e1cef50b55401e41dd918",
+        "rule": "Read exact upload receipt or deterministic approved object; verify bytes and SHA independently before queue readiness. If exact approved queue already ready, re-read and reconcile bridge checkpoint rather than PATCH again. Never replay ambiguous upload."
       }
     },
     "native_public_verification": {
@@ -185,6 +200,13 @@
         ],
         "policy": "Paced calls; bounded per-run GET-only retries honoring Retry-After; no replay POST/PATCH on timeout/429. Next scheduled reconciliation remains active. Avoid repeated cutover reads after migration.",
         "live_readonly_regression_run": 47250648755
+      },
+      "publication_copy": {
+        "script": "scripts/publication_copy.py",
+        "commit": "550dbc6d073f422bfbcc6062efa08c2a38f8c9de",
+        "verified_run": 47308667043,
+        "rule": "Complete creator, original source and license attribution, modification note and applicable nonendorsement. Bind exact copy hash before dispatch and require matching copy before any child recovery intent.",
+        "verified_episode_copy_chars": 1551
       }
     },
     "official_source_discovery": {
@@ -230,7 +252,7 @@
         ".github/workflows/render_EP12_R3.yml"
       ],
       "gate": "Exact source artifact ID, manifest/report SHA, nine distinct original file hashes and complete role matching; six new original physical mechanisms; only private draft/render, never final approval.",
-      "state": "Maximum independent-group/identity/hash assignment and per-role gap diagnosis verified on actual EP11 partial acquisition. EP12 has nine selected real sources and current technical QA pass; final rights/semantic/factual review and staging remain pending.",
+      "state": "EP11 3/9 independent role assignments, no new eligible footage found. EP12 exact reviewed QA, Cloudinary independent readback and Make queue readiness verified.",
       "verified_mechanism_run": 47250399655,
       "mechanism_motion_peak": {
         "fff_hotend_flow": 0.0821,
@@ -271,6 +293,18 @@
       "verified_temporal_frames": 72,
       "verified_image_hashes": 84,
       "release_approval": "pending"
+    },
+    "release_evidence_compiler": {
+      "workflow": ".github/workflows/compile_release_evidence.yml",
+      "script": "scripts/compile_release_evidence.py",
+      "cron_utc": "8,38 * * * *",
+      "verified_run": 47309147393,
+      "episode": "EP12",
+      "state": "Exact reviewed editorial evidence, candidate, packet, current technical proofs, source credit and live read-only dedup compiled to release QA; semantic/factual/rights observations were supplied by actual agent review, not generated autonomously by the compiler.",
+      "review_commit": "3f1ddf4c1c3621a03062aae2c05ae3fd1a272ecd",
+      "review_sha256": "5da04c54f49bbe86dd1baa38622b4a19737158d14ac3e4f21ef35d46cb68aa08",
+      "qa": "episodes/EP12_R3_Release_QA.json",
+      "next": "Automate defensible editorial evidence creation without fabricated passes; no routine owner approval."
     }
   },
   "current_example": {
@@ -343,7 +377,7 @@
       },
       {
         "episode": "EP12",
-        "stage": "render_qa",
+        "stage": "queue_ready_verified",
         "eligible_downloaded_sources": 9,
         "selected_real_source_count": 9,
         "source_run_id": 47260451521,
@@ -360,11 +394,16 @@
         "caption_pixel_gate": "pass 36/36",
         "motion_gate": "pass 12/12",
         "pixel_motion_run": 47296473614,
-        "approval": "pending",
-        "ready": false
+        "approval": "approved",
+        "ready": true,
+        "release_qa_run": 47309147393,
+        "cloudinary_stage_run": 47310181371,
+        "queue_key": "bf10e3c7de56",
+        "queue_state": "ready_for_autopublish",
+        "published": false
       }
     ],
-    "remaining": "EP11 distinct role-complete licensed moving footage; EP12 final rights, science/semantic/originality review and exact Cloudinary staging. Real scheduled release and actual safe failed-child retry remain unproven."
+    "remaining": "EP11 distinct role-complete licensed moving footage; buffer target not yet met (one ready future episode, blocked head). Autonomous creation of independently defensible editorial evidence, first actual scheduled native release and actual safe failed-child retry remain unproven."
   },
   "source_role_recovery_contract": {
     "updated": "2026-12-04",
@@ -411,7 +450,7 @@
       },
       {
         "episode": "EP12",
-        "stage": "render_qa",
+        "stage": "queue_ready_verified",
         "eligible_downloaded_sources": 9,
         "selected_real_source_count": 9,
         "source_run_id": 47260451521,
@@ -428,17 +467,22 @@
         "caption_pixel_gate": "pass 36/36",
         "motion_gate": "pass 12/12",
         "pixel_motion_run": 47296473614,
-        "approval": "pending",
-        "ready": false,
+        "approval": "approved",
+        "ready": true,
         "semantic_review_packet": {
           "run_id": 47301901239,
           "artifact_id": 15825635434,
           "verified_image_hashes": 84,
           "release_approval": "pending"
-        }
+        },
+        "release_qa_run": 47309147393,
+        "cloudinary_stage_run": 47310181371,
+        "queue_key": "bf10e3c7de56",
+        "queue_state": "ready_for_autopublish",
+        "published": false
       }
     ],
-    "release_gate": "No approval. EP11 earliest unpublished: 3/9 independent role assignments. EP12 technical gates passed for exact candidate; final semantic, factual, originality, rights and staging remain pending. No paid calls or unauthorized duplicate dispatch.",
+    "release_gate": "EP11 earliest unpublished remains 3/9 independent role assignments. EP12 exact candidate QA, Cloudinary and queue ready verified; no publication, no skip over EP11. Future autonomous editorial observation creation and actual safe failed-child retry remain unproven.",
     "discovery_repairs": {
       "category_inventory_run": 47279245225,
       "expanded_license_metadata_run": 47279308379,
