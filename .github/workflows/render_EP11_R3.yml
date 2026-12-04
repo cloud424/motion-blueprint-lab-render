@@ -1,0 +1,265 @@
+name: EP11 R3 | Private Traditional Papermaking Documentary Render
+on:
+  workflow_run:
+    workflows: ["Motion Blueprint Lab | Source-led private draft provisioning"]
+    types: [completed]
+  workflow_dispatch:
+  schedule:
+    - cron: '25,55 * * * *'
+  push:
+    paths:
+      - 'scripts/render_buffer_R3.py'
+      - 'scripts/buffer_mechanisms.py'
+      - 'episodes/EP11_SourceLed_R3_Draft.json'
+      - '.github/workflows/render_EP11_R3.yml'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mbl-ep11-private-render
+  cancel-in-progress: false
+jobs:
+  render:
+    if: github.repository == 'cloud424/motion-blueprint-lab-render' && github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || (github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.event != 'pull_request'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Check checkpoint, syntax and no-repeat release gate
+        id: pending
+        run: |
+          python -m py_compile scripts/render_buffer_R3.py
+          python - <<'PY'
+          import os,json
+          from pathlib import Path
+          rotation=json.load(open('editorial/Motion_Blueprint_Lab_Rotation.json'))
+          assert any(z['episode']=='EP11' for z in rotation['fixed_examples'])
+          dp=Path('episodes/EP11_SourceLed_R3_Draft.json')
+          if not dp.exists():
+              with open(os.environ['GITHUB_OUTPUT'],'a') as f: f.write('needed=false\n')
+              print('WAIT_SOURCE_LED_ROLE_COMPLETE_DRAFT_NO_RENDER')
+              raise SystemExit(0)
+          draft=json.load(dp)
+          assert draft['episode']=='EP11' and len(draft['scenes'])==12
+          real=[x for x in draft['scenes'] if x['type']=='real']
+          assert len(real)==9 and len({x['clip_candidates'][0] for x in real})==9
+          assert len({x['mechanism'] for x in draft['scenes'] if x['type']=='animation'})==3
+          receipt=Path('published/EP11.json')
+          done=False
+          if receipt.exists():
+              p=json.loads(receipt.read_text())
+              assert p['episode']=='EP11' and p['publication_state']=='complete'
+              assert all(p['platforms'][s]['status']=='public_verified' for s in ('youtube','facebook','instagram','tiktok'))
+              done=True
+          state=json.load(open('episodes/EP11_Recovery_State.json'))
+          assert state['episode']=='EP11' and state['make_queue']['key']
+          needed=not done and state.get('stage') not in ('cloudinary_staging','publication_verification','published')
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              f.write('needed='+str(needed).lower()+'\n')
+          PY
+      - name: Resolve successful source run and exact source manifest
+        if: steps.pending.outputs.needed == 'true'
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/ep11-source-report"
+          RUNS=$(gh run list --repo cloud424/motion-blueprint-lab-render --workflow acquire_EP11_R3.yml --status success --limit 30 --json databaseId --jq '.[].databaseId')
+          for RUN in $RUNS; do
+            rm -rf "$RUNNER_TEMP/ep11-source-report"
+            mkdir -p "$RUNNER_TEMP/ep11-source-report"
+            N=$(gh api "repos/cloud424/motion-blueprint-lab-render/actions/runs/$RUN/artifacts" --jq '[.artifacts[]|select(.name=="EP11_R3_REAL_ENGINEERING_SOURCES_PRIVATE" and .expired==false)]|length')
+            [ "$N" -gt 0 ] || continue
+            if ! gh run download "$RUN" --repo cloud424/motion-blueprint-lab-render --name EP11_R3_REAL_ENGINEERING_SOURCES_PRIVATE --dir "$RUNNER_TEMP/ep11-source-report"; then
+              continue
+            fi
+            if python - "$RUNNER_TEMP/ep11-source-report/EP11_Source_Acquisition_Report.json" <<'PY'
+          import hashlib,json,sys
+          from pathlib import Path
+          try:
+              a=json.load(open(sys.argv[1]))
+              d=json.load(open('episodes/EP11_SourceLed_R3_Draft.json'))
+              assert a['episode']=='EP11' and a['stage_ready'] is True and a['QA_APPROVED'] is False
+              assert hashlib.sha256(Path(sys.argv[1]).read_bytes()).hexdigest()==d['selected_acquisition_report_sha256']
+              assert a['candidate_manifest_sha256']==hashlib.sha256(Path('episodes/EP11_Source_Candidates.json').read_bytes()).hexdigest()
+              slugs={x['meta']['slug'] for x in a['outputs'] if x.get('result')=='downloaded_valid_media_not_release_approved'}
+              assert all(any(s in slugs for s in x['clip_candidates']) for x in d['scenes'] if x['type']=='real')
+          except (OSError,ValueError,KeyError,AssertionError):
+              sys.exit(1)
+          PY
+            then
+              echo "run=$RUN" >> "$GITHUB_OUTPUT"
+              echo 'ready=true' >> "$GITHUB_OUTPUT"
+              echo "SHA=$(sha256sum "$RUNNER_TEMP/ep11-source-report/EP11_Source_Acquisition_Report.json" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+          echo 'SOURCE_STAGE_BLOCKED: no suitable complete source artifact; next acquisition or scheduled render will retry' >&2
+          echo 'ready=false' >> "$GITHUB_OUTPUT"
+          echo 'Source coverage still pending; no render or release.' >> "$GITHUB_STEP_SUMMARY"
+      - name: Skip re-render when same renderer, draft and source already produced a private candidate
+        if: steps.pending.outputs.needed == 'true' && steps.source.outputs.ready == 'true'
+        id: reuse
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SRC_SHA: ${{ steps.source.outputs.SHA }}
+          CURRENT: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          echo 'needed=true' >> "$GITHUB_OUTPUT"
+          mkdir -p "$RUNNER_TEMP/ep11-render-report"
+          RUNS=$(gh run list --repo cloud424/motion-blueprint-lab-render --workflow render_EP11_R3.yml --status success --limit 30 --json databaseId --jq '.[].databaseId')
+          for RUN in $RUNS; do
+            [ "$RUN" != "$CURRENT" ] || continue
+            N=$(gh api "repos/cloud424/motion-blueprint-lab-render/actions/runs/$RUN/artifacts" --jq '[.artifacts[]|select(.name=="EP11_R3_PRIVATE_QA" and .expired==false)]|length')
+            [ "$N" -gt 0 ] || continue
+            if gh run download "$RUN" --repo cloud424/motion-blueprint-lab-render --name EP11_R3_QA_EVIDENCE --dir "$RUNNER_TEMP/ep11-render-report"; then
+              if python - "$RUNNER_TEMP/ep11-render-report/EP11_R3_Technical_Source_QA.json" "$SRC_SHA" <<'PY'
+          import hashlib,json,sys
+          from pathlib import Path
+          try:
+              r=json.load(open(sys.argv[1]))
+              assert r['episode']=='EP11' and r['published'] is False and r['qa_approval']=='pending'
+              assert r['acquisition_report_sha256']==sys.argv[2]
+              assert r['draft_sha256']==hashlib.sha256(Path('episodes/EP11_SourceLed_R3_Draft.json').read_bytes()).hexdigest()
+              assert r['renderer_sha256']==hashlib.sha256(Path('scripts/render_buffer_R3.py').read_bytes()).hexdigest()
+              assert r['mechanism_sha256']==hashlib.sha256(Path('scripts/buffer_mechanisms.py').read_bytes()).hexdigest()
+          except (OSError,ValueError,KeyError,AssertionError):
+              sys.exit(1)
+          PY
+              then
+                echo 'needed=false' >> "$GITHUB_OUTPUT"
+                echo "Existing private film run $RUN unchanged; independent final QA is still required." >> "$GITHUB_STEP_SUMMARY"
+                exit 0
+              fi
+            fi
+          done
+      - name: Restore original verified-cache bytes from source workflow
+        if: steps.pending.outputs.needed == 'true' && steps.reuse.outputs.needed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SRC_RUN: ${{ steps.source.outputs.run }}
+          SRC_SHA: ${{ steps.source.outputs.SHA }}
+        run: |
+          set -euo pipefail
+          mkdir -p out_EP11_sources
+          for TRY in 1 2 3; do
+            if gh run download "$SRC_RUN" --repo cloud424/motion-blueprint-lab-render --name EP11_R3_REAL_ENGINEERING_SOURCES_PRIVATE --dir out_EP11_sources; then break; fi
+            if [ "$TRY" = 3 ]; then exit 1; fi
+            sleep $((TRY * 20))
+          done
+          echo "$SRC_SHA  out_EP11_sources/EP11_Source_Acquisition_Report.json" | sha256sum -c -
+      - name: Restore exact-recipe completed chapters from a prior interrupted render
+        if: steps.pending.outputs.needed == 'true' && steps.reuse.outputs.needed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SRC_SHA: ${{ steps.source.outputs.SHA }}
+        run: |
+          set -euo pipefail
+          mkdir -p out_EP11_R3 "$RUNNER_TEMP/ep11-partial-report"
+          RUNS=$(gh run list --repo cloud424/motion-blueprint-lab-render --workflow render_EP11_R3.yml --limit 25 --json databaseId,status,conclusion --jq '.[]|select(.status=="completed" and (.conclusion=="failure" or .conclusion=="cancelled" or .conclusion=="timed_out"))|.databaseId')
+          for RUN in $RUNS; do
+            N=$(gh api "repos/cloud424/motion-blueprint-lab-render/actions/runs/$RUN/artifacts" --jq '[.artifacts[]|select(.name=="EP11_PARTIAL_RENDER_CHECKPOINT" and .expired==false)]|length')
+            [ "$N" -gt 0 ] || continue
+            if ! gh run download "$RUN" --repo cloud424/motion-blueprint-lab-render --name EP11_PARTIAL_RENDER_CHECKPOINT --dir "$RUNNER_TEMP/ep11-partial-report"; then
+              continue
+            fi
+            if python - "$RUNNER_TEMP/ep11-partial-report/EP11_Render_Progress.json" "$SRC_SHA" <<'PY'
+          import hashlib,json,sys
+          from pathlib import Path
+          try:
+              r=json.load(open(sys.argv[1]))
+              assert r['episode']=='EP11' and r['qa_approval']=='pending' and r['completed']
+          except (OSError,ValueError,KeyError,AssertionError):
+              sys.exit(1)
+          PY
+            then
+              cp "$RUNNER_TEMP/ep11-partial-report"/EP11_Render_Progress.json out_EP11_R3/
+              cp "$RUNNER_TEMP/ep11-partial-report"/EP11_chapter_*.mp4 out_EP11_R3/ || true
+              cp "$RUNNER_TEMP/ep11-partial-report"/EP11_phrase_*.wav out_EP11_R3/ 2>/dev/null || true
+              cp "$RUNNER_TEMP/ep11-partial-report"/EP11_phrase_*.sha256 out_EP11_R3/ 2>/dev/null || true
+              echo "Recovered checkpoint from run $RUN; renderer verifies each chapter's exact SHA and full decode before reuse."
+              exit 0
+            fi
+            rm -f "$RUNNER_TEMP/ep11-partial-report"/EP11_chapter_*.mp4 "$RUNNER_TEMP/ep11-partial-report"/EP11_Render_Progress.json
+          done
+          echo 'No exact compatible partial checkpoint; source bytes retained. Render only this unfinished episode.'
+      - name: Install free portable FFmpeg, Kokoro and original graphics dependencies
+        if: steps.pending.outputs.needed == 'true' && steps.reuse.outputs.needed == 'true'
+        run: |
+          set -euo pipefail
+          python -m pip install --retries 5 -q --disable-pip-version-check imageio-ffmpeg
+          mkdir -p "$RUNNER_TEMP/ffmpeg-tools"
+          python -c 'import imageio_ffmpeg,os; os.symlink(imageio_ffmpeg.get_ffmpeg_exe(),os.path.join(os.environ["RUNNER_TEMP"],"ffmpeg-tools","ffmpeg"))'
+          echo "$RUNNER_TEMP/ffmpeg-tools" >> "$GITHUB_PATH"
+          export PATH="$RUNNER_TEMP/ffmpeg-tools:$PATH"
+          ffmpeg -filters | grep 'subtitles'
+          python -m pip install --retries 5 --disable-pip-version-check "torch==2.7.1" --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --retries 5 --disable-pip-version-check "kokoro==0.9.4" "soundfile>=0.12" "numpy<3" "Pillow>=10" "espeakng-loader>=0.2"
+      - name: Render nine distinct live-action clips and three episode-specific moving cutaways
+        if: steps.pending.outputs.needed == 'true' && steps.reuse.outputs.needed == 'true'
+        run: python scripts/render_buffer_R3.py --episode EP11 --draft episodes/EP11_SourceLed_R3_Draft.json --source-dir out_EP11_sources --out-dir out_EP11_R3
+      - name: Verify private candidate only
+        if: steps.pending.outputs.needed == 'true' && steps.reuse.outputs.needed == 'true'
+        run: |
+          python - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          p=Path('out_EP11_R3')
+          r=json.load(open(p/'EP11_R3_Technical_Source_QA.json'))
+          assert r['episode']=='EP11' and r['qa_approval']=='pending' and r['published'] is False
+          assert r['unique_source_ids']==9 and r['distinct_original_mechanisms']==3 and r['on_screen_caption_events']>=30
+          assert r['width']==720 and r['height']==1280 and 165<=r['duration']<=175
+          f=p/r['media']
+          assert f.is_file() and hashlib.sha256(f.read_bytes()).hexdigest()==r['sha256']
+          print('PRIVATE_RENDER_READY; still requires real visual, audio, subtitle and rights QA. NO PUBLISH.')
+          PY
+      - name: Preserve actual private MP4 and evidence
+        if: success() && steps.pending.outputs.needed == 'true' && steps.reuse.outputs.needed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: EP11_R3_PRIVATE_QA
+          path: |
+            out_EP11_R3/EP11_R3_Documentary_173s_PRIVATE_QA.mp4
+            out_EP11_R3/EP11_R3_Actual12Shot_Storyboard.jpg
+            out_EP11_R3/EP11_R3_Technical_Source_QA.json
+            out_EP11_R3/EP11_R3_Edit_Manifest_PENDING.json
+            out_EP11_R3/EP11_English_Subtitles.srt
+            out_EP11_R3/EP11_R3_MobileSafe_English_Captions.ass
+          if-no-files-found: error
+          retention-days: 10
+      - name: Preserve lightweight technical evidence for next recovery iteration
+        if: success() && steps.pending.outputs.needed == 'true' && steps.reuse.outputs.needed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: EP11_R3_QA_EVIDENCE
+          path: |
+            out_EP11_R3/EP11_R3_Actual12Shot_Storyboard.jpg
+            out_EP11_R3/EP11_R3_Technical_Source_QA.json
+            out_EP11_R3/EP11_R3_Edit_Manifest_PENDING.json
+            out_EP11_R3/EP11_English_Subtitles.srt
+            out_EP11_R3/EP11_R3_MobileSafe_English_Captions.ass
+          if-no-files-found: error
+          retention-days: 10
+      - name: Retain pending state on any error; future source completion and scheduled retry remain active
+        if: failure() && steps.pending.outputs.needed == 'true'
+        run: |
+          echo 'EP11 PRIVATE_RENDER_BLOCKED: review the failing step and resume the same EP; no cumulative retry limit, no release.' >> "$GITHUB_STEP_SUMMARY"
+      - name: Preserve verified completed chapters if render failed
+        if: failure() && steps.pending.outputs.needed == 'true' && steps.reuse.outputs.needed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: EP11_PARTIAL_RENDER_CHECKPOINT
+          path: |
+            out_EP11_R3/EP11_Render_Progress.json
+            out_EP11_R3/EP11_chapter_*.mp4
+            out_EP11_R3/EP11_phrase_*.wav
+            out_EP11_R3/EP11_phrase_*.sha256
+          if-no-files-found: ignore
+          retention-days: 7
