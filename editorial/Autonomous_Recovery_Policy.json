@@ -128,18 +128,50 @@
       "policy": "editorial/Native_Dispatch_Policy.json",
       "cron_utc": "0,30 * * * *",
       "schedule_owner": "GitHub Actions after verified cutover; existing Make master and children perform posting",
-      "state": "deployed_cutover_requested_live_run_not_yet_verified",
+      "state": "first_cutover_run_failed_stale_checkout; current main checkout fix deployed; live cutover pending",
       "cutover": "New controller verifies live Make IDs/active states and head queue before retiring only Make 7091723. Disabled or incomplete cutover blocks new dispatch, not QA.",
       "recovery": "Persist intent and queue lock before master call; no replay of unknown attempt. Real dedup/native proof required; partial failed child retry still requires exact safe-failure evidence.",
-      "owner_authorization": "2026-12-04 complete native GitHub Actions + Make operation without chat-dependent routine approvals"
+      "owner_authorization": "2026-12-04 complete native GitHub Actions + Make operation without chat-dependent routine approvals",
+      "cutover_failure_evidence": {
+        "run_id": 47238914707,
+        "error": "UNKNOWN_HEAD_STATE from old triggering snapshot, Make EP10 already published",
+        "repair_commit": "3a2cf06334bd4e3c42d54ecf15583b0f9f3bcf45"
+      },
+      "child_recovery": {
+        "script": "scripts/native_child_recovery.py",
+        "state": "deployed_pending_live_regression",
+        "master_output_fields": [
+          "youtubeExecutionId",
+          "facebookExecutionId",
+          "instagramExecutionId",
+          "tiktokExecutionId"
+        ],
+        "master_last_edit": "2026-12-04T00:57:38.481Z",
+        "rule": "Retry only one child whose exact execution and single-cycle pre-publish failure, current linear blueprint, absence of publishing module operation and dedup absence all prove it safe. Persist intent before POST; no master replay or blind retries; no lifetime limit on demonstrably failed safe attempts."
+      }
     },
     "official_source_discovery": {
       "workflow": ".github/workflows/discover_licensed_sources.yml",
       "script": "scripts/discover_licensed_sources.py",
       "plan": "editorial/Source_Discovery_Plan.json",
       "cron_utc": "0 1,7,13,19 * * *",
-      "state": "deployed_live_result_unverified",
+      "state": "First live discovery executed and committed two false positive candidates, rejected explicitly. Topic-specific source metadata filtering and exact process search terms deployed; no semantic or rights release claims.",
       "scope": "Official Commons API supported commercial license metadata; candidate discovery only, not actual rights clearance or full semantic QA"
+    },
+    "source_led_private_provisioning": {
+      "workflow": ".github/workflows/provision_source_led_draft.yml",
+      "script": "scripts/provision_source_led_draft.py",
+      "cron_utc": "20,50 * * * *",
+      "plans": [
+        "editorial/EP11_Source_Led_Plan.json",
+        "editorial/EP12_Source_Led_Plan.json"
+      ],
+      "render_workflows": [
+        ".github/workflows/render_EP11_R3.yml",
+        ".github/workflows/render_EP12_R3.yml"
+      ],
+      "gate": "Exact source artifact ID, manifest/report SHA, nine distinct original file hashes and complete role matching; six new original physical mechanisms; only private draft/render, never final approval.",
+      "state": "deployed_runtime_not_yet_proven"
     }
   },
   "current_example": {
@@ -182,32 +214,25 @@
   "last_recovery_verified": {
     "episode": "EP10",
     "date": "2026-12-04",
-    "source_run_id": 46783715375,
-    "source_artifact_id": 15558772328,
-    "source_sha_match_count": 9,
-    "repaired_render_run_id": 47232878653,
-    "repaired_artifact_id": 15787294191,
-    "repaired_sha256": "57f59cec14527141e1d8f8631a1642e4acf81ce2e19310dd4f54fc377886bc65",
-    "local_motion_pass": "12/12",
-    "approval": "pending",
+    "publication_state": "complete",
+    "receipt": "published/EP10.json",
+    "four_native_verified": true,
+    "verified_utc": "2026-12-04T00:46:34.892798+00:00",
+    "public_verification_run": 47238528329,
     "buffer": [
       {
         "episode": "EP11",
-        "source_run_id": 47233436678,
-        "source_artifact_id": 15787661198,
-        "actual_sources": 2,
         "stage": "source_acquisition",
+        "actual_sources": 2,
         "ready": false
       },
       {
         "episode": "EP12",
-        "source_run_id": 47233441702,
-        "source_artifact_id": 15788430069,
-        "actual_sources": 2,
         "stage": "source_acquisition",
+        "actual_sources": 2,
         "ready": false
       }
     ],
-    "automation_access": "Existing recovery automation lookup returned 404 Action not found; status unverified; do not create duplicate."
+    "remaining": "Native cutover confirmation; real child recovery regression; nine role-matched real sources per buffer; full automatic semantic and third-party rights evidence. No claim of full autonomy until end-to-end verified."
   }
 }
