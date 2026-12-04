@@ -7,6 +7,7 @@ on:
     paths:
       - 'scripts/discover_licensed_sources.py'
       - 'scripts/source_provider_policy.py'
+      - 'scripts/public_archive_sources.py'
       - 'scripts/persist_discovered_candidates.py'
       - 'editorial/Source_Discovery_Plan.json'
       - '.github/workflows/discover_licensed_sources.yml'
@@ -32,8 +33,9 @@ jobs:
           python-version: '3.11'
       - name: Check supported commercial license metadata gates
         run: |
-          python -m py_compile scripts/discover_licensed_sources.py scripts/source_provider_policy.py scripts/persist_discovered_candidates.py
+          python -m py_compile scripts/discover_licensed_sources.py scripts/source_provider_policy.py scripts/public_archive_sources.py scripts/persist_discovered_candidates.py
           python scripts/source_provider_policy.py
+          python scripts/public_archive_sources.py
           python scripts/persist_discovered_candidates.py --self-test
           python scripts/discover_licensed_sources.py --self-test
       - name: Find distinct additional official video source candidates
