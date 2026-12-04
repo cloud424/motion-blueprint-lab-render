@@ -7,35 +7,35 @@
   "episode": "EP10",
   "four_site_public_verified": false,
   "independent_speech_review": {
-    "aligned_word_fraction": 0.9614243323442137,
-    "artifact_id": 15561309453,
-    "candidate_run_id": 46793335995,
-    "candidate_sha256": "110e8ff3a7793fb3bb47b07b8faadfee9539d089c2ff313773ce67ba6862a295",
+    "status": "pass",
+    "candidate_sha256": "57f59cec14527141e1d8f8631a1642e4acf81ce2e19310dd4f54fc377886bc65",
+    "candidate_run_id": 47232878653,
+    "aligned_word_fraction": 0.9643916913946587,
+    "extra_word_fraction": 0.04154302670623145,
+    "caption_word_timing_p90_seconds": 0.0,
     "caption_events": 47,
     "caption_word_coverage_exact": true,
-    "caption_word_timing_p90_seconds": 0,
-    "extra_word_fraction": 0.04451038575667656,
     "full_decode_pass": true,
-    "run_id": 46793575092,
-    "status": "pass"
+    "run_id": 47233293488,
+    "artifact_id": 15788235170
   },
-  "last_checked_utc": "2026-12-02T02:18:39.024516+00:00",
-  "last_error": "Previous candidate scene 7 insufficient substantive mechanism animation; scene 11 internal QA wording. Candidate superseded by new recipe; re-render and independent exact-hash QA required.",
+  "last_checked_utc": "2026-12-04T00:12:04.706704+00:00",
+  "last_error": null,
   "last_verified_source_run_id": 46783715375,
   "latest_candidate": {
-    "acquisition_report_sha256": "5504d177137ee755cc792432fd7e1224a0576ad66c42333d014fa3a7310afcbf",
-    "artifact_id": 15562508887,
+    "run_id": 47232878653,
+    "artifact_id": 15787294191,
+    "qa_artifact_id": 15786994935,
     "artifact_name": "EP10_R3_PRIVATE_QA",
+    "sha256": "57f59cec14527141e1d8f8631a1642e4acf81ce2e19310dd4f54fc377886bc65",
     "duration_seconds": 173.54,
-    "head_sha": "d846f9dfed888a1c9a9f2fdb1f267146c053172c",
-    "qa_artifact_id": 15562946137,
+    "head_sha": "c36c47b9c694dd900cecf5004c275244722c8646",
     "recipe": {
-      "draft_sha256": "98a5e73e6ce64d81f23ecae1cc00fb8f5b6dc593aac34a75215db0aa11ef511f",
-      "mechanism_sha256": "b88d8b29eefb790302dc779bdd1db6338c2c1544a8ec7980f0ce19d34263d277",
-      "renderer_sha256": "d50b6953219a33a70152da05f60ca8d7c532b103686318815be69791a0f334b6"
+      "draft_sha256": "4c512c48a9d59a628e26ca1d859fbb151416a7f624203f965ef9d931309f6e5b",
+      "renderer_sha256": "d50b6953219a33a70152da05f60ca8d7c532b103686318815be69791a0f334b6",
+      "mechanism_sha256": "99bc7c716d98ede0ffbcd900112272d1d78c6f294016922d9bee581c898e9e2d"
     },
-    "run_id": 46793335995,
-    "sha256": "110e8ff3a7793fb3bb47b07b8faadfee9539d089c2ff313773ce67ba6862a295",
+    "acquisition_report_sha256": "5504d177137ee755cc792432fd7e1224a0576ad66c42333d014fa3a7310afcbf",
     "status": "technical_candidate_only"
   },
   "make_queue": {
@@ -44,17 +44,17 @@
     "native_technical_sync": "verified_pending_only",
     "status": "render_qa_pending_visual_rights_review"
   },
-  "next_action": "Discover repaired exact candidate 47232878653 and run new independent speech and caption/motion QA. Source artifact 15558772328 verified nine proxies. Never reuse old speech proof. Final rights/semantic review, native staging and publication still pending.",
+  "next_action": "Inspect exact final MP4 full motion, real-pixel caption safe zone, factual accuracy and rights for each source; no release until every gate passes.",
   "partial_render_artifact": "EP10_PARTIAL_RENDER_CHECKPOINT",
   "policy": "editorial/Autonomous_Recovery_Policy.json",
   "predecessor_publication_required_for_private_production": false,
   "predecessor_publication_required_for_public_release": true,
-  "previous_checkpoint_error": "Prior actual run: two verified proxies, Commons 429 cooldown, two deterministic short sources rejected (8.72s and 9.50s). Replaced rejected scene 11 candidate; acquisition retry in progress.",
-  "qa_status": "superseded_candidate_repair_pending",
+  "previous_checkpoint_error": "Previous candidate scene 7 insufficient substantive mechanism animation; scene 11 internal QA wording. Candidate superseded by new recipe; re-render and independent exact-hash QA required.",
+  "qa_status": "speech_pass_visual_rights_pending",
   "render_artifact": "EP10_R3_PRIVATE_QA",
   "render_qa_artifact": "EP10_R3_QA_EVIDENCE",
   "render_workflow": ".github/workflows/render_EP10_R3.yml",
-  "render_workflow_run_id": 46793335995,
+  "render_workflow_run_id": 47232878653,
   "render_workflow_run_status": "success_real_mp4",
   "renderer": "scripts/render_buffer_R3.py",
   "revision": "R3",
@@ -103,5 +103,21 @@
     "source_proxies_matched": 9,
     "approval": "pending",
     "remaining": "Independent speech and pixel evidence for this exact new SHA, final rights and semantic review, Cloudinary binary readback, and four native public receipts."
+  },
+  "previous_technical_candidate": {
+    "acquisition_report_sha256": "5504d177137ee755cc792432fd7e1224a0576ad66c42333d014fa3a7310afcbf",
+    "artifact_id": 15562508887,
+    "artifact_name": "EP10_R3_PRIVATE_QA",
+    "duration_seconds": 173.54,
+    "head_sha": "d846f9dfed888a1c9a9f2fdb1f267146c053172c",
+    "qa_artifact_id": 15562946137,
+    "recipe": {
+      "draft_sha256": "98a5e73e6ce64d81f23ecae1cc00fb8f5b6dc593aac34a75215db0aa11ef511f",
+      "mechanism_sha256": "b88d8b29eefb790302dc779bdd1db6338c2c1544a8ec7980f0ce19d34263d277",
+      "renderer_sha256": "d50b6953219a33a70152da05f60ca8d7c532b103686318815be69791a0f334b6"
+    },
+    "run_id": 46793335995,
+    "sha256": "110e8ff3a7793fb3bb47b07b8faadfee9539d089c2ff313773ce67ba6862a295",
+    "status": "technical_candidate_only"
   }
 }
