@@ -61,7 +61,7 @@ class MakeApi:
     def call(self, method, path, data=None):
         # Hardcoded scope: no arbitrary API destinations or scenario IDs.
         allowed=re.fullmatch(r"/scenarios/(7025570|7091723)(/run)?",path)
-        allowed=allowed or re.fullmatch(r"/data-stores/(201478|200494|200693)/data(?:/[A-Za-z0-9._%:-]+|\?pg%5Blimit%5D=100&pg%5Boffset%5D=\d+)?",path)
+        allowed=allowed or re.fullmatch(r"/data-stores/(201478|200494|200693|218326)/data(?:/[A-Za-z0-9._%:-]+|\?pg%5Blimit%5D=100&pg%5Boffset%5D=\d+)?",path)
         require(allowed,"MAKE_ENDPOINT_OUT_OF_SCOPE")
         if method=="POST":
             require(path==f"/scenarios/{UPLOAD}/run","MAKE_POST_OUT_OF_SCOPE")
