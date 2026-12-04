@@ -2,11 +2,11 @@
   "actual_proxy_count": 5,
   "approval": "pending",
   "episode": "EP11",
-  "independent_source_groups": 5,
-  "report_sha256": "64b2a933a20bba96674507593fe2e2baece2ea887dd697857f708dbdee52abd9",
+  "independent_source_groups": 4,
+  "report_sha256": "d537ff753bc7d9d7f0a09932a158b056bb7ef40b22c9ce1040b13f3c5308199f",
   "source_role_coverage": {
     "1": {
-      "actual_options": 2,
+      "actual_options": 4,
       "role": "craft"
     },
     "11": {
@@ -26,11 +26,11 @@
       "role": "beating"
     },
     "5": {
-      "actual_options": 0,
+      "actual_options": 1,
       "role": "vat"
     },
     "6": {
-      "actual_options": 3,
+      "actual_options": 2,
       "role": "sheet_forming"
     },
     "8": {
