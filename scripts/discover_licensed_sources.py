@@ -1,16 +1,14 @@
 #!/usr/bin/env python3
 """Bounded Commons API source discovery; never make semantic or release claims from metadata."""
 import argparse, hashlib, html, json, re, sys, time, urllib.parse, urllib.request, urllib.error
+import os
+from source_provider_policy import CC_LICENSES, AGENT, commons_query, norm_license
 from pathlib import Path
 from html.parser import HTMLParser
 
 ROOT=Path("episodes")
 API="https://commons.wikimedia.org/w/api.php"
-LIC={
-    "https://creativecommons.org/licenses/by/3.0/":"CC BY 3.0",
-    "https://creativecommons.org/licenses/by/4.0/":"CC BY 4.0",
-    "https://creativecommons.org/publicdomain/zero/1.0/":"CC0 1.0",
-}
+LIC=CC_LICENSES
 class Plain(HTMLParser):
     def __init__(self):super().__init__();self.parts=[]
     def handle_data(self,d):self.parts.append(d)
@@ -31,7 +29,7 @@ def topic_match(topic,title,description):
     # Search relevance is not source relevance: require topic-specific terms
     # in the actual filename or description, not in the user's query.
     text=(title+" "+description).lower().replace("_"," ")
-    if re.search(r"\b(blender|tutorial animation|animated tutorial|simulation|screen recording|computer animation|cad tutorial|cake recipe|cake baking|origami)\b",text):return False
+    if re.search(r"\b(blender|tutorial animation|animated tutorial|simulation|screen recording|computer animation|cad tutorial|cake recipe|cake baking|origami|rice paper making|bioprint(?:ing|er)?|printing organs|print organs|metal 3d printer|powder bed|resin printer|vat photopolymerization)\b",text):return False
     terms={
         "paper":r"(\b(papermaking|paper[ -]making|handmade paper|hand[ -]made paper|paper pulp|washi|paper mould|paper mold|paper maker|paper mill|papierherstellung|papiermacherei|papierschöpfen|papier schöpfen|geschept papier|fabrication du papier|fabrication papier)\b|手漉き和紙|紙漉き|手工造紙|手工造纸)",
         "material_extrusion_3d_printing":r"\b(3d[ -]print(?:er|ing|ed)?|3d[ -]druck(?:er)?|fused deposition|material extrusion|fused filament fabrication|fdm printer|fff printer)\b",
@@ -73,6 +71,55 @@ def search(query,offset=0):
     if "error" in data:raise ValueError("Commons API "+str(data["error"].get("code")))
     return data.get("query",{}).get("pages",[])
 
+# Known public category inventories are more useful than repeated keyword top hits.
+# Role hints come from file descriptions, never the category name alone.
+CATEGORIES={
+    "paper":["Papermaking","Hand-made paper manufacturing","Washi"],
+    "material_extrusion_3d_printing":["Videos of 3D printing","Fused deposition modeling"],
+}
+ROLE_TERMS={
+    "paper":[("fiber_prep",r"\b(bark|rag sorting|raw fiber|raw fibre|kozo|lumpen)\b"),("beating",r"\b(beating|stampfen|pulping|stamper)\b"),("vat",r"\b(vat|pulp mixing|bütte)\b"),("couching",r"\b(couching|gautschen|wet sheet transfer)\b"),("pressing",r"\b(screw press|pressing|papier pressen)\b"),("drying",r"\b(drying|trocknen|drying board)\b"),("finished_sheet",r"\b(finished sheet|finished paper)\b"),("sheet_forming",r"\b(mould|mold|screen|schöpfsieb|schöpfen|nagashizuki)\b"),("craft",r"\b(handmade paper|hand papermaking|hand-made paper|traditional papermaking|washi)\b")],
+    "material_extrusion_3d_printing":[("filament",r"\b(filament spool|filament feed|feeding filament)\b"),("bed",r"\b(first layer|build plate adhesion|raft|brim)\b"),("infill",r"\b(infill|internal lattice)\b"),("removal",r"\b(remov(?:ing|al)|detaching|support removal)\b"),("part",r"\b(finished part|completed print|finished object)\b"),("extrusion",r"\b(nozzle|extruder|extruding|extrusion)\b"),("layers",r"\b(layer deposition|layer by layer)\b"),("build",r"\b(filament|fdm|fff|fused deposition|replicator|reprap|hangprinter)\b"),("context",r"\b(3d printer|3d printing|3d print)\b")]
+}
+
+def infer_role(topic,title,desc):
+    raw=(title+" "+desc).replace("_"," ").lower()
+    if not topic_match(topic,title,desc):return None
+    for role,pattern in ROLE_TERMS.get(topic,[]):
+        if re.search(pattern,raw):return role
+    return None
+
+def category_pages(category):
+    d=commons_query({"generator":"categorymembers","gcmtitle":"Category:"+category,
+        "gcmnamespace":6,"gcmtype":"file","gcmlimit":50,"prop":"imageinfo",
+        "iiprop":"url|mime|size|sha1|extmetadata",
+        "iiextmetadatafilter":"Artist|LicenseUrl|LicenseShortName|Restrictions|ImageDescription"})
+    return d.get("query",{}).get("pages",[])
+
+def pexels_pages(query,topic,role):
+    # Uses the existing secret only when configured. No secret value is logged.
+    key=os.environ.get("PEXELS_API_KEY","").strip()
+    if not key:return []
+    if "incategory:" in query or not re.search("[a-zA-Z]",query):return []
+    url="https://api.pexels.com/videos/search?"+urllib.parse.urlencode({"query":query.replace('"',''),"per_page":15,"min_duration":15})
+    req=urllib.request.Request(url,headers={"Authorization":key,"User-Agent":AGENT,"Accept":"application/json"})
+    with urllib.request.urlopen(req,timeout=30) as resp:d=json.load(resp)
+    out=[]
+    for v in d.get("videos",[]):
+        page=v.get("url","");u=urllib.parse.urlsplit(page);vid=str(v.get("id",""))
+        if u.scheme!="https" or u.netloc!="www.pexels.com" or not re.fullmatch(r"/video/[^/]+-"+re.escape(vid)+r"/?",u.path) or not vid.isdigit():continue
+        title=urllib.parse.unquote(u.path.split("/")[-2 if page.endswith("/") else -1]).replace("-"," ")
+        actual=infer_role(topic,title,"")
+        if not actual or not isinstance(v.get("duration"),(int,float)) or v["duration"]<14.5:continue
+        author=v.get("user",{}).get("name")
+        if not isinstance(author,str) or not author.strip():continue
+        out.append({"slug":"pexels_"+vid,"id":vid,"url":page.rstrip("/")+"/","author":author,"stage":"discovery_"+actual,
+            "orientation":"portrait" if v.get("height",0)>v.get("width",0) else "landscape","page_verified":True,
+            "license":"https://www.pexels.com/license/","source_type":"pexels","duration_hint_seconds":v["duration"],
+            "provider_metadata":{"description":title,"official_api":"Pexels videos/search","id":vid},
+            "rights_review":"Official Pexels video search metadata; private download, actual content and third-party rights pending."})
+    return out
+
 def load(p):return json.loads(p.read_text())
 def main():
     plans=load(Path("editorial/Source_Discovery_Plan.json"))
@@ -82,6 +129,7 @@ def main():
     for p in ROOT.glob("EP*_R3_Release_QA.json"):
         used.update(str(x) for x in load(p).get("real_source_ids",[]))
     changes=0
+    print("PEXELS_OPTIONAL_API", "configured" if os.environ.get("PEXELS_API_KEY","").strip() else "not_configured_no_new_authorization")
     for p in sorted(ROOT.glob("EP*_Source_Candidates.json")):
         d=load(p);ep=d.get("episode","")
         sp=ROOT/f"{ep}_Recovery_State.json"
@@ -97,6 +145,27 @@ def main():
         ids={str(x["id"]) for x in sources}
         active_count=sum(not x.get("skip_reason") for x in sources)
         added=[]
+        topic=topics.get(ep)
+        # Try direct public category inventory before keyword search. Restrict
+        # each batch to candidate titles/descriptions with a meaningful role.
+        commons_limited=False
+        for category in CATEGORIES.get(topic,[]):
+            try:
+                pages=category_pages(category)
+                for page in pages:
+                    desc=field((page.get("imageinfo") or [{}])[0].get("extmetadata",{}),"ImageDescription")
+                    actual=infer_role(topic,page.get("title",""),desc)
+                    if not actual:continue
+                    obj=candidate(page,actual,topic)
+                    if obj and obj["id"] not in ids and obj["id"] not in used:
+                        ids.add(obj["id"]);added.append(obj)
+                    if len(added)>=8 or active_count+len(added)>=30:break
+            except urllib.error.HTTPError as ex:
+                print(ep,"COMMONS_CATEGORY_DEFERRED",ex.code,"retry after provider cooldown")
+                if ex.code in (429,503):commons_limited=True;break
+            except (ValueError,OSError) as ex:print(ep,"COMMONS_CATEGORY_PENDING",type(ex).__name__)
+            if len(added)>=8 or active_count+len(added)>=30:break
+            time.sleep(2)
         # Rotate across roles already represented in the current manifest; use a
         # fixed bounded batch so repeated runs do not exhaust shared provider quotas.
         acquired=set(s.get("last_source_result",{}).get("roles",[]))
@@ -111,10 +180,30 @@ def main():
             query=variants[index%len(variants)]
             offset=(index//len(variants))*10
             # First page catches new uploads; alternate pages/terms recover scarce topics.
-            pages=search(query,offset)
-            if not pages and offset:pages=search(query,0)
+            if len(added)>=8 or active_count+len(added)>=30:break
+            if os.environ.get("PEXELS_API_KEY","").strip():
+                try:
+                    for obj in pexels_pages(query,topic,role):
+                        if obj["id"] not in ids and obj["id"] not in used:
+                            ids.add(obj["id"]);added.append(obj)
+                        if len(added)>=8 or active_count+len(added)>=30:break
+                except urllib.error.HTTPError as ex:
+                    print(ep,"PEXELS_API_DEFERRED",ex.code)
+                    if ex.code in (401,403,429,503):os.environ.pop("PEXELS_API_KEY",None)
+                except (OSError,ValueError) as ex:print(ep,"PEXELS_API_PENDING",type(ex).__name__)
+            if commons_limited:continue
+            try:
+                pages=search(query,offset)
+                if not pages and offset:pages=search(query,0)
+            except urllib.error.HTTPError as ex:
+                print(ep,"COMMONS_SEARCH_DEFERRED",ex.code)
+                if ex.code in (429,503):commons_limited=True
+                continue
             for page in pages:
-                obj=candidate(page,role,topics.get(ep))
+                desc=field((page.get("imageinfo") or [{}])[0].get("extmetadata",{}),"ImageDescription")
+                actual=infer_role(topic,page.get("title",""),desc)
+                if not actual:continue
+                obj=candidate(page,actual,topic)
                 if obj and obj["id"] not in ids and obj["id"] not in used:
                     ids.add(obj["id"]);added.append(obj)
                     if sum(x["stage"]=="discovery_"+role for x in added)>=2:break
@@ -142,6 +231,10 @@ def selftest():
     p["imageinfo"][0]["extmetadata"]["Restrictions"]["value"]=""
     p["imageinfo"][0]["extmetadata"]["LicenseUrl"]["value"]="https://creativecommons.org/licenses/by-nc/4.0/"
     assert candidate(p,"test") is None
+    assert infer_role("material_extrusion_3d_printing","3D printer extruder","filament extrusion")=="extrusion"
+    assert infer_role("material_extrusion_3d_printing","Can you 3D print organs","") is None
+    assert infer_role("paper","Traditional Vietnamese rice paper making","") is None
+    assert infer_role("paper","Paper making with screw press","")=="pressing"
     print("SOURCE_DISCOVERY_SELF_TEST_PASS")
 
 if __name__=="__main__":
