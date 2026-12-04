@@ -1,7 +1,8 @@
 {
   "episode": "EP12",
+  "execution_id": "953b38d9e3aa4554b02d763164b3b2f7",
   "public_id": "motionblueprintlab/EP12_R3_947136d3e9894960_FINAL",
   "published": false,
   "source_sha256": "947136d3e989496082027581108272a57496daf7ab86c6d9e49a1bdd2a967595",
-  "status": "upload_intent_recorded"
+  "status": "upload_accepted_readback_pending"
 }
