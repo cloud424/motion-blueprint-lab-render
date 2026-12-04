@@ -88,11 +88,14 @@ def main():
         if not sp.exists() or (Path("published")/(ep+".json")).exists():continue
         s=load(sp)
         if s.get("stage")!="source_acquisition" or s.get("approval")!="pending":continue
+        if s.get("render_provisioning")=="private_source_led_draft_ready":
+            print(ep,"SOURCE_SELECTION_FROZEN_FOR_EXACT_RENDER");continue
         plan=plans["topics"].get(topics.get(ep))
         if not plan:print(ep,"DISCOVERY_PLAN_MISSING");continue
         sources=d["source_candidates"]
-        if len(sources)>=30:print(ep,"CANDIDATE_LIMIT_REACHED_NEEDS_SELECTION");continue
+        if len([x for x in sources if not x.get("skip_reason")])>=30:print(ep,"CANDIDATE_LIMIT_REACHED_NEEDS_SELECTION");continue
         ids={str(x["id"]) for x in sources}
+        active_count=sum(not x.get("skip_reason") for x in sources)
         added=[]
         # Rotate across roles already represented in the current manifest; use a
         # fixed bounded batch so repeated runs do not exhaust shared provider quotas.
@@ -104,12 +107,12 @@ def main():
                     ids.add(obj["id"]);added.append(obj)
                     if sum(x["stage"]=="discovery_"+role for x in added)>=2:break
             time.sleep(2)
-            if len(sources)+len(added)>=30 or len(added)>=8:break
+            if active_count+len(added)>=30 or len(added)>=8:break
         if added:
-            d["source_candidates"]=sources+added[:30-len(sources)]
+            d["source_candidates"]=sources+added[:30-active_count]
             p.write_text(json.dumps(d,indent=2,ensure_ascii=False)+"\n")
             changes+=1
-        print(ep,"DISCOVERY_NEW",len(added[:30-len(sources)]),"METADATA_ONLY_NO_APPROVAL")
+        print(ep,"DISCOVERY_NEW",len(added[:30-active_count]),"METADATA_ONLY_NO_APPROVAL")
     print("DISCOVERY_MANIFEST_CHANGES",changes)
 
 def selftest():
