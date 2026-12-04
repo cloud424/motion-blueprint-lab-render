@@ -312,7 +312,19 @@ def main():
             if state.get("stage") in {"render_qa","cloudinary_staging","release_ready"}:
                 failures.append(ep)
             continue
-        try:bridge(ep,state,read(qpath),read(spath),api)
+        try:
+            # An old approved document must never authorize a different render recipe.
+            from select_private_candidate import expected_recipe
+            latest=state.get("latest_candidate",{})
+            require(latest.get("recipe")==expected_recipe(state),"STALE_CANDIDATE_RECIPE")
+            proofpath=ROOT/f"{ep}_Motion_Signal_QA.json"
+            require(proofpath.is_file(),"MOTION_SIGNAL_QA_MISSING")
+            motion=read(proofpath)
+            verifier=Path("scripts/verify_candidate_motion.py")
+            require(motion.get("episode")==ep and motion.get("candidate_sha256")==latest.get("sha256") and motion.get("candidate_run_id")==latest.get("run_id") and motion.get("candidate_artifact_id")==latest.get("artifact_id"),"MOTION_SIGNAL_CANDIDATE_MISMATCH")
+            require(motion.get("verifier_sha256")==hashlib.sha256(verifier.read_bytes()).hexdigest(),"MOTION_VERIFIER_CHANGED")
+            require(motion.get("motion_signal_gate")=="pass" and motion.get("scene_count")==motion.get("scene_pass_count")==12 and len(motion.get("samples",[]))==12 and all(x.get("motion_signal_pass") is True for x in motion["samples"]),"MOTION_SIGNAL_QA_INCOMPLETE")
+            bridge(ep,state,read(qpath),read(spath),api)
         except (Blocked,KeyError,TypeError,ValueError,OSError,subprocess.SubprocessError) as exc:
             failures.append(ep)
             print(ep,"BLOCKED",str(exc) if isinstance(exc,Blocked) else type(exc).__name__)
