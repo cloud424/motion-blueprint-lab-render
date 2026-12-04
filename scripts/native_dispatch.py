@@ -185,20 +185,24 @@ def main(dry=False,cutover=False,cutover_only=False):
     st=read(ROOT/f"{ep}_Native_Staging.json");bridge=read(ROOT/f"{ep}_Native_Bridge.json")
     cap=read(ROOT/f"{ep}_Caption_Pixel_QA.json");motion=read(ROOT/f"{ep}_Motion_Signal_QA.json")
     sha,size,key=preflight(ep,state,q,st,bridge,row,cap,motion)
+    from native_child_recovery import guard_contract, lock_present
+    contract=guard_contract(api)
+    require(not any(lock_present(api,site,key) for site in SITES),"PRIOR_PLATFORM_ATTEMPT_LOCK_FOUND")
     require(media_matches(st["cloudinary_url"],sha,size),"CDN_EXACT_READBACK_FAILED")
     copy=q["publication_copy"];title=copy["title"];credit=copy["sourceUrl"]
     require(title.startswith(ep+" | ") and credit.startswith(f"https://github.com/{REPO}/blob/main/"),"PUBLIC_COPY_SCOPE")
     desc=title+"\n\nOriginal engineering documentary. Credits, licenses and edits: "+credit
     require(len(desc)<=2200,"PUBLIC_COPY_TOO_LONG")
     if prior:
-        require(prior.get("status")=="dispatch_intent_recorded" and prior.get("source_sha256")==sha and not prior.get("master_execution_id"),"PRIOR_ATTEMPT_UNKNOWN_NO_REPLAY")
+        require(prior.get("status")=="dispatch_intent_recorded" and prior.get("source_sha256")==sha and not prior.get("master_execution_id") and prior.get("attempt_lock_contract")==contract,"PRIOR_ATTEMPT_UNKNOWN_NO_REPLAY")
     else:
         prior={"episode":ep,"sourceKey":key,"source_sha256":sha,"queue_key":row["key"],"scenario_id":MASTER,
                "scheduled_slot":slot.isoformat(),"status":"dispatch_intent_recorded","cloudinary_url":st["cloudinary_url"],
-               "publication_verified":False,"recorded_utc":utcnow()}
+               "publication_verified":False,"recorded_utc":utcnow(),"attempt_lock_contract":contract}
         persist(ip,prior)
     require(api.fresh(ep,row["key"])==d,"QUEUE_CHANGED")
     require(not any(api.dedup_presence(key).values()),"DEDUP_FOUND_BEFORE_DISPATCH")
+    require(guard_contract(api)==contract and not any(lock_present(api,site,key) for site in SITES),"ATOMIC_GUARD_OR_LOCK_CHANGED")
     if status=="ready_for_autopublish":api.patch(row["key"],{"status":"dispatch_intent_pending"})
     require(api.fresh(ep,row["key"]).get("status")=="dispatch_intent_pending","LOCK_NOT_PERSISTED")
     # Persist a conservative attempt state BEFORE the external POST. A lost response never triggers a second master.
