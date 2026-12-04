@@ -158,6 +158,38 @@
         "review_method": "Actual acquired proxy temporal frame samples; no final motion, science or rights approval",
         "artifact_id": 15801993224
       }
+    },
+    {
+      "slug": "goricane_cellulose_pulper",
+      "file_name": "Pulping department - cellulose in the pulper.webm",
+      "author": "Sounds of Changes; video: Barbara Rezar Grilc; contributor: barbara.grilc; sound: Boštjan Troha; photo: Irena Marušič",
+      "stage": "modern_pulping_comparison",
+      "duration_hint_seconds": 48,
+      "license": "https://creativecommons.org/licenses/by/3.0/",
+      "source_group": "sounds_of_changes_goricane_mill",
+      "rights_review": "Commons reviewed CC BY 3.0 video; source collection also describes CC BY 4.0. Use explicit CC BY 3.0 video license, retain full contributor attribution, remove original audio. Modern industrial paper mill footage only, not historic hand papermaking. Candidate for one accurately labeled comparison, actual footage and third-party review pending.",
+      "original_reference": "http://www.soundsofchanges.eu/sound/pulping-department-cellulose-in-the-pulper",
+      "id": "commons:Pulping_department_-_cellulose_in_the_pulper.webm",
+      "url": "https://commons.wikimedia.org/wiki/File:Pulping_department_-_cellulose_in_the_pulper.webm",
+      "source_type": "wikimedia_commons",
+      "orientation": "landscape",
+      "page_verified": true
+    },
+    {
+      "slug": "goricane_pre_drying",
+      "file_name": "Paper mill pre-drying group.webm",
+      "author": "Sounds of Changes; video: Barbara Rezar Grilc; contributor: barbara.grilc; sound: Dušan Oblak; photo: Irena Marušič",
+      "stage": "modern_drying_comparison",
+      "duration_hint_seconds": 27,
+      "license": "https://creativecommons.org/licenses/by/3.0/",
+      "source_group": "sounds_of_changes_goricane_mill",
+      "rights_review": "Commons reviewed CC BY 3.0 video; source collection also describes CC BY 4.0. Retain full attribution and remove original sound. Modern industrial drying wires only; not historical craft. Same collection and mill as pulper candidate, use at most one. Actual selected interval and rights review pending.",
+      "original_reference": "https://www.soundsofchanges.eu/sound/pre-drying-group-2",
+      "id": "commons:Paper_mill_pre-drying_group.webm",
+      "url": "https://commons.wikimedia.org/wiki/File:Paper_mill_pre-drying_group.webm",
+      "source_type": "wikimedia_commons",
+      "orientation": "landscape",
+      "page_verified": true
     }
   ],
   "source_gaps": [
@@ -173,6 +205,14 @@
     {
       "url": "https://commons.wikimedia.org/wiki/File:Making_High_Grade_Paper.webm",
       "reason": "1914 historical industrial rag paper footage corroborated by NFPF/Smithsonian; source Commons declares US public domain, modern music and recreated intertitles separately protected. Do not use until territory and actual original visual excerpt rights are substantiated; not counted."
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Pulping_machines_at_the_Museu_Mol%C3%AD_Paperer_de_Capellades.ogv",
+      "reason": "Relevant CC0 historical equipment, only 12s original; shorter than current full scene window. Do not loop or stretch."
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Vervaardiging_van_geschept_papier_in_de_17e_eeuw-508788.ogv",
+      "reason": "Actual 1957 museum reconstruction; CC BY-SA 3.0 Netherlands requires compatible share-alike distribution; current approved automated license set does not support this."
     }
   ],
   "note": "Initial independently checked candidate pages only; two same-author clips are alternatives until actual non-duplicate process review. Not nine qualified clips. Need more distinct authentic moving sources. Independently documented government public-domain candidate added under its own license and specific restrictions, never CC0."
