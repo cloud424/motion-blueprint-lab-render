@@ -3,6 +3,7 @@
   "acquisition_script": "scripts/acquire_buffer_sources.py",
   "approval": "pending",
   "buffer": true,
+  "draft": "episodes/EP12_SourceLed_R3_Draft.json",
   "episode": "EP12",
   "four_site_public_verified": false,
   "last_checked_utc": "2026-12-04T03:38:01.893074+00:00",
@@ -32,7 +33,7 @@
     "key": "bf10e3c7de56",
     "status": "buffer_source_research_pending"
   },
-  "next_action": "Independent real-motion, source semantic and third-party review before selecting nine distinct sources and rendering.",
+  "next_action": "Run private R3 rendering on exact nine role-matched source proxies; independent actual audio, visuals, science and rights final QA remains pending.",
   "policy": "editorial/Autonomous_Recovery_Policy.json",
   "predecessor_publication_required_for_private_production": false,
   "predecessor_publication_required_for_public_release": true,
@@ -42,10 +43,13 @@
     }
   },
   "qa_status": "incomplete_verified_candidate_coverage",
-  "render_provisioning": "pending; do not count as ready buffer",
+  "render_artifact": "EP12_R3_PRIVATE_QA",
+  "render_provisioning": "private_source_led_draft_ready",
+  "render_qa_artifact": "EP12_R3_QA_EVIDENCE",
+  "render_workflow": ".github/workflows/render_EP12_R3.yml",
   "renderer": "scripts/render_buffer_R3.py",
   "revision": "R3",
-  "selected_real_source_count": 0,
+  "selected_real_source_count": 9,
   "source_artifact": "EP12_R3_REAL_ENGINEERING_SOURCES_PRIVATE",
   "source_artifact_id": 15806028989,
   "source_candidate_count": 13,
@@ -79,7 +83,7 @@
   "source_workflow": ".github/workflows/acquire_EP12_R3.yml",
   "source_workflow_run_id": 47260451521,
   "source_workflow_run_status": "complete_private_source_candidate_artifact",
-  "stage": "source_acquisition",
+  "stage": "render_pending",
   "status": "buffer_source_research_pending",
   "topic": "How 3D Printers Build Objects Layer by Layer"
 }
