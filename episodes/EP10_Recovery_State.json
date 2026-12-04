@@ -1,5 +1,5 @@
 {
-  "acquired_source_count": 2,
+  "acquired_source_count": 9,
   "acquisition_script": "scripts/acquire_buffer_sources.py",
   "approval": "pending",
   "buffer": true,
@@ -21,7 +21,7 @@
   },
   "last_checked_utc": "2026-12-02T02:18:39.024516+00:00",
   "last_error": "Previous candidate scene 7 insufficient substantive mechanism animation; scene 11 internal QA wording. Candidate superseded by new recipe; re-render and independent exact-hash QA required.",
-  "last_verified_source_run_id": 46572961108,
+  "last_verified_source_run_id": 46783715375,
   "latest_candidate": {
     "acquisition_report_sha256": "5504d177137ee755cc792432fd7e1224a0576ad66c42333d014fa3a7310afcbf",
     "artifact_id": 15562508887,
@@ -44,7 +44,7 @@
     "native_technical_sync": "verified_pending_only",
     "status": "render_qa_pending_visual_rights_review"
   },
-  "next_action": "Inspect actual current-recipe render run 47232878653, then reconcile new candidate speech, caption pixels and motion signal; retain source rights and factual/semantic review. Do not release old candidate.",
+  "next_action": "Discover repaired exact candidate 47232878653 and run new independent speech and caption/motion QA. Source artifact 15558772328 verified nine proxies. Never reuse old speech proof. Final rights/semantic review, native staging and publication still pending.",
   "partial_render_artifact": "EP10_PARTIAL_RENDER_CHECKPOINT",
   "policy": "editorial/Autonomous_Recovery_Policy.json",
   "predecessor_publication_required_for_private_production": false,
@@ -60,12 +60,12 @@
   "revision": "R3",
   "selected_real_source_count": 9,
   "source_acquisition_report_sha256": "5504d177137ee755cc792432fd7e1224a0576ad66c42333d014fa3a7310afcbf",
-  "source_artifact_id": 15450758106,
+  "source_artifact_id": 15558772328,
   "source_candidate_count": 19,
   "source_candidates_document": "episodes/EP10_Source_Candidates.json",
   "source_workflow": ".github/workflows/acquire_EP10_R3.yml",
   "source_workflow_run_id": 46783715375,
-  "source_workflow_run_status": "in_progress_candidate_repair",
+  "source_workflow_run_status": "complete_real_source_artifact_verified_9_of_9",
   "stage": "render_qa",
   "status": "render_qa_pending_visual_rights_review",
   "topic": "How Industrial Robots Move With Precision",
@@ -82,5 +82,26 @@
       "f896565339a70449e54c6cbb1d24508026628810"
     ],
     "release_approval": "pending"
+  },
+  "source_artifact_verification": {
+    "report_sha256": "5504d177137ee755cc792432fd7e1224a0576ad66c42333d014fa3a7310afcbf",
+    "proxy_files_sha256_matching_edit_manifest": 9,
+    "unique_source_count": 9,
+    "artifact_id": 15558772328,
+    "source_run_id": 46783715375
+  },
+  "repair_candidate_evidence": {
+    "run_id": 47232878653,
+    "artifact_id": 15787294191,
+    "qa_artifact_id": 15786994935,
+    "sha256": "57f59cec14527141e1d8f8631a1642e4acf81ce2e19310dd4f54fc377886bc65",
+    "duration_seconds": 173.54,
+    "bytes": 17917330,
+    "full_decode_pass": true,
+    "motion_signal_scene_pass_count": 12,
+    "motion_signal_scene_count": 12,
+    "source_proxies_matched": 9,
+    "approval": "pending",
+    "remaining": "Independent speech and pixel evidence for this exact new SHA, final rights and semantic review, Cloudinary binary readback, and four native public receipts."
   }
 }
