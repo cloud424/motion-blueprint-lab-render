@@ -6,6 +6,7 @@ on:
   push:
     paths:
       - 'scripts/discover_licensed_sources.py'
+      - 'scripts/source_provider_policy.py'
       - 'editorial/Source_Discovery_Plan.json'
       - '.github/workflows/discover_licensed_sources.yml'
 permissions:
@@ -22,14 +23,20 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - name: Check supported commercial license metadata gates
         run: |
-          python -m py_compile scripts/discover_licensed_sources.py
+          python -m py_compile scripts/discover_licensed_sources.py scripts/source_provider_policy.py
+          python scripts/source_provider_policy.py
           python scripts/discover_licensed_sources.py --self-test
       - name: Find distinct additional official video source candidates
+        env:
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
         run: python scripts/discover_licensed_sources.py
       - name: Persist only candidate metadata; no QA approval
         if: always() && !cancelled()
