@@ -1,5 +1,8 @@
 name: Motion Blueprint Lab | Native release bridge
 on:
+  workflow_run:
+    workflows: ["Motion Blueprint Lab | Native verified-candidate staging"]
+    types: [completed]
   workflow_dispatch:
   schedule:
     - cron: '5,35 * * * *'
@@ -17,7 +20,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   bridge:
-    if: github.repository == 'cloud424/motion-blueprint-lab-render' && github.ref == 'refs/heads/main'
+    if: github.repository == 'cloud424/motion-blueprint-lab-render' && github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || (github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.event != 'pull_request' && github.event.workflow_run.conclusion == 'success'))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
