@@ -6,7 +6,7 @@ Never replay master, clear dedup, or retry an ambiguous publishing-module error.
 import argparse, json, os, re, urllib.request, urllib.error
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
-from native_release_bridge import MakeApi, Blocked, require, read, media_matches, exact_qa, native_stage, MAKE, TEAM, QUEUE, FLAGS
+from native_release_bridge import make_json, MakeApi, Blocked, require, read, media_matches, exact_qa, native_stage, MAKE, TEAM, QUEUE, FLAGS
 from native_dispatch import CHILDREN, MASTER, DISPATCHED, SITES, ROOT, persist, utcnow, preflight
 
 EID=re.compile(r"[a-f0-9]{32}")
@@ -33,7 +33,7 @@ def request(api,method,path,body=None):
     req=urllib.request.Request(MAKE+path,method=method,data=json.dumps(body).encode() if body is not None else None,headers={
         "Authorization":"Token "+api._token,"Accept":"application/json","Content-Type":"application/json","User-Agent":"MBL-child-recovery"})
     try:
-        with api._opener.open(req,timeout=50) as res:return json.load(res)
+        return make_json(api._opener,req,50)
     except urllib.error.HTTPError as e:raise Blocked("CHILD_RECOVERY_HTTP_"+str(e.code)+"_"+path.split("?")[0]) from None
     except (OSError,ValueError) as e:raise Blocked("CHILD_RECOVERY_RESPONSE_UNKNOWN_"+type(e).__name__) from None
 
