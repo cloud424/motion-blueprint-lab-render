@@ -209,7 +209,8 @@
         "description": "Pulping machines (used to make fabric into pulp for papermaking) at the Capellades Paper Mill Museum . For a still photo, see File:Pulping machine at the Museu Molí Paperer de Capellades.jpg .",
         "original_bytes": 2884072
       },
-      "rights_review": "Official Commons API declared file author and exact supported license; actual media, semantic relevance, embedded and third-party rights review still pending. Do not treat metadata as release approval."
+      "rights_review": "Official Commons API declared file author and exact supported license; actual media, semantic relevance, embedded and third-party rights review still pending. Do not treat metadata as release approval.",
+      "skip_reason": "Documented original duration 12 seconds, below the 14.5-second continuous authentic footage scene requirement. Do not loop or stretch."
     }
   ],
   "source_gaps": [
