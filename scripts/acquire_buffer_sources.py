@@ -7,6 +7,7 @@ from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image, ImageDraw, ImageFont
 import imageio_ffmpeg
+from source_provider_policy import AGENT, CC_LICENSES, DVIDS_TERMS, canonical_commons_asset, retry_seconds, sha1_matches
 
 EP=sys.argv[1]
 assert re.fullmatch(r"EP[0-9]{2,}",EP)
@@ -21,6 +22,18 @@ MIN=14.5
 MAX=380_000_000
 COMMONS_LOCK=threading.Lock()
 COMMONS_BLOCKED=False
+COMMONS_COOLDOWN_UNTIL=0
+COMMONS_COOLDOWN_FILE=Path(os.environ.get('MBL_COMMONS_COOLDOWN_FILE',str(ROOT/'Commons_Provider_Cooldown.json')))
+if COMMONS_COOLDOWN_FILE.exists():
+    try:
+        COMMONS_COOLDOWN_UNTIL=float(json.loads(COMMONS_COOLDOWN_FILE.read_text()).get('retry_not_before_epoch',0))
+    except (ValueError,OSError,TypeError): pass
+
+def open_cooldown(error):
+    global COMMONS_BLOCKED, COMMONS_COOLDOWN_UNTIL
+    COMMONS_BLOCKED=True
+    COMMONS_COOLDOWN_UNTIL=max(COMMONS_COOLDOWN_UNTIL,time.time()+retry_seconds(error.headers))
+    COMMONS_COOLDOWN_FILE.write_text(json.dumps({'provider':'wikimedia_commons','http_status':error.code,'retry_not_before_epoch':COMMONS_COOLDOWN_UNTIL},indent=2))
 
 def download_official(req, incoming, is_commons):
     global COMMONS_BLOCKED
@@ -36,28 +49,17 @@ def download_official(req, incoming, is_commons):
     if not is_commons:
         return once()
     with COMMONS_LOCK:
-        if COMMONS_BLOCKED:
+        if COMMONS_BLOCKED or time.time()<COMMONS_COOLDOWN_UNTIL:
             raise ValueError('Commons provider cooldown open; preserve candidate for next scheduled recovery')
         try:
             return once()
         except urllib.error.HTTPError as e:
             if e.code not in (429,503):
                 raise
-            retry=e.headers.get('Retry-After','10')
-            try: delay=float(retry)
-            except ValueError:
-                try: delay=(email.utils.parsedate_to_datetime(retry)-datetime.now(timezone.utc)).total_seconds()
-                except (TypeError,ValueError): delay=60
-            if delay>120:
-                COMMONS_BLOCKED=True
-                raise
-            time.sleep(max(15,delay+2))
-            try: return once()
-            except urllib.error.HTTPError as again:
-                if again.code in (429,503): COMMONS_BLOCKED=True
-                raise
+            open_cooldown(e)
+            raise
         finally:
-            time.sleep(2)
+            time.sleep(5)
 
 def sha(p):
     h=hashlib.sha256()
@@ -92,25 +94,37 @@ def acquire(item):
     result={"slug":slug,"id":vid,"stage":item["stage"]}
     provider=item.get("source_type")
     pexels_allowed=(provider=="pexels" and re.fullmatch(r"[0-9]+",vid) and source.startswith("https://www.pexels.com/video/") and source.endswith("-"+vid+"/") and item.get("license")=="https://www.pexels.com/license/")
-    commons_allowed=(provider=="wikimedia_commons" and source.startswith("https://commons.wikimedia.org/wiki/File:") and item.get("license") in ("https://creativecommons.org/licenses/by/3.0/","https://creativecommons.org/licenses/by/4.0/","https://creativecommons.org/publicdomain/zero/1.0/") and item.get("file_name") and item.get("author"))
+    commons_allowed=(provider=="wikimedia_commons" and source.startswith("https://commons.wikimedia.org/wiki/File:") and item.get("license") in (*CC_LICENSES,DVIDS_TERMS) and item.get("file_name") and item.get("author"))
     if not item.get("page_verified") or not (pexels_allowed or commons_allowed):
         return dict(result,result="source_requires_manual_rights_review")
     if item.get("skip_reason"):
         return dict(result,result="excluded_by_review",reason=item["skip_reason"])
     if item.get("duration_hint_seconds",1000)<MIN: return dict(result,result="known_too_short")
     c=old.get(slug)
-    if c and target.is_file() and c.get("page")==source and str(c.get("pexels_id"))==vid:
+    if c and target.is_file() and c.get("page")==source and str(c.get("pexels_id"))==vid and c.get("license")==item.get("license") and c.get("contributor")==item.get("author") and c.get("source_type")==provider:
         try:
             if sha(target)==c["sha256"] and probe(target)["duration"]>=MIN:
                 run(["-v","error","-xerror","-i",str(target),"-an","-f","null","-"],180)
-                return {"result":"downloaded_valid_media_not_release_approved","meta":c}
+                # Reclassification does not replace actual media or rights evidence.
+                cached=dict(c,role=item["stage"],rights_qa="pending actual content and third-party rights review",process_visual_qa="pending")
+                if item.get("government_rights_evidence"):cached["government_rights_evidence"]=item["government_rights_evidence"]
+                return {"result":"downloaded_valid_media_not_release_approved","meta":cached}
         except (OSError,ValueError,KeyError,subprocess.TimeoutExpired): pass
-    url=(f"https://www.pexels.com/download/video/{vid}/" if pexels_allowed else "https://commons.wikimedia.org/wiki/Special:FilePath/"+urllib.parse.quote(item["file_name"].replace(" ","_"),safe=""))
+    url=f"https://www.pexels.com/download/video/{vid}/" if pexels_allowed else None
+    official_meta=None
     try:
         # Official provider download endpoint only. Do not evade access restrictions,
         # invent CDN paths, scrape catalogs or retry denied access. For temporary 429/503 honor Retry-After and make at most one bounded retry.
-        req=urllib.request.Request(url,headers={"User-Agent":"MotionBlueprintLab educational documentary source acquisition","Accept":"video/*,application/octet-stream"})
+        if commons_allowed:
+            with COMMONS_LOCK:
+                if COMMONS_BLOCKED or time.time()<COMMONS_COOLDOWN_UNTIL:raise ValueError("Commons provider cooldown open; preserve candidate")
+                try:url,official_meta=canonical_commons_asset(item)
+                except urllib.error.HTTPError as e:
+                    if e.code in (429,503):open_cooldown(e)
+                    raise
+        req=urllib.request.Request(url,headers={"User-Agent":AGENT,"Accept":"video/*,application/octet-stream"})
         download_official(req, incoming, commons_allowed)
+        if official_meta and (incoming.stat().st_size!=int(official_meta["bytes"]) or not sha1_matches(incoming,official_meta["sha1"])):raise ValueError("Official original media size/SHA1 mismatch")
         original=probe(incoming)
         if original["duration"]<MIN: return dict(result,result="unavailable_or_short",actual_duration=original["duration"],error="real source shorter than scene")
         original_sha=sha(incoming)
@@ -122,6 +136,8 @@ def acquire(item):
         run(["-v","error","-xerror","-i",str(tmp),"-an","-f","null","-"],180)
         os.replace(tmp,target)
         m=dict(slug=slug,pexels_id=vid,page=source,contributor=item["author"],role=item["stage"],license=item["license"],source_type=provider,asset_url=url,sha256=sha(target),bytes=target.stat().st_size,original_sha256=original_sha,original_bytes=original_bytes,normalized_edit_proxy=True,rights_qa="pending actual content and third-party rights review",process_visual_qa="pending",audio="source audio removed",**info)
+        if official_meta:m["provider_identity"]=official_meta
+        if item.get("government_rights_evidence"):m["government_rights_evidence"]=item["government_rights_evidence"]
         return {"result":"downloaded_valid_media_not_release_approved","meta":m}
     except urllib.error.HTTPError as e:
         return dict(result,result="provider_rejected_or_limited",http_status=e.code,error=str(e),retry_after=e.headers.get("Retry-After"))
@@ -140,7 +156,7 @@ def main():
     unique={x["original_sha256"]:x for x in good}
     roles={x["role"] for x in unique.values() if not x["role"].startswith("illustrative")}
     stage_ready=len(unique)>=9 and len(roles)>=7
-    report=dict(episode=EP,status="private_source_qa_only",candidate_manifest_sha256=sha(MAN),acquisition_code_sha256=sha(Path(__file__)),unique_original_hashes=len(unique),unique_downloaded_video_files=len(unique),roles=sorted(roles),ready_to_render=False,QA_APPROVED=False,stage_ready=stage_ready,outputs=results)
+    report=dict(episode=EP,status="private_source_qa_only",provider_cooldowns={"wikimedia_commons":{"retry_not_before_epoch":COMMONS_COOLDOWN_UNTIL}},candidate_manifest_sha256=sha(MAN),acquisition_code_sha256=sha(Path(__file__)),unique_original_hashes=len(unique),unique_downloaded_video_files=len(unique),roles=sorted(roles),ready_to_render=False,QA_APPROVED=False,stage_ready=stage_ready,outputs=results)
     REPORT.write_text(json.dumps(report,indent=2,ensure_ascii=False),encoding="utf-8")
     if good:
         sheet=Image.new("RGB",(960,210*len(good)),(13,24,37)); draw=ImageDraw.Draw(sheet)
