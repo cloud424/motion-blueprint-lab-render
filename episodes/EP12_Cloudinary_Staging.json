@@ -1,0 +1,9 @@
+{
+  "episode": "EP12",
+  "expected_bytes": 20850353,
+  "expected_sha256": "947136d3e989496082027581108272a57496daf7ab86c6d9e49a1bdd2a967595",
+  "public_id": "motionblueprintlab/EP12_R3_947136d3e9894960_FINAL",
+  "status": "uploaded_readback_pending",
+  "upload_execution": "native deterministic publicId readback",
+  "url": "https://res.cloudinary.com/juhsntij/video/upload/motionblueprintlab/EP12_R3_947136d3e9894960_FINAL.mp4"
+}
