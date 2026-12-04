@@ -12,7 +12,7 @@ import select_private_candidate as selector
 EP_RE = re.compile(r"EP[0-9]{2,}")
 SHA_RE = re.compile(r"[a-f0-9]{64}")
 TERMINAL = {"cloudinary_staging", "release_ready", "publication_verification", "published"}
-TECH_STAGES = {"source_acquisition", "source_review", "private_render", "render_qa"}
+TECH_STAGES = {"source_acquisition", "source_review", "private_render", "render_pending", "render_qa"}
 GATES = ("licenseVerified", "qualityVerified", "uniqueVerified", "originalityVerified")
 
 
@@ -195,6 +195,7 @@ def self_test():
     assert verify_speech(dict(report,release_approval="approved"),ep,candidate) is None
     out=reconcile_state(state,ep,candidate,recipe,proof)
     assert out["stage"]=="render_qa" and out["approval"]=="pending"
+    assert reconcile_state(dict(state,stage="render_pending"),ep,candidate,recipe,proof)["stage"]=="render_qa"
     assert out["qa_status"]=="speech_pass_visual_rights_pending"
     assert out["four_site_public_verified"] is False
     assert reconcile_state(out,ep,candidate,recipe,proof) is None
