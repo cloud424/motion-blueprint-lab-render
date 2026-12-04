@@ -1,0 +1,47 @@
+name: Motion Blueprint Lab | Official licensed-source candidate discovery
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 1,7,13,19 * * *'
+  push:
+    paths:
+      - 'scripts/discover_licensed_sources.py'
+      - 'editorial/Source_Discovery_Plan.json'
+      - '.github/workflows/discover_licensed_sources.yml'
+permissions:
+  contents: read
+concurrency:
+  group: mbl-source-discovery
+  cancel-in-progress: false
+jobs:
+  discover:
+    if: github.repository == 'cloud424/motion-blueprint-lab-render' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Check supported commercial license metadata gates
+        run: |
+          python -m py_compile scripts/discover_licensed_sources.py
+          python scripts/discover_licensed_sources.py --self-test
+      - name: Find distinct additional official video source candidates
+        run: python scripts/discover_licensed_sources.py
+      - name: Persist only candidate metadata; no QA approval
+        if: always() && !cancelled()
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- 'episodes/EP*_Source_Candidates.json'
+          if git diff --cached --quiet; then echo NO_NEW_CANDIDATES; exit 0; fi
+          git commit -m 'Native official footage candidate discovery, no release approval'
+          for attempt in 1 2 3; do
+            if git push origin HEAD:main; then exit 0; fi
+            git fetch origin main
+            if ! git rebase origin/main; then git rebase --abort; exit 1; fi
+          done
+          exit 1
