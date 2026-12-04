@@ -39,6 +39,14 @@ jobs:
         env:
           MBL_MAKE_API_TOKEN: ${{ secrets.MBL_MAKE_API_TOKEN || secrets.MOTIONBLUEPRINTLAB }}
         run: python scripts/native_dispatch.py --dry-run
+      - name: Activate single owner only after successful preflight (never publish here)
+        if: github.event_name == 'push'
+        env:
+          MBL_MAKE_API_TOKEN: ${{ secrets.MBL_MAKE_API_TOKEN || secrets.MOTIONBLUEPRINTLAB }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python scripts/native_dispatch.py --cutover-only
       - name: Dispatch earliest overdue fully verified head only
         if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.dry_run)
         env:
@@ -46,4 +54,4 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          python scripts/native_dispatch.py
+          python scripts/native_dispatch.py --activate-if-ready
