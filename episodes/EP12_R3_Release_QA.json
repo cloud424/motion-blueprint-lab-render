@@ -1,0 +1,375 @@
+{
+  "episode": "EP12",
+  "revision": "R3",
+  "release_authorized": true,
+  "published": false,
+  "source_sha256": "947136d3e989496082027581108272a57496daf7ab86c6d9e49a1bdd2a967595",
+  "duration_seconds": 173.54,
+  "on_screen_cue_count": 36,
+  "actual_media": {
+    "width": 720,
+    "height": 1280,
+    "video_codec": "h264",
+    "audio_codec": "aac",
+    "fps": 24,
+    "format": "MP4",
+    "bytes": 20850353,
+    "full_decode": "passed",
+    "narration": "Kokoro English; independent actual speech review",
+    "music": "Original synthesized ambience per renderer",
+    "visual_inspection": "Actual current 173.541667-second MP4 independently downloaded, SHA matched and full audio/video decoded. All 72 six-per-scene encoded temporal frames and 12 sheets visually reviewed; all 84 image hashes checked. Independent full-duration speech recognition, all 36 caption cue pixel checks, and all 12 scene motion checks passed. This is sampled visual review plus whole-file machine QA, not a claim of continuous human playback or subjective listening.",
+    "subtitle_profile": {
+      "font_px": 40,
+      "outline_px": 4,
+      "ass_bottom_margin_px": 264
+    }
+  },
+  "final_real_pixel_caption_review": "passed",
+  "real_scene_visual_review": "passed",
+  "rights_and_creator_review": "passed",
+  "history_and_science_review": "passed",
+  "complete_audio_video_review": "passed",
+  "originality_review": "passed",
+  "native_dedup_preflight": "verified",
+  "upload_state": "exact_sha_approved_for_staging_only",
+  "real_source_ids": [
+    "34254813",
+    "18876492",
+    "30899795",
+    "commons:3D_Printing_at_FIMS_Library.webm",
+    "35374693",
+    "26621090",
+    "commons:3D_printing_of_PLA-CNT_microcoil.webm",
+    "commons:U.S._Army_Scientist's_Invention_Leads_to_Fused_Filament_Fabrication_Downrange_nxuFJ8MfNOc.webm",
+    "commons:3D_printing_on_replicator_2.webm"
+  ],
+  "rights_evidence": {
+    "source_ledger": [
+      {
+        "id": "34254813",
+        "creator": "Raphaël Quinet",
+        "url": "https://www.pexels.com/video/3d-printer-creating-large-orange-object-in-workshop-34254813/",
+        "license": "https://www.pexels.com/license/",
+        "scene": 1,
+        "source_start_seconds": 20.0,
+        "duration_used_seconds": 14.458333333333334,
+        "modification": "trimmed, reframed, original audio removed; original narration and captions added",
+        "page_review": "Exact original Pexels page 34254813 retrieved; creator Raphaël Quinet and free-use listing verified. Current Pexels license permits commercial adaptation, subject to depicted third-party rights.",
+        "visual_review": "A moving print head works on a visibly layered orange part in a workshop; no assertion of a particular CAD file or completed removal.",
+        "third_party_review": "Reviewed six actual final frames of this source interval; no detected unauthorized third-party overlay or endorsement claim. Original audio removed; source attribution retained.",
+        "source_sha256": "f93ce327f51335a176043447b75ae06fbe6d197624e76d3f5f5baaf8ea6935d9",
+        "original_sha256": "cfd233b6415af455faf20b76f737143242d3f86867b96b46a23babf5ef86b40d",
+        "source_group": "34254813"
+      },
+      {
+        "id": "18876492",
+        "creator": "Jakub Zerdzicki",
+        "url": "https://www.pexels.com/video/3d-printer-extruder-18876492/",
+        "license": "https://www.pexels.com/license/",
+        "scene": 2,
+        "source_start_seconds": 0.5,
+        "duration_used_seconds": 14.458333333333334,
+        "modification": "trimmed, reframed, original audio removed; original narration and captions added",
+        "page_review": "Exact original Pexels page 18876492 retrieved; creator Jakub Zerdzicki and free-use listing verified. Current Pexels license permits commercial adaptation, subject to depicted third-party rights.",
+        "visual_review": "Orange feed strand enters the print head from above; the feed wheels are explained as a general internal mechanism, not claimed visible in the shot.",
+        "third_party_review": "Reviewed six actual final frames of this source interval; no detected unauthorized third-party overlay or endorsement claim. Original audio removed; source attribution retained.",
+        "source_sha256": "6e6266912e1d9fe568c976856405f67e7be1c5058737413a5cb3b9a6032c48d9",
+        "original_sha256": "90627c8b61290f154fe8ec3f21a19e098a2a43361627326325be5b34900e2b22",
+        "source_group": "18876492"
+      },
+      {
+        "id": "30899795",
+        "creator": "Jakub Zerdzicki",
+        "url": "https://www.pexels.com/video/high-tech-3d-printer-manufacturing-process-30899795/",
+        "license": "https://www.pexels.com/license/",
+        "scene": 4,
+        "source_start_seconds": 0.0,
+        "duration_used_seconds": 14.458333333333336,
+        "modification": "trimmed, reframed, original audio removed; original narration and captions added",
+        "page_review": "Exact original Pexels page 30899795 retrieved; creator Jakub Zerdzicki and free-use listing verified. Current Pexels license permits commercial adaptation, subject to depicted third-party rights.",
+        "visual_review": "The real red-lit printer traverses a developing pattern; print head and deposited lines are visible. Distinct setup from scene 2 despite the same contributor.",
+        "third_party_review": "Reviewed six actual final frames of this source interval; no detected unauthorized third-party overlay or endorsement claim. Original audio removed; source attribution retained.",
+        "source_sha256": "5c7976511a8d43fe7afe7776bf81abb56a267fd1766994fe23d0d2cf3dbf1a31",
+        "original_sha256": "723ddcdf67c4b366e25451054d75cf1543cd0c7a874fcd1b3d0f8e4bcba45198",
+        "source_group": "30899795"
+      },
+      {
+        "id": "commons:3D_Printing_at_FIMS_Library.webm",
+        "creator": "Gogerr",
+        "url": "https://commons.wikimedia.org/wiki/File:3D_Printing_at_FIMS_Library.webm",
+        "license": "https://creativecommons.org/licenses/by/4.0/",
+        "scene": 5,
+        "source_start_seconds": 0.25,
+        "duration_used_seconds": 14.458333333333336,
+        "modification": "trimmed, reframed, original audio removed; original narration and captions added",
+        "page_review": "Original Commons file page lists Gogerr as own-work creator, CC BY 4.0 International; original duration 18 seconds.",
+        "visual_review": "Yellow deposited outline and nozzle sit close to the build plate; no particular glue or bed temperature is claimed.",
+        "third_party_review": "Reviewed six actual final frames of this source interval; no detected unauthorized third-party overlay or endorsement claim. Original audio removed; source attribution retained.",
+        "source_sha256": "208e707095df9de412b627f1a82111e2a07db898830dceeb54d6213f8a3eab6a",
+        "original_sha256": "bf62c04c0a1023ebe8e36315737205977c89fe12f71cf0d473440d1fb27dae54",
+        "source_group": "commons:3D_Printing_at_FIMS_Library.webm"
+      },
+      {
+        "id": "35374693",
+        "creator": "GregoriaN G",
+        "url": "https://www.pexels.com/video/3d-printer-creating-detailed-white-filament-object-35374693/",
+        "license": "https://www.pexels.com/license/",
+        "scene": 6,
+        "source_start_seconds": 0.0,
+        "duration_used_seconds": 14.458333333333329,
+        "modification": "trimmed, reframed, original audio removed; original narration and captions added",
+        "page_review": "Exact original Pexels page 35374693 retrieved; creator GregoriaN G and free-use listing verified. Current Pexels license permits commercial adaptation, subject to depicted third-party rights.",
+        "visual_review": "The actual white printed structure and printer travel assembly are visible through the clip, with viewpoint changing. This is a general toolpath illustration, not an assertion that every internal feature is visible.",
+        "third_party_review": "Reviewed six actual final frames of this source interval; no detected unauthorized third-party overlay or endorsement claim. Original audio removed; source attribution retained.",
+        "source_sha256": "da5662004ddf9692ba98d7524905c2a3980243e141fc1bff87f412c3be8b7988",
+        "original_sha256": "761bafb3a85ccf9153a6c2f82bdb3b388893c8106f7a1e2163f16d89bd1b848b",
+        "source_group": "35374693"
+      },
+      {
+        "id": "26621090",
+        "creator": "Matheus Bertelli",
+        "url": "https://www.pexels.com/video/a-3d-printer-is-printing-a-yellow-object-26621090/",
+        "license": "https://www.pexels.com/license/",
+        "scene": 8,
+        "source_start_seconds": 0.25,
+        "duration_used_seconds": 14.458333333333329,
+        "modification": "trimmed, reframed, original audio removed; original narration and captions added",
+        "page_review": "Exact original Pexels page 26621090 retrieved; creator Matheus Bertelli and free-use listing verified. Current Pexels license permits commercial adaptation, subject to depicted third-party rights.",
+        "visual_review": "The yellow cylindrical object visibly has accumulated layer ridges under the working printhead. The narration discusses time lapse generally and does not claim this specific source is accelerated.",
+        "third_party_review": "Reviewed six actual final frames of this source interval; no detected unauthorized third-party overlay or endorsement claim. Original audio removed; source attribution retained.",
+        "source_sha256": "640db3af264e3c57ec7f8d8ed32483b7ee0e9c61c2b54d0aabb6860131c0f78c",
+        "original_sha256": "2904173a7cd880f7075ec2f98588ac86b2031622a3d8178282a45f627faede87",
+        "source_group": "26621090"
+      },
+      {
+        "id": "commons:3D_printing_of_PLA-CNT_microcoil.webm",
+        "creator": "Shuang-zhuang Guo et al.",
+        "url": "https://commons.wikimedia.org/wiki/File:3D_printing_of_PLA-CNT_microcoil.webm",
+        "license": "https://creativecommons.org/licenses/by/4.0/",
+        "scene": 9,
+        "source_start_seconds": 5.0,
+        "duration_used_seconds": 14.458333333333329,
+        "modification": "trimmed, reframed, original audio removed; original narration and captions added",
+        "page_review": "Commons file explicitly licenses the research supplement as CC BY 4.0; the source paper identifies authors Shuang-zhuang Guo, Xuelu Yang, Marie-Claude Heuzey and Daniel Therriault, DOI 10.1039/c5nr00278h.",
+        "visual_review": "The real laboratory nozzle forms a tiny helix; the original scale and Not in real time label are retained. It is explicitly identified as solvent-cast research, not ordinary fused filament printing.",
+        "third_party_review": "Reviewed six actual final frames of this source interval; no detected unauthorized third-party overlay or endorsement claim. Original audio removed; source attribution retained.",
+        "source_sha256": "f74f15e9d9bb7cfa3686799fe35edc1ed8951fbc543463ac5bfbcbe9b29fd733",
+        "original_sha256": "d5980d98721058ce558560181786b2785d48570ab5f647d3af1bbf5daff7b11c",
+        "source_group": "commons:3D_printing_of_PLA-CNT_microcoil.webm"
+      },
+      {
+        "id": "commons:U.S._Army_Scientist's_Invention_Leads_to_Fused_Filament_Fabrication_Downrange_nxuFJ8MfNOc.webm",
+        "creator": "The U.S. Army",
+        "url": "https://commons.wikimedia.org/wiki/File:U.S._Army_Scientist%27s_Invention_Leads_to_Fused_Filament_Fabrication_Downrange_nxuFJ8MfNOc.webm",
+        "license": "https://creativecommons.org/licenses/by/3.0/",
+        "scene": 11,
+        "source_start_seconds": 110.0,
+        "duration_used_seconds": 14.458333333333343,
+        "modification": "trimmed, reframed, original audio removed; original narration and captions added",
+        "page_review": "Original Commons page identifies The U.S. Army and YouTube CC BY 3.0 license. Army official video listing credits Gary Sheftick, video ID 740342, and technical article corroborates the filament research.",
+        "visual_review": "Real research footage shows filament/spool handling and a printer being prepared; the incidental Army mark is not an endorsement and no weapons or unrelated demonstration appear in the sampled interval.",
+        "third_party_review": "Incidental military mark and operator hands in legitimate engineering context; no claimed sponsorship. Include mandatory non-endorsement statement, retain credit and remove original audio.",
+        "source_sha256": "46a65dfa1985770a33ddeb4de49356205565c8e22fb1662e99704adc2d101157",
+        "original_sha256": "29fa6901e09519384537290435e832572ccbf1a398a1f64d23996e2e5774c496",
+        "source_group": "commons:U.S._Army_Scientist's_Invention_Leads_to_Fused_Filament_Fabrication_Downrange_nxuFJ8MfNOc.webm"
+      },
+      {
+        "id": "commons:3D_printing_on_replicator_2.webm",
+        "creator": "Steve Nguyen, Alexandre Le Falher, Matthieu Lapeyre",
+        "url": "https://commons.wikimedia.org/wiki/File:3D_printing_on_replicator_2.webm",
+        "license": "https://creativecommons.org/licenses/by/3.0/",
+        "scene": 12,
+        "source_start_seconds": 0.0,
+        "duration_used_seconds": 14.458333333333314,
+        "modification": "trimmed, reframed, original audio removed; original narration and captions added",
+        "page_review": "Original Commons file lists Steve Nguyen, Alexandre Le Falher and Matthieu Lapeyre, own work and CC BY 3.0. Description identifies the Poppy robot hand time lapse on a Replicator 2.",
+        "visual_review": "A real time lapse of the Poppy hand print shows progression and the resulting light-colored part; no assertion of mechanical performance or removal method is made.",
+        "third_party_review": "Incidental Makerbot product marks in an editorial technology demonstration, not used as branding or endorsement. Original audio removed.",
+        "source_sha256": "51ac432350bf581d91f912426f18e080138dab0c112a90df5884993502803148",
+        "original_sha256": "f295e7da2560326c34b09c8843c08a1ad04c14bd0553f157e7c6eb18a21aeb24",
+        "source_group": "commons:3D_printing_on_replicator_2.webm"
+      }
+    ],
+    "source_audio_removed": true,
+    "source_proxies_all_sha_matched": true,
+    "acquisition_report_sha256": "010087fbf729cc5481c70dcaea4c8dcb8a85045e47c35d5001e2ee271029485c",
+    "all_nine_original_page_verified": true,
+    "third_party_review": "Five original Pexels pages and four Commons file pages rechecked. Nine distinct source identities and original hashes match the acquisition packet. Incidental printer/product marks and the US Army mark are editorial context, not endorsement. Original source sound removed. Explicit license links, creators and adaptations must appear in actual platform copy; the research microcoil source is separately attributed and labeled.",
+    "no_endorsement": true,
+    "required_disclaimers": [
+      "The appearance of U.S. Department of War (DoW) visual information does not imply or constitute DoW endorsement."
+    ]
+  },
+  "science_references": [
+    "https://www.nist.gov/additive-manufacturing/research-areas/technologies/material-extrusion",
+    "https://www.energy.gov/articles/how-3d-printers-work",
+    "https://www.nist.gov/publications/weld-formation-during-material-extrusion-additive-manufacturing",
+    "https://pubmed.ncbi.nlm.nih.gov/25793923/",
+    "https://www.army.mil/article/232723/army_scientists_develop_cutting_edge_durable_3d_printing_technology"
+  ],
+  "science_review": [
+    {
+      "scene": 1,
+      "observation": "A moving print head works on a visibly layered orange part in a workshop; no assertion of a particular CAD file or completed removal.",
+      "fact_basis": "NIST material extrusion builds structures layer by layer; DOE explains controlled deposition based on digital sections.",
+      "science_references": [
+        "https://www.nist.gov/additive-manufacturing/research-areas/technologies/material-extrusion",
+        "https://www.energy.gov/articles/how-3d-printers-work"
+      ]
+    },
+    {
+      "scene": 2,
+      "observation": "Orange feed strand enters the print head from above; the feed wheels are explained as a general internal mechanism, not claimed visible in the shot.",
+      "fact_basis": "DOE identifies a fed plastic filament heated and extruded through a nozzle; the following cutaway explains the internal operation.",
+      "science_references": [
+        "https://www.energy.gov/articles/how-3d-printers-work"
+      ]
+    },
+    {
+      "scene": 3,
+      "observation": "Original cutaway depicts rotating feeder wheels, heated region, descending filament and a growing deposited bead. Illustrative, not measured geometry.",
+      "fact_basis": "DOE and NIST describe feeding and heating thermoplastic followed by nozzle deposition.",
+      "science_references": [
+        "https://www.energy.gov/articles/how-3d-printers-work",
+        "https://www.nist.gov/additive-manufacturing/research-areas/technologies/material-extrusion"
+      ]
+    },
+    {
+      "scene": 4,
+      "observation": "The real red-lit printer traverses a developing pattern; print head and deposited lines are visible. Distinct setup from scene 2 despite the same contributor.",
+      "fact_basis": "Material extrusion deposits planned lines; flow and traverse speed affect the bead dimensions. No numerical or universal optimum asserted.",
+      "science_references": [
+        "https://www.nist.gov/additive-manufacturing/research-areas/technologies/material-extrusion",
+        "https://www.energy.gov/articles/how-3d-printers-work"
+      ]
+    },
+    {
+      "scene": 5,
+      "observation": "Yellow deposited outline and nozzle sit close to the build plate; no particular glue or bed temperature is claimed.",
+      "fact_basis": "DOE notes that preparation of the build platform helps prevent movement and warping. First-layer contact is important.",
+      "science_references": [
+        "https://www.energy.gov/articles/how-3d-printers-work"
+      ]
+    },
+    {
+      "scene": 6,
+      "observation": "The actual white printed structure and printer travel assembly are visible through the clip, with viewpoint changing. This is a general toolpath illustration, not an assertion that every internal feature is visible.",
+      "fact_basis": "DOE describes digital cross-sections and deposition only where the planned shape requires material.",
+      "science_references": [
+        "https://www.energy.gov/articles/how-3d-printers-work",
+        "https://www.nist.gov/additive-manufacturing/research-areas/technologies/material-extrusion"
+      ]
+    },
+    {
+      "scene": 7,
+      "observation": "Original moving diagram successively traces and stacks six schematic layers; the layer count is visibly conceptual rather than a real measured printer program.",
+      "fact_basis": "NIST and DOE explain successive cross-sections and building up material layer by layer.",
+      "science_references": [
+        "https://www.nist.gov/additive-manufacturing/research-areas/technologies/material-extrusion",
+        "https://www.energy.gov/articles/how-3d-printers-work"
+      ]
+    },
+    {
+      "scene": 8,
+      "observation": "The yellow cylindrical object visibly has accumulated layer ridges under the working printhead. The narration discusses time lapse generally and does not claim this specific source is accelerated.",
+      "fact_basis": "DOE explains that print time varies with size and complexity, and NIST describes the layerwise process.",
+      "science_references": [
+        "https://www.energy.gov/articles/how-3d-printers-work",
+        "https://www.nist.gov/additive-manufacturing/research-areas/technologies/material-extrusion"
+      ]
+    },
+    {
+      "scene": 9,
+      "observation": "The real laboratory nozzle forms a tiny helix; the original scale and Not in real time label are retained. It is explicitly identified as solvent-cast research, not ordinary fused filament printing.",
+      "fact_basis": "Guo, Yang, Heuzey and Therriault (2015), PMID 25793923, describe a PLA/MWCNT helical sensor fabricated by solvent-cast 3D printing.",
+      "science_references": [
+        "https://pubmed.ncbi.nlm.nih.gov/25793923/"
+      ]
+    },
+    {
+      "scene": 10,
+      "observation": "Original cross-section animation shows advancing bead contact and schematic polymer-chain interdiffusion. No measured molecular image or numerical weld-strength prediction is claimed.",
+      "fact_basis": "Seppala et al. NIST research describes thermally dependent interdiffusion and interlayer weld strength.",
+      "science_references": [
+        "https://www.nist.gov/publications/weld-formation-during-material-extrusion-additive-manufacturing"
+      ]
+    },
+    {
+      "scene": 11,
+      "observation": "Real research footage shows filament/spool handling and a printer being prepared; the incidental Army mark is not an endorsement and no weapons or unrelated demonstration appear in the sampled interval.",
+      "fact_basis": "The Army's public technical report explains its dual-polymer filament and FFF feedstock research. Narration makes only the general material/settings claim.",
+      "science_references": [
+        "https://www.army.mil/article/232723/army_scientists_develop_cutting_edge_durable_3d_printing_technology",
+        "https://www.energy.gov/articles/how-3d-printers-work"
+      ]
+    },
+    {
+      "scene": 12,
+      "observation": "A real time lapse of the Poppy hand print shows progression and the resulting light-colored part; no assertion of mechanical performance or removal method is made.",
+      "fact_basis": "DOE explains successive deposition and resulting physical objects; NIST confirms layerwise material extrusion.",
+      "science_references": [
+        "https://www.nist.gov/additive-manufacturing/research-areas/technologies/material-extrusion",
+        "https://www.energy.gov/articles/how-3d-printers-work"
+      ]
+    }
+  ],
+  "speech_review": {
+    "status": "pass",
+    "candidate_sha256": "947136d3e989496082027581108272a57496daf7ab86c6d9e49a1bdd2a967595",
+    "candidate_run_id": 47280889274,
+    "aligned_word_fraction": 0.9570957095709571,
+    "extra_word_fraction": 0.0231023102310231,
+    "caption_word_timing_p90_seconds": 0.0,
+    "caption_events": 36,
+    "caption_word_coverage_exact": true,
+    "full_decode_pass": true,
+    "run_id": 47281625850,
+    "artifact_id": 15814893607
+  },
+  "independent_caption_evidence": {
+    "run_id": 47296473614,
+    "proof_sha256": "ab368007400f96c724b9e17724cc04ff02d9def5230618857346da3f16f41a94"
+  },
+  "independent_motion_evidence": {
+    "run_id": 47296473614,
+    "proof_sha256": "677a955d6c6af7cd0a1319dcf93fe2d6e90d1aa3098b42bf5844160815a9950c"
+  },
+  "editorial_evidence": {
+    "packet_run_id": 47301901239,
+    "packet_artifact_id": 15825635434,
+    "packet_sha256": "73c27343261f370faa83ae27cc278b1365abef4550984e03a99adb23c9622c56",
+    "review_sha256": "5da04c54f49bbe86dd1baa38622b4a19737158d14ac3e4f21ef35d46cb68aa08",
+    "review_scope": "Actual current 173.541667-second MP4 independently downloaded, SHA matched and full audio/video decoded. All 72 six-per-scene encoded temporal frames and 12 sheets visually reviewed; all 84 image hashes checked. Independent full-duration speech recognition, all 36 caption cue pixel checks, and all 12 scene motion checks passed. This is sampled visual review plus whole-file machine QA, not a claim of continuous human playback or subjective listening."
+  },
+  "production": {
+    "source_run_id": 47260451521,
+    "source_artifact_id": 15806028989,
+    "final_render_run_id": 47280889274,
+    "final_artifact_id": 15815881552,
+    "original_animation_mechanisms": [
+      "fff_hotend_flow",
+      "fff_slice_deposition",
+      "fff_layer_bond"
+    ],
+    "actual_edit_seconds_real": 130.12499999999997,
+    "real_ratio": 0.75
+  },
+  "idempotency_preflight": {
+    "source_queue_key": "bf10e3c7de56",
+    "youtube_dedup_store": 200494,
+    "crossplatform_dedup_store": 200693,
+    "attempt_lock_store": 218326,
+    "current_match_count": 0,
+    "public_receipt_absent": true,
+    "sourceKey": "motionblueprintlab:EP12:material-extrusion-3d-printing-r3",
+    "checked_utc": "2026-12-04T09:43:39.051185+00:00"
+  },
+  "publication_copy": {
+    "title": "EP12 | How 3D Printers Build Objects Layer by Layer",
+    "sourceKey": "motionblueprintlab:EP12:material-extrusion-3d-printing-r3",
+    "sourceUrl": "https://github.com/cloud424/motion-blueprint-lab-render/blob/main/episodes/EP12_R3_Release_QA.json",
+    "description": "EP12 | How 3D Printers Build Objects Layer by Layer\n\nOriginal documentary. Footage trimmed/reframed; source audio removed; original narration, captions and cutaways added.\n\nFootage:\nRaphaël Quinet [1] https://www.pexels.com/video/3d-printer-creating-large-orange-object-in-workshop-34254813/\nJakub Zerdzicki [1] https://www.pexels.com/video/3d-printer-extruder-18876492/\nJakub Zerdzicki [1] https://www.pexels.com/video/high-tech-3d-printer-manufacturing-process-30899795/\nGogerr [2] https://commons.wikimedia.org/wiki/File:3D_Printing_at_FIMS_Library.webm\nGregoriaN G [1] https://www.pexels.com/video/3d-printer-creating-detailed-white-filament-object-35374693/\nMatheus Bertelli [1] https://www.pexels.com/video/a-3d-printer-is-printing-a-yellow-object-26621090/\nShuang-zhuang Guo et al. [2] https://commons.wikimedia.org/wiki/File:3D_printing_of_PLA-CNT_microcoil.webm\nThe U.S. Army [3] https://commons.wikimedia.org/wiki/File:U.S._Army_Scientist%27s_Invention_Leads_to_Fused_Filament_Fabrication_Downrange_nxuFJ8MfNOc.webm\nSteve Nguyen, Alexandre Le Falher, Matthieu Lapeyre [3] https://commons.wikimedia.org/wiki/File:3D_printing_on_replicator_2.webm\n\nLicenses:\n[1] Pexels https://www.pexels.com/license/\n[2] CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\n[3] CC BY 3.0 https://creativecommons.org/licenses/by/3.0/\nThe appearance of U.S. Department of War (DoW) visual information does not imply or constitute DoW endorsement.\n\nFull review: https://github.com/cloud424/motion-blueprint-lab-render/blob/main/episodes/EP12_R3_Release_QA.json",
+    "sha256": "96b457b612982039c8a1e7493e1ad844dce675575f4f997d860bb68ec8ebc73e"
+  },
+  "staging_note": "Exact candidate approved for staging only; the single native dispatcher still enforces predecessor complete receipt, scheduled slot, live dedup, and exact Cloudinary readback. Not a public receipt."
+}
