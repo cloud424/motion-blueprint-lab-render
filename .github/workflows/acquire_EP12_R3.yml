@@ -10,13 +10,14 @@ on:
     paths:
       - 'episodes/EP12_Source_Candidates.json'
       - 'scripts/acquire_buffer_sources.py'
+      - 'scripts/source_provider_policy.py'
       - 'scripts/persist_source_checkpoint.py'
       - '.github/workflows/acquire_EP12_R3.yml'
 permissions:
   contents: read
   actions: read
 concurrency:
-  group: mbl-ep12-source-acquisition
+  group: mbl-shared-commons-source-acquisition
   cancel-in-progress: false
 jobs:
   acquire:
@@ -37,7 +38,8 @@ jobs:
       - name: Verify unique editorial slot and private production checkpoint
         id: pending
         run: |
-          python -m py_compile scripts/acquire_buffer_sources.py scripts/persist_source_checkpoint.py
+          python -m py_compile scripts/acquire_buffer_sources.py scripts/persist_source_checkpoint.py scripts/source_provider_policy.py
+          python scripts/source_provider_policy.py
           python - <<'PY'
           import json,os
           from pathlib import Path
@@ -97,7 +99,24 @@ jobs:
         run: python -m pip install --retries 3 -q --disable-pip-version-check imageio-ffmpeg Pillow
       - name: Acquire actual curated footage and preserve per-source evidence
         if: steps.pending.outputs.needed == 'true' && steps.cache.outputs.reuse != 'true'
-        run: python scripts/acquire_buffer_sources.py EP12
+        env:
+          MBL_COMMONS_COOLDOWN_FILE: ${{ runner.temp }}/mbl_commons_cooldown.json
+        run: |
+          # Reuse both episodes' latest persisted provider cooldown, not a fresh
+          # download burst after the previous job received HTTP 429.
+          python - <<'PY'
+          import os,json,time
+          from pathlib import Path
+          until=0
+          for ep in ('EP11','EP12'):
+              p=Path('episodes',ep+'_Recovery_State.json')
+              if p.exists():
+                  state=json.loads(p.read_text())
+                  until=max(until,float(state.get('provider_cooldowns',{}).get('wikimedia_commons',{}).get('retry_not_before_epoch',0)))
+          Path(os.environ['MBL_COMMONS_COOLDOWN_FILE']).write_text(json.dumps({'retry_not_before_epoch':until}))
+          if until>time.time(): print('SHARED_COMMONS_COOLDOWN_ACTIVE',round(until-time.time()),'seconds; use cache/independent providers only')
+          PY
+          python scripts/acquire_buffer_sources.py EP12
       - name: Preserve actual private source bytes and review evidence
         id: source_artifact
         if: always() && steps.pending.outputs.needed == 'true' && steps.cache.outputs.reuse != 'true'
