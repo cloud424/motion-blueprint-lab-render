@@ -81,7 +81,21 @@
         "description": "Blender is Free and Open Source Software Download: https://blender.org/download Support core Blender development - https://fund.blender.org -- This tutorial is part of the Blender Fundamentals series, produced by Dillon Gu. Find more free tutorials on: https://blender.org/tutorials Follow Blender on social media: Twitter: https://twitter.com/blender_org Facebook: https://www.facebook.com/YourOwn3DSoftware",
         "original_bytes": 14656746
       },
-      "rights_review": "Official Commons API declared file author and exact supported license; actual media, semantic relevance, embedded and third-party rights review still pending. Do not treat metadata as release approval."
+      "rights_review": "Official Commons API declared file author and exact supported license; actual media, semantic relevance, embedded and third-party rights review still pending. Do not treat metadata as release approval.",
+      "skip_reason": "Rejected actual irrelevant discovery result: non-topic footage or software tutorial, not authentic physical manufacturing."
+    },
+    {
+      "slug": "orange_large_object",
+      "id": "34254813",
+      "url": "https://www.pexels.com/video/3d-printer-creating-large-orange-object-in-workshop-34254813/",
+      "author": "Raphaël Quinet",
+      "stage": "large_scale_build_candidate",
+      "orientation": "landscape",
+      "page_verified": true,
+      "license": "https://www.pexels.com/license/",
+      "source_type": "pexels",
+      "duration_hint_seconds": 70,
+      "rights_review": "Provider page and creator verified; actual extrusion process, source duration, motion, third-party rights and distinctness pending."
     }
   ],
   "source_gaps": [
