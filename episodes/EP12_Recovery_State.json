@@ -1,24 +1,25 @@
 {
-  "acquired_source_count": 2,
+  "acquired_source_count": 3,
   "acquisition_script": "scripts/acquire_buffer_sources.py",
   "approval": "pending",
   "buffer": true,
   "episode": "EP12",
   "four_site_public_verified": false,
-  "last_checked_utc": "2026-12-04T00:56:13.165583+00:00",
+  "last_checked_utc": "2026-12-04T00:59:12.160423+00:00",
   "last_error": "Source acquisition incomplete or candidate manifest changed; retain valid bytes and continue native discovery.",
   "last_source_result": {
-    "artifact_id": 15791480000,
-    "candidate_manifest_current": false,
-    "report_sha256": "7e85d946913e738ae3fd6978001c60078c62d7d921ccde66741f207a1c32ab09",
+    "artifact_id": 15790094837,
+    "candidate_manifest_current": true,
+    "report_sha256": "13d74437aea4c2acadf0cfa87720b75efd75f264ecb26db5563529e3d4d547ae",
     "roles": [
+      "large_scale_build_candidate",
       "layer_deposition",
       "nozzle_closeup"
     ],
-    "run_id": 47239500035,
+    "run_id": 47239728124,
     "stage_ready": false,
-    "unique_downloaded_video_files": 2,
-    "verified_proxy_hashes": 2
+    "unique_downloaded_video_files": 3,
+    "verified_proxy_hashes": 3
   },
   "make_queue": {
     "data_store": 201478,
@@ -35,11 +36,11 @@
   "revision": "R3",
   "selected_real_source_count": 0,
   "source_artifact": "EP12_R3_REAL_ENGINEERING_SOURCES_PRIVATE",
-  "source_artifact_id": 15791480000,
+  "source_artifact_id": 15790094837,
   "source_candidate_count": 4,
   "source_candidates_document": "episodes/EP12_Source_Candidates.json",
   "source_workflow": ".github/workflows/acquire_EP12_R3.yml",
-  "source_workflow_run_id": 47239500035,
+  "source_workflow_run_id": 47239728124,
   "source_workflow_run_status": "source_stage_pending_partial_artifact_preserved",
   "stage": "source_acquisition",
   "status": "buffer_source_research_pending",
