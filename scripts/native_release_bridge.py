@@ -11,6 +11,8 @@ import os
 import re
 import subprocess
 import tempfile
+import time
+import email.utils
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -53,6 +55,35 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self,*args,**kwargs):
         return None
 
+def make_json(opener,req,timeout=55):
+    """Pace requests and retry only idempotent GET on transient errors.
+    Mutation acceptance can be ambiguous; never resend a POST or PATCH here.
+    A long Retry-After is handed to the persistent scheduled recovery.
+    """
+    method=req.get_method().upper()
+    for attempt in range(3):
+        time.sleep(.8)
+        try:
+            with opener.open(req,timeout=timeout) as response:
+                return json.load(response)
+        except urllib.error.HTTPError as exc:
+            if method!="GET" or exc.code not in {429,502,503,504} or attempt==2:
+                raise
+            raw=exc.headers.get("Retry-After","")
+            try:delay=float(raw)
+            except (ValueError,TypeError):
+                try:delay=email.utils.parsedate_to_datetime(raw).timestamp()-time.time()
+                except (ValueError,TypeError,OverflowError):delay=8*(attempt+1)
+            if delay>65:raise
+            delay=max(3,delay)+1
+            print("MAKE_READ_BACKOFF",exc.code,round(delay,1),flush=True)
+            exc.close()
+            time.sleep(delay)
+        except (OSError,ValueError):
+            if method!="GET" or attempt==2:raise
+            time.sleep(3*(attempt+1))
+    raise Blocked("MAKE_READ_RETRY_DEFERRED")
+
 class MakeApi:
     def __init__(self, token):
         require(bool(token),"MAKE_TOKEN_MISSING")
@@ -74,8 +105,7 @@ class MakeApi:
             headers={"Authorization":"Token "+self._token,"Accept":"application/json",
                      "Content-Type":"application/json","User-Agent":"MotionBlueprintLab-native-bridge"})
         try:
-            with self._opener.open(req,timeout=55) as r:
-                return json.load(r)
+            return make_json(self._opener,req,55)
         except urllib.error.HTTPError as e:
             raise Blocked("MAKE_HTTP_"+str(e.code)) from None
         except (OSError,ValueError) as e:
