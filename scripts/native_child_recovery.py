@@ -8,6 +8,7 @@ from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from native_release_bridge import make_json, MakeApi, Blocked, require, read, media_matches, exact_qa, native_stage, MAKE, TEAM, QUEUE, FLAGS
 from native_dispatch import CHILDREN, MASTER, DISPATCHED, SITES, ROOT, persist, utcnow, preflight
+from publication_copy import build as build_publication_copy, fingerprint as copy_fingerprint
 
 EID=re.compile(r"[a-f0-9]{32}")
 ATTEMPT_STORE=218326
@@ -223,8 +224,8 @@ def run_recovery(api,ep,row,intent,presence):
         retries.append(proof);persist(ip,intent)
         # This is the only non-idempotent call. It uses existing child guards and
         # only the exact failed site's verified sourceKey and media.
-        copy=q["publication_copy"];title=copy["title"];credit=copy["sourceUrl"]
-        desc=title+"\n\nOriginal engineering documentary. Credits, licenses and edits: "+credit
+        title,desc,credit=build_publication_copy(ep,q)
+        require(intent.get("publication_copy_sha256")==copy_fingerprint(title,desc,credit),"RECOVERY_PUBLIC_COPY_CHANGED_OR_UNBOUND")
         result=request(api,"POST",f"/scenarios/{sid}/run",{"responsive":False,"data":{
             "videoUrl":st["cloudinary_url"],"videoTitle":title,"videoDescription":desc,
             "sourceKey":key,"sourceUrl":credit,**{x:"verified" for x in FLAGS}}})
