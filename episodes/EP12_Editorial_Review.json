@@ -1,0 +1,302 @@
+{
+  "episode": "EP12",
+  "scope": "exact_candidate_editorial_review",
+  "candidate_sha256": "947136d3e989496082027581108272a57496daf7ab86c6d9e49a1bdd2a967595",
+  "candidate_run_id": 47280889274,
+  "candidate_artifact_id": 15815881552,
+  "recipe": {
+    "draft_sha256": "2190f184eed88cf5ab7cdec047b5b9ec16361f4053c9109fd798bbc1d7d6e3c6",
+    "renderer_sha256": "805923b7b78e567f38f6cdc635f6a24431a19de0a3ebe2fa16e81864716c57e6",
+    "mechanism_sha256": "d8c364bdd479fcb1a9b8964e5b762e0c5dc986405ce9cbb4a945bc8ecab86496"
+  },
+  "acquisition_report_sha256": "010087fbf729cc5481c70dcaea4c8dcb8a85045e47c35d5001e2ee271029485c",
+  "packet_run_id": 47301901239,
+  "packet_artifact_id": 15825635434,
+  "packet_artifact_name": "EP12_SEMANTIC_REVIEW_947136d3e9894960_bd373c39de_8fc869c0",
+  "packet_sha256": "73c27343261f370faa83ae27cc278b1365abef4550984e03a99adb23c9622c56",
+  "review_method": "full_decode_independent_speech_motion_and_temporal_visual_samples",
+  "actual_full_decode_pass": true,
+  "visual_sample_count": 72,
+  "review_scope_description": "Actual current 173.541667-second MP4 independently downloaded, SHA matched and full audio/video decoded. All 72 six-per-scene encoded temporal frames and 12 sheets visually reviewed; all 84 image hashes checked. Independent full-duration speech recognition, all 36 caption cue pixel checks, and all 12 scene motion checks passed. This is sampled visual review plus whole-file machine QA, not a claim of continuous human playback or subjective listening.",
+  "science_references": [
+    "https://www.nist.gov/additive-manufacturing/research-areas/technologies/material-extrusion",
+    "https://www.energy.gov/articles/how-3d-printers-work",
+    "https://www.nist.gov/publications/weld-formation-during-material-extrusion-additive-manufacturing",
+    "https://pubmed.ncbi.nlm.nih.gov/25793923/",
+    "https://www.army.mil/article/232723/army_scientists_develop_cutting_edge_durable_3d_printing_technology"
+  ],
+  "third_party_summary": "Five original Pexels pages and four Commons file pages rechecked. Nine distinct source identities and original hashes match the acquisition packet. Incidental printer/product marks and the US Army mark are editorial context, not endorsement. Original source sound removed. Explicit license links, creators and adaptations must appear in actual platform copy; the research microcoil source is separately attributed and labeled.",
+  "required_disclaimers": [
+    "The appearance of U.S. Department of War (DoW) visual information does not imply or constitute DoW endorsement."
+  ],
+  "no_endorsement": true,
+  "slug": "material-extrusion-3d-printing-r3",
+  "title": "EP12 | How 3D Printers Build Objects Layer by Layer",
+  "publication_allowed": false,
+  "reviewed_date": "2026-12-04",
+  "scenes": [
+    {
+      "scene": 1,
+      "kind": "real",
+      "narration_sha256": "ddc9d503ef317f567d70ca36a39f953e50ec960d5db72d300ef3adbb8bbaf005",
+      "review_sheet_sha256": "5fa9a94c4a67cdc8af70ddc5d8f9c41e34770e5bc7190945b4fe46abdf1f4acd",
+      "semantic_review": "passed",
+      "factual_review": "passed",
+      "observation": "A moving print head works on a visibly layered orange part in a workshop; no assertion of a particular CAD file or completed removal.",
+      "fact_basis": "NIST material extrusion builds structures layer by layer; DOE explains controlled deposition based on digital sections.",
+      "science_references": [
+        "https://www.nist.gov/additive-manufacturing/research-areas/technologies/material-extrusion",
+        "https://www.energy.gov/articles/how-3d-printers-work"
+      ],
+      "source_id": "34254813",
+      "source_sha256": "f93ce327f51335a176043447b75ae06fbe6d197624e76d3f5f5baaf8ea6935d9",
+      "original_sha256": "cfd233b6415af455faf20b76f737143242d3f86867b96b46a23babf5ef86b40d",
+      "source_url": "https://www.pexels.com/video/3d-printer-creating-large-orange-object-in-workshop-34254813/",
+      "license": "https://www.pexels.com/license/",
+      "creator": "Raphaël Quinet",
+      "rights_review": "passed",
+      "third_party_review": "passed",
+      "page_evidence": "Exact original Pexels page 34254813 retrieved; creator Raphaël Quinet and free-use listing verified. Current Pexels license permits commercial adaptation, subject to depicted third-party rights.",
+      "third_party_evidence": "Reviewed six actual final frames of this source interval; no detected unauthorized third-party overlay or endorsement claim. Original audio removed; source attribution retained."
+    },
+    {
+      "scene": 2,
+      "kind": "real",
+      "narration_sha256": "e1b549008e5235e80dea77b1aefbcb9578c452a8dbc83e351900e3ed6bf58914",
+      "review_sheet_sha256": "7c15c4787e0629474e77096a47428b1163f918daf75784d1a6e2feab10fc9a3e",
+      "semantic_review": "passed",
+      "factual_review": "passed",
+      "observation": "Orange feed strand enters the print head from above; the feed wheels are explained as a general internal mechanism, not claimed visible in the shot.",
+      "fact_basis": "DOE identifies a fed plastic filament heated and extruded through a nozzle; the following cutaway explains the internal operation.",
+      "science_references": [
+        "https://www.energy.gov/articles/how-3d-printers-work"
+      ],
+      "source_id": "18876492",
+      "source_sha256": "6e6266912e1d9fe568c976856405f67e7be1c5058737413a5cb3b9a6032c48d9",
+      "original_sha256": "90627c8b61290f154fe8ec3f21a19e098a2a43361627326325be5b34900e2b22",
+      "source_url": "https://www.pexels.com/video/3d-printer-extruder-18876492/",
+      "license": "https://www.pexels.com/license/",
+      "creator": "Jakub Zerdzicki",
+      "rights_review": "passed",
+      "third_party_review": "passed",
+      "page_evidence": "Exact original Pexels page 18876492 retrieved; creator Jakub Zerdzicki and free-use listing verified. Current Pexels license permits commercial adaptation, subject to depicted third-party rights.",
+      "third_party_evidence": "Reviewed six actual final frames of this source interval; no detected unauthorized third-party overlay or endorsement claim. Original audio removed; source attribution retained."
+    },
+    {
+      "scene": 3,
+      "kind": "animation",
+      "narration_sha256": "3c65fe7e5583463d0cc48ab88def738300ff8d829690c31aac8a919c97d55364",
+      "review_sheet_sha256": "93ecbb9e442e06f795b611ed485a015079a9d1e213c8238db99dd6514376fd7a",
+      "semantic_review": "passed",
+      "factual_review": "passed",
+      "observation": "Original cutaway depicts rotating feeder wheels, heated region, descending filament and a growing deposited bead. Illustrative, not measured geometry.",
+      "fact_basis": "DOE and NIST describe feeding and heating thermoplastic followed by nozzle deposition.",
+      "science_references": [
+        "https://www.energy.gov/articles/how-3d-printers-work",
+        "https://www.nist.gov/additive-manufacturing/research-areas/technologies/material-extrusion"
+      ],
+      "mechanism": "fff_hotend_flow",
+      "originality_review": "passed",
+      "originality_evidence": "Distinct original procedural mechanism; actual rendered temporal samples show progressive meaningful changes, independently confirmed by current motion signal proof. No third-party footage used in this scene."
+    },
+    {
+      "scene": 4,
+      "kind": "real",
+      "narration_sha256": "3cb47727a9a2482cdfdb00d2e039043a1cb8e2ec0a8bf6f26ecd4152ed423a9a",
+      "review_sheet_sha256": "593611fae61c27da6ca79cf9a3fde800169c02fe4532b8f0706fa2562a88d3b1",
+      "semantic_review": "passed",
+      "factual_review": "passed",
+      "observation": "The real red-lit printer traverses a developing pattern; print head and deposited lines are visible. Distinct setup from scene 2 despite the same contributor.",
+      "fact_basis": "Material extrusion deposits planned lines; flow and traverse speed affect the bead dimensions. No numerical or universal optimum asserted.",
+      "science_references": [
+        "https://www.nist.gov/additive-manufacturing/research-areas/technologies/material-extrusion",
+        "https://www.energy.gov/articles/how-3d-printers-work"
+      ],
+      "source_id": "30899795",
+      "source_sha256": "5c7976511a8d43fe7afe7776bf81abb56a267fd1766994fe23d0d2cf3dbf1a31",
+      "original_sha256": "723ddcdf67c4b366e25451054d75cf1543cd0c7a874fcd1b3d0f8e4bcba45198",
+      "source_url": "https://www.pexels.com/video/high-tech-3d-printer-manufacturing-process-30899795/",
+      "license": "https://www.pexels.com/license/",
+      "creator": "Jakub Zerdzicki",
+      "rights_review": "passed",
+      "third_party_review": "passed",
+      "page_evidence": "Exact original Pexels page 30899795 retrieved; creator Jakub Zerdzicki and free-use listing verified. Current Pexels license permits commercial adaptation, subject to depicted third-party rights.",
+      "third_party_evidence": "Reviewed six actual final frames of this source interval; no detected unauthorized third-party overlay or endorsement claim. Original audio removed; source attribution retained."
+    },
+    {
+      "scene": 5,
+      "kind": "real",
+      "narration_sha256": "652c8fb2a980c094e6a03f901b12f238f774d57263ab5108a869244fef60390d",
+      "review_sheet_sha256": "b6da9b7b4e9bf2d3653eb23d93ec0eb0af05079edd78341ba5d3709fe9611604",
+      "semantic_review": "passed",
+      "factual_review": "passed",
+      "observation": "Yellow deposited outline and nozzle sit close to the build plate; no particular glue or bed temperature is claimed.",
+      "fact_basis": "DOE notes that preparation of the build platform helps prevent movement and warping. First-layer contact is important.",
+      "science_references": [
+        "https://www.energy.gov/articles/how-3d-printers-work"
+      ],
+      "source_id": "commons:3D_Printing_at_FIMS_Library.webm",
+      "source_sha256": "208e707095df9de412b627f1a82111e2a07db898830dceeb54d6213f8a3eab6a",
+      "original_sha256": "bf62c04c0a1023ebe8e36315737205977c89fe12f71cf0d473440d1fb27dae54",
+      "source_url": "https://commons.wikimedia.org/wiki/File:3D_Printing_at_FIMS_Library.webm",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "creator": "Gogerr",
+      "rights_review": "passed",
+      "third_party_review": "passed",
+      "page_evidence": "Original Commons file page lists Gogerr as own-work creator, CC BY 4.0 International; original duration 18 seconds.",
+      "third_party_evidence": "Reviewed six actual final frames of this source interval; no detected unauthorized third-party overlay or endorsement claim. Original audio removed; source attribution retained."
+    },
+    {
+      "scene": 6,
+      "kind": "real",
+      "narration_sha256": "b5f7c60e93b6a94832408dc9df5707c9e715870e136d0b998c4f6b5232208a35",
+      "review_sheet_sha256": "b48d15dd9b3ce9f147588047a1f6d2f188391c3fee20305ca1126e558db05b26",
+      "semantic_review": "passed",
+      "factual_review": "passed",
+      "observation": "The actual white printed structure and printer travel assembly are visible through the clip, with viewpoint changing. This is a general toolpath illustration, not an assertion that every internal feature is visible.",
+      "fact_basis": "DOE describes digital cross-sections and deposition only where the planned shape requires material.",
+      "science_references": [
+        "https://www.energy.gov/articles/how-3d-printers-work",
+        "https://www.nist.gov/additive-manufacturing/research-areas/technologies/material-extrusion"
+      ],
+      "source_id": "35374693",
+      "source_sha256": "da5662004ddf9692ba98d7524905c2a3980243e141fc1bff87f412c3be8b7988",
+      "original_sha256": "761bafb3a85ccf9153a6c2f82bdb3b388893c8106f7a1e2163f16d89bd1b848b",
+      "source_url": "https://www.pexels.com/video/3d-printer-creating-detailed-white-filament-object-35374693/",
+      "license": "https://www.pexels.com/license/",
+      "creator": "GregoriaN G",
+      "rights_review": "passed",
+      "third_party_review": "passed",
+      "page_evidence": "Exact original Pexels page 35374693 retrieved; creator GregoriaN G and free-use listing verified. Current Pexels license permits commercial adaptation, subject to depicted third-party rights.",
+      "third_party_evidence": "Reviewed six actual final frames of this source interval; no detected unauthorized third-party overlay or endorsement claim. Original audio removed; source attribution retained."
+    },
+    {
+      "scene": 7,
+      "kind": "animation",
+      "narration_sha256": "7719a926bd4239b8f437bf47ee57d12e3f661346284e24fd15bbf5a264b7aa5b",
+      "review_sheet_sha256": "298067b39ce3d8d7b4b30ad237d8f645087e6b9eb5a77563e217560ea50f91c0",
+      "semantic_review": "passed",
+      "factual_review": "passed",
+      "observation": "Original moving diagram successively traces and stacks six schematic layers; the layer count is visibly conceptual rather than a real measured printer program.",
+      "fact_basis": "NIST and DOE explain successive cross-sections and building up material layer by layer.",
+      "science_references": [
+        "https://www.nist.gov/additive-manufacturing/research-areas/technologies/material-extrusion",
+        "https://www.energy.gov/articles/how-3d-printers-work"
+      ],
+      "mechanism": "fff_slice_deposition",
+      "originality_review": "passed",
+      "originality_evidence": "Distinct original procedural mechanism; actual rendered temporal samples show progressive meaningful changes, independently confirmed by current motion signal proof. No third-party footage used in this scene."
+    },
+    {
+      "scene": 8,
+      "kind": "real",
+      "narration_sha256": "e1a313a5d71522ae388f86ca7d0248fa7dcf35379da5be48e8678230d7f6ff21",
+      "review_sheet_sha256": "80b723ce726186d69e394101ece9b8d13ce19dbee9cedae303ca68231f7f7dd0",
+      "semantic_review": "passed",
+      "factual_review": "passed",
+      "observation": "The yellow cylindrical object visibly has accumulated layer ridges under the working printhead. The narration discusses time lapse generally and does not claim this specific source is accelerated.",
+      "fact_basis": "DOE explains that print time varies with size and complexity, and NIST describes the layerwise process.",
+      "science_references": [
+        "https://www.energy.gov/articles/how-3d-printers-work",
+        "https://www.nist.gov/additive-manufacturing/research-areas/technologies/material-extrusion"
+      ],
+      "source_id": "26621090",
+      "source_sha256": "640db3af264e3c57ec7f8d8ed32483b7ee0e9c61c2b54d0aabb6860131c0f78c",
+      "original_sha256": "2904173a7cd880f7075ec2f98588ac86b2031622a3d8178282a45f627faede87",
+      "source_url": "https://www.pexels.com/video/a-3d-printer-is-printing-a-yellow-object-26621090/",
+      "license": "https://www.pexels.com/license/",
+      "creator": "Matheus Bertelli",
+      "rights_review": "passed",
+      "third_party_review": "passed",
+      "page_evidence": "Exact original Pexels page 26621090 retrieved; creator Matheus Bertelli and free-use listing verified. Current Pexels license permits commercial adaptation, subject to depicted third-party rights.",
+      "third_party_evidence": "Reviewed six actual final frames of this source interval; no detected unauthorized third-party overlay or endorsement claim. Original audio removed; source attribution retained."
+    },
+    {
+      "scene": 9,
+      "kind": "real",
+      "narration_sha256": "d7ee12b17e1d78c8bb88c632707b49c779703c03f3514a5b8015b54d7859610f",
+      "review_sheet_sha256": "8e809fa7154ab7e9594d4a6730593f5ab19acc08ab5d82c157f12a72fd4135da",
+      "semantic_review": "passed",
+      "factual_review": "passed",
+      "observation": "The real laboratory nozzle forms a tiny helix; the original scale and Not in real time label are retained. It is explicitly identified as solvent-cast research, not ordinary fused filament printing.",
+      "fact_basis": "Guo, Yang, Heuzey and Therriault (2015), PMID 25793923, describe a PLA/MWCNT helical sensor fabricated by solvent-cast 3D printing.",
+      "science_references": [
+        "https://pubmed.ncbi.nlm.nih.gov/25793923/"
+      ],
+      "source_id": "commons:3D_printing_of_PLA-CNT_microcoil.webm",
+      "source_sha256": "f74f15e9d9bb7cfa3686799fe35edc1ed8951fbc543463ac5bfbcbe9b29fd733",
+      "original_sha256": "d5980d98721058ce558560181786b2785d48570ab5f647d3af1bbf5daff7b11c",
+      "source_url": "https://commons.wikimedia.org/wiki/File:3D_printing_of_PLA-CNT_microcoil.webm",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "creator": "Shuang-zhuang Guo et al.",
+      "rights_review": "passed",
+      "third_party_review": "passed",
+      "page_evidence": "Commons file explicitly licenses the research supplement as CC BY 4.0; the source paper identifies authors Shuang-zhuang Guo, Xuelu Yang, Marie-Claude Heuzey and Daniel Therriault, DOI 10.1039/c5nr00278h.",
+      "third_party_evidence": "Reviewed six actual final frames of this source interval; no detected unauthorized third-party overlay or endorsement claim. Original audio removed; source attribution retained."
+    },
+    {
+      "scene": 10,
+      "kind": "animation",
+      "narration_sha256": "9c65cab0c207c90745bd2f3205fd575e0389a468fc3efdd2d174d0ad05f41383",
+      "review_sheet_sha256": "ebf848d4e674720ba8335649858c58ef34ddae5f322a5ce456f6e6199297bb3f",
+      "semantic_review": "passed",
+      "factual_review": "passed",
+      "observation": "Original cross-section animation shows advancing bead contact and schematic polymer-chain interdiffusion. No measured molecular image or numerical weld-strength prediction is claimed.",
+      "fact_basis": "Seppala et al. NIST research describes thermally dependent interdiffusion and interlayer weld strength.",
+      "science_references": [
+        "https://www.nist.gov/publications/weld-formation-during-material-extrusion-additive-manufacturing"
+      ],
+      "mechanism": "fff_layer_bond",
+      "originality_review": "passed",
+      "originality_evidence": "Distinct original procedural mechanism; actual rendered temporal samples show progressive meaningful changes, independently confirmed by current motion signal proof. No third-party footage used in this scene."
+    },
+    {
+      "scene": 11,
+      "kind": "real",
+      "narration_sha256": "d542a19884658b5cbfb960fb2cc47a6b9b07b0000153444b75ea551d0de46161",
+      "review_sheet_sha256": "8a5b88a10d1c717829f01a03331ebb4e9f5e967b9c35903a7d2efe9fefd4b278",
+      "semantic_review": "passed",
+      "factual_review": "passed",
+      "observation": "Real research footage shows filament/spool handling and a printer being prepared; the incidental Army mark is not an endorsement and no weapons or unrelated demonstration appear in the sampled interval.",
+      "fact_basis": "The Army's public technical report explains its dual-polymer filament and FFF feedstock research. Narration makes only the general material/settings claim.",
+      "science_references": [
+        "https://www.army.mil/article/232723/army_scientists_develop_cutting_edge_durable_3d_printing_technology",
+        "https://www.energy.gov/articles/how-3d-printers-work"
+      ],
+      "source_id": "commons:U.S._Army_Scientist's_Invention_Leads_to_Fused_Filament_Fabrication_Downrange_nxuFJ8MfNOc.webm",
+      "source_sha256": "46a65dfa1985770a33ddeb4de49356205565c8e22fb1662e99704adc2d101157",
+      "original_sha256": "29fa6901e09519384537290435e832572ccbf1a398a1f64d23996e2e5774c496",
+      "source_url": "https://commons.wikimedia.org/wiki/File:U.S._Army_Scientist%27s_Invention_Leads_to_Fused_Filament_Fabrication_Downrange_nxuFJ8MfNOc.webm",
+      "license": "https://creativecommons.org/licenses/by/3.0/",
+      "creator": "The U.S. Army",
+      "rights_review": "passed",
+      "third_party_review": "passed",
+      "page_evidence": "Original Commons page identifies The U.S. Army and YouTube CC BY 3.0 license. Army official video listing credits Gary Sheftick, video ID 740342, and technical article corroborates the filament research.",
+      "third_party_evidence": "Incidental military mark and operator hands in legitimate engineering context; no claimed sponsorship. Include mandatory non-endorsement statement, retain credit and remove original audio."
+    },
+    {
+      "scene": 12,
+      "kind": "real",
+      "narration_sha256": "15df252d3a515623e3b0ceb682cc22eb320cfeaddfae9e8f2be53e4d95a3c96f",
+      "review_sheet_sha256": "c4db02090fb6f7059788445d91cf9e490e587e66dfc26eb303df4fe20b0f36e7",
+      "semantic_review": "passed",
+      "factual_review": "passed",
+      "observation": "A real time lapse of the Poppy hand print shows progression and the resulting light-colored part; no assertion of mechanical performance or removal method is made.",
+      "fact_basis": "DOE explains successive deposition and resulting physical objects; NIST confirms layerwise material extrusion.",
+      "science_references": [
+        "https://www.nist.gov/additive-manufacturing/research-areas/technologies/material-extrusion",
+        "https://www.energy.gov/articles/how-3d-printers-work"
+      ],
+      "source_id": "commons:3D_printing_on_replicator_2.webm",
+      "source_sha256": "51ac432350bf581d91f912426f18e080138dab0c112a90df5884993502803148",
+      "original_sha256": "f295e7da2560326c34b09c8843c08a1ad04c14bd0553f157e7c6eb18a21aeb24",
+      "source_url": "https://commons.wikimedia.org/wiki/File:3D_printing_on_replicator_2.webm",
+      "license": "https://creativecommons.org/licenses/by/3.0/",
+      "creator": "Steve Nguyen, Alexandre Le Falher, Matthieu Lapeyre",
+      "rights_review": "passed",
+      "third_party_review": "passed",
+      "page_evidence": "Original Commons file lists Steve Nguyen, Alexandre Le Falher and Matthieu Lapeyre, own work and CC BY 3.0. Description identifies the Poppy robot hand time lapse on a Replicator 2.",
+      "third_party_evidence": "Incidental Makerbot product marks in an editorial technology demonstration, not used as branding or endorsement. Original audio removed."
+    }
+  ]
+}
