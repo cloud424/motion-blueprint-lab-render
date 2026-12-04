@@ -49,12 +49,12 @@
   },
   "schedule": {
     "timezone": "Asia/Taipei",
-    "production_recovery": "Native GitHub episode-specific source and render schedules and hourly independent speech QA continue even if ChatGPT task is paused. ChatGPT hourly recovery handles missing editorial provisioning, visual/factual/rights QA and authorized cross-service reconciliation when available. Native Make release remains Mon Wed Fri 02:00 Asia/Taipei.",
+    "production_recovery": "GitHub native acquisition, independent speech, caption/motion, verified-candidate staging and release bridge; native dispatch cutover requested. ChatGPT not required for routine scheduled execution. Source semantic/rights/factual final QA and full editorial provisioning still require independently verified evidence; autonomous completion not proven.",
     "source_recovery_cron_utc": "10 1,7,13,19 * * *",
     "render_recovery_cron_utc": "40 1,7,13,19 * * *",
-    "make_release": "Mon Wed Fri 02:00",
+    "make_release": "Legacy Make 7091723 remains active until verified single-dispatch cutover; then native GitHub controller checks Mon Wed Fri 02:00 Asia/Taipei and overdue head. Master 7035615 and four child publishers unchanged.",
     "readonly_public_audit": "Mon Wed Fri 03:00",
-    "activation_check": "Check existing automation 6af660f40f34819199ff6e00c8532f21 and Make scenario 7091723 on each operation; do not create duplicate tasks. If automation is platform-disabled or awaiting genuine consent, report exact blocker and retain durable work; do not evade provider approval.",
+    "activation_check": "Check existing ChatGPT automation access only for legacy diagnostic; no new duplicate ChatGPT task. Native workflow runs remain authoritative. Do not evade genuine service authorization.",
     "independent_watchdog": {
       "scenario_id": 7239639,
       "interval_seconds": 1800,
@@ -100,14 +100,15 @@
     "native_public_verification": {
       "workflow": ".github/workflows/reconcile_native_publication.yml",
       "script": "scripts/reconcile_native_publication.py",
-      "cron_utc": "35 * * * *",
+      "cron_utc": "15,45 * * * *",
       "scope": "Read-only Make native audit scenarios 7223908, 7035502 and 7179616; future dispatched episode proof, GitHub receipt, unique queue and checkpoint reconciliation. No social publish or replay.",
       "regression_run": 46796304907,
       "regression_episode": "EP09",
       "regression_result": "LIVE_FOUR_NATIVE_PUBLIC_REGRESSION_PASS EP09 NO_MUTATION",
       "verified_at_utc": "2026-12-02T02:36:33.548160Z",
       "live_closure_status": "Future first receipt and queue mutation still require real end-to-end verification; no completed episode was republished or changed in regression.",
-      "retry": "No receipt or cleanup for incomplete or ambiguous public evidence; do not replay master. Per-platform confirmed failure recovery remains separate. Scheduled cleanup handles native bot-token receipt pushes."
+      "retry": "No receipt or cleanup for incomplete or ambiguous public evidence; do not replay master. Per-platform confirmed failure recovery remains separate. Scheduled cleanup handles native bot-token receipt pushes.",
+      "trigger": "Every 30 minutes, after trusted native dispatch workflow completion, and deployment"
     },
     "independent_caption_pixel_qa": {
       "workflow": ".github/workflows/verify_candidate_pixels.yml",
@@ -120,6 +121,25 @@
       "motion_verifier": "scripts/verify_candidate_motion.py",
       "motion_evidence": "episodes/EPxx_Motion_Signal_QA.json",
       "motion_scope": "All 12 actual scene content regions must pass temporal signal gate and exact manifest identities; evidence bound to current candidate and verifier SHA. Does not substitute semantic or rights review."
+    },
+    "native_dispatch_controller": {
+      "workflow": ".github/workflows/native_dispatch.yml",
+      "script": "scripts/native_dispatch.py",
+      "policy": "editorial/Native_Dispatch_Policy.json",
+      "cron_utc": "0,30 * * * *",
+      "schedule_owner": "GitHub Actions after verified cutover; existing Make master and children perform posting",
+      "state": "deployed_cutover_requested_live_run_not_yet_verified",
+      "cutover": "New controller verifies live Make IDs/active states and head queue before retiring only Make 7091723. Disabled or incomplete cutover blocks new dispatch, not QA.",
+      "recovery": "Persist intent and queue lock before master call; no replay of unknown attempt. Real dedup/native proof required; partial failed child retry still requires exact safe-failure evidence.",
+      "owner_authorization": "2026-12-04 complete native GitHub Actions + Make operation without chat-dependent routine approvals"
+    },
+    "official_source_discovery": {
+      "workflow": ".github/workflows/discover_licensed_sources.yml",
+      "script": "scripts/discover_licensed_sources.py",
+      "plan": "editorial/Source_Discovery_Plan.json",
+      "cron_utc": "0 1,7,13,19 * * *",
+      "state": "deployed_live_result_unverified",
+      "scope": "Official Commons API supported commercial license metadata; candidate discovery only, not actual rights clearance or full semantic QA"
     }
   },
   "current_example": {
@@ -155,7 +175,7 @@
     "effective": "2026-12-02",
     "scope": "Motion Blueprint Lab only",
     "drive": "Use authenticated Google Drive API with existing valid authorized connection for optional backups only; no browser interactive Drive flow in routine production. Respect genuine consent and permission boundaries. If unavailable, checkpoint backup_pending and continue independently authorized GitHub/Make/Cloudinary production and release after full QA.",
-    "primary_state": "GitHub API checkpoints and artifacts",
+    "primary_state": "GitHub durable receipts, exact-hash QA/checkpoints and native GitHub Actions, scoped Make API via existing owner-authorized secret; ChatGPT routine approval is not a release prerequisite.",
     "delivery": "Native GitHub staging and Make API bridge deployed; scoped read-only API authentication verified, actual upload and queue mutation still pending complete episode QA. Existing release scheduler remains authoritative.",
     "retry": "Retry optional Drive backup on later authorized runs; preserve original media and hashes."
   },
