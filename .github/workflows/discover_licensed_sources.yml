@@ -7,6 +7,7 @@ on:
     paths:
       - 'scripts/discover_licensed_sources.py'
       - 'scripts/source_provider_policy.py'
+      - 'scripts/persist_discovered_candidates.py'
       - 'editorial/Source_Discovery_Plan.json'
       - '.github/workflows/discover_licensed_sources.yml'
 permissions:
@@ -31,8 +32,9 @@ jobs:
           python-version: '3.11'
       - name: Check supported commercial license metadata gates
         run: |
-          python -m py_compile scripts/discover_licensed_sources.py scripts/source_provider_policy.py
+          python -m py_compile scripts/discover_licensed_sources.py scripts/source_provider_policy.py scripts/persist_discovered_candidates.py
           python scripts/source_provider_policy.py
+          python scripts/persist_discovered_candidates.py --self-test
           python scripts/discover_licensed_sources.py --self-test
       - name: Find distinct additional official video source candidates
         env:
@@ -43,12 +45,4 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- 'episodes/EP*_Source_Candidates.json'
-          if git diff --cached --quiet; then echo NO_NEW_CANDIDATES; exit 0; fi
-          git commit -m 'Native official footage candidate discovery, no release approval'
-          for attempt in 1 2 3; do
-            if git push origin HEAD:main; then exit 0; fi
-            git fetch origin main
-            if ! git rebase origin/main; then git rebase --abort; exit 1; fi
-          done
-          exit 1
+          python scripts/persist_discovered_candidates.py
