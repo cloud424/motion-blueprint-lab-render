@@ -1,0 +1,46 @@
+{
+  "actual_proxy_count": 5,
+  "approval": "pending",
+  "episode": "EP11",
+  "independent_source_groups": 5,
+  "report_sha256": "64b2a933a20bba96674507593fe2e2baece2ea887dd697857f708dbdee52abd9",
+  "source_role_coverage": {
+    "1": {
+      "actual_options": 2,
+      "role": "craft"
+    },
+    "11": {
+      "actual_options": 0,
+      "role": "drying"
+    },
+    "12": {
+      "actual_options": 0,
+      "role": "finished_sheet"
+    },
+    "2": {
+      "actual_options": 0,
+      "role": "fiber_prep"
+    },
+    "4": {
+      "actual_options": 0,
+      "role": "beating"
+    },
+    "5": {
+      "actual_options": 0,
+      "role": "vat"
+    },
+    "6": {
+      "actual_options": 3,
+      "role": "sheet_forming"
+    },
+    "8": {
+      "actual_options": 0,
+      "role": "couching"
+    },
+    "9": {
+      "actual_options": 0,
+      "role": "pressing"
+    }
+  },
+  "status": "private_role_coverage_incomplete"
+}
