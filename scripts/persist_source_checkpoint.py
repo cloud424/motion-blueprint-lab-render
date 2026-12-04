@@ -32,16 +32,27 @@ def main(ep,run,aid):
         print(ep,"ACQUISITION_ALREADY_ADVANCED");return
     if int(state.get("source_workflow_run_id") or 0)>run:
         print(ep,"NEWER_ACQUISITION_ALREADY_RECORDED");return
-    current=sha(Path("episodes",ep+"_Source_Candidates.json"))==report["candidate_manifest_sha256"]
-    ready=bool(report["stage_ready"] and current and count>=9 and len(report["roles"])>=7)
+    mp=Path("episodes",ep+"_Source_Candidates.json")
+    current=sha(mp)==report["candidate_manifest_sha256"]
+    manifest=json.loads(mp.read_text())
+    assert manifest["episode"]==ep
+    active={str(x["id"]):x for x in manifest["source_candidates"] if not x.get("skip_reason") and x.get("page_verified") is True}
+    eligible=[]
+    for m in good:
+        x=active.get(str(m["pexels_id"]))
+        if x and x["slug"]==m["slug"] and x["url"]==m["page"] and x["author"]==m["contributor"] and x["license"]==m["license"] and x["source_type"]==m["source_type"]:
+            eligible.append(m)
+    eligible_count=len({x["original_sha256"] for x in eligible})
+    eligible_roles=sorted({active[str(m["pexels_id"])]["stage"] for m in eligible})
+    ready=bool(report["stage_ready"] and current and eligible_count==count and eligible_count>=9 and len(eligible_roles)>=7)
     failures=[{k:x[k] for k in ("slug","id","stage","result","http_status","error","retry_after") if k in x} for x in report["outputs"] if x["result"]!="downloaded_valid_media_not_release_approved"]
     state["provider_cooldowns"]=report.get("provider_cooldowns",{})
     state["source_failure_evidence"]=failures
     state["source_candidate_count"]=len(report["outputs"])
-    state.update(acquired_source_count=count,source_workflow_run_id=run,source_artifact_id=aid,
+    state.update(acquired_source_count=eligible_count,source_workflow_run_id=run,source_artifact_id=aid,
                  source_workflow_run_status="complete_private_source_candidate_artifact" if ready else "source_stage_pending_partial_artifact_preserved",
-                 last_source_result={"run_id":run,"artifact_id":aid,"unique_downloaded_video_files":count,
-                      "roles":report["roles"],"stage_ready":ready,"candidate_manifest_current":current,
+                 last_source_result={"run_id":run,"artifact_id":aid,"unique_downloaded_video_files":eligible_count,"artifact_raw_unique_downloaded_video_files":count,
+                      "roles":eligible_roles,"stage_ready":ready,"candidate_manifest_current":current,
                       "report_sha256":sha(rp),"verified_proxy_hashes":len(good)},
                  last_checked_utc=datetime.now(timezone.utc).isoformat(),
                  last_error=None if ready else "Source acquisition incomplete or candidate manifest changed; retain valid bytes and continue native discovery.",
@@ -51,7 +62,7 @@ def main(ep,run,aid):
     subprocess.run(["git","commit","-m",f"{ep} persist exact native acquisition result"],check=True)
     for attempt in range(3):
         if subprocess.run(["git","push","origin","HEAD:main"]).returncode==0:
-            print(ep,"SOURCE_CHECKPOINT_PERSISTED",count,"of 9",ready);return
+            print(ep,"SOURCE_CHECKPOINT_PERSISTED",eligible_count,"of 9",ready,"raw artifact",count);return
         subprocess.run(["git","fetch","origin","main"],check=True)
         if subprocess.run(["git","rebase","origin/main"]).returncode:
             subprocess.run(["git","rebase","--abort"],check=True)
