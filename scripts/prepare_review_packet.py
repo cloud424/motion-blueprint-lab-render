@@ -1,0 +1,136 @@
+#!/usr/bin/env python3
+"""Assemble exact private-film source, narration, technical and temporal evidence.
+This job does not decide copyright, scientific correctness, or release approval.
+"""
+import argparse, hashlib, json, os, re, subprocess, tempfile
+from pathlib import Path
+from datetime import datetime,timezone
+from PIL import Image,ImageDraw
+import select_private_candidate as selector
+
+ROOT=Path("episodes")
+WORKFLOW="prepare_review_packet.yml"
+def read(p):return json.loads(Path(p).read_text(encoding="utf-8"))
+def sha(p):return selector.digest(p)
+def req(ok,msg):
+    if not ok:raise ValueError(msg)
+def one(root,name):
+    paths=list(Path(root).rglob(name));req(len(paths)==1,"expected exactly one "+name);return paths[0]
+def exact_proof(d,c,ep):
+    return d.get("episode")==ep and d.get("candidate_sha256")==c.get("sha256") and d.get("candidate_run_id")==c.get("run_id") and d.get("candidate_artifact_id")==c.get("artifact_id") and d.get("release_approval")=="pending"
+def technical(s,ep):
+    c=s["latest_candidate"];a=s["independent_speech_review"]
+    req(c.get("recipe")==selector.expected_recipe(s),"candidate recipe no longer current")
+    req(c.get("acquisition_report_sha256")==s["last_source_result"]["report_sha256"],"source report no longer current")
+    req(a.get("candidate_sha256")==c["sha256"] and a.get("candidate_run_id")==c["run_id"] and a.get("status")=="pass","independent speech proof stale or failed")
+    req(a["aligned_word_fraction"]>=.94 and a["extra_word_fraction"]<=.08 and a["caption_word_timing_p90_seconds"]<=.70 and a["caption_word_coverage_exact"] is True and a["full_decode_pass"] is True,"independent speech gate not satisfied")
+    p=read(ROOT/f"{ep}_Caption_Pixel_QA.json");m=read(ROOT/f"{ep}_Motion_Signal_QA.json")
+    req(exact_proof(p,c,ep) and exact_proof(m,c,ep),"pixel or motion proof candidate mismatch")
+    req(p.get("verifier_sha256")==sha(Path("scripts/verify_candidate_pixels.py")) and p.get("caption_pixel_gate")=="pass" and p.get("cue_count")==p.get("cue_pass_count")==a["caption_events"] and p["cue_count"]>=30 and len(p["samples"])==p["cue_count"] and all(x.get("pass") is True for x in p["samples"]),"pixel gate not satisfied")
+    req(m.get("verifier_sha256")==sha(Path("scripts/verify_candidate_motion.py")) and m.get("motion_signal_gate")=="pass" and m.get("scene_count")==m.get("scene_pass_count")==12 and len(m["samples"])==12 and all(x.get("motion_signal_pass") is True for x in m["samples"]),"motion gate not satisfied")
+    return c,a,p,m
+
+def download(run,aid,name,dest):
+    req(type(run) is int and run>0 and type(aid) is int and aid>0,"invalid artifact identity")
+    req(re.fullmatch(r"EP[0-9]{2,}_[A-Za-z0-9_]+",name),"invalid artifact scope")
+    req(selector.artifacts(run).get(name,{}).get("id")==aid,"artifact missing, expired or changed")
+    selector.gh("run","download",run,"--repo",selector.REPO,"--name",name,"--dir",str(dest),timeout=220)
+
+def ledger(ep,d,t,e,report,items,source_root):
+    req(d["episode"]==t["episode"]==e["episode"]==report["episode"]==ep,"episode mismatch")
+    req(report["QA_APPROVED"] is False and t["qa_approval"]=="pending" and t["published"] is False,"invalid private evidence")
+    req(t["edl"]==e["scenes"] and len(e["scenes"])==len(d["scenes"])==12,"timeline mismatch")
+    rows={x["meta"]["slug"]:x["meta"] for x in report["outputs"] if x.get("result")=="downloaded_valid_media_not_release_approved"}
+    ids=set();hashes=set();groups=set();mechanisms=set();result=[]
+    for i,(s,b) in enumerate(zip(d["scenes"],e["scenes"]),1):
+        req(s["n"]==i and s["type"]==b["kind"],"scene type mismatch")
+        start=float(b["start"]);end=float(b["end"]);req(abs(start-(i-1)*347/24)<.06 and abs(end-i*347/24)<.06,"timeline drift")
+        z={"scene":i,"kind":b["kind"],"start":start,"end":end,"narration":s["narration"],"title":s["title"],"source_note":s.get("source_note"),"semantic_review":"pending","factual_review":"pending"}
+        if b["kind"]=="real":
+            req(len(s["clip_candidates"])==1,"ambiguous clip")
+            slug=s["clip_candidates"][0];req(re.fullmatch(r"[a-z0-9_]+",slug),"invalid source slug")
+            v=rows[slug];item=items[slug]
+            req(not item.get("skip_reason") and item.get("page_verified") is True,"excluded/unverified source")
+            sid=str(v["pexels_id"]);h=v["original_sha256"];group=item.get("source_group") or sid
+            req(sid not in ids and h not in hashes and group not in groups,"duplicate source identity or group")
+            req(str(item["id"])==sid==b["source_id"] and item["author"]==v["contributor"]==b["creator"] and item["url"]==v["page"]==b["source_url"] and item["license"]==v["license"]==b["license_url"],"source attribution mismatch")
+            path=one(source_root,slug+".mp4")
+            req(path.stat().st_size==v["bytes"] and sha(path)==v["sha256"]==b["source_sha256"] and h==b["original_sha256"],"source bytes/EDL mismatch")
+            begin=float(b["proxy_start"]);req(begin>=0 and begin+end-start<=float(v["duration"])+.05,"source time outside proxy")
+            req(abs(float(b["source_start"])-begin-float(v.get("source_time_offset_seconds",0)))<.05,"original timestamp mismatch")
+            ids.add(sid);hashes.add(h);groups.add(group)
+            z.update(source_id=sid,source_group=group,source_slug=slug,creator=v["contributor"],url=v["page"],license=v["license"],source_sha256=v["sha256"],original_sha256=h,source_start_seconds=b["source_start"],proxy_start_seconds=begin,duration_used_seconds=end-start,modification=b["modification"],provider_identity=v.get("provider_identity"),source_audio=v.get("audio"),source_selection_basis=s.get("source_selection_basis"),prior_window_review=item.get("reviewed_proxy_window"),rights_and_third_party_review="pending",source_metadata_verified=True)
+        else:
+            k=s["mechanism"];req(k==b["mechanism"] and k not in mechanisms,"animation identity mismatch");mechanisms.add(k);z.update(mechanism=k,originality_review="pending")
+        result.append(z)
+    req(len(ids)==len(hashes)==len(groups)==9 and len(mechanisms)==3,"independent source/mechanism count")
+    return result
+
+def frame_sheets(video,rows,out):
+    for row in rows:
+        n=row["scene"];sheet=Image.new("RGB",(810,1000),"#101820");draw=ImageDraw.Draw(sheet);samples=[]
+        for j in range(6):
+            t=row["start"]+(row["end"]-row["start"])*(j+.5)/6
+            p=out/f"scene_{n:02}_{j+1:02}.jpg"
+            subprocess.run(["ffmpeg","-v","error","-y","-ss",f"{t:.6f}","-i",str(video),"-frames:v","1","-vf","scale=270:480","-q:v","3",str(p)],check=True,timeout=30)
+            with Image.open(p) as im:
+                req(im.size==(270,480),"wrong review frame size")
+                x=(j%3)*270;y=(j//3)*500;sheet.paste(im.convert("RGB"),(x,y));draw.text((x+5,y+481),f"Scene {n} / {t:.2f}s",fill="white")
+            samples.append({"timestamp_seconds":t,"file":p.name,"sha256":sha(p)})
+        q=out/f"scene_{n:02}_sheet.jpg";sheet.save(q,quality=92)
+        row.update(temporal_frames=samples,review_sheet=q.name,review_sheet_sha256=sha(q))
+
+def build(ep,s,c,a,p,m,out):
+    out.mkdir(parents=True,exist_ok=True)
+    with tempfile.TemporaryDirectory() as td:
+        td=Path(td);f=td/"final";src=td/"source";f.mkdir();src.mkdir()
+        download(c["run_id"],c["artifact_id"],c["artifact_name"],f)
+        proof=s["last_source_result"]
+        download(proof["run_id"],proof["artifact_id"],s["source_artifact"],src)
+        video=one(f,"*_PRIVATE_QA.mp4");t=read(one(f,f"{ep}_R3_Technical_Source_QA.json"));edlp=one(f,f"{ep}_R3_Edit_Manifest_PENDING.json");e=read(edlp)
+        req(sha(video)==t["sha256"]==c["sha256"] and sha(edlp)==m["manifest_sha256"],"final video/EDL bytes changed")
+        req(sha(one(f,f"{ep}_English_Subtitles.srt"))==p["srt_sha256"] and sha(one(f,f"{ep}_R3_MobileSafe_English_Captions.ass"))==p["ass_sha256"],"caption bytes changed")
+        req(t["unique_source_ids"]==9 and t["distinct_original_mechanisms"]==3 and 165<=t["duration"]<=175 and t["real_ratio"]==.75 and t["width"]==720 and t["height"]==1280 and t["on_screen_caption_events"]==p["cue_count"],"final profile mismatch")
+        req(all(t.get(k)==v for k,v in c["recipe"].items()) and t["acquisition_report_sha256"]==proof["report_sha256"],"technical recipe mismatch")
+        rp=one(src,f"{ep}_Source_Acquisition_Report.json");r=read(rp);manifest=Path(s["source_candidates_document"]);req(sha(rp)==proof["report_sha256"] and r["candidate_manifest_sha256"]==sha(manifest),"source manifest/report mismatch")
+        items={v["slug"]:v for v in read(manifest)["source_candidates"]}
+        d=read(Path(s["draft"]));rows=ledger(ep,d,t,e,r,items,src)
+        frame_sheets(video,rows,out)
+        result={"episode":ep,"candidate_sha256":c["sha256"],"candidate_run_id":c["run_id"],"candidate_artifact_id":c["artifact_id"],"recipe":c["recipe"],"acquisition_report_sha256":proof["report_sha256"],"source_artifact_id":proof["artifact_id"],"source_run_id":proof["run_id"],"actual_bytes":video.stat().st_size,"duration_seconds":t["duration"],"real_ratio":t["real_ratio"],"speech_review":a,"pixel_proof_sha256":sha(ROOT/f"{ep}_Caption_Pixel_QA.json"),"motion_proof_sha256":sha(ROOT/f"{ep}_Motion_Signal_QA.json"),"science_reference_candidates":d.get("sources",[]),"scenes":rows,"temporal_frame_count":72,"full_semantic_factual_rights_review":"pending","release_approval":"pending","publication_allowed":False,"method":"Six actual final encoded frames per scene, exact original/proxy identities, EDL, caption and motion evidence. This is not continuous visual review, legal clearance or final release approval."}
+        (out/f"{ep}_Semantic_Review_Packet.json").write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+
+def main():
+    output={"needed":"false"};evidence=[]
+    for path in sorted(ROOT.glob("EP*_Recovery_State.json")):
+        s=read(path);ep=s.get("episode","")
+        if not re.fullmatch(r"EP[0-9]{2,}",ep) or path.name!=ep+"_Recovery_State.json":continue
+        if s.get("approval")!="pending" or s.get("stage")!="render_qa" or Path("published",ep+".json").exists() or (ROOT/f"{ep}_R3_Release_QA.json").exists():continue
+        try:
+            c,a,p,m=technical(s,ep)
+            key=f"{ep}_SEMANTIC_REVIEW_{c['sha256'][:16]}_{sha(Path(__file__))[:10]}"
+            # Only reuse exact current script/candidate/independent-proof bundle.
+            key+=("_"+hashlib.sha256((sha(ROOT/f"{ep}_Caption_Pixel_QA.json")+sha(ROOT/f"{ep}_Motion_Signal_QA.json")).encode()).hexdigest()[:8])
+            existing=False
+            for run in selector.runs(WORKFLOW):
+                if run.get("status")=="completed" and run.get("conclusion")=="success" and key in selector.artifacts(run["databaseId"]):
+                    existing=True;break
+            if existing:evidence.append({"episode":ep,"decision":"exact_packet_exists"});continue
+            out=Path("review_packet");build(ep,s,c,a,p,m,out);output={"needed":"true","artifact":key};evidence.append({"episode":ep,"decision":"actual_review_packet_ready","artifact":key,"release_approval":"pending"});break
+        except (ValueError,KeyError,OSError,RuntimeError,TypeError,subprocess.SubprocessError) as ex:
+            evidence.append({"episode":ep,"decision":"review_packet_blocked","error":str(ex)[:350]})
+    print(json.dumps(evidence,ensure_ascii=False))
+    with open(os.environ["GITHUB_OUTPUT"],"a",encoding="utf-8") as f:
+        for k,v in output.items():f.write(k+"="+v+"\n")
+    if any(x["decision"]=="review_packet_blocked" for x in evidence) and output["needed"]=="false":raise SystemExit("Review packet blocked; retain exact evidence for recovery")
+
+def selftest():
+    c={"sha256":"a"*64,"run_id":1,"artifact_id":2}
+    d={"episode":"EP99","candidate_sha256":c["sha256"],"candidate_run_id":1,"candidate_artifact_id":2,"release_approval":"pending"}
+    assert exact_proof(d,c,"EP99")
+    assert not exact_proof(dict(d,candidate_run_id=3),c,"EP99")
+    assert not exact_proof(dict(d,release_approval="approved"),c,"EP99")
+    print("SEMANTIC_REVIEW_PACKET_SELF_TEST_PASS")
+if __name__=="__main__":
+    ap=argparse.ArgumentParser();ap.add_argument("--self-test",action="store_true")
+    if ap.parse_args().self_test:selftest()
+    else:main()
