@@ -13,14 +13,14 @@
     "candidate_sha256": "110e8ff3a7793fb3bb47b07b8faadfee9539d089c2ff313773ce67ba6862a295",
     "caption_events": 47,
     "caption_word_coverage_exact": true,
-    "caption_word_timing_p90_seconds": 0.0,
+    "caption_word_timing_p90_seconds": 0,
     "extra_word_fraction": 0.04451038575667656,
     "full_decode_pass": true,
     "run_id": 46793575092,
     "status": "pass"
   },
   "last_checked_utc": "2026-12-02T02:18:39.024516+00:00",
-  "last_error": null,
+  "last_error": "Previous candidate scene 7 insufficient substantive mechanism animation; scene 11 internal QA wording. Candidate superseded by new recipe; re-render and independent exact-hash QA required.",
   "last_verified_source_run_id": 46572961108,
   "latest_candidate": {
     "acquisition_report_sha256": "5504d177137ee755cc792432fd7e1224a0576ad66c42333d014fa3a7310afcbf",
@@ -44,13 +44,13 @@
     "native_technical_sync": "verified_pending_only",
     "status": "render_qa_pending_visual_rights_review"
   },
-  "next_action": "Inspect exact final MP4 full motion, real-pixel caption safe zone, factual accuracy and rights for each source; no release until every gate passes.",
+  "next_action": "Inspect actual current-recipe render run 47232878653, then reconcile new candidate speech, caption pixels and motion signal; retain source rights and factual/semantic review. Do not release old candidate.",
   "partial_render_artifact": "EP10_PARTIAL_RENDER_CHECKPOINT",
   "policy": "editorial/Autonomous_Recovery_Policy.json",
   "predecessor_publication_required_for_private_production": false,
   "predecessor_publication_required_for_public_release": true,
   "previous_checkpoint_error": "Prior actual run: two verified proxies, Commons 429 cooldown, two deterministic short sources rejected (8.72s and 9.50s). Replaced rejected scene 11 candidate; acquisition retry in progress.",
-  "qa_status": "speech_pass_visual_rights_pending",
+  "qa_status": "superseded_candidate_repair_pending",
   "render_artifact": "EP10_R3_PRIVATE_QA",
   "render_qa_artifact": "EP10_R3_QA_EVIDENCE",
   "render_workflow": ".github/workflows/render_EP10_R3.yml",
@@ -68,5 +68,19 @@
   "source_workflow_run_status": "in_progress_candidate_repair",
   "stage": "render_qa",
   "status": "render_qa_pending_visual_rights_review",
-  "topic": "How Industrial Robots Move With Precision"
+  "topic": "How Industrial Robots Move With Precision",
+  "defect_review": {
+    "candidate_sha256": "110e8ff3a7793fb3bb47b07b8faadfee9539d089c2ff313773ce67ba6862a295",
+    "review": "real media decoded and 1041 temporal samples inspected",
+    "scene_count": 12,
+    "motion_signal_pass_count": 11,
+    "failed_scene": 7,
+    "scene_7_one_second_change_peak": 0.00245,
+    "scene_11": "internal QA label visible in finished pixels",
+    "repair_commits": [
+      "c36c47b9c694dd900cecf5004c275244722c8646",
+      "f896565339a70449e54c6cbb1d24508026628810"
+    ],
+    "release_approval": "pending"
+  }
 }
