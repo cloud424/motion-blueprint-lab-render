@@ -10,6 +10,9 @@ from native_release_bridge import MakeApi, Blocked, require, read, media_matches
 from native_dispatch import CHILDREN, MASTER, DISPATCHED, SITES, ROOT, persist, utcnow, preflight
 
 EID=re.compile(r"[a-f0-9]{32}")
+ATTEMPT_STORE=218326
+GUARD_MODULE=8
+GUARD_REVISION="mbl-atomic-attempt-v1"
 # From the actual installed child blueprints. Refuse changed module layouts;
 # identity check is done before any recovery call.
 EXPECTED={
@@ -41,7 +44,7 @@ def execution(api,sid,eid):
 def normalize(result):
     # Only accept explicit documented execution status, not absence of output.
     e=result.get("execution",result)
-    status=e.get("status")
+    status=str(e.get("status","")).lower()
     out=result.get("outputs",result.get("output",e.get("outputs",e.get("output"))))
     err=result.get("error",e.get("error"))
     return e,status,out,err
@@ -59,20 +62,63 @@ def child_ids(api,intent):
     require(all(isinstance(x,str) and EID.fullmatch(x) for x in ids.values()) and len(set(ids.values()))==4,"MASTER_CHILD_EXECUTION_IDS_UNAVAILABLE")
     return ids
 
-def blueprint_ok(raw,site):
+def blueprint_flow(raw):
     bp=raw.get("response",raw).get("blueprint")
     if isinstance(bp,str):
         try:bp=json.loads(bp)
         except ValueError:return False
-    if not isinstance(bp,dict):return False
+    if not isinstance(bp,dict):return None
     # Only a linear installed child blueprint, no hidden alternate routes.
     flow=bp.get("flow")
-    if not isinstance(flow,list) or any(not isinstance(x,dict) or x.get("routes") or x.get("onerror") or x.get("branches") for x in flow):return False
+    if not isinstance(flow,list) or any(not isinstance(x,dict) or x.get("routes") or x.get("onerror") or x.get("branches") for x in flow):return None
+    return flow
+
+def blueprint_ok(raw,site):
+    flow=blueprint_flow(raw)
+    if not flow:return False
     ids=[x.get("id") for x in flow]
     cfg=EXPECTED[site]
     if ids.count(cfg["publish"])!=1:return False
     pos=ids.index(cfg["publish"])
     return set(ids[:pos])==cfg["pre"] and flow[pos].get("module")==cfg["module"]
+
+def guarded_blueprint(raw,site):
+    flow=blueprint_flow(raw)
+    if not flow:return False
+    ids=[x.get("id") for x in flow]
+    cfg=EXPECTED[site]
+    if len(ids)!=len(set(ids)) or ids.count(4)!=1 or ids.count(GUARD_MODULE)!=1:return False
+    pos=ids.index(4)
+    if pos<1 or ids[pos-1]!=GUARD_MODULE or set(ids[:pos-1])!=cfg["pre"]:return False
+    pub=flow[pos];g=flow[pos-1]
+    if pub.get("module")!=cfg["module"] or g.get("module")!="datastore:AddRecord":return False
+    if g.get("parameters",{}).get("datastore")!=ATTEMPT_STORE:return False
+    mapper=g.get("mapper",{})
+    if mapper.get("key")!=site+":{{1.sourceKey}}" or mapper.get("overwrite") is not False:return False
+    if g.get("disabled") or g.get("flags",{}).get("disabled"):return False
+    # Existing publisher QA filters must still be enforced before the lock.
+    # YouTube checks QA/account/dedup at its preceding download stage.
+    if site!="youtube" and (not pub.get("filter") or g.get("filter")!=pub.get("filter")):return False
+    if site=="youtube" and not next((x.get("filter") for x in flow if x.get("id")==3),None):return False
+    return True
+
+def guard_contract(api):
+    require(all(guarded_blueprint(request(api,"GET",f"/scenarios/{sid}/blueprint"),site) for site,sid in CHILDREN.items()),"ATOMIC_CHILD_GUARD_MISSING_OR_CHANGED")
+    # Prove authorized access to the exact dedicated store before dispatch.
+    rows=api.records(ATTEMPT_STORE)
+    require(all(isinstance(x.get("key"),str) for x in rows),"ATTEMPT_LOCK_STORE_INVALID")
+    return {"revision":GUARD_REVISION,"data_store":ATTEMPT_STORE,"guard_module":GUARD_MODULE}
+
+def lock_present(api,site,key):
+    require(site in SITES and re.fullmatch(r"motionblueprintlab:EP[0-9]{2,}:[a-z0-9_-]+",key),"ATTEMPT_LOCK_KEY_INVALID")
+    target=site+":"+key
+    return any(x["key"]==target for x in api.records(ATTEMPT_STORE))
+
+def guarded_failure(detail,blueprint,site,contract,has_lock):
+    _,status,_,_=normalize(detail)
+    return (status in {"3","error"} and not has_lock and
+            contract=={"revision":GUARD_REVISION,"data_store":ATTEMPT_STORE,"guard_module":GUARD_MODULE}
+            and guarded_blueprint(blueprint,site))
 
 def module_logs(api,sid):
     # Make's documented module-log pagination uses offset and a bounded limit.
@@ -157,15 +203,23 @@ def run_recovery(api,ep,row,intent,presence):
         _,status,_,err=normalize(detail)
         if str(status) not in {"3","error"}:
             print(ep,site,"WAIT_EXISTING_CHILD_OR_DEDUP",str(status));continue
-        log=request(api,"GET",f"/scenarios/{sid}/logs/{eid}")
-        ops=module_logs(api,sid)
         bp=request(api,"GET",f"/scenarios/{sid}/blueprint")
-        if not safe_failure(detail,log,ops,site,eid,bp):
-            print(ep,site,"BLOCKED_NO_DEFINITIVE_PREPUBLICATION_FAILURE_EVIDENCE");continue
+        if intent.get("attempt_lock_contract"):
+            contract=guard_contract(api)
+            if not guarded_failure(detail,bp,site,intent["attempt_lock_contract"],lock_present(api,site,key)) or contract!=intent["attempt_lock_contract"]:
+                print(ep,site,"BLOCKED_ATTEMPT_LOCK_PRESENT_OR_GUARD_CHANGED");continue
+            failure_method="terminal_child_error_and_atomic_prepublication_lock_absent"
+        else:
+            log=request(api,"GET",f"/scenarios/{sid}/logs/{eid}")
+            ops=module_logs(api,sid)
+            if not safe_failure(detail,log,ops,site,eid,bp):
+                print(ep,site,"BLOCKED_NO_DEFINITIVE_PREPUBLICATION_FAILURE_EVIDENCE");continue
+            failure_method="legacy_exact_prepublication_log" 
         require(media_matches(st["cloudinary_url"],digest,size),"RECOVERY_MEDIA_UNAVAILABLE")
         require(api.fresh(ep,row["key"])==row["data"],"RECOVERY_QUEUE_CHANGED")
         require(not api.dedup_presence(key)[site],"RECOVERY_DEDUP_PRESENT")
-        proof={"previous_execution_id":eid,"failure_module_id":err["moduleId"],"status":"attempt_started_no_replay","attempted_utc":utcnow()}
+        if intent.get("attempt_lock_contract"):require(not lock_present(api,site,key),"ATTEMPT_LOCK_APPEARED")
+        proof={"previous_execution_id":eid,"failure_module_id":(err or {}).get("moduleId"),"failure_method":failure_method,"status":"attempt_started_no_replay","attempted_utc":utcnow()}
         retries.append(proof);persist(ip,intent)
         # This is the only non-idempotent call. It uses existing child guards and
         # only the exact failed site's verified sourceKey and media.
@@ -199,12 +253,21 @@ def selftest():
     assert not safe_failure(detail,log,{"moduleLogs":[{"executionId":eid}],"pg":{}},site,eid,bp)
     assert not safe_failure(detail,log,{"moduleLogs":[]},site,eid,bp)
     assert not safe_failure(detail,log,ops,site,eid,{"blueprint":{"flow":[{"id":4,"module":"different"}]}})
+    guarded={"blueprint":{"flow":[{"id":i,"module":"datastore:AddRecord" if i==8 else EXPECTED[site]["module"] if i==4 else "pre",**({"parameters":{"datastore":ATTEMPT_STORE},"mapper":{"key":"youtube:{{1.sourceKey}}","overwrite":False}} if i==8 else {"filter":{"name":"QA"}} if i==3 else {})} for i in [1,2,6,3,8,4,7,5]]}}
+    contract={"revision":GUARD_REVISION,"data_store":ATTEMPT_STORE,"guard_module":GUARD_MODULE}
+    assert guarded_failure({"status":"ERROR"},guarded,site,contract,False)
+    assert not guarded_failure({"status":"RUNNING"},guarded,site,contract,False)
+    assert not guarded_failure({"status":"ERROR"},guarded,site,contract,True)
+    assert not guarded_failure({"status":"ERROR"},bp,site,contract,False)
+    assert not guarded_failure({"status":"ERROR"},guarded,site,{},False)
     print("CHILD_RECOVERY_SELF_TEST_PASS_NO_SOCIAL_CALL")
 
 def probe():
     from native_dispatch import DispatchApi
     api=DispatchApi(os.environ.get("MBL_MAKE_API_TOKEN","").strip())
     api.check()
+    contract=guard_contract(api)
+    print("LIVE_ATOMIC_ATTEMPT_GUARDS_VERIFIED",json.dumps(contract))
     candidates=[]
     for p in Path("published").glob("EP*.json"):
         d=read(p);ep=d.get("episode","")
@@ -224,11 +287,12 @@ def probe():
         ops=module_logs(api,sid)
         bp=request(api,"GET",f"/scenarios/{sid}/blueprint")
         sl=log.get("scenarioLog",{})
-        require(str(status) in {"1","success"} and str(sl.get("status")) in {"1","success"},"PUBLISHED_CHILD_EXECUTION_STATUS_NOT_PROVEN")
+        print("LIVE_CHILD_STATUS",site,"execution",str(status),"log",str(sl.get("status")),"schema",sorted(e.keys()),sorted(sl.keys()))
+        require(str(status).lower() in {"1","success"} and str(sl.get("status")).lower() in {"1","success"},"PUBLISHED_CHILD_EXECUTION_STATUS_NOT_PROVEN")
         require(isinstance(ops.get("moduleLogs"),list),"MODULE_LOG_SCHEMA_UNSUPPORTED")
         print("LIVE_CHILD_LOG_SCHEMA",ep,site,"execution_keys",sorted(e.keys()),"log_keys",sorted(sl.keys()),
               "module_log_count",len(ops["moduleLogs"]),"publishing_module_seen",any(x.get("executionId")==eid for x in ops["moduleLogs"]),
-              "linear_blueprint_match",blueprint_ok(bp,site),"NO_SOCIAL_CALL")
+              "atomic_guard_blueprint_match",guarded_blueprint(bp,site),"NO_SOCIAL_CALL")
     print("CHILD_RECOVERY_LIVE_READONLY_REGRESSION_PASS")
 
 if __name__=="__main__":
