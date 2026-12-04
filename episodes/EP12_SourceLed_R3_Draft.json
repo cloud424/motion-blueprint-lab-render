@@ -7,15 +7,15 @@
       "clip_candidates": [
         "orange_large_object"
       ],
-      "clip_start": 20.0,
+      "clip_start": 20,
       "layout": "context",
       "n": 1,
-      "narration": "A desktop filament printer builds a physical object from a digital design. Instead of carving away a solid block, it places material where it is needed and repeats the process layer by layer.",
+      "narration": "This printer builds an object from a digital design. Material flows through a nozzle in thin lines. Each new layer adds height to the object.",
       "reviewed_proxy_window": {
-        "end_seconds": 50.0,
+        "end_seconds": 50,
         "original_sha256": "cfd233b6415af455faf20b76f737143242d3f86867b96b46a23babf5ef86b40d",
         "sha256": "f93ce327f51335a176043447b75ae06fbe6d197624e76d3f5f5baaf8ea6935d9",
-        "start_seconds": 20.0
+        "start_seconds": 20
       },
       "source_note": "REAL LARGE OBJECT PRINTING",
       "source_role": "context",
@@ -31,9 +31,9 @@
       "clip_start": 0.5,
       "layout": "context",
       "n": 2,
-      "narration": "The solid filament enters the printhead from above. In a typical filament printer, the feed mechanism controls the material supplied to the heated region. The cutaway shows the internal process.",
+      "narration": "A solid strand enters the top of the head. Feed wheels push material toward a heated region. The next view shows what happens inside.",
       "reviewed_proxy_window": {
-        "end_seconds": 20.0,
+        "end_seconds": 20,
         "original_sha256": "90627c8b61290f154fe8ec3f21a19e098a2a43361627326325be5b34900e2b22",
         "sha256": "6e6266912e1d9fe568c976856405f67e7be1c5058737413a5cb3b9a6032c48d9",
         "start_seconds": 0.5
@@ -48,7 +48,7 @@
     {
       "mechanism": "fff_hotend_flow",
       "n": 3,
-      "narration": "The feed mechanism pushes filament into a heated region. Softened material flows through the nozzle and is deposited onto the surface below. This cutaway simplifies the internal shape of the hot end.",
+      "narration": "The feeder pushes solid filament into the hot end. Heat softens the material before it reaches the nozzle. The nozzle leaves a narrow bead on the surface.",
       "subtitle": "Solid filament becomes a bead",
       "title": "INSIDE THE HOT END",
       "type": "animation"
@@ -57,15 +57,15 @@
       "clip_candidates": [
         "factory_printer_closeup"
       ],
-      "clip_start": 0.0,
+      "clip_start": 0,
       "layout": "context",
       "n": 4,
-      "narration": "The nozzle follows a programmed route while depositing material. The width of each deposited road depends on flow, movement and nozzle geometry. Adjacent roads help make a continuous printed layer.",
+      "narration": "The nozzle follows a path set by the software. Flow and speed control the width of each line. Nearby lines join to form a layer.",
       "reviewed_proxy_window": {
-        "end_seconds": 17.0,
+        "end_seconds": 17,
         "original_sha256": "723ddcdf67c4b366e25451054d75cf1543cd0c7a874fcd1b3d0f8e4bcba45198",
         "sha256": "5c7976511a8d43fe7afe7776bf81abb56a267fd1766994fe23d0d2cf3dbf1a31",
-        "start_seconds": 0.0
+        "start_seconds": 0
       },
       "source_note": "REAL PRINTER TOOLPATH",
       "source_role": "extrusion",
@@ -81,9 +81,9 @@
       "clip_start": 0.25,
       "layout": "context",
       "n": 5,
-      "narration": "The first layer establishes the foundation for the rest of the object. The deposited material must adhere to the build surface. Problems at this stage can compromise everything printed above it.",
+      "narration": "The first layer holds the part on the plate. It needs good contact with the build surface. A poor base can spoil the entire print.",
       "reviewed_proxy_window": {
-        "end_seconds": 16.0,
+        "end_seconds": 16,
         "original_sha256": "bf62c04c0a1023ebe8e36315737205977c89fe12f71cf0d473440d1fb27dae54",
         "sha256": "208e707095df9de412b627f1a82111e2a07db898830dceeb54d6213f8a3eab6a",
         "start_seconds": 0.25
@@ -99,10 +99,10 @@
       "clip_candidates": [
         "white_filament_detail"
       ],
-      "clip_start": 0.0,
+      "clip_start": 0,
       "layout": "context",
       "n": 6,
-      "narration": "The printer follows movement instructions generated from the design. Each layer is a cross section of the intended object. Material placement and head movement work together to form that shape.",
+      "narration": "Each layer is a thin section of the design. The moving head follows a planned path. It places material only where the shape requires it.",
       "source_note": "REAL ENGINEERING FOOTAGE",
       "source_role": "build",
       "source_selection_basis": "metadata_candidate_only",
@@ -113,7 +113,7 @@
     {
       "mechanism": "fff_slice_deposition",
       "n": 7,
-      "narration": "A digital model is divided into thin sections. The illustrated nozzle follows a path across one section, then adds the next layer above it. Repeating this sequence builds the three dimensional object.",
+      "narration": "The digital model is divided into many thin sections. The nozzle traces each section in turn. A new layer forms above the one below it.",
       "subtitle": "Progressive layer deposition",
       "title": "FROM SLICES TO A PART",
       "type": "animation"
@@ -125,7 +125,7 @@
       "clip_start": 0.25,
       "layout": "context",
       "n": 8,
-      "narration": "As layers accumulate, the object gains its height. Print time depends on the geometry, material and chosen process settings. Time lapse may compress a long operation into a short view.",
+      "narration": "Many thin layers build up the height of a part. Print time depends on size and process settings. Time lapse can make long operations look brief.",
       "reviewed_proxy_window": {
         "end_seconds": 15.5,
         "original_sha256": "2904173a7cd880f7075ec2f98588ac86b2031622a3d8178282a45f627faede87",
@@ -143,15 +143,15 @@
       "clip_candidates": [
         "pla_cnt_microcoil"
       ],
-      "clip_start": 5.0,
+      "clip_start": 5,
       "layout": "context",
       "n": 9,
-      "narration": "Extrusion-based research can also deposit a polymer composite as a freeform structure. This solvent-cast microcoil uses polylactide and carbon nanotubes. Unlike the filament printer, it is not ordinary thermal layer deposition.",
+      "narration": "Research can use a different kind of extrusion. This tiny coil combines plastic with carbon nanotubes. A solvent helps it flow, instead of melting solid filament.",
       "reviewed_proxy_window": {
-        "end_seconds": 27.0,
+        "end_seconds": 27,
         "original_sha256": "d5980d98721058ce558560181786b2785d48570ab5f647d3af1bbf5daff7b11c",
         "sha256": "f74f15e9d9bb7cfa3686799fe35edc1ed8951fbc543463ac5bfbcbe9b29fd733",
-        "start_seconds": 5.0
+        "start_seconds": 5
       },
       "source_note": "RESEARCH MICROCOIL - NOT REAL TIME",
       "source_role": "research_extrusion",
@@ -163,7 +163,7 @@
     {
       "mechanism": "fff_layer_bond",
       "n": 10,
-      "narration": "Newly deposited polymer contacts the previously printed material. Heat transfer and molecular mobility contribute to bonding as the material cools. The interface can influence strength along different directions in the part.",
+      "narration": "A hot bead touches the layer below it. Heat helps polymer chains move across the contact. The bond can affect strength in different directions.",
       "subtitle": "Heat and contact between roads",
       "title": "THE LAYER INTERFACE",
       "type": "animation"
@@ -172,15 +172,15 @@
       "clip_candidates": [
         "commons_8b02c6af87bbbc2f60"
       ],
-      "clip_start": 110.0,
+      "clip_start": 110,
       "layout": "context",
       "n": 11,
-      "narration": "Different feedstock formulations can change the behavior of deposited material. This research demonstration shows filament preparation and handling. A printer's settings and material properties must be compatible for controlled deposition.",
+      "narration": "The material itself affects how the printer works. This research shows how a filament is prepared. Heat and feed settings must suit the material.",
       "reviewed_proxy_window": {
         "end_seconds": 126.5,
         "original_sha256": "29fa6901e09519384537290435e832572ccbf1a398a1f64d23996e2e5774c496",
         "sha256": "46a65dfa1985770a33ddeb4de49356205565c8e22fb1662e99704adc2d101157",
-        "start_seconds": 110.0
+        "start_seconds": 110
       },
       "source_note": "RESEARCH FILAMENT HANDLING",
       "source_role": "research_material",
@@ -193,15 +193,15 @@
       "clip_candidates": [
         "poppy_hand"
       ],
-      "clip_start": 0.0,
+      "clip_start": 0,
       "layout": "context",
       "n": 12,
-      "narration": "The final part reflects the digital geometry, the printer motion, material flow and the bonding of many layers. Together these steps turn a file into a physical object through controlled material extrusion.",
+      "narration": "A finished part records the history of its build. Shape, motion, flow and bonding all play a role. Layer by layer, the design becomes a real object.",
       "reviewed_proxy_window": {
         "end_seconds": 14.5,
         "original_sha256": "f295e7da2560326c34b09c8843c08a1ad04c14bd0553f157e7c6eb18a21aeb24",
         "sha256": "51ac432350bf581d91f912426f18e080138dab0c112a90df5884993502803148",
-        "start_seconds": 0.0
+        "start_seconds": 0
       },
       "source_note": "REAL PRINT BUILD - TIME LAPSE",
       "source_role": "part",
@@ -226,5 +226,12 @@
   ],
   "stage": "private_draft_pending_actual_render_and_QA",
   "title": "How 3D Printers Build Objects Layer by Layer",
-  "topic": "material_extrusion_3d_printing"
+  "topic": "material_extrusion_3d_printing",
+  "voice_speed": 1.12,
+  "speech_repair": {
+    "previous_candidate_sha256": "3bd68a17ac1ac13f3d519ebf578cd5315f495489c6e851f9d4d99a3565cb104c",
+    "previous_speech_review_run": 47279502459,
+    "previous_aligned_word_fraction": 0.93048128342246,
+    "repair": "Shorter grammatical phrases; reduce synthesis speed from 1.24 to 1.12. Preserve source intervals and mechanisms. Exact independent speech QA must pass unchanged 0.94 threshold on new media."
+  }
 }
