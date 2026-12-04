@@ -133,7 +133,7 @@
       "title": "REPEATING A TASK",
       "subtitle": "Industrial robot working sequence",
       "narration": "A repeatable program coordinates the arm with other equipment. Sensors and safety systems can help a cell respond to changing conditions. Precision depends on the complete system, not one motor.",
-      "source_note": "INDUSTRIAL AUTOMATION - ACTUAL FOOTAGE REVIEW REQUIRED",
+      "source_note": "AUTOMATED MANUFACTURING EQUIPMENT",
       "clip_start": 0,
       "layout": "context"
     },
@@ -151,5 +151,5 @@
       "layout": "context"
     }
   ],
-  "source_gap": "Scene 11 now uses newly researched 15-second industrial automation candidate instead of the proven 8.72-second rejected clip; eligibility remains pending actual decoded duration, visual match and rights QA. Other unresolved scene sources must also pass. No repeat or fabricated footage."
+  "source_gap": "Scene 11 selected candidate must pass actual decoded duration, visual match and rights QA. Release approval remains pending."
 }
