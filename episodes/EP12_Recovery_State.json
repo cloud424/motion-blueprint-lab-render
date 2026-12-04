@@ -6,7 +6,7 @@
   "draft": "episodes/EP12_SourceLed_R3_Draft.json",
   "episode": "EP12",
   "four_site_public_verified": false,
-  "last_checked_utc": "2026-12-04T06:20:37.361157+00:00",
+  "last_checked_utc": "2026-12-04T06:29:29.191164+00:00",
   "last_error": null,
   "last_source_result": {
     "artifact_id": 15806028989,
@@ -33,7 +33,7 @@
     "key": "bf10e3c7de56",
     "status": "buffer_source_research_pending"
   },
-  "next_action": "Review actual speech defect evidence and repair only affected narration/caption recipe.",
+  "next_action": "Inspect exact final MP4 full motion, real-pixel caption safe zone, factual accuracy and rights for each source; no release until every gate passes.",
   "policy": "editorial/Autonomous_Recovery_Policy.json",
   "predecessor_publication_required_for_private_production": false,
   "predecessor_publication_required_for_public_release": true,
@@ -42,7 +42,7 @@
       "retry_not_before_epoch": 0.0
     }
   },
-  "qa_status": "speech_defect_needs_review",
+  "qa_status": "speech_pass_visual_rights_pending",
   "render_artifact": "EP12_R3_PRIVATE_QA",
   "render_provisioning": "private_source_led_draft_ready",
   "render_qa_artifact": "EP12_R3_QA_EVIDENCE",
@@ -86,9 +86,38 @@
   "stage": "render_qa",
   "status": "render_qa_pending_visual_rights_review",
   "topic": "How 3D Printers Build Objects Layer by Layer",
-  "render_workflow_run_id": 47278954805,
+  "render_workflow_run_id": 47280889274,
   "render_workflow_run_status": "success_real_mp4",
   "latest_candidate": {
+    "run_id": 47280889274,
+    "artifact_id": 15815881552,
+    "qa_artifact_id": 15815986428,
+    "artifact_name": "EP12_R3_PRIVATE_QA",
+    "sha256": "947136d3e989496082027581108272a57496daf7ab86c6d9e49a1bdd2a967595",
+    "duration_seconds": 173.54,
+    "head_sha": "b7d6c185a7fc4c6952fe768fc27b1bb9aca80b8b",
+    "recipe": {
+      "draft_sha256": "2190f184eed88cf5ab7cdec047b5b9ec16361f4053c9109fd798bbc1d7d6e3c6",
+      "renderer_sha256": "805923b7b78e567f38f6cdc635f6a24431a19de0a3ebe2fa16e81864716c57e6",
+      "mechanism_sha256": "d8c364bdd479fcb1a9b8964e5b762e0c5dc986405ce9cbb4a945bc8ecab86496"
+    },
+    "acquisition_report_sha256": "010087fbf729cc5481c70dcaea4c8dcb8a85045e47c35d5001e2ee271029485c",
+    "status": "technical_candidate_only"
+  },
+  "source_acquisition_report_sha256": "010087fbf729cc5481c70dcaea4c8dcb8a85045e47c35d5001e2ee271029485c",
+  "independent_speech_review": {
+    "status": "pass",
+    "candidate_sha256": "947136d3e989496082027581108272a57496daf7ab86c6d9e49a1bdd2a967595",
+    "candidate_run_id": 47280889274,
+    "aligned_word_fraction": 0.9570957095709571,
+    "extra_word_fraction": 0.0231023102310231,
+    "caption_word_timing_p90_seconds": 0.0,
+    "caption_events": 36,
+    "caption_word_coverage_exact": true,
+    "full_decode_pass": true,
+    "run_id": 47281625850
+  },
+  "previous_technical_candidate": {
     "run_id": 47278954805,
     "artifact_id": 15814503386,
     "qa_artifact_id": 15813844470,
@@ -103,19 +132,5 @@
     },
     "acquisition_report_sha256": "010087fbf729cc5481c70dcaea4c8dcb8a85045e47c35d5001e2ee271029485c",
     "status": "technical_candidate_only"
-  },
-  "source_acquisition_report_sha256": "010087fbf729cc5481c70dcaea4c8dcb8a85045e47c35d5001e2ee271029485c",
-  "independent_speech_review": {
-    "status": "review_required",
-    "candidate_sha256": "3bd68a17ac1ac13f3d519ebf578cd5315f495489c6e851f9d4d99a3565cb104c",
-    "candidate_run_id": 47278954805,
-    "aligned_word_fraction": 0.93048128342246,
-    "extra_word_fraction": 0.06149732620320856,
-    "caption_word_timing_p90_seconds": 0.0,
-    "caption_events": 49,
-    "caption_word_coverage_exact": true,
-    "full_decode_pass": true,
-    "run_id": 47279502459,
-    "artifact_id": 15813894638
   }
 }
