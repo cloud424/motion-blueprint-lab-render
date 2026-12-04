@@ -4,6 +4,7 @@ A missing dedup key, a timeout or a successful Make run is not proof of absence.
 Never replay master, clear dedup, or retry an ambiguous publishing-module error.
 """
 import argparse, json, os, re, urllib.request, urllib.error
+from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from native_release_bridge import MakeApi, Blocked, require, read, media_matches, exact_qa, native_stage, MAKE, TEAM, QUEUE, FLAGS
 from native_dispatch import CHILDREN, MASTER, DISPATCHED, SITES, ROOT, persist, utcnow, preflight
@@ -22,7 +23,7 @@ def request(api,method,path,body=None):
     # Read-only logs, blueprint and execution details, or a single child run.
     ids="|".join(str(x) for x in CHILDREN.values())
     if method=="GET":
-        ok=re.fullmatch(r"/scenarios/("+ids+"|"+str(MASTER)+r")/(?:executions/[a-f0-9]{32}|logs/[a-f0-9]{32}|blueprint|modules/4/logs\?pg%5Blimit%5D=100)",path)
+        ok=re.fullmatch(r"/scenarios/("+ids+"|"+str(MASTER)+r")/(?:executions/[a-f0-9]{32}|logs/[a-f0-9]{32}|blueprint|modules/4/logs(?:\?pg%5Blimit%5D=50&pg%5Boffset%5D=0&pg%5BsortBy%5D=timestamp&pg%5BsortDir%5D=desc)?)",path)
     else:
         ok=method=="POST" and re.fullmatch(r"/scenarios/("+ids+r")/run",path)
     require(ok,"CHILD_RECOVERY_API_OUT_OF_SCOPE")
@@ -30,7 +31,7 @@ def request(api,method,path,body=None):
         "Authorization":"Token "+api._token,"Accept":"application/json","Content-Type":"application/json","User-Agent":"MBL-child-recovery"})
     try:
         with api._opener.open(req,timeout=50) as res:return json.load(res)
-    except urllib.error.HTTPError as e:raise Blocked("CHILD_RECOVERY_HTTP_"+str(e.code)) from None
+    except urllib.error.HTTPError as e:raise Blocked("CHILD_RECOVERY_HTTP_"+str(e.code)+"_"+path.split("?")[0]) from None
     except (OSError,ValueError) as e:raise Blocked("CHILD_RECOVERY_RESPONSE_UNKNOWN_"+type(e).__name__) from None
 
 def execution(api,sid,eid):
@@ -73,10 +74,45 @@ def blueprint_ok(raw,site):
     pos=ids.index(cfg["publish"])
     return set(ids[:pos])==cfg["pre"] and flow[pos].get("module")==cfg["module"]
 
-def safe_failure(detail,log,ops,site,eid,blueprint):
+def module_logs(api,sid):
+    # Make's documented module-log pagination uses offset and a bounded limit.
+    # The previous 100-item query returned HTTP 400 in the live EP10 regression.
+    base=f"/scenarios/{sid}/modules/4/logs"
+    try:
+        return request(api,"GET",base+"?pg%5Blimit%5D=50&pg%5Boffset%5D=0&pg%5BsortBy%5D=timestamp&pg%5BsortDir%5D=desc")
+    except Blocked as exc:
+        if not str(exc).startswith("CHILD_RECOVERY_HTTP_400_"):raise
+        # Default pagination may be supported. Recovery still requires proven
+        # first-page ordering and coverage; a successful GET alone is not proof.
+        return request(api,"GET",base)
+
+def timestamp(v):
+    if not isinstance(v,str):raise ValueError("timestamp missing")
+    dt=datetime.fromisoformat(v.replace("Z","+00:00"))
+    if dt.tzinfo is None:raise ValueError("timezone missing")
+    return dt.astimezone(timezone.utc)
+
+def covered_module_log_page(ops,site,eid,started,finished,now):
+    items=ops.get("moduleLogs")
+    pg=ops.get("pg")
+    if not isinstance(items,list) or not items or not isinstance(pg,dict):return False
+    if pg.get("offset")!=0 or pg.get("sortBy")!="timestamp" or pg.get("sortDir")!="desc":return False
+    if not isinstance(pg.get("limit"),int) or not 1<=pg["limit"]<=50 or len(items)>pg["limit"]:return False
+    try:
+        if now<finished+timedelta(minutes=10):return False
+        times=[]
+        for x in items:
+            if x.get("scenarioId")!=CHILDREN[site] or x.get("teamId")!=TEAM or not EID.fullmatch(str(x.get("executionId",""))):return False
+            if x["executionId"]==eid:return False
+            times.append(timestamp(x.get("timestamp")))
+        # Never infer absence from an empty, truncated or too recent page.
+        return times==sorted(times,reverse=True) and times[-1]<=started and times[0]<=now
+    except (ValueError,KeyError,TypeError,AttributeError):return False
+
+def safe_failure(detail,log,ops,site,eid,blueprint,now=None):
     e,status,out,err=normalize(detail)
     if str(status) not in {"3","error"} or not isinstance(err,dict) or out:return False
-    if e.get("id",e.get("executionId",eid))!=eid:return False
+    if e.get("id",e.get("executionId"))!=eid:return False
     sl=log.get("scenarioLog")
     if not isinstance(sl,dict) or sl.get("id")!=eid or str(sl.get("status")) not in {"3","error"} or not isinstance(sl.get("duration"),(int,float)):return False
     module=err.get("moduleId")
@@ -84,11 +120,11 @@ def safe_failure(detail,log,ops,site,eid,blueprint):
     if not blueprint_ok(blueprint,site):return False
     # Absence must be backed by an explicit complete module-log response covering
     # the failed execution interval. A truncated/missing page is never evidence.
-    items=ops.get("moduleLogs")
-    pg=ops.get("pg")
-    if not isinstance(items,list) or not isinstance(pg,dict) or len(items)>=100 or pg.get("showLast") is True:return False
-    if any(not isinstance(x,dict) or not x.get("executionId") for x in items):return False
-    if any(x["executionId"]==eid for x in items):return False
+    try:
+        started=timestamp(e.get("startedAt",sl.get("startedAt",sl.get("timestamp"))))
+        finished=started+timedelta(milliseconds=sl["duration"])
+        if not covered_module_log_page(ops,site,eid,started,finished,now or datetime.now(timezone.utc)):return False
+    except (ValueError,TypeError,OverflowError):return False
     # Require explicit terminal operation details; an error module ID on its own
     # cannot exclude a prior publishing cycle. Only single-cycle executions.
     cycles=e.get("cyclesTotal",detail.get("cyclesTotal",sl.get("cyclesTotal")))
@@ -122,7 +158,7 @@ def run_recovery(api,ep,row,intent,presence):
         if str(status) not in {"3","error"}:
             print(ep,site,"WAIT_EXISTING_CHILD_OR_DEDUP",str(status));continue
         log=request(api,"GET",f"/scenarios/{sid}/logs/{eid}")
-        ops=request(api,"GET",f"/scenarios/{sid}/modules/4/logs?pg%5Blimit%5D=100")
+        ops=module_logs(api,sid)
         bp=request(api,"GET",f"/scenarios/{sid}/blueprint")
         if not safe_failure(detail,log,ops,site,eid,bp):
             print(ep,site,"BLOCKED_NO_DEFINITIVE_PREPUBLICATION_FAILURE_EVIDENCE");continue
@@ -149,11 +185,15 @@ def run_recovery(api,ep,row,intent,presence):
 
 def selftest():
     eid="a"*32; site="youtube"
-    detail={"execution":{"id":eid,"status":3,"cyclesTotal":1},"error":{"moduleId":3}}
+    detail={"execution":{"id":eid,"status":3,"cyclesTotal":1,"startedAt":"2026-12-04T00:00:00Z"},"error":{"moduleId":3}}
     log={"scenarioLog":{"id":eid,"status":3,"duration":400}}
-    ops={"moduleLogs":[],"pg":{"limit":100,"showLast":False}}
+    ops={"moduleLogs":[{"executionId":"b"*32,"scenarioId":CHILDREN[site],"teamId":TEAM,"timestamp":"2026-12-03T23:50:00Z"}],"pg":{"limit":50,"offset":0,"sortBy":"timestamp","sortDir":"desc"}}
+    now=timestamp("2026-12-04T01:00:00Z")
     bp={"blueprint":{"flow":[{"id":i,"module":EXPECTED[site]["module"] if i==4 else "pre"} for i in [1,2,6,3,4,7,5]]}}
-    assert safe_failure(detail,log,ops,site,eid,bp)
+    assert safe_failure(detail,log,ops,site,eid,bp,now)
+    assert not safe_failure(detail,log,ops,site,eid,bp,timestamp("2026-12-04T00:05:00Z"))
+    assert not safe_failure(detail,log,{"moduleLogs":[],"pg":ops["pg"]},site,eid,bp,now)
+    assert not safe_failure(detail,log,{"moduleLogs":[dict(ops["moduleLogs"][0],timestamp="2026-12-04T00:30:00Z")],"pg":ops["pg"]},site,eid,bp,now)
     assert not safe_failure(dict(detail,error={"moduleId":4}),log,ops,site,eid,bp)
     assert not safe_failure(dict(detail,execution={"id":eid,"status":3}),log,ops,site,eid,bp)
     assert not safe_failure(detail,log,{"moduleLogs":[{"executionId":eid}],"pg":{}},site,eid,bp)
@@ -181,7 +221,7 @@ def probe():
         d=execution(api,sid,eid)
         e,status,outputs,err=normalize(d)
         log=request(api,"GET",f"/scenarios/{sid}/logs/{eid}")
-        ops=request(api,"GET",f"/scenarios/{sid}/modules/4/logs?pg%5Blimit%5D=100")
+        ops=module_logs(api,sid)
         bp=request(api,"GET",f"/scenarios/{sid}/blueprint")
         sl=log.get("scenarioLog",{})
         require(str(status) in {"1","success"} and str(sl.get("status")) in {"1","success"},"PUBLISHED_CHILD_EXECUTION_STATUS_NOT_PROVEN")
