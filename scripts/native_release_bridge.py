@@ -281,8 +281,13 @@ def bridge(ep,state,q,stage,api):
         url=stage["cloudinary_url"]
         require(media_matches(url,digest,size),"VERIFIED_CDN_NOW_UNAVAILABLE")
         if r["data"]["status"]=="ready_for_autopublish":
-            require(r["data"].get("outputUrl")==url and all(r["data"].get(f)=="verified" for f in FLAGS),"READY_QUEUE_CONFLICT")
-            print(ep,"QUEUE_ALREADY_READY");return
+            # A previous PATCH may have succeeded before its Git evidence
+            # commit. Reconcile the exact approved queue, never PATCH again.
+            require(r["data"].get("approval")=="approved" and r["data"].get("outputUrl")==url and all(r["data"].get(f)=="verified" for f in FLAGS),"READY_QUEUE_CONFLICT")
+            require(api.queue_record(state,ep,key)==r,"QUEUE_CHANGED")
+            api.dedup_absent(key)
+            save(intent,{"episode":ep,"source_sha256":digest,"status":"queue_ready_verified","queue_key":r["key"],"cloudinary_url":url,"published":False})
+            print(ep,"QUEUE_ALREADY_READY_RECONCILED");return
         require(r["data"]["approval"]=="pending","QUEUE_APPROVAL_CONFLICT")
         # Avoid a concurrent weekly dispatcher while converting pending -> ready.
         taipei=datetime.now(ZoneInfo("Asia/Taipei"))
