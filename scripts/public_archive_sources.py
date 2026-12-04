@@ -38,11 +38,16 @@ def archive_files(d):
         good.append((name,size,f["sha1"]))
     return [(ident,name,size,h,lic,creator,joined(m.get("title")),joined(m.get("description"))) for name,size,h in good]
 
-def archive_search(terms,role_fn,topic,known):
-    q='mediatype:movies AND (title:('+terms+') OR description:('+terms+')) AND (licenseurl:http*by/2.0* OR licenseurl:http*by/3.0* OR licenseurl:http*by/4.0* OR licenseurl:http*zero/1.0*)'
-    url=ARCHIVE+"/advancedsearch.php?"+urllib.parse.urlencode({"q":q,"fl[]":"identifier","rows":12,"output":"json","page":1})
+def archive_search(terms,role_fn,topic,known,page=1):
+    # Search indexes are discovery, not the rights authority. The prior
+    # wildcard licenseurl query silently excluded valid item records.
+    # Require explicit supported license in actual item metadata below.
+    q='mediatype:movies AND (title:('+terms+') OR description:('+terms+'))'
+    if not isinstance(page,int) or not 1<=page<=20:raise ValueError("archive page outside bounded range")
+    url=ARCHIVE+"/advancedsearch.php?"+urllib.parse.urlencode({"q":q,"fl[]":"identifier","rows":12,"output":"json","page":page,"sort[]":"identifier asc"})
     result=read_json(url)
     docs=result.get("response",{}).get("docs",[])
+    print("ARCHIVE_SEARCH_PAGE",page,"total",result.get("response",{}).get("numFound"),"returned",len(docs))
     added=[]
     for doc in docs[:12]:
         ident=doc.get("identifier")
@@ -54,6 +59,8 @@ def archive_search(terms,role_fn,topic,known):
                 if not role:continue
                 key="archive:"+ident
                 added.append({"id":key,"slug":"archive_"+hashlib.sha256(key.encode()).hexdigest()[:18],"url":ARCHIVE+"/details/"+ident,"author":author,"stage":"discovery_"+role,"orientation":"unknown","page_verified":True,"source_type":"internet_archive","license":lic,"provider_metadata":{"identifier":ident,"file_name":name,"sha1":h,"bytes":size,"description":(title+" "+desc)[:1500]},"rights_review":"Public archive uploader-declared license and original creator metadata checked. Independent ownership, embedded rights and real process review still required; no release approval."})
+        except (ValueError,KeyError,TypeError) as ex:
+            print("ARCHIVE_ITEM_SKIPPED",ident,type(ex).__name__)
         finally:time.sleep(1)
         if len(added)>=4:break
     return added
@@ -89,9 +96,11 @@ def figshare_files(d):
         out.append((aid,version,doi,fid,name,url,size,h,lic,"; ".join(authors),joined(d.get("title")),joined(d.get("description"))))
     return out
 
-def figshare_search(terms,role_fn,topic,known):
-    req=urllib.request.Request(FIGSHARE+"/articles/search",method="POST",data=json.dumps({"search_for":terms,"page_size":15,"page":1,"order":"published_date","order_direction":"desc"}).encode(),headers={"User-Agent":AGENT,"Accept":"application/json","Content-Type":"application/json"})
+def figshare_search(terms,role_fn,topic,known,page=1):
+    if not isinstance(page,int) or not 1<=page<=20:raise ValueError("figshare page outside bounded range")
+    req=urllib.request.Request(FIGSHARE+"/articles/search",method="POST",data=json.dumps({"search_for":terms,"page_size":15,"page":page,"order":"published_date","order_direction":"desc"}).encode(),headers={"User-Agent":AGENT,"Accept":"application/json","Content-Type":"application/json"})
     with urllib.request.urlopen(req,timeout=40) as resp:results=json.load(resp)
+    print("FIGSHARE_SEARCH_PAGE",page,"returned",len(results))
     out=[]
     for row in results[:15]:
         aid=row.get("id")
@@ -103,6 +112,8 @@ def figshare_search(terms,role_fn,topic,known):
                 role=role_fn(topic,title+" "+name,desc)
                 if not role:continue
                 out.append({"id":key,"slug":"figshare_"+str(aid),"url":"https://doi.org/"+doi,"author":author,"stage":"discovery_"+role,"orientation":"unknown","page_verified":True,"license":lic,"source_type":"figshare","provider_metadata":{"article_id":aid,"article_version":ver,"file_id":fid,"file_name":name,"md5":h,"bytes":size,"description":(title+" "+desc)[:1500]},"rights_review":"Public research repository exact item authors and explicit commercial-adaptation license checked. Verify selected research footage, third-party material and factual context independently before any release."})
+        except (ValueError,KeyError,TypeError) as ex:
+            print("FIGSHARE_ITEM_SKIPPED",aid,type(ex).__name__)
         finally:time.sleep(1)
         if len(out)>=4:break
     return out
