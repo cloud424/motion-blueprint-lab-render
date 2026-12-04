@@ -1,43 +1,47 @@
 {
-  "episode": "EP11",
-  "revision": "R3",
-  "topic": "How People Turned Plant Fibers Into Paper",
-  "stage": "source_acquisition",
-  "status": "buffer_source_research_pending",
-  "qa_status": "incomplete_verified_candidate_coverage",
-  "approval": "pending",
-  "four_site_public_verified": false,
-  "buffer": true,
-  "policy": "editorial/Autonomous_Recovery_Policy.json",
-  "source_candidates_document": "episodes/EP11_Source_Candidates.json",
-  "source_candidate_count": 3,
-  "selected_real_source_count": 0,
   "acquired_source_count": 2,
   "acquisition_script": "scripts/acquire_buffer_sources.py",
-  "source_workflow": ".github/workflows/acquire_EP11_R3.yml",
-  "source_artifact": "EP11_R3_REAL_ENGINEERING_SOURCES_PRIVATE",
-  "renderer": "scripts/render_buffer_R3.py",
+  "approval": "pending",
+  "buffer": true,
+  "episode": "EP11",
+  "four_site_public_verified": false,
+  "last_checked_utc": "2026-12-04T00:57:10.742801+00:00",
+  "last_error": "Source acquisition incomplete or candidate manifest changed; retain valid bytes and continue native discovery.",
+  "last_source_result": {
+    "artifact_id": 15790936960,
+    "candidate_manifest_current": false,
+    "report_sha256": "b148e882d5c23452baa092262b6f16bc08df5228dec785a2628e67a1c393129c",
+    "roles": [
+      "contemporary_craft_alternative",
+      "contemporary_sheet_forming_candidate"
+    ],
+    "run_id": 47239571499,
+    "stage_ready": false,
+    "unique_downloaded_video_files": 2,
+    "verified_proxy_hashes": 2
+  },
   "make_queue": {
     "data_store": 201478,
     "key": "223931fb555e",
     "status": "buffer_source_research_pending"
   },
+  "next_action": "Automatically discover alternatives and rerun source acquisition using verified partial bytes. No release approval.",
+  "policy": "editorial/Autonomous_Recovery_Policy.json",
   "predecessor_publication_required_for_private_production": false,
   "predecessor_publication_required_for_public_release": true,
-  "last_error": "Actual first source job acquired two distinct source proxies; insufficient for nine-source/7-role private-render threshold.",
-  "next_action": "Preserve and reuse valid partial bytes; expand genuinely licensed source candidates and distinct roles, verify full decode and duration; complete independent draft, mechanisms and render workflow before private rendering. Retry at existing six-hour source schedule; do not publish.",
+  "qa_status": "incomplete_verified_candidate_coverage",
   "render_provisioning": "pending; do not count as ready buffer",
-  "source_workflow_run_id": 47233436678,
-  "source_artifact_id": 15787661198,
+  "renderer": "scripts/render_buffer_R3.py",
+  "revision": "R3",
+  "selected_real_source_count": 0,
+  "source_artifact": "EP11_R3_REAL_ENGINEERING_SOURCES_PRIVATE",
+  "source_artifact_id": 15790936960,
+  "source_candidate_count": 3,
+  "source_candidates_document": "episodes/EP11_Source_Candidates.json",
+  "source_workflow": ".github/workflows/acquire_EP11_R3.yml",
+  "source_workflow_run_id": 47239571499,
   "source_workflow_run_status": "source_stage_pending_partial_artifact_preserved",
-  "last_source_result": {
-    "run_id": 47233436678,
-    "artifact_id": 15787661198,
-    "unique_downloaded_video_files": 2,
-    "roles": [
-      "contemporary_craft_alternative",
-      "contemporary_sheet_forming_candidate"
-    ],
-    "stage_ready": false
-  }
+  "stage": "source_acquisition",
+  "status": "buffer_source_research_pending",
+  "topic": "How People Turned Plant Fibers Into Paper"
 }
