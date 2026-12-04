@@ -50,8 +50,17 @@ jobs:
         env:
           MBL_MAKE_API_TOKEN: ${{ secrets.MBL_MAKE_API_TOKEN || secrets.MOTIONBLUEPRINTLAB }}
         run: python scripts/native_child_recovery.py --probe
-      - name: Activate single owner only after successful preflight (never publish here)
+      - name: Check whether the single-owner migration is still needed
+        id: cutover
         if: github.event_name == 'push'
+        run: |
+          python - <<'PY'
+          import os,json
+          d=json.load(open('editorial/Native_Dispatch_Policy.json'))
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:f.write('needed='+str(not d.get('enabled',False)).lower()+'\n')
+          PY
+      - name: Activate single owner only after successful preflight (never publish here)
+        if: github.event_name == 'push' && steps.cutover.outputs.needed == 'true'
         env:
           MBL_MAKE_API_TOKEN: ${{ secrets.MBL_MAKE_API_TOKEN || secrets.MOTIONBLUEPRINTLAB }}
         run: |
