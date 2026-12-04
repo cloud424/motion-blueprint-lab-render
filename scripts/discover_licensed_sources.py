@@ -27,7 +27,19 @@ def normalized_license(value):
     val="https://creativecommons.org"+path
     return val if val in LIC else None
 
-def candidate(page,role):
+def topic_match(topic,title,description):
+    # Search relevance is not source relevance: require topic-specific terms
+    # in the actual filename or description, not in the user's query.
+    text=(title+" "+description).lower().replace("_"," ")
+    if re.search(r"\b(blender|tutorial animation|animated tutorial|simulation|screen recording|computer animation|cad tutorial|cake recipe|cake baking|origami)\b",text):return False
+    terms={
+        "paper":r"\b(papermaking|paper[ -]making|handmade paper|hand[ -]made paper|paper pulp|washi|paper mould|paper mold|paper maker|paper mill|paper making)\b",
+        "material_extrusion_3d_printing":r"\b(3d[ -]print(?:er|ing|ed)?|fused deposition|material extrusion|fused filament fabrication|fdm printer|fff printer)\b",
+        "cement":r"\b(cement (?:kiln|manufactur|mill|plant|grind|production)|lime kiln|lime mortar|lime burning|limestone kiln|clinker)\w*\b",
+    }
+    return topic in terms and bool(re.search(terms[topic],text))
+
+def candidate(page,role,topic=None):
     title=page.get("title","")
     if not title.startswith("File:") or not re.search(r"\.(webm|ogv|ogg|mp4)$",title,re.I):return None
     images=page.get("imageinfo",[])
@@ -38,6 +50,8 @@ def candidate(page,role):
     license=normalized_license(field(e,"LicenseUrl"))
     name=field(e,"LicenseShortName")
     artist=field(e,"Artist")
+    description=field(e,"ImageDescription")
+    if topic is not None and not topic_match(topic,title,description):return None
     if not license or name!=LIC[license] or not artist or artist.lower() in ("unknown","unknown author","various","anonymous"):return None
     restrictions=field(e,"Restrictions")
     if restrictions and restrictions.lower() not in ("none","no restrictions"):return None
@@ -85,7 +99,7 @@ def main():
         queries=sorted(plan.items(),key=lambda kv:sum(x.get("stage")=="discovery_"+kv[0] for x in sources))
         for role,query in queries:
             for page in search(query):
-                obj=candidate(page,role)
+                obj=candidate(page,role,topics.get(ep))
                 if obj and obj["id"] not in ids and obj["id"] not in used:
                     ids.add(obj["id"]);added.append(obj)
                     if sum(x["stage"]=="discovery_"+role for x in added)>=2:break
@@ -101,6 +115,11 @@ def main():
 def selftest():
     p={"title":"File:Test.webm","pageid":1,"imageinfo":[{"mime":"video/webm","size":1000,"sha1":"test","extmetadata":{"Artist":{"value":"<a>Example Creator</a>"},"LicenseUrl":{"value":"https://creativecommons.org/licenses/by/4.0/"},"LicenseShortName":{"value":"CC BY 4.0"},"Restrictions":{"value":""}}}]}
     assert candidate(p,"test")["author"]=="Example Creator"
+    assert not topic_match("paper","PortoBay Christmas Tips King Cake Recipe","drying")
+    assert not topic_match("material_extrusion_3d_printing","Extrude Blender 2.80 Fundamentals","software tutorial")
+    assert topic_match("paper","Washi Paper Making","actual craft")
+    assert topic_match("material_extrusion_3d_printing","3D printer operating","filament deposition")
+    assert not topic_match("material_extrusion_3d_printing","3D printer simulation","software animation")
     p["imageinfo"][0]["extmetadata"]["Restrictions"]["value"]="Trademarked"
     assert candidate(p,"test") is None
     p["imageinfo"][0]["extmetadata"]["Restrictions"]["value"]=""
