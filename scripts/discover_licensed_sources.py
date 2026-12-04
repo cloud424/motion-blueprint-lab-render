@@ -204,7 +204,9 @@ def main():
         research_terms={"paper":["papermaking","handmade paper","pulp fiber"],"material_extrusion_3d_printing":["fused filament fabrication","material extrusion 3D printing","3D printer filament"],"cement":["cement manufacturing","lime kiln"]}
         if topic in archive_terms and active_count+len(added)<30:
             try:
-                extra=archive_search(archive_terms[topic],infer_role,topic,ids|used)
+                page=1+(int(time.time()//21600)%8)
+                extra=archive_search(archive_terms[topic],infer_role,topic,ids|used,page=page)
+                print(ep,"ARCHIVE_PAGE_RECOVERY",page)
                 for obj in extra[:max(0,min(4,30-active_count-len(added)))]:
                     if obj["id"] not in ids and obj["id"] not in used:
                         ids.add(obj["id"]);added.append(obj)
@@ -217,7 +219,9 @@ def main():
             terms=research_terms[topic]
             query=terms[int(time.time()//21600)%len(terms)]
             try:
-                extra=figshare_search(query,infer_role,topic,ids|used)
+                page=1+(int(time.time()//21600)//len(terms)%8)
+                extra=figshare_search(query,infer_role,topic,ids|used,page=page)
+                print(ep,"RESEARCH_PAGE_RECOVERY",page)
                 for obj in extra[:max(0,min(4,30-active_count-len(added)))]:
                     if obj["id"] not in ids and obj["id"] not in used:
                         ids.add(obj["id"]);added.append(obj)
@@ -253,7 +257,11 @@ def main():
             if commons_limited:continue
             try:
                 pages=search(query,offset)
-                if not pages and offset:pages=search(query,0)
+                if not pages and offset:
+                    # Empty tail pages often indicate a sparse topic. Try a
+                    # different expression, not the same exhausted first page.
+                    query=variants[(index+1)%len(variants)]
+                    pages=search(query,0)
             except urllib.error.HTTPError as ex:
                 print(ep,"COMMONS_SEARCH_DEFERRED",ex.code)
                 if ex.code in (429,503):commons_limited=True
