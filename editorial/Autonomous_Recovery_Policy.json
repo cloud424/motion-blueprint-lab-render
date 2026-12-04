@@ -21,7 +21,7 @@
     "handoff": "Reconcile buffer every recovery round, provision up to two ready future episodes ahead, even before predecessor publishes. After a release, replenish immediately, verify unique queue, checkpoint, workflow deployment and first eligible source run. Keep unfinished provisioning and missing QA pending.",
     "reuse": "Preserve original source bytes and per-scene visual/audio/caption evidence. Separate cache signatures by stage; a caption-only defect must not force fresh acquisition or unrelated animation regeneration. Do not accept stale cache without hash and decode verification.",
     "watchdog": "Hourly recovery checks the latest real workflow run, artifacts and stage checkpoint, records actual duration/error/next action, and diagnoses deterministic failures. No cumulative retry ceiling. Never claim enabled if the platform disables the task; genuine authorization is not bypassed.",
-    "caption_repair": "Shared renderer performs pixel-width preflight and actual TTS phrase splitting while preserving 40px captions and original words; validated EP10 render 46793335995 with 12 exact verified visuals reused. Final real-pixel, semantic and rights QA still mandatory."
+    "caption_repair": "Preserve actual visual/caption/audio evidence per exact recipe and SHA. Repaired EP10 scene 7 mechanism animation and scene 11 internal wording. New render verified locally 12/12 motion; new speech/caption/rights/semantic QA required. Never transfer old approval."
   },
   "automation_id": "6af660f40f34819199ff6e00c8532f21",
   "approval": "No release approval from this policy; actual media, facts, license, visual, audio and captions gates remain mandatory.",
@@ -68,7 +68,7 @@
       "workflow": ".github/workflows/review_render_candidate.yml",
       "selector": "scripts/select_private_candidate.py",
       "cron_utc": "25 * * * *",
-      "trigger": "render completion for configured episodes plus hourly discovery of all eligible pending checkpoints",
+      "trigger": "Render completion, hourly discovery, and externally corrected episode checkpoints; maintain existing review concurrency.",
       "first_verified_run": 46548833821,
       "first_verified_episode": "EP09",
       "scope": "Exact candidate artifact, matching draft/renderer/source/mechanism hashes, independent CPU speech/caption check; no release authorization. Preserve evidence and retry unfinished eligible review.",
@@ -81,12 +81,12 @@
     "native_release_bridge": {
       "workflow": ".github/workflows/native_release_bridge.yml",
       "script": "scripts/native_release_bridge.py",
-      "cron_utc": "5 * * * *",
+      "cron_utc": "5,35 * * * *",
       "scope": "Existing Motion Blueprint Lab Make Cloudinary uploader 7025570, verified exact SHA media and unique queue record 201478 only. No social dispatch; existing Make 7091723 remains fixed release scheduler.",
       "secret_name": "MOTIONBLUEPRINTLAB (existing owner-configured secret; MBL_MAKE_API_TOKEN supported as primary alias)",
       "first_verified_run": 46794443299,
       "self_test": "14 gate checks passed; Python syntax passed",
-      "live_status": "Scoped Make API read and pending-only write/readback verified; Cloudinary live upload and ready-for-autopublish write still await full release QA.",
+      "live_status": "Run 47231483758 verified authorized Make read/pending-only queue sync, failed visibly at missing release QA/staging prerequisites. No social dispatch.",
       "activation": "Owner supplied authorized Make API credential in GitHub Actions Secrets. Do not request again unless legitimate authorization expires; never read or expose secret value. Verify live upload, exact binary readback and unique queue write when a fully QA-approved episode exists.",
       "recovery": "Record upload intent before POST; reconcile exact Cloudinary file; retry only definitive failed upload or resolved absence. No blind reissue on timeout. Keep full rights and visual QA before staging; no social publish API in this bridge.",
       "auth_verified_run": 46795621320,
@@ -115,7 +115,11 @@
       "cron_utc": "15 * * * *",
       "run": 46798824779,
       "verified": "EP10 exact MP4 SHA, all 47 cue midpoint glyph/outline/safe-zone tests passed; intentional wrong first caption local negative control rejected. Native staging requires same-candidate current verifier SHA and all cues passed. Does not confer semantic, motion, rights or release approval.",
-      "evidence": "episodes/EPxx_Caption_Pixel_QA.json"
+      "evidence": "episodes/EPxx_Caption_Pixel_QA.json",
+      "trigger": "Successful trusted main-branch independent candidate speech QA completion, hourly recovery, and verifier changes.",
+      "motion_verifier": "scripts/verify_candidate_motion.py",
+      "motion_evidence": "episodes/EPxx_Motion_Signal_QA.json",
+      "motion_scope": "All 12 actual scene content regions must pass temporal signal gate and exact manifest identities; evidence bound to current candidate and verifier SHA. Does not substitute semantic or rights review."
     }
   },
   "current_example": {
@@ -154,5 +158,36 @@
     "primary_state": "GitHub API checkpoints and artifacts",
     "delivery": "Native GitHub staging and Make API bridge deployed; scoped read-only API authentication verified, actual upload and queue mutation still pending complete episode QA. Existing release scheduler remains authoritative.",
     "retry": "Retry optional Drive backup on later authorized runs; preserve original media and hashes."
+  },
+  "last_recovery_verified": {
+    "episode": "EP10",
+    "date": "2026-12-04",
+    "source_run_id": 46783715375,
+    "source_artifact_id": 15558772328,
+    "source_sha_match_count": 9,
+    "repaired_render_run_id": 47232878653,
+    "repaired_artifact_id": 15787294191,
+    "repaired_sha256": "57f59cec14527141e1d8f8631a1642e4acf81ce2e19310dd4f54fc377886bc65",
+    "local_motion_pass": "12/12",
+    "approval": "pending",
+    "buffer": [
+      {
+        "episode": "EP11",
+        "source_run_id": 47233436678,
+        "source_artifact_id": 15787661198,
+        "actual_sources": 2,
+        "stage": "source_acquisition",
+        "ready": false
+      },
+      {
+        "episode": "EP12",
+        "source_run_id": 47233441702,
+        "source_artifact_id": 15788430069,
+        "actual_sources": 2,
+        "stage": "source_acquisition",
+        "ready": false
+      }
+    ],
+    "automation_access": "Existing recovery automation lookup returned 404 Action not found; status unverified; do not create duplicate."
   }
 }
