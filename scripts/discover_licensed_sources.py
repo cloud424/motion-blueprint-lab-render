@@ -75,7 +75,7 @@ def search(query,offset=0):
 # Known public category inventories are more useful than repeated keyword top hits.
 # Role hints come from file descriptions, never the category name alone.
 CATEGORIES={
-    "paper":["Papermaking","Hand-made paper manufacturing","Washi"],
+    "paper":["Papermaking","Hand-made paper manufacturing","Washi","Pulping (paper manufacturing)","Paper mills","Paper museums"],
     "material_extrusion_3d_printing":["Videos of 3D printing","Fused deposition modeling"],
 }
 ROLE_TERMS={
@@ -91,11 +91,44 @@ def infer_role(topic,title,desc):
     return None
 
 def category_pages(category):
-    d=commons_query({"generator":"categorymembers","gcmtitle":"Category:"+category,
-        "gcmnamespace":6,"gcmtype":"file","gcmlimit":50,"prop":"imageinfo",
-        "iiprop":"url|mime|size|sha1|extmetadata",
-        "iiextmetadatafilter":"Artist|LicenseUrl|LicenseShortName|Restrictions|ImageDescription"})
-    return d.get("query",{}).get("pages",[])
+    # A category's first 50 alphabetical members are often photos. Enumerate
+    # bounded member pages first, then request metadata ONLY for actual videos.
+    # Bounded pagination prevents unbounded requests; respect official API limits.
+    cont={};titles=[];seen=set()
+    for _ in range(4):
+        d=commons_query({"list":"categorymembers","cmtitle":"Category:"+category,
+                         "cmnamespace":6,"cmtype":"file","cmlimit":100,**cont})
+        for m in d.get("query",{}).get("categorymembers",[]):
+            name=m.get("title","")
+            if name.startswith("File:") and re.search(r"\.(webm|ogv|ogg|mp4)$",name,re.I) and name not in seen:
+                titles.append(name);seen.add(name)
+        cont=d.get("continue",{})
+        if not cont or len(titles)>=30:break
+        time.sleep(1)
+    if cont and len(titles)<30:
+        print("COMMONS_CATEGORY_SCAN_BOUNDED",category,len(titles),"not full inventory")
+    pages=[]
+    for i in range(0,min(len(titles),30),10):
+        d=commons_query({"titles":"|".join(titles[i:i+10]),"prop":"imageinfo",
+                         "iiprop":"url|mime|size|sha1|extmetadata",
+                         "iiextmetadatafilter":"Artist|LicenseUrl|LicenseShortName|Restrictions|ImageDescription"})
+        pages.extend(d.get("query",{}).get("pages",[]))
+        time.sleep(1)
+    print("COMMONS_CATEGORY_VIDEO_CANDIDATES",category,len(pages))
+    return pages
+
+def gap_priority(ep,state,sources,plan):
+    # Only current, exact report-bound gaps may influence the next search.
+    # Old role gaps must not keep biasing a newly acquired or provisioned film.
+    path=ROOT/f"{ep}_Source_Role_Gaps.json"
+    missing=set()
+    if path.exists():
+        d=load(path)
+        if d.get("episode")==ep and d.get("report_sha256")==state.get("last_source_result",{}).get("report_sha256") and d.get("status")=="private_role_coverage_incomplete":
+            missing={x["role"] for x in d.get("source_role_coverage",{}).values() if isinstance(x,dict) and x.get("actual_options")==0}
+    acquired=set(state.get("last_source_result",{}).get("roles",[]))
+    print(ep,"EXACT_SOURCE_ROLE_GAPS",",".join(sorted(missing)) or "no_current_gap_record")
+    return sorted(plan.items(),key=lambda kv:(kv[0] not in missing,("discovery_"+kv[0]) in acquired,sum(x.get("stage")=="discovery_"+kv[0] and not x.get("skip_reason") for x in sources)))
 
 def pexels_pages(query,topic,role):
     # Uses the existing secret only when configured. No secret value is logged.
@@ -198,8 +231,7 @@ def main():
                 print(ep,"PUBLIC_RESEARCH_PENDING",type(ex).__name__)
         # Rotate across roles already represented in the current manifest; use a
         # fixed bounded batch so repeated runs do not exhaust shared provider quotas.
-        acquired=set(s.get("last_source_result",{}).get("roles",[]))
-        queries=sorted(plan.items(),key=lambda kv:(("discovery_"+kv[0]) in acquired, sum(x.get("stage")=="discovery_"+kv[0] and not x.get("skip_reason") for x in sources)))
+        queries=gap_priority(ep,s,sources,plan)
         # Do not endlessly search the identical top ten records. Alternate
         # multilingual/category queries and pagination in each six-hour slot.
         tick=int(time.time()//21600)
