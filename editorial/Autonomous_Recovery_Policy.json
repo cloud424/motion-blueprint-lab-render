@@ -187,8 +187,21 @@
       "script": "scripts/discover_licensed_sources.py",
       "plan": "editorial/Source_Discovery_Plan.json",
       "cron_utc": "0 1,7,13,19 * * *",
-      "state": "Live discovery and durable acquisition checkpoint verified, candidate query variants now rotate by role, language and pagination; new expanded query run pending.",
-      "scope": "Official Commons API supported commercial license metadata; candidate discovery only, not actual rights clearance or full semantic QA"
+      "state": "direct category and metadata-derived role search verified; public archive and research API integration deployed, live result not yet verified",
+      "scope": "Official Commons API supported commercial license metadata; candidate discovery only, not actual rights clearance or full semantic QA",
+      "provider_policy": "scripts/source_provider_policy.py",
+      "public_provider_script": "scripts/public_archive_sources.py",
+      "candidate_persistence": "scripts/persist_discovered_candidates.py",
+      "providers": [
+        "Wikimedia Commons official API and video categories",
+        "Internet Archive public item search/metadata",
+        "Figshare public research item search/metadata",
+        "Pexels official API only if existing PEXELS_API_KEY configured; current runner reports not configured"
+      ],
+      "guard": "Commercial-adaptation license must match explicit supported CC BY/CC0 or narrow separately documented government public domain; original file and author/rights identifiers verified; no final approval. Reject food rice paper, bioprinting, metal/powder/resin printing and unrelated software footage.",
+      "verified_discovery_run": 47252952753,
+      "verified_discovery_merge_selftest_run": 47253223298,
+      "download_policy": "EP11/EP12 shared acquisition concurrency, persistent Commons Retry-After cooldown, official original metadata checksum and exact current manifest cache identity. No alternative host for rate-limited file."
     },
     "source_led_private_provisioning": {
       "workflow": ".github/workflows/provision_source_led_draft.yml",
@@ -203,7 +216,7 @@
         ".github/workflows/render_EP12_R3.yml"
       ],
       "gate": "Exact source artifact ID, manifest/report SHA, nine distinct original file hashes and complete role matching; six new original physical mechanisms; only private draft/render, never final approval.",
-      "state": "Six original mechanisms and distinct source assignment tests passed native runner; exact source-led private film still waits for nine role-matched actual sources.",
+      "state": "Await nine distinct eligible moving source files and role coverage. Excluded files from stale artifacts must not count toward acquisition. Current source-state checkpoint script preserves raw vs eligible counts.",
       "verified_mechanism_run": 47250399655,
       "mechanism_motion_peak": {
         "fff_hotend_flow": 0.0821,
@@ -265,19 +278,20 @@
         "episode": "EP11",
         "stage": "source_acquisition",
         "actual_sources": 3,
-        "run_id": 47242610301,
-        "artifact_id": 15790884742,
         "ready": false
       },
       {
         "episode": "EP12",
         "stage": "source_acquisition",
-        "actual_sources": 4,
-        "run_id": 47242610300,
-        "artifact_id": 15791976817,
+        "actual_sources": 6,
+        "raw_old_artifact_sources": 7,
+        "excluded_old_artifact_source": "Can you 3D print organs.webm",
+        "run_id": 47252881863,
+        "artifact_id": 15802807351,
+        "verified_proxy_hashes": 7,
         "ready": false
       }
     ],
-    "remaining": "Role-complete licensed actual sources, full private render and semantic/factual/third-party rights verification, first future live scheduled social dispatch, and exact native reconciliation after ambiguous accepted/locked platform attempt. No false end-to-end autonomy claim."
+    "remaining": "Public archive/research live acquisition test, remaining actual role-complete footage and final semantic/factual/third-party rights evidence. First live scheduled dispatch and ambiguous-post native reconciliation remain unproven."
   }
 }
