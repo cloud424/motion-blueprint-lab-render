@@ -174,7 +174,9 @@ def main(dry=False,cutover=False,cutover_only=False):
         safe_prepost=not any(presence.values()) and status=="dispatch_intent_pending" and prior and prior.get("status")=="dispatch_intent_recorded" and not prior.get("master_execution_id")
         if not safe_prepost:
             print("DISPATCH_IN_FLIGHT_OR_PARTIAL_NO_MASTER_REPLAY",ep)
-            raise Blocked("WAIT_EXACT_CHILD_ACCEPTANCE_OR_FAILURE_EVIDENCE")
+            from native_child_recovery import run_recovery
+            run_recovery(api,ep,row,prior,presence)
+            return
     if status.startswith("published"):
         raise Blocked("QUEUE_PUBLISHED_BUT_NATIVE_RECEIPT_MISSING")
     if status not in {"ready_for_autopublish","dispatch_intent_pending"}:
