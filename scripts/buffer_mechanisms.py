@@ -141,9 +141,11 @@ def draw(d,kind,t,duration):
         def pointer(value,length):
             angle=math.radians(150+240*value)
             return (360+length*math.cos(angle),599+length*math.sin(angle))
-        line(d,[center,pointer(target,94)],GOLD,7)
+        a0,a1=sorted((150+240*target,150+240*q))
+        d.pieslice((264,503,456,695),start=a0,end=a1,fill="#936337")
+        line(d,[center,pointer(target,94)],GOLD,9)
         circle(d,*pointer(target,94),6,GOLD)
-        arrow(d,center,pointer(q,79),CYAN,10)
+        arrow(d,center,pointer(q,79),CYAN,12)
         circle(d,*center,11,INK)
         txt(d,360,704,"JOINT / ENCODER ANGLE",16,INK,anchor="ma")
         txt(d,164,505,"COMMAND",15,GOLD,anchor="ma")
@@ -154,13 +156,13 @@ def draw(d,kind,t,duration):
         txt(d,555,523,f"{(target-q)*120:+.0f} deg",22,GOLD,anchor="ma")
         box(d,(505,582,604,625),"#294956",CYAN)
         txt(d,555,595,"ENCODER",13,CYAN,anchor="ma")
-        arrow(d,(555,462),(555,490),INK,5)
+        line(d,[(555,462),(555,475),(470,475)],INK,5);arrow(d,(470,475),(437,526),INK,5)
         line(d,[(459,599),(502,599)],CYAN,5)
-        line(d,[(555,625),(555,675),(224,675),(224,470)],CYAN,4)
-        arrow(d,(224,470),(277,448),CYAN,4)
+        line(d,[(555,625),(555,684),(480,684),(480,491),(360,491)],CYAN,4)
+        arrow(d,(360,491),(360,465),CYAN,4)
         # Pulse traverses the feedback wire while position is measured and corrected.
         z=(t*.75)%1
-        pts=[(555,625),(555,675),(224,675),(224,470),(277,448)]
+        pts=[(555,625),(555,684),(480,684),(480,491),(360,491),(360,465)]
         lengths=[math.hypot(b[0]-a[0],b[1]-a[1]) for a,b in zip(pts,pts[1:])]
         dist=z*sum(lengths)
         for a,b,ln in zip(pts,pts[1:],lengths):
