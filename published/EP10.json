@@ -1,0 +1,54 @@
+{
+  "cloudinary_url": "https://res.cloudinary.com/juhsntij/video/upload/v1796343879/motionblueprintlab/EP10_R3_57f59cec14527141_FINAL.mp4",
+  "episode": "EP10",
+  "master_dispatch_proof": "Four exact dedup records and native public proofs; no replay.",
+  "platforms": {
+    "facebook": {
+      "evidence": "Read-only Make 7035502 execution b4a4714d01b7486ba8f3961017901195",
+      "id": "1521840211003931",
+      "page_id": "1440357612492904",
+      "status": "public_verified",
+      "url": "https://www.facebook.com/reel/1521840211003931/",
+      "verification_method": "facebook_graph_api",
+      "verified_at": "2026-12-04T00:46:30.305409+00:00"
+    },
+    "instagram": {
+      "account_id": "17841422263657367",
+      "evidence": "Read-only Make 7223908 execution 76f2cc6826ce454386d898637ef26fbd",
+      "id": "18160460956518492",
+      "status": "public_verified",
+      "url": "https://www.instagram.com/reel/DggbaZDBXog/",
+      "verification_method": "instagram_graph_api",
+      "verified_at": "2026-12-04T00:46:28.796191+00:00"
+    },
+    "tiktok": {
+      "author": "motionblueprintlab",
+      "buffer_post_id": "6b120a682171fcbd6bf46f2d",
+      "evidence": "Read-only Make 7179616 execution 44712d991ec54ae5a9d8f5ed89701692",
+      "id": "7715240516304194817",
+      "private": false,
+      "status": "public_verified",
+      "url": "https://www.tiktok.com/@motionblueprintlab/video/7715240516304194817",
+      "verification_method": "tiktok_native_page",
+      "verified_at": "2026-12-04T00:46:34.891566+00:00"
+    },
+    "youtube": {
+      "channel_id": "UCJuf-bWezi0rsRGY1fIrsTw",
+      "evidence": "Read-only Make 7223908 execution 76f2cc6826ce454386d898637ef26fbd",
+      "id": "6Fc6VS5v_7s",
+      "status": "public_verified",
+      "url": "https://www.youtube.com/shorts/6Fc6VS5v_7s",
+      "verification_method": "youtube_api",
+      "verified_at": "2026-12-04T00:46:28.796191+00:00"
+    }
+  },
+  "publication_state": "complete",
+  "published_on": "2026-12-04",
+  "qa_record": "episodes/EP10_R3_Release_QA.json",
+  "revision": "R3",
+  "source_key": "motionblueprintlab:EP10:industrial-robot-precision-r3",
+  "source_sha256": "57f59cec14527141e1d8f8631a1642e4acf81ce2e19310dd4f54fc377886bc65",
+  "staging_proof": "episodes/EP10_Native_Staging.json",
+  "title": "EP10 | How Industrial Robots Move With Precision",
+  "verified_at": "2026-12-04T00:46:34.892798+00:00"
+}
