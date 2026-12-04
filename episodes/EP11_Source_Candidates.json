@@ -48,6 +48,26 @@
       "source_type": "wikimedia_commons",
       "duration_hint_seconds": 98,
       "rights_review": "Commons file description and exact license checked; original bytes, actual relevance, third-party rights and motion pending; discard source audio."
+    },
+    {
+      "slug": "commons_ce3484987bd0f2be0e",
+      "id": "commons:PortoBay_Christmas_Tips_--_King_Cake_\"Bolo-Rei\"_Recipe.webm",
+      "file_name": "PortoBay Christmas Tips -- King Cake \"Bolo-Rei\" Recipe.webm",
+      "url": "https://commons.wikimedia.org/wiki/File:PortoBay_Christmas_Tips_--_King_Cake_%22Bolo-Rei%22_Recipe.webm",
+      "author": "PortoBay",
+      "stage": "discovery_drying",
+      "orientation": "unknown",
+      "page_verified": true,
+      "license": "https://creativecommons.org/licenses/by/3.0/",
+      "source_type": "wikimedia_commons",
+      "provider_metadata": {
+        "page_id": 145006300,
+        "file_sha1": "bcd94915548ca245b93de54384d99bfb96418241",
+        "license_short_name": "CC BY 3.0",
+        "description": "We gathered an extraordinary cast from our hotels in Lisbon PortoBay Liberdade and PortoBay Marquês to make a \"bolo-rei\", a traditional Portuguese Christmas delicacy! To make a 1.1 kg cake you'll need:^ Ingredients: 375g flour 15g yeast 65g water 50g sugar 6g salt 2 eggs 35g milk 3g orange zest 40g butter 15g sultanas 15g Madeira wine 5g fig leaf gourd jam 150g crystallized fruit 50g dried fruit (walnuts, hazelnuts, almonds, pine nuts). Method: 1. Put 125g flour, 15g yeast and 65g water into a bowl. Knead and cover. Leave to rise for about 30 minutes. 2. Place 250g of flour, 50g of sugar and 6g of salt on a worktop. Add 1 egg, 35g milk, 3g orange zest and 40g butter. Add the yeast dough and ",
+        "original_bytes": 19679276
+      },
+      "rights_review": "Official Commons API declared file author and exact supported license; actual media, semantic relevance, embedded and third-party rights review still pending. Do not treat metadata as release approval."
     }
   ],
   "source_gaps": [
