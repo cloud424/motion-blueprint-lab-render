@@ -1,0 +1,132 @@
+#!/usr/bin/env python3
+"""Build a private draft only from nine actual distinct verified source proxy bytes.
+No final semantic, copyright, or public release authorization is inferred."""
+import argparse, hashlib, json, re, subprocess, tempfile
+from datetime import datetime, timezone
+from pathlib import Path
+from select_private_candidate import gh, artifacts, digest
+from native_dispatch import persist
+from buffer_mechanisms import SUPPORTED
+
+ROOT=Path("episodes")
+def read(p):return json.loads(Path(p).read_text())
+def req(x,msg):
+    if not x:raise ValueError(msg)
+
+def role_match(scene,item):
+    role=item.get("stage","")
+    return role in scene["aliases"] or role.startswith("discovery_") and role[10:] in scene["aliases"]
+
+def choose(scenes,rows,items):
+    scenes=[s for s in scenes if s["type"]=="real"]
+    options={}
+    for s in scenes:
+        options[s["n"]]=[m for m in rows if role_match(s,items[m["slug"]])]
+    # Solve a complete distinct assignment; not greedy reuse of one source
+    # across several film beats. Deterministic tie order.
+    order=sorted(scenes,key=lambda s:(len(options[s["n"]]),s["n"]))
+    selected={}
+    def dfs(i,ids,hashes):
+        if i==len(order):return True
+        n=order[i]["n"]
+        for m in options[n]:
+            id=str(m["pexels_id"]);h=m["original_sha256"]
+            if id in ids or h in hashes:continue
+            selected[n]=m
+            if dfs(i+1,ids|{id},hashes|{h}):return True
+            selected.pop(n,None)
+        return False
+    if not dfs(0,set(),set()):
+        return None,{str(s["n"]):{"role":s["role"],"actual_options":len(options[s["n"]])} for s in scenes}
+    return selected,{}
+
+def label(item):
+    s=(item.get("rights_review","")+" "+item.get("stage","")+" "+item.get("provider_metadata",{}).get("description","")).lower()
+    if "reenactment" in s or "reconstruction" in s:return "MODERN CRAFT RECONSTRUCTION"
+    if "time lapse" in s or "time-lapse" in s or "timelapse" in s:return "REAL PROCESS - TIME LAPSE"
+    return "REAL CRAFT DEMONSTRATION" if any(x in s for x in ("paper","craft","washi")) else "REAL ENGINEERING FOOTAGE"
+
+def process(plan):
+    ep=plan["episode"];req(re.fullmatch(r"EP[0-9]{2,}",ep),"invalid episode")
+    sp=ROOT/f"{ep}_Recovery_State.json"
+    if not sp.exists() or Path("published",ep+".json").exists():return
+    state=read(sp)
+    if state.get("approval")!="pending" or state.get("stage")!="source_acquisition":return
+    proof=state.get("last_source_result",{})
+    if not proof.get("stage_ready"):
+        print(ep,"WAIT_NINE_ACTUAL_SOURCE_PROXIES",state.get("acquired_source_count",0));return
+    run=int(proof["run_id"]);aid=int(proof["artifact_id"])
+    name=state["source_artifact"]
+    a=artifacts(run).get(name,{})
+    req(a.get("id")==aid,"source artifact mismatch")
+    cand_path=Path(state["source_candidates_document"])
+    manifest=read(cand_path);req(manifest["episode"]==ep,"wrong source manifest")
+    items={x["slug"]:x for x in manifest["source_candidates"] if not x.get("skip_reason")}
+    with tempfile.TemporaryDirectory() as temp:
+        gh("run","download",run,"--repo","cloud424/motion-blueprint-lab-render","--name",name,"--dir",temp,timeout=180)
+        root=Path(temp);paths=list(root.rglob(f"{ep}_Source_Acquisition_Report.json"))
+        req(len(paths)==1,"source report missing")
+        rp=paths[0];report=read(rp)
+        req(report["episode"]==ep and report["stage_ready"] is True and report["QA_APPROVED"] is False,"source report unready")
+        req(digest(rp)==proof["report_sha256"] and report["candidate_manifest_sha256"]==digest(cand_path),"source report stale")
+        good=[]
+        for x in report["outputs"]:
+            if x.get("result")!="downloaded_valid_media_not_release_approved":continue
+            m=x["meta"];slug=m["slug"];item=items.get(slug)
+            if not item:continue
+            req(re.fullmatch(r"[a-z0-9_]+",slug),"invalid slug")
+            p=rp.parent/(slug+".mp4")
+            req(p.is_file() and p.stat().st_size==m["bytes"] and digest(p)==m["sha256"],"actual proxy hash mismatch")
+            req(str(m["pexels_id"])==str(item["id"]) and m["page"]==item["url"] and m["license"]==item["license"] and m["contributor"]==item["author"],"source identity/rights metadata mismatch")
+            if m["duration"]>=14.5 and re.fullmatch(r"[a-f0-9]{64}",str(m.get("original_sha256",""))):good.append(m)
+        selected,gaps=choose(plan["scenes"],good,items)
+        if selected is None:
+            gap_path=ROOT/f"{ep}_Source_Role_Gaps.json"
+            persist(gap_path,{"episode":ep,"report_sha256":digest(rp),"source_role_coverage":gaps,"approval":"pending","status":"private_role_coverage_incomplete"})
+            print(ep,"SOURCE_ROLE_COVERAGE_BLOCKED",json.dumps(gaps));return
+        draft={k:v for k,v in plan.items() if k!="scenes"}
+        draft.update(stage="private_draft_pending_actual_render_and_QA",selected_acquisition_report_sha256=digest(rp),
+                     selected_source_run_id=run,selected_source_artifact_id=aid,source_role_selection_only=True)
+        scenes=[]
+        for x in plan["scenes"]:
+            s={k:v for k,v in x.items() if k not in ("role","aliases")}
+            if x["type"]=="real":
+                m=selected[x["n"]];item=items[m["slug"]]
+                s.update(clip_candidates=[m["slug"]],clip_start=0,source_note=label(item),source_role=x["role"])
+            else:req(s["mechanism"] in SUPPORTED,"unsupported mechanism")
+            scenes.append(s)
+        req(len(scenes)==12 and len(selected)==9 and len({s["mechanism"] for s in scenes if s["type"]=="animation"})==3,"invalid plan")
+        draft["scenes"]=scenes
+    # Preserve the exact private draft and connect the existing generic renderer.
+    # Do not move from acquisition to release; speech and full QA still pending.
+    dp=ROOT/f"{ep}_SourceLed_R3_Draft.json"
+    if dp.exists() and read(dp)!=draft:
+        print(ep,"EXISTING_DRAFT_DIFFERENT_NO_OVERWRITE");return
+    if not dp.exists():persist(dp,draft)
+    if Path("published",ep+".json").exists():return
+    current=read(sp)
+    req(current.get("approval")=="pending" and current.get("stage")=="source_acquisition" and current.get("last_source_result",{}).get("artifact_id")==aid,"source checkpoint advanced")
+    current.update(draft=str(dp),render_workflow=f".github/workflows/render_{ep}_R3.yml",
+        render_artifact=f"{ep}_R3_PRIVATE_QA",render_qa_artifact=f"{ep}_R3_QA_EVIDENCE",selected_real_source_count=9,
+        render_provisioning="private_source_led_draft_ready",next_action="Run private R3 rendering on exact nine role-matched source proxies; independent actual audio, visuals, science and rights final QA remains pending.")
+    persist(sp,current)
+    print(ep,"SOURCE_LED_PRIVATE_DRAFT_READY",len(selected),"NO_RELEASE_APPROVAL")
+
+def selftest():
+    scenes=[{"n":1,"type":"real","aliases":["a"],"role":"a"},{"n":2,"type":"real","aliases":["a","b"],"role":"b"}]
+    rows=[{"slug":"one","pexels_id":"1","original_sha256":"x"},{"slug":"two","pexels_id":"2","original_sha256":"y"}]
+    items={"one":{"stage":"a"},"two":{"stage":"b"}}
+    x,g=choose(scenes,rows,items);assert x and x[1]["slug"]=="one" and x[2]["slug"]=="two"
+    rows[1]["original_sha256"]="x";assert choose(scenes,rows,items)[0] is None
+    print("SOURCE_LED_ASSIGNMENT_SELF_TEST_PASS")
+
+if __name__=="__main__":
+    ap=argparse.ArgumentParser();ap.add_argument("--self-test",action="store_true");args=ap.parse_args()
+    if args.self_test:selftest()
+    else:
+        failed=[]
+        for p in sorted(Path("editorial").glob("EP*_Source_Led_Plan.json")):
+            try:process(read(p))
+            except (OSError,ValueError,KeyError,RuntimeError,TypeError,subprocess.SubprocessError) as ex:
+                failed.append(p.name);print("SOURCE_LED_BLOCKED",p.name,type(ex).__name__,str(ex)[:180])
+        if failed:raise SystemExit(1)
