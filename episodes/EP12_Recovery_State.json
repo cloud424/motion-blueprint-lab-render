@@ -1,18 +1,20 @@
 {
-  "acquired_source_count": 7,
+  "acquired_source_count": 9,
   "acquisition_script": "scripts/acquire_buffer_sources.py",
   "approval": "pending",
   "buffer": true,
   "episode": "EP12",
   "four_site_public_verified": false,
-  "last_checked_utc": "2026-12-04T02:41:14.961985+00:00",
-  "last_error": "Source acquisition incomplete or candidate manifest changed; retain valid bytes and continue native discovery.",
+  "last_checked_utc": "2026-12-04T02:45:21.389098+00:00",
+  "last_error": null,
   "last_source_result": {
-    "artifact_id": 15802807351,
-    "candidate_manifest_current": false,
-    "report_sha256": "dd628005d839b135c5434655f3f977dcc930e0b9f718cc8fab3ee3c0a7492aab",
+    "artifact_id": 15802697921,
+    "candidate_manifest_current": true,
+    "report_sha256": "c4b29669747bc6d7532275fff67196eb61d2f29cc683a73d22e396884287e187",
     "roles": [
+      "discovery_build",
       "discovery_context",
+      "discovery_extrusion",
       "large_scale_build_candidate",
       "layer_deposition",
       "nozzle_closeup",
@@ -20,32 +22,58 @@
       "printer_context",
       "specialized_material_extrusion_research_candidate"
     ],
-    "run_id": 47252881863,
-    "stage_ready": false,
-    "unique_downloaded_video_files": 7,
-    "verified_proxy_hashes": 7
+    "run_id": 47253520756,
+    "stage_ready": true,
+    "unique_downloaded_video_files": 9,
+    "verified_proxy_hashes": 9
   },
   "make_queue": {
     "data_store": 201478,
     "key": "bf10e3c7de56",
     "status": "buffer_source_research_pending"
   },
-  "next_action": "Automatically discover alternatives and rerun source acquisition using verified partial bytes. No release approval.",
+  "next_action": "Independent real-motion, source semantic and third-party review before selecting nine distinct sources and rendering.",
   "policy": "editorial/Autonomous_Recovery_Policy.json",
   "predecessor_publication_required_for_private_production": false,
   "predecessor_publication_required_for_public_release": true,
+  "provider_cooldowns": {
+    "wikimedia_commons": {
+      "retry_not_before_epoch": 0.0
+    }
+  },
   "qa_status": "incomplete_verified_candidate_coverage",
   "render_provisioning": "pending; do not count as ready buffer",
   "renderer": "scripts/render_buffer_R3.py",
   "revision": "R3",
   "selected_real_source_count": 0,
   "source_artifact": "EP12_R3_REAL_ENGINEERING_SOURCES_PRIVATE",
-  "source_artifact_id": 15802807351,
-  "source_candidate_count": 4,
+  "source_artifact_id": 15802697921,
+  "source_candidate_count": 12,
   "source_candidates_document": "episodes/EP12_Source_Candidates.json",
+  "source_failure_evidence": [
+    {
+      "id": "commons:Extrude_-_Blender_2.80_Fundamentals.webm",
+      "result": "excluded_by_review",
+      "slug": "commons_33ad708c9eb0a3081c",
+      "stage": "discovery_filament"
+    },
+    {
+      "id": "commons:Can_you_3D_print_organs.webm",
+      "result": "excluded_by_review",
+      "slug": "commons_69a01be71150735298",
+      "stage": "discovery_context"
+    },
+    {
+      "error": "real source shorter than scene",
+      "id": "commons:Robot_3D_print_timelapse_on_RepRapPro_Fisher.webm",
+      "result": "unavailable_or_short",
+      "slug": "commons_fefba26f190d4c0f2a",
+      "stage": "discovery_context"
+    }
+  ],
   "source_workflow": ".github/workflows/acquire_EP12_R3.yml",
-  "source_workflow_run_id": 47252881863,
-  "source_workflow_run_status": "source_stage_pending_partial_artifact_preserved",
+  "source_workflow_run_id": 47253520756,
+  "source_workflow_run_status": "complete_private_source_candidate_artifact",
   "stage": "source_acquisition",
   "status": "buffer_source_research_pending",
   "topic": "How 3D Printers Build Objects Layer by Layer"
