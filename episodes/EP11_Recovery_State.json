@@ -5,10 +5,10 @@
   "buffer": true,
   "episode": "EP11",
   "four_site_public_verified": false,
-  "last_checked_utc": "2026-12-04T01:22:23.970657+00:00",
+  "last_checked_utc": "2026-12-04T02:21:22.728418+00:00",
   "last_error": "Source acquisition incomplete or candidate manifest changed; retain valid bytes and continue native discovery.",
   "last_source_result": {
-    "artifact_id": 15790884742,
+    "artifact_id": 15800310982,
     "candidate_manifest_current": true,
     "report_sha256": "7a959055af5b91a487fe6111d197e2bd4977ded73fef37a4d347bf91c26455ba",
     "roles": [
@@ -16,7 +16,7 @@
       "contemporary_sheet_forming_candidate",
       "traditional_bamboo_mould"
     ],
-    "run_id": 47242610301,
+    "run_id": 47250838331,
     "stage_ready": false,
     "unique_downloaded_video_files": 3,
     "verified_proxy_hashes": 3
@@ -36,11 +36,11 @@
   "revision": "R3",
   "selected_real_source_count": 0,
   "source_artifact": "EP11_R3_REAL_ENGINEERING_SOURCES_PRIVATE",
-  "source_artifact_id": 15790884742,
+  "source_artifact_id": 15800310982,
   "source_candidate_count": 3,
   "source_candidates_document": "episodes/EP11_Source_Candidates.json",
   "source_workflow": ".github/workflows/acquire_EP11_R3.yml",
-  "source_workflow_run_id": 47242610301,
+  "source_workflow_run_id": 47250838331,
   "source_workflow_run_status": "source_stage_pending_partial_artifact_preserved",
   "stage": "source_acquisition",
   "status": "buffer_source_research_pending",
