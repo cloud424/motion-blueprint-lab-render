@@ -10,6 +10,7 @@ on:
     paths:
       - 'editorial/EP*_Source_Led_Plan.json'
       - 'scripts/provision_source_led_draft.py'
+      - 'scripts/buffer_mechanisms.py'
       - '.github/workflows/provision_source_led_draft.yml'
 permissions:
   contents: read
@@ -53,7 +54,16 @@ jobs:
                   a.append(np.asarray(im.crop((0,290,720,866))).astype('int16'))
               changes=[float(np.mean(np.max(np.abs(y-x),axis=2)>16)) for x,y in zip(a,a[1:])]
               assert max(changes)>=0.02 and sum(v>=0.008 for v in changes)>=4,(k,changes)
-              print('ORIGINAL_MECHANISM_TEMPORAL_PREFLIGHT',k,round(max(changes),4))
+              frames=[]
+              for t in np.arange(.5,13.95,1/6):
+                  im=Image.new('RGB',(720,1280),'#112b40')
+                  draw(ImageDraw.Draw(im),k,float(t),14.458333)
+                  frames.append(np.asarray(im.crop((0,290,720,866)).resize((240,192))).astype('int16'))
+              a=np.array(frames)
+              signal=np.mean(np.max(np.abs(a[6:]-a[:-6]),axis=3)>16,axis=(1,2))
+              thirds=[float(np.mean(z>=.008)) for z in np.array_split(signal,3)]
+              assert max(signal)>=.02 and np.mean(signal>=.008)>=.2 and min(thirds)>=.08,(k,thirds)
+              print('ORIGINAL_MECHANISM_TEMPORAL_PREFLIGHT',k,'peak',round(float(max(signal)),4),'active',round(float(np.mean(signal>=.008)),4),'thirds',thirds)
           PY
       - name: Materialize actual role-complete source-led draft and durable private-render checkpoint
         env:
