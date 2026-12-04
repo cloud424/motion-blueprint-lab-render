@@ -516,7 +516,7 @@ def main():
     for s in scenes:
         n=s["n"];row={"start":(n-1)*SCENE_SEC,"end":n*SCENE_SEC,"kind":s["type"],"motion_confirmed":False}
         if s["type"]=="real":
-            r=selected[n];row.update(source_id=str(r["pexels_id"]),source_url=r["page"],source_sha256=r["sha256"],original_sha256=r.get("original_sha256"),creator=r["contributor"],license_url=r["license"],source_duration=r["duration"],source_start=max(0.0,min(float(s.get("clip_start",0)),float(r["duration"])-SCENE_SEC-.02)),licensed=False,modification="trimmed, reframed, original audio removed; original narration and captions added")
+            r=selected[n];row.update(source_id=str(r["pexels_id"]),source_url=r["page"],source_sha256=r["sha256"],original_sha256=r.get("original_sha256"),creator=r["contributor"],license_url=r["license"],source_duration=r.get("original_duration",r["duration"]),source_start=float(r.get("source_time_offset_seconds",0))+max(0.0,min(float(s.get("clip_start",0)),float(r["duration"])-SCENE_SEC-.02)),proxy_duration=r["duration"],proxy_start=max(0.0,min(float(s.get("clip_start",0)),float(r["duration"])-SCENE_SEC-.02)),source_time_offset_seconds=float(r.get("source_time_offset_seconds",0)),source_window=r.get("source_window"),licensed=False,modification="trimmed, reframed, original audio removed; original narration and captions added")
         else:row["mechanism"]=s["mechanism"]
         edl.append(row)
     (out/f"{EP}_R3_Edit_Manifest_PENDING.json").write_text(json.dumps({"episode":EP,"duration_seconds":duration,"scenes":edl,"status":"pending independent rights and motion review"},indent=2))
