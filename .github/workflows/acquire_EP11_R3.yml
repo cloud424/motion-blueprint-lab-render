@@ -28,6 +28,9 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -53,7 +56,7 @@ jobs:
               assert all(p['platforms'][s]['status']=='public_verified' for s in ('youtube','facebook','instagram','tiktok'))
               done=True
           stage=x.get('stage','')
-          needed=not done and stage not in ('render_qa','cloudinary_staging','release_ready','publication_verification','published')
+          needed=not done and stage not in ('render_pending','render_qa','cloudinary_staging','release_ready','publication_verification','published')
           with open(os.environ['GITHUB_OUTPUT'],'a') as f:
               f.write('needed='+str(needed).lower()+'\n')
           print('Private source work may run before predecessor publishes:',needed)
