@@ -69,6 +69,20 @@
       },
       "rights_review": "Official Commons API declared file author and exact supported license; actual media, semantic relevance, embedded and third-party rights review still pending. Do not treat metadata as release approval.",
       "skip_reason": "Rejected actual irrelevant discovery result: non-topic footage or software tutorial, not authentic physical manufacturing."
+    },
+    {
+      "slug": "museum_screen_reconstruction",
+      "file_name": "Herstellung von Papier mit dem Schöpfsieb und auf der Papiermaschine.webm",
+      "author": "Alois Döring, Sabine Schachtner / LVR-Institut für Landeskunde und Regionalgeschichte; attribution: Alltagskulturen im Rheinland",
+      "stage": "preindustrial_craft_reenactment_candidate",
+      "duration_hint_seconds": 1654,
+      "license": "https://creativecommons.org/licenses/by/3.0/",
+      "rights_review": "Source page explicitly credits museum reconstruction, CC BY 3.0 and required attribution. Use only one continuous 14.5-second historical-process demonstration from this long film; label modern reenactment, discard source audio. Actual appropriate time segment must be selected by real-media review.",
+      "id": "commons:Herstellung_von_Papier_mit_dem_Schöpfsieb_und_auf_der_Papiermaschine.webm",
+      "url": "https://commons.wikimedia.org/wiki/File:Herstellung_von_Papier_mit_dem_Sch%C3%B6pfsieb_und_auf_der_Papiermaschine.webm",
+      "orientation": "landscape",
+      "page_verified": true,
+      "source_type": "wikimedia_commons"
     }
   ],
   "source_gaps": [
