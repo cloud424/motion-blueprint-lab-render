@@ -1,26 +1,29 @@
 {
-  "acquired_source_count": 4,
+  "acquired_source_count": 7,
   "acquisition_script": "scripts/acquire_buffer_sources.py",
   "approval": "pending",
   "buffer": true,
   "episode": "EP12",
   "four_site_public_verified": false,
-  "last_checked_utc": "2026-12-04T02:22:39.348925+00:00",
+  "last_checked_utc": "2026-12-04T02:41:14.961985+00:00",
   "last_error": "Source acquisition incomplete or candidate manifest changed; retain valid bytes and continue native discovery.",
   "last_source_result": {
-    "artifact_id": 15802535283,
-    "candidate_manifest_current": true,
-    "report_sha256": "ed178c4827d22481b755ad06f72223283f81b5a271a99f22306055a7015fcfeb",
+    "artifact_id": 15802807351,
+    "candidate_manifest_current": false,
+    "report_sha256": "dd628005d839b135c5434655f3f977dcc930e0b9f718cc8fab3ee3c0a7492aab",
     "roles": [
+      "discovery_context",
       "large_scale_build_candidate",
       "layer_deposition",
       "nozzle_closeup",
-      "printer_context"
+      "part_build_timelapse",
+      "printer_context",
+      "specialized_material_extrusion_research_candidate"
     ],
-    "run_id": 47251006221,
+    "run_id": 47252881863,
     "stage_ready": false,
-    "unique_downloaded_video_files": 4,
-    "verified_proxy_hashes": 4
+    "unique_downloaded_video_files": 7,
+    "verified_proxy_hashes": 7
   },
   "make_queue": {
     "data_store": 201478,
@@ -37,11 +40,11 @@
   "revision": "R3",
   "selected_real_source_count": 0,
   "source_artifact": "EP12_R3_REAL_ENGINEERING_SOURCES_PRIVATE",
-  "source_artifact_id": 15802535283,
+  "source_artifact_id": 15802807351,
   "source_candidate_count": 4,
   "source_candidates_document": "episodes/EP12_Source_Candidates.json",
   "source_workflow": ".github/workflows/acquire_EP12_R3.yml",
-  "source_workflow_run_id": 47251006221,
+  "source_workflow_run_id": 47252881863,
   "source_workflow_run_status": "source_stage_pending_partial_artifact_preserved",
   "stage": "source_acquisition",
   "status": "buffer_source_research_pending",
