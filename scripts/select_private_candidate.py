@@ -115,10 +115,15 @@ def newest_candidate(ep, state, evidence):
     expected = expected_recipe(state)
     recent = runs(workflow)
     evidence["render_runs"] = recent[:5]
-    # If the latest current render is still running, don't review an earlier candidate.
-    if recent and recent[0]["status"] != "completed":
-        evidence["decision"] = "render_in_progress"
+    # Private QA can proceed on completed bytes matching the current recipe AND
+    # current acquisition digest even if a later scheduled retry/no-op is active.
+    # Release checks remain separate and must match the exact chosen candidate.
+    expected_acquisition = (state.get("last_source_result") or {}).get("report_sha256")
+    if not SHA_RE.fullmatch(str(expected_acquisition or "")):
+        evidence["decision"] = "missing_current_acquisition_digest"
         return None
+    evidence["current_acquisition_report_sha256"] = expected_acquisition
+    evidence["newer_render_active"] = bool(recent and recent[0]["status"] != "completed")
     for run in recent:
         if run.get("status") != "completed" or run.get("conclusion") != "success":
             continue
@@ -128,7 +133,8 @@ def newest_candidate(ep, state, evidence):
             continue
         try:
             report = download_report(run["databaseId"], qa_name, f"{ep}_R3_Technical_Source_QA.json")
-            if not validate_report(report, ep, expected):
+            if (not validate_report(report, ep, expected) or
+                report.get("acquisition_report_sha256") != expected_acquisition):
                 continue
         except (ValueError, KeyError, OSError, TypeError) as e:
             evidence.setdefault("rejected_reports", []).append({"run_id": run["databaseId"], "error": str(e)})
