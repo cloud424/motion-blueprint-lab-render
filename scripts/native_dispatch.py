@@ -6,6 +6,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 from native_release_bridge import make_json, MakeApi, Blocked, require, read, exact_qa, native_stage, media_matches, REPO, MAKE, TEAM, QUEUE, YT_DEDUP, OTHER_DEDUP, FLAGS, EP
 from select_private_candidate import expected_recipe, digest
+from publication_copy import build as build_publication_copy, fingerprint as copy_fingerprint
 
 TZ=ZoneInfo("Asia/Taipei")
 SITES=("youtube","facebook","instagram","tiktok")
@@ -189,16 +190,14 @@ def main(dry=False,cutover=False,cutover_only=False):
     contract=guard_contract(api)
     require(not any(lock_present(api,site,key) for site in SITES),"PRIOR_PLATFORM_ATTEMPT_LOCK_FOUND")
     require(media_matches(st["cloudinary_url"],sha,size),"CDN_EXACT_READBACK_FAILED")
-    copy=q["publication_copy"];title=copy["title"];credit=copy["sourceUrl"]
-    require(title.startswith(ep+" | ") and credit.startswith(f"https://github.com/{REPO}/blob/main/"),"PUBLIC_COPY_SCOPE")
-    desc=title+"\n\nOriginal engineering documentary. Credits, licenses and edits: "+credit
-    require(len(desc)<=2200,"PUBLIC_COPY_TOO_LONG")
+    title,desc,credit=build_publication_copy(ep,q)
+    copy_sha=copy_fingerprint(title,desc,credit)
     if prior:
-        require(prior.get("status")=="dispatch_intent_recorded" and prior.get("source_sha256")==sha and not prior.get("master_execution_id") and prior.get("attempt_lock_contract")==contract,"PRIOR_ATTEMPT_UNKNOWN_NO_REPLAY")
+        require(prior.get("status")=="dispatch_intent_recorded" and prior.get("source_sha256")==sha and not prior.get("master_execution_id") and prior.get("attempt_lock_contract")==contract and prior.get("publication_copy_sha256")==copy_sha,"PRIOR_ATTEMPT_UNKNOWN_NO_REPLAY")
     else:
         prior={"episode":ep,"sourceKey":key,"source_sha256":sha,"queue_key":row["key"],"scenario_id":MASTER,
                "scheduled_slot":slot.isoformat(),"status":"dispatch_intent_recorded","cloudinary_url":st["cloudinary_url"],
-               "publication_verified":False,"recorded_utc":utcnow(),"attempt_lock_contract":contract}
+               "publication_verified":False,"recorded_utc":utcnow(),"attempt_lock_contract":contract,"publication_copy_sha256":copy_sha}
         persist(ip,prior)
     require(api.fresh(ep,row["key"])==d,"QUEUE_CHANGED")
     require(not any(api.dedup_presence(key).values()),"DEDUP_FOUND_BEFORE_DISPATCH")
