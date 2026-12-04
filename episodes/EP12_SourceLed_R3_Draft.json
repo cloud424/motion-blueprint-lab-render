@@ -1,0 +1,230 @@
+{
+  "editorial_repair": "Use actual physical process footage from reviewed exact intervals, not unobserved infill/removal. No replacement footage is approved solely by metadata. Research contrast scene is explicitly distinguished from FFF.",
+  "episode": "EP12",
+  "revision": "R3",
+  "scenes": [
+    {
+      "clip_candidates": [
+        "orange_large_object"
+      ],
+      "clip_start": 20.0,
+      "layout": "context",
+      "n": 1,
+      "narration": "A desktop filament printer builds a physical object from a digital design. Instead of carving away a solid block, it places material where it is needed and repeats the process layer by layer.",
+      "reviewed_proxy_window": {
+        "end_seconds": 50.0,
+        "original_sha256": "cfd233b6415af455faf20b76f737143242d3f86867b96b46a23babf5ef86b40d",
+        "sha256": "f93ce327f51335a176043447b75ae06fbe6d197624e76d3f5f5baaf8ea6935d9",
+        "start_seconds": 20.0
+      },
+      "source_note": "REAL LARGE OBJECT PRINTING",
+      "source_role": "context",
+      "source_selection_basis": "exact_proxy_visual_review",
+      "subtitle": "Material extrusion printing",
+      "title": "BUILDING IN THREE DIMENSIONS",
+      "type": "real"
+    },
+    {
+      "clip_candidates": [
+        "nozzle_extrusion"
+      ],
+      "clip_start": 0.5,
+      "layout": "context",
+      "n": 2,
+      "narration": "The solid filament enters the printhead from above. In a typical filament printer, the feed mechanism controls the material supplied to the heated region. The cutaway shows the internal process.",
+      "reviewed_proxy_window": {
+        "end_seconds": 20.0,
+        "original_sha256": "90627c8b61290f154fe8ec3f21a19e098a2a43361627326325be5b34900e2b22",
+        "sha256": "6e6266912e1d9fe568c976856405f67e7be1c5058737413a5cb3b9a6032c48d9",
+        "start_seconds": 0.5
+      },
+      "source_note": "REAL FILAMENT PRINTER",
+      "source_role": "filament",
+      "source_selection_basis": "exact_proxy_visual_review",
+      "subtitle": "Filament entering the printhead",
+      "title": "FEEDING MATERIAL",
+      "type": "real"
+    },
+    {
+      "mechanism": "fff_hotend_flow",
+      "n": 3,
+      "narration": "The feed mechanism pushes filament into a heated region. Softened material flows through the nozzle and is deposited onto the surface below. This cutaway simplifies the internal shape of the hot end.",
+      "subtitle": "Solid filament becomes a bead",
+      "title": "INSIDE THE HOT END",
+      "type": "animation"
+    },
+    {
+      "clip_candidates": [
+        "factory_printer_closeup"
+      ],
+      "clip_start": 0.0,
+      "layout": "context",
+      "n": 4,
+      "narration": "The nozzle follows a programmed route while depositing material. The width of each deposited road depends on flow, movement and nozzle geometry. Adjacent roads help make a continuous printed layer.",
+      "reviewed_proxy_window": {
+        "end_seconds": 17.0,
+        "original_sha256": "723ddcdf67c4b366e25451054d75cf1543cd0c7a874fcd1b3d0f8e4bcba45198",
+        "sha256": "5c7976511a8d43fe7afe7776bf81abb56a267fd1766994fe23d0d2cf3dbf1a31",
+        "start_seconds": 0.0
+      },
+      "source_note": "REAL PRINTER TOOLPATH",
+      "source_role": "extrusion",
+      "source_selection_basis": "exact_proxy_visual_review",
+      "subtitle": "Moving nozzle and deposited material",
+      "title": "EXTRUDING A ROAD",
+      "type": "real"
+    },
+    {
+      "clip_candidates": [
+        "library_printer"
+      ],
+      "clip_start": 0.25,
+      "layout": "context",
+      "n": 5,
+      "narration": "The first layer establishes the foundation for the rest of the object. The deposited material must adhere to the build surface. Problems at this stage can compromise everything printed above it.",
+      "reviewed_proxy_window": {
+        "end_seconds": 16.0,
+        "original_sha256": "bf62c04c0a1023ebe8e36315737205977c89fe12f71cf0d473440d1fb27dae54",
+        "sha256": "208e707095df9de412b627f1a82111e2a07db898830dceeb54d6213f8a3eab6a",
+        "start_seconds": 0.25
+      },
+      "source_note": "REAL BUILD PLATE AND NOZZLE",
+      "source_role": "bed",
+      "source_selection_basis": "exact_proxy_visual_review",
+      "subtitle": "The initial layer",
+      "title": "STARTING AT THE BUILD PLATE",
+      "type": "real"
+    },
+    {
+      "clip_candidates": [
+        "white_filament_detail"
+      ],
+      "clip_start": 0.0,
+      "layout": "context",
+      "n": 6,
+      "narration": "The printer follows movement instructions generated from the design. Each layer is a cross section of the intended object. Material placement and head movement work together to form that shape.",
+      "source_note": "REAL ENGINEERING FOOTAGE",
+      "source_role": "build",
+      "source_selection_basis": "metadata_candidate_only",
+      "subtitle": "Controlled deposition",
+      "title": "FOLLOWING A TOOLPATH",
+      "type": "real"
+    },
+    {
+      "mechanism": "fff_slice_deposition",
+      "n": 7,
+      "narration": "A digital model is divided into thin sections. The illustrated nozzle follows a path across one section, then adds the next layer above it. Repeating this sequence builds the three dimensional object.",
+      "subtitle": "Progressive layer deposition",
+      "title": "FROM SLICES TO A PART",
+      "type": "animation"
+    },
+    {
+      "clip_candidates": [
+        "yellow_part"
+      ],
+      "clip_start": 0.25,
+      "layout": "context",
+      "n": 8,
+      "narration": "As layers accumulate, the object gains its height. Print time depends on the geometry, material and chosen process settings. Time lapse may compress a long operation into a short view.",
+      "reviewed_proxy_window": {
+        "end_seconds": 15.5,
+        "original_sha256": "2904173a7cd880f7075ec2f98588ac86b2031622a3d8178282a45f627faede87",
+        "sha256": "640db3af264e3c57ec7f8d8ed32483b7ee0e9c61c2b54d0aabb6860131c0f78c",
+        "start_seconds": 0.25
+      },
+      "source_note": "REAL LAYER DEPOSITION",
+      "source_role": "layers",
+      "source_selection_basis": "exact_proxy_visual_review",
+      "subtitle": "A part grows during printing",
+      "title": "LAYERS ACCUMULATE",
+      "type": "real"
+    },
+    {
+      "clip_candidates": [
+        "pla_cnt_microcoil"
+      ],
+      "clip_start": 5.0,
+      "layout": "context",
+      "n": 9,
+      "narration": "Extrusion-based research can also deposit a polymer composite as a freeform structure. This solvent-cast microcoil uses polylactide and carbon nanotubes. Unlike the filament printer, it is not ordinary thermal layer deposition.",
+      "reviewed_proxy_window": {
+        "end_seconds": 27.0,
+        "original_sha256": "d5980d98721058ce558560181786b2785d48570ab5f647d3af1bbf5daff7b11c",
+        "sha256": "f74f15e9d9bb7cfa3686799fe35edc1ed8951fbc543463ac5bfbcbe9b29fd733",
+        "start_seconds": 5.0
+      },
+      "source_note": "RESEARCH MICROCOIL - NOT REAL TIME",
+      "source_role": "research_extrusion",
+      "source_selection_basis": "exact_proxy_visual_review",
+      "subtitle": "Solvent-cast research microcoil",
+      "title": "A DIFFERENT FORM OF DEPOSITION",
+      "type": "real"
+    },
+    {
+      "mechanism": "fff_layer_bond",
+      "n": 10,
+      "narration": "Newly deposited polymer contacts the previously printed material. Heat transfer and molecular mobility contribute to bonding as the material cools. The interface can influence strength along different directions in the part.",
+      "subtitle": "Heat and contact between roads",
+      "title": "THE LAYER INTERFACE",
+      "type": "animation"
+    },
+    {
+      "clip_candidates": [
+        "commons_8b02c6af87bbbc2f60"
+      ],
+      "clip_start": 110.0,
+      "layout": "context",
+      "n": 11,
+      "narration": "Different feedstock formulations can change the behavior of deposited material. This research demonstration shows filament preparation and handling. A printer's settings and material properties must be compatible for controlled deposition.",
+      "reviewed_proxy_window": {
+        "end_seconds": 126.5,
+        "original_sha256": "29fa6901e09519384537290435e832572ccbf1a398a1f64d23996e2e5774c496",
+        "sha256": "46a65dfa1985770a33ddeb4de49356205565c8e22fb1662e99704adc2d101157",
+        "start_seconds": 110.0
+      },
+      "source_note": "RESEARCH FILAMENT HANDLING",
+      "source_role": "research_material",
+      "source_selection_basis": "exact_proxy_visual_review",
+      "subtitle": "Research filament preparation",
+      "title": "MATERIAL HANDLING MATTERS",
+      "type": "real"
+    },
+    {
+      "clip_candidates": [
+        "poppy_hand"
+      ],
+      "clip_start": 0.0,
+      "layout": "context",
+      "n": 12,
+      "narration": "The final part reflects the digital geometry, the printer motion, material flow and the bonding of many layers. Together these steps turn a file into a physical object through controlled material extrusion.",
+      "reviewed_proxy_window": {
+        "end_seconds": 14.5,
+        "original_sha256": "f295e7da2560326c34b09c8843c08a1ad04c14bd0553f157e7c6eb18a21aeb24",
+        "sha256": "51ac432350bf581d91f912426f18e080138dab0c112a90df5884993502803148",
+        "start_seconds": 0.0
+      },
+      "source_note": "REAL PRINT BUILD - TIME LAPSE",
+      "source_role": "part",
+      "source_selection_basis": "exact_proxy_visual_review",
+      "subtitle": "A result of many deposited layers",
+      "title": "THE FINISHED OBJECT",
+      "type": "real"
+    }
+  ],
+  "science_scope": "Main topic: thermoplastic filament material extrusion. One clearly labeled contrasting research example uses solvent-cast deposition, not thermal filament melting or planar layer deposition. No material-specific temperatures, strength claims, or inferred equipment functions.",
+  "selected_acquisition_report_sha256": "010087fbf729cc5481c70dcaea4c8dcb8a85045e47c35d5001e2ee271029485c",
+  "selected_source_artifact_id": 15806028989,
+  "selected_source_run_id": 47260451521,
+  "source_role_selection_only": true,
+  "sources": [
+    "https://www.nist.gov/additive-manufacturing/research-areas/technologies",
+    "https://stage.energy.gov/articles/how-3d-printers-work",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC9740552/",
+    "https://doi.org/10.1039/C7SM00950J",
+    "https://www.nist.gov/additive-manufacturing/research-areas/technologies/material-extrusion",
+    "https://doi.org/10.1039/c5nr00278h"
+  ],
+  "stage": "private_draft_pending_actual_render_and_QA",
+  "title": "How 3D Printers Build Objects Layer by Layer",
+  "topic": "material_extrusion_3d_printing"
+}
