@@ -20,7 +20,23 @@
       "license": "https://www.pexels.com/license/",
       "source_type": "pexels",
       "duration_hint_seconds": 68,
-      "rights_review": "Provider page and free modification license checked. Actual content, duration, source identity, third-party rights and motion pending; discard source audio."
+      "rights_review": "Provider page and free modification license checked. Actual content, duration, source identity, third-party rights and motion pending; discard source audio.",
+      "reviewed_proxy_window": {
+        "status": "reviewed_private_window",
+        "proxy_sha256": "36f8018947d12f2a05bad7f8d1e58d43623343939698b75b00da1b14ed85353a",
+        "original_sha256": "d7583e5fb9454cadfc5fe94419f7f45bea9ed6ef40998954ee6404fe0064b6e8",
+        "start_seconds": 18,
+        "end_seconds": 38,
+        "roles": [
+          "sheet_forming",
+          "vat"
+        ],
+        "source_note": "MODERN HANDMADE PAPER DEMONSTRATION",
+        "observation": "Colored pulp applied with a ladle to a framed screen. Same workshop/camera setup as craft_alternative; select only one.",
+        "review_method": "Actual acquired proxy temporal frame samples; no final motion, science or rights approval",
+        "artifact_id": 15801993224
+      },
+      "source_group": "lies_colored_paper_same_workshop"
     },
     {
       "slug": "craft_alternative",
@@ -33,7 +49,8 @@
       "license": "https://www.pexels.com/license/",
       "source_type": "pexels",
       "duration_hint_seconds": 69,
-      "rights_review": "Provider page and free modification license checked. Actual content, duration, source identity, third-party rights and motion pending; discard source audio."
+      "rights_review": "Provider page and free modification license checked. Actual content, duration, source identity, third-party rights and motion pending; discard source audio.",
+      "source_group": "lies_colored_paper_same_workshop"
     },
     {
       "slug": "bhutan_nagashizuki",
@@ -88,6 +105,21 @@
         "duration_seconds": 60,
         "basis": "Commons original LVR source description marks 8:06 as Büttenpapier, before the industrial paper machine chapter at 14:22. Candidate segment of the modern historical reconstruction; exact action and third-party rights still require visual review.",
         "source": "https://commons.wikimedia.org/wiki/File:Herstellung_von_Papier_mit_dem_Sch%C3%B6pfsieb_und_auf_der_Papiermaschine.webm"
+      },
+      "reviewed_proxy_window": {
+        "status": "reviewed_private_window",
+        "proxy_sha256": "12702162ccd9ff4b7bbfe151d042cfd768c1ffc08e1382ca675f79e991e2a1c5",
+        "original_sha256": "f2a11aeded8fefe75e4923f66752c40869d2153b40b58940f6f24e6bbe8c4297",
+        "start_seconds": 1,
+        "end_seconds": 24,
+        "roles": [
+          "sheet_forming",
+          "craft"
+        ],
+        "source_note": "HISTORICAL CRAFT REENACTMENT",
+        "observation": "Real historical workshop reconstruction, vat and hand mould; do not describe as original-era footage.",
+        "review_method": "Actual acquired proxy temporal frame samples; no final motion, science or rights approval",
+        "artifact_id": 15801993224
       }
     },
     {
@@ -111,7 +143,21 @@
       "url": "https://commons.wikimedia.org/wiki/File:Washi_Paper_Making%2C_Miwa%2C_Iwakuni%2C_Japan%2C_2025_(987591).webm",
       "source_type": "wikimedia_commons",
       "orientation": "landscape",
-      "page_verified": true
+      "page_verified": true,
+      "reviewed_proxy_window": {
+        "status": "reviewed_private_window",
+        "proxy_sha256": "318b41f309bf0deebb09c48831b7330b5b30f5c34d42a55c5b600dfbcde3992b",
+        "original_sha256": "bc9125e5984cb5af19b6716acfe695f556350c0465ccae8e5f216e5d493b9863",
+        "start_seconds": 5.5,
+        "end_seconds": 21,
+        "roles": [
+          "craft"
+        ],
+        "source_note": "MODERN WASHI WORKSHOP DEMONSTRATION",
+        "observation": "Actual workshop, vat and screen demonstration with attendees. Excludes later outdoor interviews; government release disclaimer and third-party review pending.",
+        "review_method": "Actual acquired proxy temporal frame samples; no final motion, science or rights approval",
+        "artifact_id": 15801993224
+      }
     }
   ],
   "source_gaps": [
@@ -123,6 +169,11 @@
     "drying",
     "finished sheet"
   ],
-  "excluded_research": [],
+  "excluded_research": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Making_High_Grade_Paper.webm",
+      "reason": "1914 historical industrial rag paper footage corroborated by NFPF/Smithsonian; source Commons declares US public domain, modern music and recreated intertitles separately protected. Do not use until territory and actual original visual excerpt rights are substantiated; not counted."
+    }
+  ],
   "note": "Initial independently checked candidate pages only; two same-author clips are alternatives until actual non-duplicate process review. Not nine qualified clips. Need more distinct authentic moving sources. Independently documented government public-domain candidate added under its own license and specific restrictions, never CC0."
 }
