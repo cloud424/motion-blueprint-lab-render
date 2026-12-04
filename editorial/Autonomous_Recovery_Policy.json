@@ -49,10 +49,10 @@
   },
   "schedule": {
     "timezone": "Asia/Taipei",
-    "production_recovery": "GitHub native acquisition, independent speech, caption/motion, verified-candidate staging and release bridge; native dispatch cutover requested. ChatGPT not required for routine scheduled execution. Source semantic/rights/factual final QA and full editorial provisioning still require independently verified evidence; autonomous completion not proven.",
+    "production_recovery": "Native GitHub acquisition, source discovery, private source-led provisioning, independent speech/caption/motion, exact staging, bridge and dispatch. Full science, semantic and third-party rights final approval remains evidence-gated; no owner per-episode confirmation.",
     "source_recovery_cron_utc": "10 1,7,13,19 * * *",
     "render_recovery_cron_utc": "40 1,7,13,19 * * *",
-    "make_release": "Legacy Make 7091723 remains active until verified single-dispatch cutover; then native GitHub controller checks Mon Wed Fri 02:00 Asia/Taipei and overdue head. Master 7035615 and four child publishers unchanged.",
+    "make_release": "VERIFIED CUTOVER: old Make 7091723 inactive; GitHub native dispatcher is sole clock, Mon Wed Fri 02:00 Asia/Taipei, overdue recovery every 30 minutes; master and all four publishers remain active.",
     "readonly_public_audit": "Mon Wed Fri 03:00",
     "activation_check": "Check existing ChatGPT automation access only for legacy diagnostic; no new duplicate ChatGPT task. Native workflow runs remain authoritative. Do not evade genuine service authorization.",
     "independent_watchdog": {
@@ -128,7 +128,7 @@
       "policy": "editorial/Native_Dispatch_Policy.json",
       "cron_utc": "0,30 * * * *",
       "schedule_owner": "GitHub Actions after verified cutover; existing Make master and children perform posting",
-      "state": "first_cutover_run_failed_stale_checkout; current main checkout fix deployed; live cutover pending",
+      "state": "enabled_verified",
       "cutover": "New controller verifies live Make IDs/active states and head queue before retiring only Make 7091723. Disabled or incomplete cutover blocks new dispatch, not QA.",
       "recovery": "Persist intent and queue lock before master call; no replay of unknown attempt. Real dedup/native proof required; partial failed child retry still requires exact safe-failure evidence.",
       "owner_authorization": "2026-12-04 complete native GitHub Actions + Make operation without chat-dependent routine approvals",
@@ -139,7 +139,7 @@
       },
       "child_recovery": {
         "script": "scripts/native_child_recovery.py",
-        "state": "deployed_pending_live_regression",
+        "state": "atomic_guard_and_readonly_live_regression_passed; real prepublish failed-child repost not yet exercised",
         "master_output_fields": [
           "youtubeExecutionId",
           "facebookExecutionId",
@@ -147,7 +147,39 @@
           "tiktokExecutionId"
         ],
         "master_last_edit": "2026-12-04T00:57:38.481Z",
-        "rule": "Retry only one child whose exact execution and single-cycle pre-publish failure, current linear blueprint, absence of publishing module operation and dedup absence all prove it safe. Persist intent before POST; no master replay or blind retries; no lifetime limit on demonstrably failed safe attempts."
+        "rule": "Retry only one child whose exact execution and single-cycle pre-publish failure, current linear blueprint, absence of publishing module operation and dedup absence all prove it safe. Persist intent before POST; no master replay or blind retries; no lifetime limit on demonstrably failed safe attempts.",
+        "guard_revision": "mbl-atomic-attempt-v1",
+        "attempt_lock_store": 218326,
+        "guard_module_id": 8,
+        "verified_blueprints": [
+          7020474,
+          7023251,
+          7023627,
+          7024536
+        ],
+        "guard_rule": "Each publisher must atomically add its site/sourceKey attempt lock with overwrite=false before the actual publish module. Original QA and dedup filters retained. Controller checks all live guard blueprints and records the contract before master dispatch.",
+        "live_regression_run": 47250648755,
+        "negative_control": "Local self-test rejects in-flight, prior lock, changed blueprint or missing contract. Known terminal child errors before acquiring its lock may retry one child. Once lock exists, never auto-clear or replay on uncertain acceptance; require exact native reconciliation.",
+        "log_api": "Make execution status normalized to lowercase, module logs bounded to 50/offset with fallback, strict old-attempt coverage. Do not use arbitrary log absence as evidence."
+      },
+      "cutover_verified": {
+        "run_id": 47240759182,
+        "verified_utc": "2026-12-04T01:08:46.683954+00:00",
+        "legacy_scenario": 7091723,
+        "legacy_state": "inactive",
+        "next_head": "EP11",
+        "next_slot": "2026-12-07T02:00:00+08:00"
+      },
+      "rate_limit_recovery": {
+        "shared": "scripts/native_release_bridge.py make_json",
+        "scope": [
+          "bridge",
+          "dispatch",
+          "child_recovery",
+          "public_verification"
+        ],
+        "policy": "Paced calls; bounded per-run GET-only retries honoring Retry-After; no replay POST/PATCH on timeout/429. Next scheduled reconciliation remains active. Avoid repeated cutover reads after migration.",
+        "live_readonly_regression_run": 47250648755
       }
     },
     "official_source_discovery": {
@@ -155,7 +187,7 @@
       "script": "scripts/discover_licensed_sources.py",
       "plan": "editorial/Source_Discovery_Plan.json",
       "cron_utc": "0 1,7,13,19 * * *",
-      "state": "First live discovery executed and committed two false positive candidates, rejected explicitly. Topic-specific source metadata filtering and exact process search terms deployed; no semantic or rights release claims.",
+      "state": "Live discovery and durable acquisition checkpoint verified, candidate query variants now rotate by role, language and pagination; new expanded query run pending.",
       "scope": "Official Commons API supported commercial license metadata; candidate discovery only, not actual rights clearance or full semantic QA"
     },
     "source_led_private_provisioning": {
@@ -171,7 +203,16 @@
         ".github/workflows/render_EP12_R3.yml"
       ],
       "gate": "Exact source artifact ID, manifest/report SHA, nine distinct original file hashes and complete role matching; six new original physical mechanisms; only private draft/render, never final approval.",
-      "state": "deployed_runtime_not_yet_proven"
+      "state": "Six original mechanisms and distinct source assignment tests passed native runner; exact source-led private film still waits for nine role-matched actual sources.",
+      "verified_mechanism_run": 47250399655,
+      "mechanism_motion_peak": {
+        "fff_hotend_flow": 0.0821,
+        "fff_layer_bond": 0.042,
+        "fff_slice_deposition": 0.0931,
+        "paper_fiber_dispersion": 0.1168,
+        "paper_press_dewater": 0.1385,
+        "paper_screen_drainage": 0.1008
+      }
     }
   },
   "current_example": {
@@ -223,16 +264,20 @@
       {
         "episode": "EP11",
         "stage": "source_acquisition",
-        "actual_sources": 2,
+        "actual_sources": 3,
+        "run_id": 47242610301,
+        "artifact_id": 15790884742,
         "ready": false
       },
       {
         "episode": "EP12",
         "stage": "source_acquisition",
-        "actual_sources": 2,
+        "actual_sources": 4,
+        "run_id": 47242610300,
+        "artifact_id": 15791976817,
         "ready": false
       }
     ],
-    "remaining": "Native cutover confirmation; real child recovery regression; nine role-matched real sources per buffer; full automatic semantic and third-party rights evidence. No claim of full autonomy until end-to-end verified."
+    "remaining": "Role-complete licensed actual sources, full private render and semantic/factual/third-party rights verification, first future live scheduled social dispatch, and exact native reconciliation after ambiguous accepted/locked platform attempt. No false end-to-end autonomy claim."
   }
 }
