@@ -7,9 +7,11 @@
     "https://www.nist.gov/additive-manufacturing/research-areas/technologies",
     "https://stage.energy.gov/articles/how-3d-printers-work",
     "https://pmc.ncbi.nlm.nih.gov/articles/PMC9740552/",
-    "https://doi.org/10.1039/C7SM00950J"
+    "https://doi.org/10.1039/C7SM00950J",
+    "https://www.nist.gov/additive-manufacturing/research-areas/technologies/material-extrusion",
+    "https://doi.org/10.1039/c5nr00278h"
   ],
-  "science_scope": "Thermoplastic filament material extrusion, not vat resin printing or powder bed fusion. Time-lapse must be disclosed. No claim of material-specific temperature or strength without evidence.",
+  "science_scope": "Main topic: thermoplastic filament material extrusion. One clearly labeled contrasting research example uses solvent-cast deposition, not thermal filament melting or planar layer deposition. No material-specific temperatures, strength claims, or inferred equipment functions.",
   "scenes": [
     {
       "n": 1,
@@ -32,9 +34,9 @@
       "aliases": [
         "filament"
       ],
-      "title": "THE FEED MATERIAL",
-      "subtitle": "Thermoplastic filament",
-      "narration": "Many material extrusion printers draw thermoplastic filament from a spool. Feed wheels move the filament toward the hot end. Different polymers require different settings for consistent flow and deposition.",
+      "title": "FEEDING MATERIAL",
+      "subtitle": "Filament entering the printhead",
+      "narration": "The solid filament enters the printhead from above. In a typical filament printer, the feed mechanism controls the material supplied to the heated region. The cutaway shows the internal process.",
       "layout": "context"
     },
     {
@@ -108,13 +110,13 @@
     {
       "n": 9,
       "type": "real",
-      "role": "infill",
+      "role": "research_extrusion",
       "aliases": [
-        "infill"
+        "research_extrusion"
       ],
-      "title": "INSIDE THE PART",
-      "subtitle": "Internal deposited paths",
-      "narration": "Some designs use internal patterns instead of filling the entire volume with solid material. Their geometry and amount of material influence mass, print time and mechanical behavior. Outer walls also matter.",
+      "title": "A DIFFERENT FORM OF DEPOSITION",
+      "subtitle": "Solvent-cast research microcoil",
+      "narration": "Extrusion-based research can also deposit a polymer composite as a freeform structure. This solvent-cast microcoil uses polylactide and carbon nanotubes. Unlike the filament printer, it is not ordinary thermal layer deposition.",
       "layout": "context"
     },
     {
@@ -128,13 +130,13 @@
     {
       "n": 11,
       "type": "real",
-      "role": "removal",
+      "role": "research_material",
       "aliases": [
-        "removal"
+        "research_material"
       ],
-      "title": "AFTER THE PRINT",
-      "subtitle": "Removing or finishing a part",
-      "narration": "Once printing is finished, a part may need to cool before removal from the build plate. Temporary supports can also require removal. The finishing procedure depends on the particular material and design.",
+      "title": "MATERIAL HANDLING MATTERS",
+      "subtitle": "Research filament preparation",
+      "narration": "Different feedstock formulations can change the behavior of deposited material. This research demonstration shows filament preparation and handling. A printer's settings and material properties must be compatible for controlled deposition.",
       "layout": "context"
     },
     {
@@ -150,5 +152,6 @@
       "narration": "The final part reflects the digital geometry, the printer motion, material flow and the bonding of many layers. Together these steps turn a file into a physical object through controlled material extrusion.",
       "layout": "context"
     }
-  ]
+  ],
+  "editorial_repair": "Use actual physical process footage from reviewed exact intervals, not unobserved infill/removal. No replacement footage is approved solely by metadata. Research contrast scene is explicitly distinguished from FFF."
 }
