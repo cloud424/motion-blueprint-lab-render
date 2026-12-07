@@ -1,0 +1,53 @@
+name: Motion Blueprint Lab | Missed release and recovery email
+on:
+  schedule:
+    - cron: '8,38 * * * *'
+  workflow_dispatch:
+    inputs:
+      preview:
+        description: 'Preview only (no mail)'
+        type: boolean
+        default: true
+  push:
+    paths:
+      - 'scripts/release_notice.py'
+      - '.github/workflows/release_notice.yml'
+permissions:
+  contents: read
+concurrency:
+  group: mbl-release-notice
+  cancel-in-progress: false
+jobs:
+  notice:
+    if: github.repository == 'cloud424/motion-blueprint-lab-render' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify time zones and email targets without delivery
+        run: |
+          python -m py_compile scripts/release_notice.py
+          python scripts/release_notice.py --self-test
+      - name: Preview due notice, no delivery
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.preview)
+        run: python scripts/release_notice.py --preview
+      - name: Deliver only due notices; never publish
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.preview)
+        env:
+          MBL_MAKE_API_TOKEN: ${{ secrets.MBL_MAKE_API_TOKEN || secrets.MOTIONBLUEPRINTLAB }}
+          MBL_MAIL_HOST: ${{ secrets.MBL_MAIL_HOST }}
+          MBL_MAIL_USER: ${{ secrets.MBL_MAIL_USER }}
+          MBL_MAIL_PASSWORD: ${{ secrets.MBL_MAIL_PASSWORD }}
+          MBL_MAIL_TO: ${{ secrets.MBL_MAIL_TO }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python scripts/release_notice.py

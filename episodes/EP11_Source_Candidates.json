@@ -211,6 +211,19 @@
       },
       "rights_review": "Official Commons API declared file author and exact supported license; actual media, semantic relevance, embedded and third-party rights review still pending. Do not treat metadata as release approval.",
       "skip_reason": "Documented original duration 12 seconds, below the 14.5-second continuous authentic footage scene requirement. Do not loop or stretch."
+    },
+    {
+      "slug": "tuti_workshop_40961876",
+      "id": "40961876",
+      "url": "https://www.pexels.com/pt-br/video/fabricacao-artesanal-de-papel-em-oficina-com-pouca-luz-40961876/",
+      "author": "Tuti Isnawati",
+      "stage": "discovery_craft",
+      "orientation": "landscape",
+      "page_verified": true,
+      "license": "https://www.pexels.com/license/",
+      "source_type": "pexels",
+      "duration_hint_seconds": 22,
+      "rights_review": "Primary Pexels page labels this as traditional paper making. Related contributor content may include edible rice paper; do not assign any production role until the acquired video unequivocally shows cellulose papermaking, motion is reviewed and third-party rights are checked. Not approved."
     }
   ],
   "source_gaps": [
@@ -236,5 +249,13 @@
       "reason": "Actual 1957 museum reconstruction; CC BY-SA 3.0 Netherlands requires compatible share-alike distribution; current approved automated license set does not support this."
     }
   ],
-  "note": "Initial independently checked candidate pages only; two same-author clips are alternatives until actual non-duplicate process review. Not nine qualified clips. Need more distinct authentic moving sources. Independently documented government public-domain candidate added under its own license and specific restrictions, never CC0."
+  "note": "Initial independently checked candidate pages only; two same-author clips are alternatives until actual non-duplicate process review. Not nine qualified clips. Need more distinct authentic moving sources. Independently documented government public-domain candidate added under its own license and specific restrictions, never CC0.",
+  "research_notes": [
+    {
+      "title": "Making High-Grade Paper (1914)",
+      "source": "https://www.new.filmpreservation.org/preserved-films/screening-room/making-high-grade-paper-1914",
+      "status": "research_only_do_not_download_in_automatic_pipeline",
+      "reason": "Archival industrial comparison only; copy contains a separately credited modern score, and the current acquisition policy does not accept generic public-domain claims. No use without exact reviewed video track and downstream attribution."
+    }
+  ]
 }

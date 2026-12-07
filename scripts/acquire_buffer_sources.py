@@ -109,7 +109,7 @@ def acquire(item):
     incoming=ROOT/(slug+".incoming")
     result={"slug":slug,"id":vid,"stage":item["stage"]}
     provider=item.get("source_type")
-    pexels_allowed=(provider=="pexels" and re.fullmatch(r"[0-9]+",vid) and source.startswith("https://www.pexels.com/video/") and source.endswith("-"+vid+"/") and item.get("license")=="https://www.pexels.com/license/")
+    pexels_allowed=(provider=="pexels" and re.fullmatch(r"[0-9]+",vid) and re.fullmatch(r"https://www\.pexels\.com/(?:[a-z]{2}(?:-[a-z]{2})?/)?video/[a-z0-9-]+-"+re.escape(vid)+r"/",source) and item.get("license")=="https://www.pexels.com/license/")
     commons_allowed=(provider=="wikimedia_commons" and source.startswith("https://commons.wikimedia.org/wiki/File:") and item.get("license") in (*CC_LICENSES,DVIDS_TERMS) and item.get("file_name") and item.get("author"))
     archive_allowed=(provider=="internet_archive" and vid.startswith("archive:") and source.startswith("https://archive.org/details/") and item.get("license") in CC_LICENSES and item.get("provider_metadata"))
     figshare_allowed=(provider=="figshare" and vid.startswith("figshare:") and source.startswith("https://doi.org/") and item.get("license") in CC_LICENSES and item.get("provider_metadata"))
