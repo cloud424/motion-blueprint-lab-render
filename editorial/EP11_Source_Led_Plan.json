@@ -7,7 +7,8 @@
     "https://paper.gatech.edu/early-papermaking",
     "https://paper.lib.uiowa.edu/european.php",
     "https://www.mfa.org/programs/community-programs/art-making-at-home/handmade-paper",
-    "https://www.handpapermaking.org/magazine-articles/thirty-one-years-of-field-research-in-traditional-hand-papermaking"
+    "https://www.handpapermaking.org/magazine-articles/thirty-one-years-of-field-research-in-traditional-hand-papermaking",
+    "https://commons.wikimedia.org/wiki/File:The_Gori%C4%8Dane_company_-_press_group.webm"
   ],
   "science_scope": "Traditional hand papermaking physical principles; specific materials and equipment varied with region and period. Modern demonstration or reenactment must be labeled; never call it historical footage.",
   "scenes": [
@@ -113,8 +114,8 @@
         "pressing"
       ],
       "title": "PRESSING OUT WATER",
-      "subtitle": "Wet sheets under compression",
-      "narration": "A press forces excess water out of the stack. In some European mills a large screw press supplied the force. Other papermaking traditions use different supports and pressing methods.",
+      "subtitle": "Traditional screw presses and modern rollers",
+      "narration": "Pressing forces water out of wet paper. Some European workshops used a screw press on sheets stacked with felt. This modern comparison uses hydraulically loaded rollers to do the same basic job.",
       "layout": "context"
     },
     {
