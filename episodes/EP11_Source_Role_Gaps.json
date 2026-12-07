@@ -1,9 +1,9 @@
 {
-  "actual_proxy_count": 8,
+  "actual_proxy_count": 9,
   "approval": "pending",
   "conflict_roles": [],
   "episode": "EP11",
-  "independent_source_groups": 5,
+  "independent_source_groups": 6,
   "maximum_distinct_assignments": 5,
   "missing_roles": [
     "beating",
@@ -11,7 +11,7 @@
     "fiber_prep",
     "finished_sheet"
   ],
-  "report_sha256": "1961d01b46ed66ca7f6054b4fcadaf7e2279a3e0b322c0af33f8dab7657fdbc8",
+  "report_sha256": "ee5fdf7f26fb9c7badea398e06743111a8a5bf3ef1a38380e11ce2879be1227c",
   "required_distinct_assignments": 9,
   "semantic_release_approval": false,
   "source_role_coverage": {
