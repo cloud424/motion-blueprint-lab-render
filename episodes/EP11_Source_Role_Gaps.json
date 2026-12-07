@@ -4,15 +4,14 @@
   "conflict_roles": [],
   "episode": "EP11",
   "independent_source_groups": 5,
-  "maximum_distinct_assignments": 4,
+  "maximum_distinct_assignments": 5,
   "missing_roles": [
     "beating",
     "drying",
     "fiber_prep",
-    "finished_sheet",
-    "pressing"
+    "finished_sheet"
   ],
-  "report_sha256": "d5d695b8ae836fe4f26ecb188862ebe5a7f8294380265184e060425d54fd0cf3",
+  "report_sha256": "1961d01b46ed66ca7f6054b4fcadaf7e2279a3e0b322c0af33f8dab7657fdbc8",
   "required_distinct_assignments": 9,
   "semantic_release_approval": false,
   "source_role_coverage": {
@@ -73,10 +72,10 @@
       "role": "couching"
     },
     "9": {
-      "actual_options": 0,
-      "exact_reviewed_independent_options": 0,
-      "independent_options": 0,
-      "maximum_assignment_matched": false,
+      "actual_options": 1,
+      "exact_reviewed_independent_options": 1,
+      "independent_options": 1,
+      "maximum_assignment_matched": true,
       "role": "pressing"
     }
   },
@@ -85,7 +84,6 @@
     "beating",
     "drying",
     "fiber_prep",
-    "finished_sheet",
-    "pressing"
+    "finished_sheet"
   ]
 }
