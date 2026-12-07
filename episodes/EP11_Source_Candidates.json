@@ -271,7 +271,21 @@
       "source_type": "wikimedia_commons",
       "page_verified": true,
       "source_group": "sounds_of_changes_goricane_mill",
-      "rights_review": "Commons supplies a reviewed CC BY 3.0 video license, exact creator credits, and a specific wet-paper mechanical drainage description. Modern comparison only; discard audio, inspect exact imagery and rights, and never use together with either other Goričane clip."
+      "rights_review": "Commons supplies a reviewed CC BY 3.0 video license, exact creator credits, and a specific wet-paper mechanical drainage description. Modern comparison only; discard audio, inspect exact imagery and rights, and never use together with either other Goričane clip.",
+      "reviewed_proxy_window": {
+        "status": "reviewed_private_window",
+        "proxy_sha256": "84fd0a473812445582606d9cd98d0e7c8b7263bd05e7bda36774c99bbc0585f3",
+        "original_sha256": "2cbbd5210aa29c4ae6544a41b2304389dfd73287b12865b756f8df4a08e31832",
+        "start_seconds": 8,
+        "end_seconds": 25,
+        "roles": [
+          "pressing"
+        ],
+        "source_note": "MODERN PAPER MILL: HYDRAULIC PRESS SECTION",
+        "observation": "Moving paper/felt and press assemblies in the Goričane paper mill; source record confirms hydraulic force and felt drainage. Not a hand-operated screw press. Only one clip from the Goričane group. Keep audio muted; final rights, factual and release review pending.",
+        "review_method": "Read back hash-verified exact proxy; inspected 3-second temporal samples and decoded selected 17-second window.",
+        "artifact_id": 16063454432
+      }
     }
   ],
   "source_gaps": [
@@ -304,6 +318,13 @@
       "source": "https://www.new.filmpreservation.org/preserved-films/screening-room/making-high-grade-paper-1914",
       "status": "research_only_do_not_download_in_automatic_pipeline",
       "reason": "Archival industrial comparison only; copy contains a separately credited modern score, and the current acquisition policy does not accept generic public-domain claims. No use without exact reviewed video track and downstream attribution."
+    },
+    {
+      "title": "Paper Making (1919), Ford Motor Company Collection",
+      "source": "https://archive.org/details/fc-fc-205",
+      "primary_record": "https://catalog.archives.gov/id/90806",
+      "status": "research_only_do_not_acquire_automatically",
+      "reason": "Official collection description identifies workers inspecting finished paper and trim/rolling machinery. Exact footage, provenance and redistributability must be independently confirmed; current automatic archive provider does not approve generic public-domain claims. Possible one labeled historical industrial comparison, not traditional craft."
     }
   ]
 }
