@@ -1,37 +1,38 @@
 {
-  "acquired_source_count": 8,
+  "acquired_source_count": 9,
   "acquisition_script": "scripts/acquire_buffer_sources.py",
   "approval": "pending",
   "buffer": true,
   "episode": "EP11",
   "four_site_public_verified": false,
-  "last_checked_utc": "2026-12-07T13:36:39.834429+00:00",
-  "last_error": "Source acquisition incomplete or candidate manifest changed; retain valid bytes and continue native discovery.",
+  "last_checked_utc": "2026-12-07T13:38:31.998137+00:00",
+  "last_error": null,
   "last_source_result": {
-    "artifact_id": 16063559396,
-    "artifact_raw_unique_downloaded_video_files": 8,
+    "artifact_id": 16065268629,
+    "artifact_raw_unique_downloaded_video_files": 9,
     "candidate_manifest_current": true,
-    "report_sha256": "1961d01b46ed66ca7f6054b4fcadaf7e2279a3e0b322c0af33f8dab7657fdbc8",
+    "report_sha256": "ee5fdf7f26fb9c7badea398e06743111a8a5bf3ef1a38380e11ce2879be1227c",
     "roles": [
       "contemporary_craft_alternative",
       "contemporary_sheet_forming_candidate",
+      "discovery_finished_sheet_comparison_pending",
       "discovery_sheet_forming",
       "modern_drying_comparison",
       "modern_pressing_comparison",
       "modern_pulping_comparison",
       "traditional_bamboo_mould"
     ],
-    "run_id": 47832331949,
-    "stage_ready": false,
-    "unique_downloaded_video_files": 8,
-    "verified_proxy_hashes": 8
+    "run_id": 47832616977,
+    "stage_ready": true,
+    "unique_downloaded_video_files": 9,
+    "verified_proxy_hashes": 9
   },
   "make_queue": {
     "data_store": 201478,
     "key": "223931fb555e",
     "status": "buffer_source_research_pending"
   },
-  "next_action": "Automatically discover alternatives and rerun source acquisition using verified partial bytes. No release approval.",
+  "next_action": "Independent real-motion, source semantic and third-party review before selecting nine distinct sources and rendering.",
   "policy": "editorial/Autonomous_Recovery_Policy.json",
   "predecessor_publication_required_for_private_production": false,
   "predecessor_publication_required_for_public_release": true,
@@ -46,8 +47,8 @@
   "revision": "R3",
   "selected_real_source_count": 0,
   "source_artifact": "EP11_R3_REAL_ENGINEERING_SOURCES_PRIVATE",
-  "source_artifact_id": 16063559396,
-  "source_candidate_count": 11,
+  "source_artifact_id": 16065268629,
+  "source_candidate_count": 12,
   "source_candidates_document": "episodes/EP11_Source_Candidates.json",
   "source_failure_evidence": [
     {
@@ -70,8 +71,8 @@
     }
   ],
   "source_workflow": ".github/workflows/acquire_EP11_R3.yml",
-  "source_workflow_run_id": 47832331949,
-  "source_workflow_run_status": "source_stage_pending_partial_artifact_preserved",
+  "source_workflow_run_id": 47832616977,
+  "source_workflow_run_status": "complete_private_source_candidate_artifact",
   "stage": "source_acquisition",
   "status": "buffer_source_research_pending",
   "topic": "How People Turned Plant Fibers Into Paper"
