@@ -286,6 +286,19 @@
         "review_method": "Read back hash-verified exact proxy; inspected 3-second temporal samples and decoded selected 17-second window.",
         "artifact_id": 16063454432
       }
+    },
+    {
+      "slug": "artem_torn_white_paper_7235104",
+      "id": "7235104",
+      "url": "https://www.pexels.com/video/stacking-torn-pieces-of-paper-7235104/",
+      "author": "Artem Podrez",
+      "stage": "discovery_finished_sheet_comparison_pending",
+      "orientation": "portrait",
+      "duration_hint_seconds": 17,
+      "license": "https://www.pexels.com/license/",
+      "source_type": "pexels",
+      "page_verified": true,
+      "rights_review": "Official Pexels video page identifies actual torn white paper, not a historical workshop. For the finished-paper close only if the acquired video shows an observable torn paper edge and sustained motion; label modern illustration, never claim handmade or visible individual cellulose fibers without evidence. No role assignment or release approval from metadata."
     }
   ],
   "source_gaps": [
@@ -324,7 +337,14 @@
       "source": "https://archive.org/details/fc-fc-205",
       "primary_record": "https://catalog.archives.gov/id/90806",
       "status": "research_only_do_not_acquire_automatically",
-      "reason": "Official collection description identifies workers inspecting finished paper and trim/rolling machinery. Exact footage, provenance and redistributability must be independently confirmed; current automatic archive provider does not approve generic public-domain claims. Possible one labeled historical industrial comparison, not traditional craft."
+      "reason": "Official collection description identifies workers inspecting finished paper and trim/rolling machinery. Exact footage, provenance and redistributability must be independently confirmed; current automatic archive provider does not approve generic public-domain claims. Possible one labeled historical industrial comparison, not traditional craft.",
+      "preview_file_sha256": "4d2c2ddd64235cb6a936a8f5cadf66b62ea4d1582dcfc23a79eaf55a0a58bf56",
+      "source_file_sha1": "a7353e402a3ba722d18925fa5643c4de6c60c4fc",
+      "preview_window_seconds": [
+        131,
+        151
+      ],
+      "visual_observation": "Original 1919 black-and-white sequence shows workers handling and inspecting dry sheets, then packaging folded stacks. No role counted: exact rights and editorial review still pending; no modern score used."
     }
   ]
 }
