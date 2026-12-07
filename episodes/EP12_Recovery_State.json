@@ -6,7 +6,7 @@
   "draft": "episodes/EP12_SourceLed_R3_Draft.json",
   "episode": "EP12",
   "four_site_public_verified": false,
-  "last_checked_utc": "2026-12-07T10:09:41.961225+00:00",
+  "last_checked_utc": "2026-12-07T13:33:22.421437+00:00",
   "last_error": null,
   "last_source_result": {
     "artifact_id": 15806028989,
@@ -109,14 +109,13 @@
     "status": "pass",
     "candidate_sha256": "731e8798ce6736149681297c3c30f86320c8bd807ebf9fc1edac1752344556dc",
     "candidate_run_id": 47694723426,
-    "aligned_word_fraction": 0.9801980198019802,
-    "extra_word_fraction": 0.0231023102310231,
+    "aligned_word_fraction": 0.9570957095709571,
+    "extra_word_fraction": 0.019801980198019802,
     "caption_word_timing_p90_seconds": 0.0,
     "caption_events": 36,
     "caption_word_coverage_exact": true,
     "full_decode_pass": true,
-    "run_id": 47797140899,
-    "artifact_id": 16048254377
+    "run_id": 47831656780
   },
   "previous_technical_candidate": {
     "run_id": 47280889274,
