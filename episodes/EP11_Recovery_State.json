@@ -5,13 +5,13 @@
   "buffer": true,
   "episode": "EP11",
   "four_site_public_verified": false,
-  "last_checked_utc": "2026-12-07T13:38:31.998137+00:00",
+  "last_checked_utc": "2026-12-07T13:40:53.096733+00:00",
   "last_error": null,
   "last_source_result": {
-    "artifact_id": 16065268629,
+    "artifact_id": 16064288851,
     "artifact_raw_unique_downloaded_video_files": 9,
     "candidate_manifest_current": true,
-    "report_sha256": "ee5fdf7f26fb9c7badea398e06743111a8a5bf3ef1a38380e11ce2879be1227c",
+    "report_sha256": "4481ae3cad3515103b5ece79d0aa95381403658f6840ffced4bb98f0a0c1a6f6",
     "roles": [
       "contemporary_craft_alternative",
       "contemporary_sheet_forming_candidate",
@@ -22,7 +22,7 @@
       "modern_pulping_comparison",
       "traditional_bamboo_mould"
     ],
-    "run_id": 47832616977,
+    "run_id": 47833072316,
     "stage_ready": true,
     "unique_downloaded_video_files": 9,
     "verified_proxy_hashes": 9
@@ -47,7 +47,7 @@
   "revision": "R3",
   "selected_real_source_count": 0,
   "source_artifact": "EP11_R3_REAL_ENGINEERING_SOURCES_PRIVATE",
-  "source_artifact_id": 16065268629,
+  "source_artifact_id": 16064288851,
   "source_candidate_count": 12,
   "source_candidates_document": "episodes/EP11_Source_Candidates.json",
   "source_failure_evidence": [
@@ -71,7 +71,7 @@
     }
   ],
   "source_workflow": ".github/workflows/acquire_EP11_R3.yml",
-  "source_workflow_run_id": 47832616977,
+  "source_workflow_run_id": 47833072316,
   "source_workflow_run_status": "complete_private_source_candidate_artifact",
   "stage": "source_acquisition",
   "status": "buffer_source_research_pending",
