@@ -1,12 +1,8 @@
 {
-  "artifact_id": 15815881552,
-  "bytes": 20850353,
-  "caption_pixel_proof_sha256": "ab368007400f96c724b9e17724cc04ff02d9def5230618857346da3f16f41a94",
-  "cloudinary_url": "https://res.cloudinary.com/juhsntij/video/upload/motionblueprintlab/EP12_R3_947136d3e9894960_FINAL.mp4",
   "episode": "EP12",
-  "motion_signal_proof_sha256": "677a955d6c6af7cd0a1319dcf93fe2d6e90d1aa3098b42bf5844160815a9950c",
+  "error_type": "ValueError",
+  "last_good_stage": "cloudinary_exact_binary_verified",
   "publication_allowed": false,
-  "render_run_id": 47280889274,
   "source_sha256": "947136d3e989496082027581108272a57496daf7ab86c6d9e49a1bdd2a967595",
-  "status": "cloudinary_exact_binary_verified"
+  "status": "blocked_retry_pending"
 }
