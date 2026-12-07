@@ -64,7 +64,21 @@
       "license": "https://creativecommons.org/licenses/by/3.0/",
       "source_type": "wikimedia_commons",
       "duration_hint_seconds": 98,
-      "rights_review": "Commons file description and exact license checked; original bytes, actual relevance, third-party rights and motion pending; discard source audio."
+      "rights_review": "Commons file description and exact license checked; original bytes, actual relevance, third-party rights and motion pending; discard source audio.",
+      "reviewed_proxy_window": {
+        "status": "reviewed_private_window",
+        "proxy_sha256": "ed2649d88fa2c815477a931bdf8b406e14af707abf77b648f18ebf626f2ced45",
+        "original_sha256": "c1229f42db7291f3467b92c1d06ae32924428e7f6f647c72e3a40442e56bcbb3",
+        "start_seconds": 3,
+        "end_seconds": 19,
+        "roles": [
+          "sheet_forming"
+        ],
+        "source_note": "MODERN BHUTANESE HAND PAPERMAKING DEMONSTRATION",
+        "observation": "Paper maker lowers and lifts a framed screen at the vat, rocks it and lets the wet sheet drain. Use a single scene; do not label Japanese or archival.",
+        "review_method": "Verified acquisition report SHA and sampled real exact artifact frames across the whole chosen window. Visual role only; third-party rights, edit motion, and release approval still pending.",
+        "artifact_id": 16063927148
+      }
     },
     {
       "slug": "commons_ce3484987bd0f2be0e",
@@ -107,6 +121,20 @@
         "source": "https://commons.wikimedia.org/wiki/File:Herstellung_von_Papier_mit_dem_Sch%C3%B6pfsieb_und_auf_der_Papiermaschine.webm"
       },
       "reviewed_proxy_window": {
+        "status": "reviewed_private_window",
+        "proxy_sha256": "12702162ccd9ff4b7bbfe151d042cfd768c1ffc08e1382ca675f79e991e2a1c5",
+        "original_sha256": "f2a11aeded8fefe75e4923f66752c40869d2153b40b58940f6f24e6bbe8c4297",
+        "start_seconds": 23,
+        "end_seconds": 39,
+        "roles": [
+          "couching"
+        ],
+        "source_note": "EUROPEAN HISTORICAL CRAFT REENACTMENT",
+        "observation": "Worker carries the loaded hand mould from the vat to the felt stack, tips and rolls it to transfer the sheet, then reaches for the next separating material.",
+        "review_method": "Verified acquisition report SHA and sampled real exact artifact frames across the whole chosen window. Visual role only; third-party rights, edit motion, and release approval still pending.",
+        "artifact_id": 16063927148
+      },
+      "prior_reviewed_proxy_window": {
         "status": "reviewed_private_window",
         "proxy_sha256": "12702162ccd9ff4b7bbfe151d042cfd768c1ffc08e1382ca675f79e991e2a1c5",
         "original_sha256": "f2a11aeded8fefe75e4923f66752c40869d2153b40b58940f6f24e6bbe8c4297",
@@ -223,7 +251,27 @@
       "license": "https://www.pexels.com/license/",
       "source_type": "pexels",
       "duration_hint_seconds": 22,
-      "rights_review": "Primary Pexels page labels this as traditional paper making. Related contributor content may include edible rice paper; do not assign any production role until the acquired video unequivocally shows cellulose papermaking, motion is reviewed and third-party rights are checked. Not approved."
+      "rights_review": "Primary Pexels page labels this as traditional paper making. Related contributor content may include edible rice paper; do not assign any production role until the acquired video unequivocally shows cellulose papermaking, motion is reviewed and third-party rights are checked. Not approved.",
+      "skip_reason": "Private source artifact 16063927148 sampled across the 22-second footage: dark steaming vats and a light sheet are visible, but no verified cellulose pulp, hand papermaking screen or identifiable cellulose workflow. Do not count as paper craft without stronger evidence.",
+      "visual_research": {
+        "proxy_sha256": "9a7834e79019b8dacc77f81994cf0d74c592da6c896724c2d6cc9f1006641d63",
+        "artifact_id": 16063927148
+      }
+    },
+    {
+      "slug": "goricane_press_group",
+      "file_name": "The Goričane company - press group.webm",
+      "id": "commons:The_Goričane_company_-_press_group.webm",
+      "url": "https://commons.wikimedia.org/wiki/File:The_Gori%C4%8Dane_company_-_press_group.webm",
+      "author": "Sounds of Changes; video: Barbara Rezar Grilc; contributor: barbara.grilc; sound: Boštjan Troha; photo: Irena Marušič",
+      "stage": "modern_pressing_comparison",
+      "orientation": "landscape",
+      "duration_hint_seconds": 44,
+      "license": "https://creativecommons.org/licenses/by/3.0/",
+      "source_type": "wikimedia_commons",
+      "page_verified": true,
+      "source_group": "sounds_of_changes_goricane_mill",
+      "rights_review": "Commons supplies a reviewed CC BY 3.0 video license, exact creator credits, and a specific wet-paper mechanical drainage description. Modern comparison only; discard audio, inspect exact imagery and rights, and never use together with either other Goričane clip."
     }
   ],
   "source_gaps": [
