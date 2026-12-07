@@ -4,14 +4,13 @@
   "conflict_roles": [],
   "episode": "EP11",
   "independent_source_groups": 6,
-  "maximum_distinct_assignments": 5,
+  "maximum_distinct_assignments": 6,
   "missing_roles": [
     "beating",
     "drying",
-    "fiber_prep",
-    "finished_sheet"
+    "fiber_prep"
   ],
-  "report_sha256": "ee5fdf7f26fb9c7badea398e06743111a8a5bf3ef1a38380e11ce2879be1227c",
+  "report_sha256": "4481ae3cad3515103b5ece79d0aa95381403658f6840ffced4bb98f0a0c1a6f6",
   "required_distinct_assignments": 9,
   "semantic_release_approval": false,
   "source_role_coverage": {
@@ -30,10 +29,10 @@
       "role": "drying"
     },
     "12": {
-      "actual_options": 0,
-      "exact_reviewed_independent_options": 0,
-      "independent_options": 0,
-      "maximum_assignment_matched": false,
+      "actual_options": 1,
+      "exact_reviewed_independent_options": 1,
+      "independent_options": 1,
+      "maximum_assignment_matched": true,
       "role": "finished_sheet"
     },
     "2": {
@@ -83,7 +82,6 @@
   "unmatched_roles": [
     "beating",
     "drying",
-    "fiber_prep",
-    "finished_sheet"
+    "fiber_prep"
   ]
 }
