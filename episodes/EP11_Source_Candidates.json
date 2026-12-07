@@ -298,7 +298,21 @@
       "license": "https://www.pexels.com/license/",
       "source_type": "pexels",
       "page_verified": true,
-      "rights_review": "Official Pexels video page identifies actual torn white paper, not a historical workshop. For the finished-paper close only if the acquired video shows an observable torn paper edge and sustained motion; label modern illustration, never claim handmade or visible individual cellulose fibers without evidence. No role assignment or release approval from metadata."
+      "rights_review": "Official Pexels video page identifies actual torn white paper, not a historical workshop. For the finished-paper close only if the acquired video shows an observable torn paper edge and sustained motion; label modern illustration, never claim handmade or visible individual cellulose fibers without evidence. No role assignment or release approval from metadata.",
+      "reviewed_proxy_window": {
+        "status": "reviewed_private_window",
+        "proxy_sha256": "f7678d47fcc715969a980ab79ca5683f10727643e5d6c71579be5ebe2e94d59d",
+        "original_sha256": "c394348ab113f02a946cd47071d12a70269f507a739985e68b712a53d74157be",
+        "start_seconds": 0,
+        "end_seconds": 16,
+        "roles": [
+          "finished_sheet"
+        ],
+        "source_note": "FINISHED PAPER: MODERN TORN-EDGE CLOSE-UP",
+        "observation": "Layers of real torn white paper slide/reposition in macro view. Demonstrates finished paper texture only; do not claim a handmade origin or that individual fibers are visible. Decoded 16 seconds with visible movement in selected portions; final assembled motion and rights gate pending.",
+        "review_method": "Exact acquisition proxy hash verified, temporal contact sheet viewed, full chosen window decoded; large motion at seven sampled half-second changes. Private role only.",
+        "artifact_id": 16065268629
+      }
     }
   ],
   "source_gaps": [
