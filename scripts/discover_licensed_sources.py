@@ -4,6 +4,7 @@ import argparse, hashlib, html, json, re, sys, time, urllib.parse, urllib.reques
 import os
 from source_provider_policy import CC_LICENSES, AGENT, commons_query, norm_license, license_name_matches, commons_video_mime
 from public_archive_sources import archive_search, figshare_search
+from persist_discovered_candidates import protected_capacity
 from pathlib import Path
 from html.parser import HTMLParser
 
@@ -25,7 +26,7 @@ def topic_match(topic,title,description):
     # Search relevance is not source relevance: require topic-specific terms
     # in the actual filename or description, not in the user's query.
     text=(title+" "+description).lower().replace("_"," ")
-    if re.search(r"\b(blender|tutorial animation|animated tutorial|simulation|screen recording|computer animation|cad tutorial|cake recipe|cake baking|origami|rice paper making|bioprint(?:ing|er)?|printing organs|print organs|metal 3d printer|powder bed|resin printer|vat photopolymerization)\b",text):return False
+    if re.search(r"\b(blender|tutorial animation|animated tutorial|simulation|screen recording|computer animation|cad tutorial|cake recipe|cake baking|origami|rice[ -]paper|bánh tráng|edible paper|bioprint(?:ing|er)?|printing organs|print organs|metal 3d printer|powder bed|resin printer|vat photopolymerization)\b",text):return False
     terms={
         "paper":r"(\b(papermaking|paper[ -]making|handmade paper|hand[ -]made paper|paper pulp|washi|paper mould|paper mold|paper maker|paper mill|papierherstellung|papiermacherei|papierschöpfen|papier schöpfen|geschept papier|fabrication du papier|fabrication papier)\b|手漉き和紙|紙漉き|手工造紙|手工造纸)",
         "material_extrusion_3d_printing":r"\b(3d[ -]print(?:er|ing|ed)?|3d[ -]druck(?:er)?|fused deposition|material extrusion|fused filament fabrication|fdm printer|fff printer)\b",
@@ -172,9 +173,9 @@ def main():
         plan=plans["topics"].get(topics.get(ep))
         if not plan:print(ep,"DISCOVERY_PLAN_MISSING");continue
         sources=d["source_candidates"]
-        if len([x for x in sources if not x.get("skip_reason")])>=30:print(ep,"CANDIDATE_LIMIT_REACHED_NEEDS_SELECTION");continue
         ids={str(x["id"]) for x in sources}
-        active_count=sum(not x.get("skip_reason") for x in sources)
+        active_count=protected_capacity(sources)
+        if active_count>=30:print(ep,"REVIEW_REQUIRED_ALL_SLOTS_PROTECTED");continue
         added=[]
         topic=topics.get(ep)
         # Try direct public category inventory before keyword search. Restrict

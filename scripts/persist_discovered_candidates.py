@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Append only new reviewed-provider candidate metadata to current main.
 
-Never overwrite existing candidate annotations, exclusions, or frozen drafts.
+Keep existing annotations, exclusions, and frozen drafts; park only redundant metadata leads to leave room for fresh sources.
 Never force push. Reconstruct each merge against latest main on conflict.
 """
 import argparse, json, re, subprocess, time
+from collections import Counter
 from pathlib import Path
 from urllib.parse import unquote,urlsplit
 from source_provider_policy import CC_LICENSES
@@ -23,21 +24,47 @@ def source_url_key(url):
     except ValueError:
         return "",""
 
+def active_rows(rows):
+    return [x for x in rows if not x.get("skip_reason")]
+
+def rotation_pool(rows):
+    active=active_rows(rows)
+    counts=Counter(x.get("stage") for x in active)
+    result=[]
+    for x in active:
+        stage=x.get("stage","")
+        # Leave at least two candidates per process role. Never rotate out
+        # authored curation, reviewed footage, or guided media windows.
+        if (stage.startswith("discovery_") and counts[stage]>2 and
+            x.get("provider_metadata") and not any(x.get(k) for k in
+            ("reviewed_proxy_window","source_window","government_rights_evidence","source_group"))):
+            result.append(x)
+            counts[stage]-=1
+    return result
+
+def protected_capacity(rows):
+    return len(active_rows(rows))-min(8,len(rotation_pool(rows)))
+
 def merge(current,proposals,used):
     rows=current["source_candidates"]
     ids={str(x["id"]) for x in rows}
     slugs={x["slug"] for x in rows}
     excluded={source_url_key(x.get("url","")) for x in current.get("excluded_research",[]) if x.get("url")}
     additions=[]
-    active=sum(not x.get("skip_reason") for x in rows)
+    active=len(active_rows(rows))
+    rotating=iter(rotation_pool(rows)[:8])
     for x in proposals:
-        if active>=30:break
         sid=str(x.get("id",""));slug=x.get("slug","");provider=x.get("source_type")
         if not sid or sid in ids or sid in used or slug in slugs or source_url_key(x.get("url","")) in excluded:continue
         if not re.fullmatch(r"[a-z0-9_]+",slug) or x.get("skip_reason") or x.get("page_verified") is not True:continue
         if provider not in ALLOWED or x.get("license") not in ALLOWED[provider]:continue
         if not x.get("author") or not str(x.get("url","")).startswith("https://"):continue
         if not str(x.get("stage","")).startswith("discovery_"):continue
+        if active>=30:
+            displaced=next(rotating,None)
+            if displaced is None:break
+            displaced["skip_reason"]="Discovery rotation: redundant metadata-only lead; retained for review and dedup. Not a license or visual rejection."
+            active-=1
         additions.append(x);ids.add(sid);slugs.add(slug);active+=1
     return additions
 
@@ -87,6 +114,14 @@ def selftest():
     d["excluded_research"]=[{"url":"https://www.pexels.com/video/example-3","reason":"too short"}]
     assert merge(d,[row("3")],set())==[]
     assert source_url_key("https://commons.wikimedia.org/wiki/File:A%20B.ogv")==source_url_key("https://commons.wikimedia.org/wiki/File:A_B.ogv")
+    capped=[dict(row(str(i)),provider_metadata={"example":True}) for i in range(30)]
+    capped[0]["reviewed_proxy_window"]={"evidence":"retain"}
+    d={"source_candidates":capped}
+    assert protected_capacity(capped)==22
+    assert [x["id"] for x in merge(d,[row("30")],set())]==["30"]
+    assert not capped[0].get("skip_reason") and capped[1]["skip_reason"].startswith("Discovery rotation")
+    assert not merge(d,[row("1")],set())
+    assert protected_capacity([dict(row("1"),provider_metadata={"yes":1})])==1
     print("DISCOVERY_MERGE_SELF_TEST_PASS")
 if __name__=="__main__":
     p=argparse.ArgumentParser();p.add_argument("--self-test",action="store_true")
