@@ -42,8 +42,8 @@ def candidates(policy, rotation, receipt, now):
         p = receipt(ep)
         assert valid_receipt(ep, p)
         verified = datetime.fromisoformat(p["verified_at"]).astimezone(TZ)
-        if due >= FIRST_SLOT and verified >= due + GRACE:
-            out.append((ep, due, "recovered", p))
+        if due >= FIRST_SLOT:
+            out.append((ep, due, "recovered" if verified >= due + GRACE else "published", p))
         due = next_slot(max(verified, due))
     if slot >= FIRST_SLOT and now >= slot + GRACE:
         out.append((head, slot, "missed", None))
@@ -75,7 +75,8 @@ def compose(ep, slot, kind, proof, status, config, now):
         reason = HOLD_DESCRIPTION.get(status, "尚未取得四站公開憑證；請查發布紀錄。")
         body = f"{ep} 原定台灣時間 {stamp} 上片，{reason}\n未驗收不強制發布，也不跳集。完成四站公開後會另行通知。"
     else:
-        msg["Subject"] = f"【Motion Blueprint Lab】{ep} 補發完成"
+        label = "補發完成" if kind == "recovered" else "四站發布完成"
+        msg["Subject"] = f"【Motion Blueprint Lab】{ep} {label}"
         urls = "\n".join(f"{site}: {proof['platforms'][site]['url']}" for site in SITES)
         body = f"{ep} 原定台灣時間 {stamp} 上片，現在已確認四個平台都公開：\n{urls}"
     msg.set_content(body)
@@ -159,6 +160,8 @@ def test():
     events=candidates(policy,rotation,receipts.get,FIRST_SLOT+timedelta(hours=4))
     assert [(x[0],x[2]) for x in events]==[("EP11","recovered")]
     assert candidates(policy,rotation,receipts.get,datetime(2026,12,9,3,tzinfo=TZ))[-1][:3:2]==("EP12","missed")
+    receipts["EP11"]=receipt("EP11",2026,12,7,2)
+    assert candidates(policy,rotation,receipts.get,FIRST_SLOT+GRACE)[0][2]=="published"
     cfg=("smtp.example.com","from@example.com","test-secret","to@example.com")
     msg=compose(*events[0],"",cfg,FIRST_SLOT+GRACE)
     assert "補發完成" in msg["Subject"] and msg.get_content().count("https://example.com/x")==4
