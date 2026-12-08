@@ -112,6 +112,37 @@ def label(item):
     if "time lapse" in s or "time-lapse" in s or "timelapse" in s:return "REAL PROCESS - TIME LAPSE"
     return "REAL CRAFT DEMONSTRATION" if any(x in s for x in ("paper","craft","washi")) else "REAL ENGINEERING FOOTAGE"
 
+def still_handoff(plan, coverage, report_sha):
+    """Durable private production work, not generated media or release approval."""
+    if not re.fullmatch(r"[0-9a-f]{64}", report_sha):
+        raise ValueError("invalid source evidence digest")
+    requested = set(coverage["missing_roles"])
+    requests = []
+    for scene in plan["scenes"]:
+        if scene["type"] != "real" or scene["role"] not in requested:
+            continue
+        if coverage["source_role_coverage"][str(scene["n"])]["actual_options"] != 0:
+            raise ValueError("scene still has a verified proxy option")
+        brief = {
+            "episode": plan["episode"], "scene": scene["n"], "role": scene["role"],
+            "subject": scene["title"], "visual_fact": scene["narration"],
+            "historical_scope": plan.get("science_scope", ""),
+            "fact_references": plan["sources"],
+            "asset_type": "original_photoreal_cinematic_still",
+            "on_screen_disclosure": "AI-GENERATED REENACTMENT",
+            "count_as_real_motion": False, "paid_generation_allowed": False,
+        }
+        signature = hashlib.sha256(json.dumps(brief, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+        requests.append({**brief, "work_key": signature})
+    return {
+        "source_report_sha256": report_sha,
+        "status": "private_still_requests_pending" if requests else "no_uncovered_role",
+        "requests": requests,
+        "separate_source_conflicts": coverage["conflict_roles"],
+        "render_authorized_by_this_record": False,
+        "release_authorized": False,
+    }
+
 def process(plan):
     ep=plan["episode"];req(re.fullmatch(r"EP[0-9]{2,}",ep),"invalid episode")
     sp=ROOT/f"{ep}_Recovery_State.json"
@@ -162,7 +193,8 @@ def process(plan):
         if selected is None:
             gap_path=ROOT/f"{ep}_Source_Role_Gaps.json"
             coverage=distinct_role_coverage(plan["scenes"],good,items)
-            persist(gap_path,{"episode":ep,"report_sha256":digest(rp),"actual_proxy_count":len(good),**coverage,"approval":"pending","status":"private_role_coverage_incomplete"})
+            persist(gap_path,{"episode":ep,"report_sha256":digest(rp),"actual_proxy_count":len(good),**coverage,"approval":"pending","status":"private_role_coverage_incomplete",
+                              "still_fallback":still_handoff(plan,coverage,digest(rp))})
             print(ep,"SOURCE_ROLE_MAXIMUM_ASSIGNMENT",coverage["maximum_distinct_assignments"],"of",coverage["required_distinct_assignments"],"conflicts",coverage["conflict_roles"])
             print(ep,"SOURCE_ROLE_COVERAGE_BLOCKED",json.dumps(gaps));return
         req(report.get("stage_ready") is True,"acquisition count/roles threshold not reached")
@@ -224,7 +256,23 @@ def selftest():
     assert g["maximum_distinct_assignments"]==2 and not g["unmatched_roles"]
     rows[1]["original_sha256"]="x"
     assert distinct_role_coverage(scenes,rows,items)["independent_source_groups"]==1
+    plan={"episode":"EP11","science_scope":"Test history","sources":["https://example.org/science"],"scenes":[
+        {**z,"title":z["role"],"narration":"Visible process"} for z in scenes]}
+    g=distinct_role_coverage(scenes,rows,items)
+    assert still_handoff(plan,g,"a"*64)["requests"]==[] # duplicate shoot is a conflict, not absence
+    g=distinct_role_coverage(scenes,rows[:1],items)
+    # The a source matches both roles; neither role is a footage-absent scene.
+    assert still_handoff(plan,g,"a"*64)["requests"]==[]
+    scenes[1]["aliases"]=["b"]
+    plan["scenes"][1]["aliases"]=["b"]
+    g=distinct_role_coverage(scenes,rows[:1],items)
+    h=still_handoff(plan,g,"a"*64)
+    assert len(h["requests"])==1 and h["requests"][0]["role"]=="b"
+    assert h["requests"][0]["work_key"]==still_handoff(plan,g,"b"*64)["requests"][0]["work_key"]
+    assert not h["requests"][0]["count_as_real_motion"] and h["release_authorized"] is False
+    assert not still_handoff(plan,distinct_role_coverage(scenes,[],items),"a"*64)["render_authorized_by_this_record"]
     print("SOURCE_LED_ASSIGNMENT_SELF_TEST_PASS")
+    print("CINEMATIC_STILL_HANDOFF_SELF_TEST_PASS")
 
 if __name__=="__main__":
     ap=argparse.ArgumentParser();ap.add_argument("--self-test",action="store_true");args=ap.parse_args()
