@@ -19,6 +19,7 @@ import urllib.request
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
+from documentary_mix import release_source_count, motion_pass
 
 REPO = "cloud424/motion-blueprint-lab-render"
 MAKE = "https://us2.make.com/api/v2"
@@ -148,10 +149,11 @@ def exact_qa(ep,state,q):
     if latest.get("sha256"):
         require(latest["sha256"]==digest,"CANDIDATE_CHANGED")
     require(165<=float(q["duration_seconds"])<=175 and int(q["on_screen_cue_count"])>=30,"MEDIA_PROFILE_INVALID")
-    ids=q["real_source_ids"]
-    require(isinstance(ids,list) and len(ids)==len(set(ids))==9,"SOURCE_COUNT_INVALID")
+    try:
+        release_source_count(q)
+    except ValueError as exc:
+        raise Blocked("SOURCE_COMPOSITION_INVALID: "+str(exc)) from exc
     ledger=q["rights_evidence"]["source_ledger"]
-    require(len(ledger)==9 and {s["id"] for s in ledger}==set(ids),"RIGHTS_LEDGER_MISMATCH")
     require(all(str(s.get("creator","")).strip() and str(s.get("url","")).startswith("https://") and str(s.get("license","")).startswith("https://") for s in ledger),"CREDITS_INCOMPLETE")
     facts=q["science_references"]
     require(isinstance(facts,list) and len(facts)>=1 and all(str(x).startswith("https://") for x in facts),"FACTS_INCOMPLETE")
@@ -418,8 +420,10 @@ def main():
             verifier=Path("scripts/verify_candidate_motion.py")
             require(motion.get("episode")==ep and motion.get("candidate_sha256")==latest.get("sha256") and motion.get("candidate_run_id")==latest.get("run_id") and motion.get("candidate_artifact_id")==latest.get("artifact_id"),"MOTION_SIGNAL_CANDIDATE_MISMATCH")
             require(motion.get("verifier_sha256")==hashlib.sha256(verifier.read_bytes()).hexdigest(),"MOTION_VERIFIER_CHANGED")
-            require(motion.get("motion_signal_gate")=="pass" and motion.get("scene_count")==motion.get("scene_pass_count")==12 and len(motion.get("samples",[]))==12 and all(x.get("motion_signal_pass") is True for x in motion["samples"]),"MOTION_SIGNAL_QA_INCOMPLETE")
-            bridge(ep,state,read(qpath),read(spath),api)
+            q=read(qpath)
+            require(motion_pass(motion,q.get("documentary_composition")),"MOTION_OR_STILL_QA_INCOMPLETE")
+            require(q.get("documentary_composition") is None,"AI_DISCLOSURE_API_ROUTE_NOT_ENABLED")
+            bridge(ep,state,q,read(spath),api)
         except (Blocked,KeyError,TypeError,ValueError,OSError,subprocess.SubprocessError) as exc:
             failures.append(ep)
             print(ep,"BLOCKED",str(exc) if isinstance(exc,Blocked) else type(exc).__name__)

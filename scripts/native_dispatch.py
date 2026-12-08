@@ -4,6 +4,7 @@ import argparse, json, os, re, subprocess, urllib.error, urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
+from documentary_mix import motion_pass
 from native_release_bridge import make_json, MakeApi, Blocked, require, read, exact_qa, native_stage, media_matches, REPO, MAKE, TEAM, QUEUE, YT_DEDUP, OTHER_DEDUP, FLAGS, EP
 from select_private_candidate import expected_recipe, digest
 from publication_copy import build as build_publication_copy, fingerprint as copy_fingerprint
@@ -120,7 +121,8 @@ def preflight(ep,state,q,stage,bridge,row,caption,motion):
     require(key==f"motionblueprintlab:{ep}:{row['data']['slug']}","SOURCE_KEY_MISMATCH")
     for proof,gate,script in ((caption,"caption_pixel_gate","scripts/verify_candidate_pixels.py"),(motion,"motion_signal_gate","scripts/verify_candidate_motion.py")):
         require(proof.get("candidate_sha256")==digest_value and proof.get("candidate_run_id")==run and proof.get("candidate_artifact_id")==aid and proof.get(gate)=="pass" and proof.get("verifier_sha256")==digest(script),"INDEPENDENT_QA_STALE")
-    require(caption.get("cue_pass_count")==caption.get("cue_count")==q["on_screen_cue_count"] and motion.get("scene_count")==motion.get("scene_pass_count")==12,"INDEPENDENT_QA_INCOMPLETE")
+    require(caption.get("cue_pass_count")==caption.get("cue_count")==q["on_screen_cue_count"] and motion_pass(motion,q.get("documentary_composition")),"INDEPENDENT_QA_INCOMPLETE")
+    require(q.get("documentary_composition") is None,"AI_DISCLOSURE_API_ROUTE_NOT_ENABLED")
     return digest_value,size,key
 
 def main(dry=False,cutover=False,cutover_only=False):
