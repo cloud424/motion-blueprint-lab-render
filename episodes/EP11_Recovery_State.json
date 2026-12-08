@@ -32,13 +32,13 @@
     "key": "223931fb555e",
     "status": "buffer_source_research_pending"
   },
-  "next_action": "Independent real-motion, source semantic and third-party review before selecting nine distinct sources and rendering.",
+  "next_action": "Bind the exact mixed candidate to verified private staging and production release evidence. Verify native AI disclosure routing and per-platform duplicate absence; do not substitute other source clips or reimpose a nine-live-clip quota.",
   "policy": "editorial/Autonomous_Recovery_Policy.json",
   "predecessor_publication_required_for_private_production": false,
   "predecessor_publication_required_for_public_release": true,
   "provider_cooldowns": {
     "wikimedia_commons": {
-      "retry_not_before_epoch": 0.0
+      "retry_not_before_epoch": 0
     }
   },
   "qa_status": "incomplete_verified_candidate_coverage",
@@ -58,7 +58,7 @@
       "stage": "discovery_drying"
     },
     {
-      "id": "commons:Pulping_machines_at_the_Museu_Mol\u00ed_Paperer_de_Capellades.ogv",
+      "id": "commons:Pulping_machines_at_the_Museu_Molí_Paperer_de_Capellades.ogv",
       "result": "excluded_by_review",
       "slug": "commons_46a9cef19a5d9f7310",
       "stage": "discovery_beating"
@@ -75,5 +75,21 @@
   "source_workflow_run_status": "complete_private_source_candidate_artifact",
   "stage": "source_acquisition",
   "status": "buffer_source_research_pending",
-  "topic": "How People Turned Plant Fibers Into Paper"
+  "topic": "How People Turned Plant Fibers Into Paper",
+  "private_mixed_candidate_review": {
+    "sha256": "6db9784548e53b9b2b4852abbf70eb66300818ff0580b2d1d3f5eb10ac0721ea",
+    "bytes": 18778159,
+    "duration_seconds": 173.5,
+    "real_moving_scenes": 6,
+    "original_moving_cutaways": 3,
+    "disclosed_ai_still_scenes": [
+      2,
+      4,
+      11
+    ],
+    "real_footage_fraction": 0.5,
+    "notes": "Scene 12 re-edited from one licensed source with editorial retiming; passed the unchanged production temporal threshold. All nine moving scenes passed, all three stills stayed distinct from motion and their in-frame labels were read from the encoded pixels; all 46 spoken subtitle cues passed sampled pixel/audio checks.",
+    "scope": "private exact-media technical evidence; no upload, release QA approval, or public receipt",
+    "supersedes_private_preview_sha256": "aeccfb37137643c7113117478cdb6dc0b311b9c6cc90e8e275a5ab26a87efbde"
+  }
 }
