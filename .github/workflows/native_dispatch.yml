@@ -6,6 +6,9 @@ on:
         type: boolean
         default: true
         description: "Read-only verification without publishing"
+  workflow_run:
+    workflows: ["Motion Blueprint Lab | Native release bridge"]
+    types: [completed]
   schedule:
     - cron: '0,30 * * * *'
   push:
@@ -22,7 +25,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   dispatch:
-    if: github.repository == 'cloud424/motion-blueprint-lab-render' && github.ref == 'refs/heads/main'
+    if: github.repository == 'cloud424/motion-blueprint-lab-render' && github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.path == '.github/workflows/native_release_bridge.yml' && github.event.workflow_run.event != 'pull_request' && github.event.workflow_run.event != 'pull_request_target'))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -70,7 +73,7 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           python scripts/native_dispatch.py --cutover-only
       - name: Dispatch earliest overdue fully verified head only
-        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.dry_run)
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_run' || (github.event_name == 'workflow_dispatch' && !inputs.dry_run)
         env:
           MBL_MAKE_API_TOKEN: ${{ secrets.MBL_MAKE_API_TOKEN || secrets.MOTIONBLUEPRINTLAB }}
         run: |
