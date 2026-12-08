@@ -59,6 +59,11 @@ def archive_search(terms,role_fn,topic,known,page=1):
                 if not role:continue
                 key="archive:"+ident
                 added.append({"id":key,"slug":"archive_"+hashlib.sha256(key.encode()).hexdigest()[:18],"url":ARCHIVE+"/details/"+ident,"author":author,"stage":"discovery_"+role,"orientation":"unknown","page_verified":True,"source_type":"internet_archive","license":lic,"provider_metadata":{"identifier":ident,"file_name":name,"sha1":h,"bytes":size,"description":(title+" "+desc)[:1500]},"rights_review":"Public archive uploader-declared license and original creator metadata checked. Independent ownership, embedded rights and real process review still required; no release approval."})
+        except urllib.error.HTTPError as ex:
+            # A withdrawn/stale item does not invalidate the rest of a search page.
+            if ex.code not in {404, 410}:
+                raise
+            print("ARCHIVE_ITEM_SKIPPED",ident,ex.code)
         except (ValueError,KeyError,TypeError) as ex:
             print("ARCHIVE_ITEM_SKIPPED",ident,type(ex).__name__)
         finally:time.sleep(1)
@@ -112,6 +117,11 @@ def figshare_search(terms,role_fn,topic,known,page=1):
                 role=role_fn(topic,title+" "+name,desc)
                 if not role:continue
                 out.append({"id":key,"slug":"figshare_"+str(aid),"url":"https://doi.org/"+doi,"author":author,"stage":"discovery_"+role,"orientation":"unknown","page_verified":True,"license":lic,"source_type":"figshare","provider_metadata":{"article_id":aid,"article_version":ver,"file_id":fid,"file_name":name,"md5":h,"bytes":size,"description":(title+" "+desc)[:1500]},"rights_review":"Public research repository exact item authors and explicit commercial-adaptation license checked. Verify selected research footage, third-party material and factual context independently before any release."})
+        except urllib.error.HTTPError as ex:
+            # A withdrawn/stale item does not invalidate the rest of a search page.
+            if ex.code not in {404, 410}:
+                raise
+            print("FIGSHARE_ITEM_SKIPPED",aid,ex.code)
         except (ValueError,KeyError,TypeError) as ex:
             print("FIGSHARE_ITEM_SKIPPED",aid,type(ex).__name__)
         finally:time.sleep(1)
