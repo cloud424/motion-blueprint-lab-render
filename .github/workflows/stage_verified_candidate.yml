@@ -8,8 +8,6 @@ on:
     - cron: '15,45 * * * *'
   push:
     paths:
-      - '.github/workflows/stage_verified_candidate.yml'
-      - 'scripts/native_cloudinary_stage.py'
       - 'episodes/EP*_R3_Release_QA.json'
       - 'episodes/EP*_Cloudinary_Staging.json'
       - 'episodes/EP*_Caption_Pixel_QA.json'
