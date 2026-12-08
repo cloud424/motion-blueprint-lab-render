@@ -119,7 +119,12 @@ def preflight(ep,state,q,stage,bridge,row,caption,motion):
     require(stage.get("status")=="cloudinary_exact_binary_verified" and row["data"].get("outputUrl")==stage.get("cloudinary_url"),"CDN_NOT_VERIFIED")
     require(row["data"].get("approval")=="approved" and all(row["data"].get(f)=="verified" for f in FLAGS),"QUEUE_QA_PENDING")
     require(key==f"motionblueprintlab:{ep}:{row['data']['slug']}","SOURCE_KEY_MISMATCH")
-    for proof,gate,script in ((caption,"caption_pixel_gate","scripts/verify_candidate_pixels.py"),(motion,"motion_signal_gate","scripts/verify_candidate_motion.py")):
+    mixed=q.get("documentary_composition")
+    legacy_script="scripts/verify_candidate_motion.py"
+    motion_script="scripts/verify_candidate_mixed_motion.py" if mixed is not None else legacy_script
+    if mixed is not None:
+        require(motion.get("legacy_measure_verifier_sha256")==digest(legacy_script),"LEGACY_MEASURE_VERIFIER_CHANGED")
+    for proof,gate,script in ((caption,"caption_pixel_gate","scripts/verify_candidate_pixels.py"),(motion,"motion_signal_gate",motion_script)):
         require(proof.get("candidate_sha256")==digest_value and proof.get("candidate_run_id")==run and proof.get("candidate_artifact_id")==aid and proof.get(gate)=="pass" and proof.get("verifier_sha256")==digest(script),"INDEPENDENT_QA_STALE")
     require(caption.get("cue_pass_count")==caption.get("cue_count")==q["on_screen_cue_count"] and motion_pass(motion,q.get("documentary_composition")),"INDEPENDENT_QA_INCOMPLETE")
     require(q.get("documentary_composition") is None,"AI_DISCLOSURE_API_ROUTE_NOT_ENABLED")

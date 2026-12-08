@@ -92,7 +92,11 @@ jobs:
                   motionpath=P('episodes')/f'{ep}_Motion_Signal_QA.json'
                   motion=read(motionpath)
                   require(motion.get('episode')==ep and motion.get('candidate_sha256')==digest and motion.get('candidate_run_id')==run and motion.get('candidate_artifact_id')==aid,'independent motion proof candidate mismatch')
-                  require(motion.get('verifier_sha256')==sha(P('scripts/verify_candidate_motion.py')) and motion.get('motion_signal_gate')=='pass' and motion.get('release_approval')=='pending','independent motion proof missing or stale')
+                  legacy_motion=P('scripts/verify_candidate_motion.py')
+                  motion_verifier=P('scripts/verify_candidate_mixed_motion.py') if mixed is not None else legacy_motion
+                  if mixed is not None:
+                      require(motion.get('legacy_measure_verifier_sha256')==sha(legacy_motion),'legacy motion measurement changed')
+                  require(motion.get('verifier_sha256')==sha(motion_verifier) and motion.get('motion_signal_gate')=='pass' and motion.get('release_approval')=='pending','independent motion proof missing or stale')
                   require(motion_pass(motion,mixed),'independent motion/still evidence incomplete')
                   recipe=latest.get('recipe',{})
                   require(recipe.get('draft_sha256')==sha(P(s['draft'])) and recipe.get('renderer_sha256')==sha(P(s['renderer'])),'current recipe changed')

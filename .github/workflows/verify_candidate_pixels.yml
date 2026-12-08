@@ -10,6 +10,7 @@ on:
     paths:
       - 'scripts/verify_candidate_pixels.py'
       - 'scripts/verify_candidate_motion.py'
+      - 'scripts/verify_candidate_mixed_motion.py'
       - '.github/workflows/verify_candidate_pixels.yml'
 permissions:
   contents: read
@@ -36,7 +37,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/ffmpeg-tools"
           python -c 'import imageio_ffmpeg,os; os.symlink(imageio_ffmpeg.get_ffmpeg_exe(),os.path.join(os.environ["RUNNER_TEMP"],"ffmpeg-tools","ffmpeg"))'
           echo "$RUNNER_TEMP/ffmpeg-tools" >> "$GITHUB_PATH"
-          python -m py_compile scripts/verify_candidate_pixels.py scripts/verify_candidate_motion.py
+          python -m py_compile scripts/verify_candidate_pixels.py scripts/verify_candidate_motion.py scripts/verify_candidate_mixed_motion.py
           python scripts/verify_candidate_motion.py --self-test
       - name: Verify exact candidate burned caption pixels, no release approval
         env:
@@ -48,7 +49,8 @@ jobs:
           sys.path.insert(0,'scripts')
           import select_private_candidate as selector
           from verify_candidate_pixels import verify, sha
-          from verify_candidate_motion import verify as verify_motion
+          from verify_candidate_motion import verify as verify_legacy_motion
+          from verify_candidate_mixed_motion import verify as verify_mixed_motion
           def read(p): return json.loads(P(p).read_text())
           def req(ok,msg):
               if not ok: raise ValueError(msg)
@@ -57,7 +59,8 @@ jobs:
               text=json.dumps(data,indent=2,sort_keys=True)+'\n'
               if not p.exists() or p.read_text()!=text:p.write_text(text)
           verifier_sha=sha(P('scripts/verify_candidate_pixels.py'))
-          motion_verifier_sha=sha(P('scripts/verify_candidate_motion.py'))
+          legacy_motion_sha=sha(P('scripts/verify_candidate_motion.py'))
+          mixed_motion_sha=sha(P('scripts/verify_candidate_mixed_motion.py'))
           rotation=read('editorial/Motion_Blueprint_Lab_Rotation.json')
           allowed={x['episode'] for x in rotation['fixed_examples'] if re.fullmatch(r'EP[0-9]{2,}',x.get('episode',''))}
           failed=[]
@@ -72,11 +75,17 @@ jobs:
                   req(re.fullmatch(r'[a-f0-9]{64}',digest) and c.get('status')=='technical_candidate_only','Invalid candidate')
                   req(c.get('recipe')==selector.expected_recipe(s),'Current recipe mismatch')
                   req(a.get('candidate_sha256')==digest and a.get('candidate_run_id')==c.get('run_id') and a.get('status')=='pass','Speech proof mismatch')
+                  profile=c.get('media_profile','all_footage_legacy')
+                  req(profile in {'all_footage_legacy','documentary_mixed_v1'},'Unknown candidate media profile')
+                  mixed=profile=='documentary_mixed_v1'
+                  motion_verifier_sha=mixed_motion_sha if mixed else legacy_motion_sha
+                  verify_motion=verify_mixed_motion if mixed else verify_legacy_motion
                   def current(path,verifier,gate):
                       if not path.exists():return False
                       old=read(path)
                       return old.get('candidate_sha256')==digest and old.get('candidate_run_id')==c.get('run_id') and old.get('verifier_sha256')==verifier and old.get(gate)=='pass'
-                  if current(report_path,verifier_sha,'caption_pixel_gate') and current(motion_path,motion_verifier_sha,'motion_signal_gate'):
+                  legacy_pin_ok=not mixed or (motion_path.exists() and read(motion_path).get('legacy_measure_verifier_sha256')==legacy_motion_sha)
+                  if legacy_pin_ok and current(report_path,verifier_sha,'caption_pixel_gate') and current(motion_path,motion_verifier_sha,'motion_signal_gate'):
                       print(ep,'EXACT_PIXEL_AND_MOTION_EVIDENCE_ALREADY_VERIFIED');continue
                   run=int(c['run_id']);aid=int(c['artifact_id']);name=c['artifact_name']
                   req(name.startswith(ep+'_') and re.fullmatch(r'[A-Za-z0-9_-]+',name),'Artifact name invalid')
@@ -94,7 +103,7 @@ jobs:
                   write(motion_path,motion)
                   print('MOTION_SIGNAL_GATE',ep,motion['motion_signal_gate'],motion['scene_pass_count'],'/',motion['scene_count'])
                   if motion['motion_signal_gate']!='pass':
-                      print('MOTION_REPAIR_SCENES',[x['scene'] for x in motion['samples'] if not x['motion_signal_pass']]);failed.append(ep)
+                      print('MOTION_REPAIR_SCENES',[x['scene'] for x in motion['samples'] if x['motion_signal_pass'] != (x['kind']!='ai_still')]);failed.append(ep)
                   print('CAPTION_PIXEL_GATE',ep,r['caption_pixel_gate'],r['cue_pass_count'],'/',r['cue_count'])
                   if r['caption_pixel_gate']!='pass':failed.append(ep)
               except (ValueError,KeyError,OSError,RuntimeError,TypeError,subprocess.SubprocessError) as e:
