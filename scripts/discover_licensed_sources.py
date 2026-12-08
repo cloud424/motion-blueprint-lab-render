@@ -79,12 +79,11 @@ ROLE_TERMS={
     "material_extrusion_3d_printing":[("filament",r"\b(filament spool|filament feed|feeding filament)\b"),("bed",r"\b(first layer|build plate adhesion|raft|brim)\b"),("infill",r"\b(infill|internal lattice)\b"),("removal",r"\b(remov(?:ing|al)|detaching|support removal)\b"),("part",r"\b(finished part|completed print|finished object)\b"),("extrusion",r"\b(nozzle|extruder|extruding|extrusion)\b"),("layers",r"\b(layer deposition|layer by layer)\b"),("build",r"\b(filament|fdm|fff|fused deposition|replicator|reprap|hangprinter)\b"),("context",r"\b(3d printer|3d printing|3d print)\b")]
 }
 
-def infer_role(topic,title,desc):
+def infer_role(topic,title,desc,preferred=()):
     raw=(title+" "+desc).replace("_"," ").lower()
     if not topic_match(topic,title,desc):return None
-    for role,pattern in ROLE_TERMS.get(topic,[]):
-        if re.search(pattern,raw):return role
-    return None
+    matches=[role for role,pattern in ROLE_TERMS.get(topic,[]) if re.search(pattern,raw)]
+    return next((role for role in matches if role in preferred), matches[0] if matches else None)
 
 def category_pages(category):
     # A category's first 50 alphabetical members are often photos. Enumerate
@@ -120,13 +119,15 @@ def gap_priority(ep,state,sources,plan):
     missing=set()
     if path.exists():
         d=load(path)
-        if d.get("episode")==ep and d.get("report_sha256")==state.get("last_source_result",{}).get("report_sha256") and d.get("status")=="private_role_coverage_incomplete":
+        digest=state.get("last_source_result",{}).get("report_sha256","")
+        if digest and d.get("episode")==ep and d.get("report_sha256")==digest and d.get("status")=="private_role_coverage_incomplete":
             missing={x["role"] for x in d.get("source_role_coverage",{}).values() if isinstance(x,dict) and x.get("actual_options")==0}
             missing.update(x for x in d.get("unmatched_roles",[]) if isinstance(x,str))
             print(ep,"DISTINCT_ROLE_ASSIGNMENT",d.get("maximum_distinct_assignments","legacy"),"of",d.get("required_distinct_assignments",9),"conflict",d.get("conflict_roles",[]))
     acquired=set(state.get("last_source_result",{}).get("roles",[]))
     print(ep,"EXACT_SOURCE_ROLE_GAPS",",".join(sorted(missing)) or "no_current_gap_record")
-    return sorted(plan.items(),key=lambda kv:(kv[0] not in missing,("discovery_"+kv[0]) in acquired,sum(x.get("stage")=="discovery_"+kv[0] and not x.get("skip_reason") for x in sources)))
+    ordered=sorted(plan.items(),key=lambda kv:(kv[0] not in missing,("discovery_"+kv[0]) in acquired,sum(x.get("stage")=="discovery_"+kv[0] and not x.get("skip_reason") for x in sources)))
+    return ordered,missing
 
 def pexels_pages(query,topic,role):
     # Uses the existing secret only when configured. No secret value is logged.
@@ -141,7 +142,7 @@ def pexels_pages(query,topic,role):
         page=v.get("url","");u=urllib.parse.urlsplit(page);vid=str(v.get("id",""))
         if u.scheme!="https" or u.netloc!="www.pexels.com" or not re.fullmatch(r"/video/[^/]+-"+re.escape(vid)+r"/?",u.path) or not vid.isdigit():continue
         title=urllib.parse.unquote(u.path.split("/")[-2 if page.endswith("/") else -1]).replace("-"," ")
-        actual=infer_role(topic,title,"")
+        actual=infer_role(topic,title,"",(role,))
         if not actual or not isinstance(v.get("duration"),(int,float)) or v["duration"]<14.5:continue
         author=v.get("user",{}).get("name")
         if not isinstance(author,str) or not author.strip():continue
@@ -178,6 +179,15 @@ def main():
         if active_count>=30:print(ep,"REVIEW_REQUIRED_ALL_SLOTS_PROTECTED");continue
         added=[]
         topic=topics.get(ep)
+        queries,missing=gap_priority(ep,s,sources,plan)
+        # Do not let already-covered roles fill a batch before exact gaps run.
+        # Classification still requires role evidence in the provider metadata.
+        def classify(topic,title,description):
+            actual=infer_role(topic,title,description,missing)
+            return actual if not missing or actual in missing else None
+        def want(obj):
+            stage=obj.get("stage","")
+            return (not missing or (stage.removeprefix("discovery_") in missing and sum(x["stage"]==stage for x in added)<2)) and obj["id"] not in ids and obj["id"] not in used
         # Try direct public category inventory before keyword search. Restrict
         # each batch to candidate titles/descriptions with a meaningful role.
         commons_limited=False
@@ -186,10 +196,10 @@ def main():
                 pages=category_pages(category)
                 for page in pages:
                     desc=field((page.get("imageinfo") or [{}])[0].get("extmetadata",{}),"ImageDescription")
-                    actual=infer_role(topic,page.get("title",""),desc)
+                    actual=classify(topic,page.get("title",""),desc)
                     if not actual:continue
                     obj=candidate(page,actual,topic)
-                    if obj and obj["id"] not in ids and obj["id"] not in used:
+                    if obj and want(obj):
                         ids.add(obj["id"]);added.append(obj)
                     if len(added)>=8 or active_count+len(added)>=30:break
             except urllib.error.HTTPError as ex:
@@ -206,10 +216,12 @@ def main():
         if topic in archive_terms and active_count+len(added)<30:
             try:
                 page=1+(int(time.time()//21600)%8)
-                extra=archive_search(archive_terms[topic],infer_role,topic,ids|used,page=page)
+                extra=archive_search(archive_terms[topic],classify,topic,ids|used,page=page)
                 print(ep,"ARCHIVE_PAGE_RECOVERY",page)
-                for obj in extra[:max(0,min(4,30-active_count-len(added)))]:
-                    if obj["id"] not in ids and obj["id"] not in used:
+                stop_at=min(len(added)+4,8,30-active_count)
+                for obj in extra:
+                    if len(added)>=stop_at:break
+                    if want(obj):
                         ids.add(obj["id"]);added.append(obj)
                 print(ep,"PUBLIC_ARCHIVE_NEW",len(extra))
             except urllib.error.HTTPError as ex:
@@ -221,10 +233,12 @@ def main():
             query=terms[int(time.time()//21600)%len(terms)]
             try:
                 page=1+(int(time.time()//21600)//len(terms)%8)
-                extra=figshare_search(query,infer_role,topic,ids|used,page=page)
+                extra=figshare_search(query,classify,topic,ids|used,page=page)
                 print(ep,"RESEARCH_PAGE_RECOVERY",page)
-                for obj in extra[:max(0,min(4,30-active_count-len(added)))]:
-                    if obj["id"] not in ids and obj["id"] not in used:
+                stop_at=min(len(added)+4,8,30-active_count)
+                for obj in extra:
+                    if len(added)>=stop_at:break
+                    if want(obj):
                         ids.add(obj["id"]);added.append(obj)
                 print(ep,"PUBLIC_RESEARCH_NEW",len(extra))
             except urllib.error.HTTPError as ex:
@@ -233,11 +247,11 @@ def main():
                 print(ep,"PUBLIC_RESEARCH_PENDING",type(ex).__name__)
         # Rotate across roles already represented in the current manifest; use a
         # fixed bounded batch so repeated runs do not exhaust shared provider quotas.
-        queries=gap_priority(ep,s,sources,plan)
         # Do not endlessly search the identical top ten records. Alternate
         # multilingual/category queries and pagination in each six-hour slot.
         tick=int(time.time()//21600)
         for role,variants in queries:
+            if missing and role not in missing:continue
             if isinstance(variants,str):variants=[variants]
             if not isinstance(variants,list) or not variants or not all(isinstance(v,str) and v.strip() for v in variants):raise ValueError("bad query variants")
             index=(tick+int(hashlib.sha256(role.encode()).hexdigest()[:4],16))%(len(variants)*4)
@@ -248,7 +262,7 @@ def main():
             if os.environ.get("PEXELS_API_KEY","").strip():
                 try:
                     for obj in pexels_pages(query,topic,role):
-                        if obj["id"] not in ids and obj["id"] not in used:
+                        if want(obj):
                             ids.add(obj["id"]);added.append(obj)
                         if len(added)>=8 or active_count+len(added)>=30:break
                 except urllib.error.HTTPError as ex:
@@ -269,10 +283,10 @@ def main():
                 continue
             for page in pages:
                 desc=field((page.get("imageinfo") or [{}])[0].get("extmetadata",{}),"ImageDescription")
-                actual=infer_role(topic,page.get("title",""),desc)
+                actual=classify(topic,page.get("title",""),desc)
                 if not actual:continue
                 obj=candidate(page,actual,topic)
-                if obj and obj["id"] not in ids and obj["id"] not in used:
+                if obj and want(obj):
                     ids.add(obj["id"]);added.append(obj)
                     if sum(x["stage"]=="discovery_"+role for x in added)>=2:break
             time.sleep(2)
@@ -303,6 +317,22 @@ def selftest():
     assert infer_role("material_extrusion_3d_printing","Can you 3D print organs","") is None
     assert infer_role("paper","Traditional Vietnamese rice paper making","") is None
     assert infer_role("paper","Paper making with screw press","")=="pressing"
+    assert infer_role("paper","Papermaking kozo fibers drying on a board","",{"drying"})=="drying"
+    assert infer_role("paper","Papermaking kozo fibers","",{"drying"})=="fiber_prep"
+    from tempfile import TemporaryDirectory
+    global ROOT
+    original_root=ROOT
+    with TemporaryDirectory() as tmp:
+        ROOT=Path(tmp)
+        plan={"craft":["craft"],"drying":["drying"],"beating":["beating"]}
+        gap={"episode":"EP11","report_sha256":"bound","status":"private_role_coverage_incomplete",
+             "source_role_coverage":{"11":{"actual_options":0,"role":"drying"}},
+             "unmatched_roles":["beating"]}
+        (ROOT/"EP11_Source_Role_Gaps.json").write_text(json.dumps(gap))
+        ordered,missing=gap_priority("EP11",{"last_source_result":{"report_sha256":"bound"}},[],plan)
+        assert missing=={"beating","drying"} and ordered[-1][0]=="craft"
+        assert not gap_priority("EP11",{"last_source_result":{"report_sha256":"stale"}},[],plan)[1]
+        ROOT=original_root
     print("SOURCE_DISCOVERY_SELF_TEST_PASS")
 
 if __name__=="__main__":
