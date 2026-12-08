@@ -417,11 +417,15 @@ def main():
             proofpath=ROOT/f"{ep}_Motion_Signal_QA.json"
             require(proofpath.is_file(),"MOTION_SIGNAL_QA_MISSING")
             motion=read(proofpath)
-            verifier=Path("scripts/verify_candidate_motion.py")
+            q=read(qpath)
+            mixed=q.get("documentary_composition")
+            legacy_verifier=Path("scripts/verify_candidate_motion.py")
+            verifier=Path("scripts/verify_candidate_mixed_motion.py") if mixed is not None else legacy_verifier
+            if mixed is not None:
+                require(motion.get("legacy_measure_verifier_sha256")==hashlib.sha256(legacy_verifier.read_bytes()).hexdigest(),"LEGACY_MEASURE_VERIFIER_CHANGED")
             require(motion.get("episode")==ep and motion.get("candidate_sha256")==latest.get("sha256") and motion.get("candidate_run_id")==latest.get("run_id") and motion.get("candidate_artifact_id")==latest.get("artifact_id"),"MOTION_SIGNAL_CANDIDATE_MISMATCH")
             require(motion.get("verifier_sha256")==hashlib.sha256(verifier.read_bytes()).hexdigest(),"MOTION_VERIFIER_CHANGED")
-            q=read(qpath)
-            require(motion_pass(motion,q.get("documentary_composition")),"MOTION_OR_STILL_QA_INCOMPLETE")
+            require(motion_pass(motion,mixed),"MOTION_OR_STILL_QA_INCOMPLETE")
             require(q.get("documentary_composition") is None,"AI_DISCLOSURE_API_ROUTE_NOT_ENABLED")
             bridge(ep,state,q,read(spath),api)
         except (Blocked,KeyError,TypeError,ValueError,OSError,subprocess.SubprocessError) as exc:
