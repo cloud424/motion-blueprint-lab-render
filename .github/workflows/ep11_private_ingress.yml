@@ -1,0 +1,22 @@
+name: Motion Blueprint Lab | One-time authenticated EP11 ingress
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/ep11_private_ingress.yml'
+permissions:
+  contents: read
+jobs:
+  seal:
+    if: github.repository == 'cloud424/motion-blueprint-lab-render' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Seal a short-lived grant for one authenticated EP11 asset
+        env:
+          MBL_CLOUDINARY_API_KEY: ${{ secrets.MBL_CLOUDINARY_API_KEY }}
+          MBL_CLOUDINARY_API_SECRET: ${{ secrets.MBL_CLOUDINARY_API_SECRET }}
+        run: python3 scripts/ep11_private_ingress_signer.py
