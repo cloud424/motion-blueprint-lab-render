@@ -4,6 +4,7 @@ No network calls. The same function is used by master and failed-child recovery.
 Do not rely on a repository link being publicly accessible.
 """
 import re, hashlib
+from documentary_mix import release_source_count
 from urllib.parse import urlsplit
 
 REPO="cloud424/motion-blueprint-lab-render"
@@ -31,7 +32,7 @@ def build(ep,q):
     req(credit==f"https://github.com/{REPO}/blob/main/episodes/{ep}_R3_Release_QA.json","PUBLIC_CREDIT_SCOPE")
     ledger=q["rights_evidence"]["source_ledger"]
     ids=q["real_source_ids"]
-    req(len(ledger)==len(ids)==len(set(ids))==9 and {s["id"] for s in ledger}==set(ids),"PUBLIC_COPY_SOURCE_LEDGER")
+    release_source_count(q)
     licenses={}
     lines=[]
     for x in sorted(ledger,key=lambda s:s["scene"]):
@@ -49,6 +50,8 @@ def build(ep,q):
     notes="\n".join(clean(x) for x in required)
     rights="\n".join(f"[{n}] {LICENSES[lic]} {lic}" for lic,n in licenses.items())
     desc=title+"\n\nOriginal documentary. Footage trimmed/reframed; source audio removed; original narration, captions and cutaways added.\n\nFootage:\n"+"\n".join(lines)+"\n\nLicenses:\n"+rights
+    if q.get("documentary_composition"):
+        desc+="\n\nSome scenes are labeled AI-generated reenactments, not archival footage."
     if notes:desc+="\n"+notes
     desc+="\n\nFull review: "+credit
     req(len(desc)<=2200,"PUBLIC_COPY_TOO_LONG_COMPLETE_CREDITS_REQUIRED")
