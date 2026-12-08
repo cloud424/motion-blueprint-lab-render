@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build a private draft only from nine actual distinct verified source proxy bytes.
 No final semantic, copyright, or public release authorization is inferred."""
-import argparse, hashlib, json, re, subprocess, tempfile
+import argparse, hashlib, json, re, shutil, subprocess, tempfile, zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 from select_private_candidate import gh, artifacts, digest
@@ -112,6 +112,30 @@ def label(item):
     if "time lapse" in s or "time-lapse" in s or "timelapse" in s:return "REAL PROCESS - TIME LAPSE"
     return "REAL CRAFT DEMONSTRATION" if any(x in s for x in ("paper","craft","washi")) else "REAL ENGINEERING FOOTAGE"
 
+def exact_source_archive(run, aid, name, dest):
+    """A re-run may leave multiple live artifacts with the same name."""
+    repo = "cloud424/motion-blueprint-lab-render"
+    route = f"repos/{repo}/actions/runs/{int(run)}/artifacts"
+    listing = json.loads(gh("api", f"{route}?per_page=100"))
+    exact = [a for a in listing.get("artifacts", [])
+             if a.get("id") == int(aid) and a.get("name") == name and a.get("expired") is False]
+    req(len(exact) == 1, "source artifact mismatch")
+    archive = dest / "_source.zip"
+    with archive.open("wb") as f:
+        subprocess.run(["gh", "api", f"repos/{repo}/actions/artifacts/{int(aid)}/zip"],
+                       stdout=f, check=True, timeout=180)
+    signed = exact[0].get("digest", "")
+    if signed:
+        req(signed == "sha256:" + digest(archive), "source archive digest mismatch")
+    with zipfile.ZipFile(archive) as z:
+        names = [i for i in z.infolist() if not i.is_dir() and
+                 (Path(i.filename).suffix == ".mp4" or Path(i.filename).name.endswith("_Source_Acquisition_Report.json"))]
+        req(len(names) <= 100 and sum(i.file_size for i in names) <= 2 * 1024**3, "source archive size outside limits")
+        for i in names:
+            p = dest / Path(i.filename).name
+            with z.open(i) as src, p.open("xb") as out:
+                shutil.copyfileobj(src, out)
+
 def still_handoff(plan, coverage, report_sha):
     """Durable private production work, not generated media or release approval."""
     if not re.fullmatch(r"[0-9a-f]{64}", report_sha):
@@ -167,14 +191,13 @@ def process(plan):
         print(ep,"WAIT_ACTUAL_SOURCE_ARTIFACT",state.get("acquired_source_count",0));return
     run=int(proof["run_id"]);aid=int(proof["artifact_id"])
     name=state["source_artifact"]
-    a=artifacts(run).get(name,{})
-    req(a.get("id")==aid,"source artifact mismatch")
     cand_path=Path(state["source_candidates_document"])
     manifest=read(cand_path);req(manifest["episode"]==ep,"wrong source manifest")
     items={x["slug"]:x for x in manifest["source_candidates"] if not x.get("skip_reason")}
     with tempfile.TemporaryDirectory() as temp:
-        gh("run","download",run,"--repo","cloud424/motion-blueprint-lab-render","--name",name,"--dir",temp,timeout=180)
-        root=Path(temp);paths=list(root.rglob(f"{ep}_Source_Acquisition_Report.json"))
+        root=Path(temp)
+        exact_source_archive(run, aid, name, root)
+        paths=list(root.glob(f"{ep}_Source_Acquisition_Report.json"))
         req(len(paths)==1,"source report missing")
         rp=paths[0];report=read(rp)
         req(report["episode"]==ep and report["QA_APPROVED"] is False,"source report invalid")
@@ -272,6 +295,19 @@ def selftest():
     assert not h["requests"][0]["count_as_real_motion"] and h["release_authorized"] is False
     assert not still_handoff(plan,distinct_role_coverage(scenes,[],items),"a"*64)["render_authorized_by_this_record"]
     print("SOURCE_LED_ASSIGNMENT_SELF_TEST_PASS")
+    # A rerun left two live archives under one name. Download the pinned ID.
+    from unittest.mock import patch
+    with tempfile.TemporaryDirectory() as tmp:
+        root=Path(tmp)
+        matches=[{"id":8,"name":"sources","expired":False},
+                 {"id":7,"name":"sources","expired":False}]
+        def download(args,stdout,**kwargs):
+            assert args[-1].endswith("/artifacts/8/zip")
+            with zipfile.ZipFile(stdout,"w") as z:
+                z.writestr("nested/EP11_Source_Acquisition_Report.json","{}")
+        with patch(__name__+".gh",return_value=json.dumps({"artifacts":matches})), patch.object(subprocess,"run",side_effect=download):
+            exact_source_archive(10,8,"sources",root)
+        assert (root/"EP11_Source_Acquisition_Report.json").read_text()=="{}"
     print("CINEMATIC_STILL_HANDOFF_SELF_TEST_PASS")
 
 if __name__=="__main__":
