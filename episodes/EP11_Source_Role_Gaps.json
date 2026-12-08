@@ -79,6 +79,75 @@
     }
   },
   "status": "private_role_coverage_incomplete",
+  "still_fallback": {
+    "release_authorized": false,
+    "render_authorized_by_this_record": false,
+    "requests": [
+      {
+        "asset_type": "original_photoreal_cinematic_still",
+        "count_as_real_motion": false,
+        "episode": "EP11",
+        "fact_references": [
+          "https://paper.gatech.edu/early-papermaking",
+          "https://paper.lib.uiowa.edu/european.php",
+          "https://www.mfa.org/programs/community-programs/art-making-at-home/handmade-paper",
+          "https://www.handpapermaking.org/magazine-articles/thirty-one-years-of-field-research-in-traditional-hand-papermaking",
+          "https://commons.wikimedia.org/wiki/File:The_Gori%C4%8Dane_company_-_press_group.webm"
+        ],
+        "historical_scope": "Traditional hand papermaking physical principles; specific materials and equipment varied with region and period. Modern demonstration or reenactment must be labeled; never call it historical footage.",
+        "on_screen_disclosure": "AI-GENERATED REENACTMENT",
+        "paid_generation_allowed": false,
+        "role": "fiber_prep",
+        "scene": 2,
+        "subject": "PREPARING FIBERS",
+        "visual_fact": "The starting material might be bark fibers, cotton or linen rags. Papermakers cleaned and prepared the fibers so they could be separated and dispersed in water. Materials varied between traditions.",
+        "work_key": "05c264ec13e71342d0711a1a10903b1f1e498122b0eeac2153f1130b59b9f661"
+      },
+      {
+        "asset_type": "original_photoreal_cinematic_still",
+        "count_as_real_motion": false,
+        "episode": "EP11",
+        "fact_references": [
+          "https://paper.gatech.edu/early-papermaking",
+          "https://paper.lib.uiowa.edu/european.php",
+          "https://www.mfa.org/programs/community-programs/art-making-at-home/handmade-paper",
+          "https://www.handpapermaking.org/magazine-articles/thirty-one-years-of-field-research-in-traditional-hand-papermaking",
+          "https://commons.wikimedia.org/wiki/File:The_Gori%C4%8Dane_company_-_press_group.webm"
+        ],
+        "historical_scope": "Traditional hand papermaking physical principles; specific materials and equipment varied with region and period. Modern demonstration or reenactment must be labeled; never call it historical footage.",
+        "on_screen_disclosure": "AI-GENERATED REENACTMENT",
+        "paid_generation_allowed": false,
+        "role": "beating",
+        "scene": 4,
+        "subject": "WORKING THE PULP",
+        "visual_fact": "Repeated mechanical working changes the fibers and helps prepare the pulp for forming. Different workshops used hand tools or powered stampers. The choice depended on the material and available equipment.",
+        "work_key": "18d42cb9c12025362d57be75e2b68ba9d18f49c6bca63fc4213ddab6b22856f4"
+      },
+      {
+        "asset_type": "original_photoreal_cinematic_still",
+        "count_as_real_motion": false,
+        "episode": "EP11",
+        "fact_references": [
+          "https://paper.gatech.edu/early-papermaking",
+          "https://paper.lib.uiowa.edu/european.php",
+          "https://www.mfa.org/programs/community-programs/art-making-at-home/handmade-paper",
+          "https://www.handpapermaking.org/magazine-articles/thirty-one-years-of-field-research-in-traditional-hand-papermaking",
+          "https://commons.wikimedia.org/wiki/File:The_Gori%C4%8Dane_company_-_press_group.webm"
+        ],
+        "historical_scope": "Traditional hand papermaking physical principles; specific materials and equipment varied with region and period. Modern demonstration or reenactment must be labeled; never call it historical footage.",
+        "on_screen_disclosure": "AI-GENERATED REENACTMENT",
+        "paid_generation_allowed": false,
+        "role": "drying",
+        "scene": 11,
+        "subject": "DRYING THE SHEETS",
+        "visual_fact": "Once a sheet can support itself, remaining moisture must leave it. Makers have dried paper on lines, boards or screens. The suitable method depends on the fibers and local practice.",
+        "work_key": "912e64baa528a7558e9a3c3f48cb98b5bc857a5bdcdd5924b174a30b220bf765"
+      }
+    ],
+    "separate_source_conflicts": [],
+    "source_report_sha256": "4481ae3cad3515103b5ece79d0aa95381403658f6840ffced4bb98f0a0c1a6f6",
+    "status": "private_still_requests_pending"
+  },
   "unmatched_roles": [
     "beating",
     "drying",
