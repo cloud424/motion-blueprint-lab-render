@@ -191,7 +191,7 @@ def main():
         # Try direct public category inventory before keyword search. Restrict
         # each batch to candidate titles/descriptions with a meaningful role.
         commons_limited=False
-        for category in CATEGORIES.get(topic,[]):
+        for category in ([] if missing else CATEGORIES.get(topic,[])):
             try:
                 pages=category_pages(category)
                 for page in pages:
@@ -208,43 +208,6 @@ def main():
             except (ValueError,OSError) as ex:print(ep,"COMMONS_CATEGORY_PENDING",type(ex).__name__)
             if len(added)>=8 or active_count+len(added)>=30:break
             time.sleep(2)
-        # Independent public repositories do not consume Commons request quota.
-        # Never infer commercial reuse rights from a search result alone.
-        # Reserve part of each cycle for new providers even when Commons found candidates.
-        archive_terms={"paper":'"papermaking" OR "paper making" OR "handmade paper" OR "washi"', "material_extrusion_3d_printing":'"fused filament fabrication" OR "3D printer" OR "3D printing"', "cement":'"lime kiln" OR "cement manufacturing"'}
-        research_terms={"paper":["papermaking","handmade paper","pulp fiber"],"material_extrusion_3d_printing":["fused filament fabrication","material extrusion 3D printing","3D printer filament"],"cement":["cement manufacturing","lime kiln"]}
-        if topic in archive_terms and active_count+len(added)<30:
-            try:
-                page=1+(int(time.time()//21600)%8)
-                extra=archive_search(archive_terms[topic],classify,topic,ids|used,page=page)
-                print(ep,"ARCHIVE_PAGE_RECOVERY",page)
-                stop_at=min(len(added)+4,8,30-active_count)
-                for obj in extra:
-                    if len(added)>=stop_at:break
-                    if want(obj):
-                        ids.add(obj["id"]);added.append(obj)
-                print(ep,"PUBLIC_ARCHIVE_NEW",len(extra))
-            except urllib.error.HTTPError as ex:
-                print(ep,"PUBLIC_ARCHIVE_DEFERRED",ex.code)
-            except (OSError,ValueError,KeyError,TypeError) as ex:
-                print(ep,"PUBLIC_ARCHIVE_PENDING",type(ex).__name__)
-        if topic in research_terms and active_count+len(added)<30:
-            terms=research_terms[topic]
-            query=terms[int(time.time()//21600)%len(terms)]
-            try:
-                page=1+(int(time.time()//21600)//len(terms)%8)
-                extra=figshare_search(query,classify,topic,ids|used,page=page)
-                print(ep,"RESEARCH_PAGE_RECOVERY",page)
-                stop_at=min(len(added)+4,8,30-active_count)
-                for obj in extra:
-                    if len(added)>=stop_at:break
-                    if want(obj):
-                        ids.add(obj["id"]);added.append(obj)
-                print(ep,"PUBLIC_RESEARCH_NEW",len(extra))
-            except urllib.error.HTTPError as ex:
-                print(ep,"PUBLIC_RESEARCH_DEFERRED",ex.code)
-            except (OSError,ValueError,KeyError,TypeError) as ex:
-                print(ep,"PUBLIC_RESEARCH_PENDING",type(ex).__name__)
         # Rotate across roles already represented in the current manifest; use a
         # fixed bounded batch so repeated runs do not exhaust shared provider quotas.
         # Do not endlessly search the identical top ten records. Alternate
@@ -291,6 +254,43 @@ def main():
                     if sum(x["stage"]=="discovery_"+role for x in added)>=2:break
             time.sleep(2)
             if active_count+len(added)>=30 or len(added)>=8:break
+        # Independent public repositories do not consume Commons request quota.
+        # Never infer commercial reuse rights from a search result alone.
+        # Reserve part of each cycle for new providers even when Commons found candidates.
+        archive_terms={"paper":'"papermaking" OR "paper making" OR "handmade paper" OR "washi"', "material_extrusion_3d_printing":'"fused filament fabrication" OR "3D printer" OR "3D printing"', "cement":'"lime kiln" OR "cement manufacturing"'}
+        research_terms={"paper":["papermaking","handmade paper","pulp fiber"],"material_extrusion_3d_printing":["fused filament fabrication","material extrusion 3D printing","3D printer filament"],"cement":["cement manufacturing","lime kiln"]}
+        if topic in archive_terms and active_count+len(added)<30:
+            try:
+                page=1+(int(time.time()//21600)%8)
+                extra=archive_search(archive_terms[topic],classify,topic,ids|used,page=page)
+                print(ep,"ARCHIVE_PAGE_RECOVERY",page)
+                stop_at=min(len(added)+4,8,30-active_count)
+                for obj in extra:
+                    if len(added)>=stop_at:break
+                    if want(obj):
+                        ids.add(obj["id"]);added.append(obj)
+                print(ep,"PUBLIC_ARCHIVE_NEW",len(extra))
+            except urllib.error.HTTPError as ex:
+                print(ep,"PUBLIC_ARCHIVE_DEFERRED",ex.code)
+            except (OSError,ValueError,KeyError,TypeError) as ex:
+                print(ep,"PUBLIC_ARCHIVE_PENDING",type(ex).__name__)
+        if topic in research_terms and active_count+len(added)<30:
+            terms=research_terms[topic]
+            query=terms[int(time.time()//21600)%len(terms)]
+            try:
+                page=1+(int(time.time()//21600)//len(terms)%8)
+                extra=figshare_search(query,classify,topic,ids|used,page=page)
+                print(ep,"RESEARCH_PAGE_RECOVERY",page)
+                stop_at=min(len(added)+4,8,30-active_count)
+                for obj in extra:
+                    if len(added)>=stop_at:break
+                    if want(obj):
+                        ids.add(obj["id"]);added.append(obj)
+                print(ep,"PUBLIC_RESEARCH_NEW",len(extra))
+            except urllib.error.HTTPError as ex:
+                print(ep,"PUBLIC_RESEARCH_DEFERRED",ex.code)
+            except (OSError,ValueError,KeyError,TypeError) as ex:
+                print(ep,"PUBLIC_RESEARCH_PENDING",type(ex).__name__)
         if added:
             d["source_candidates"]=sources+added[:30-active_count]
             p.write_text(json.dumps(d,indent=2,ensure_ascii=False)+"\n")
