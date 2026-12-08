@@ -1,6 +1,10 @@
 name: Motion Blueprint Lab | Make-free API preflight
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/direct_service_preflight.yml
   pull_request:
     paths:
       - scripts/native_service_preflight.py
@@ -23,7 +27,7 @@ jobs:
           python3 scripts/native_cloudinary_stage.py --self-test
   probe:
     needs: tests
-    if: github.repository == 'cloud424/motion-blueprint-lab-render' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    if: github.repository == 'cloud424/motion-blueprint-lab-render' && (github.event_name == 'workflow_dispatch' || github.event_name == 'push') && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
