@@ -283,7 +283,7 @@ def main():
                 continue
             for page in pages:
                 desc=field((page.get("imageinfo") or [{}])[0].get("extmetadata",{}),"ImageDescription")
-                actual=classify(topic,page.get("title",""),desc)
+                actual=infer_role(topic,page.get("title",""),desc,(role,) if role in missing else ())
                 if not actual:continue
                 obj=candidate(page,actual,topic)
                 if obj and want(obj):
