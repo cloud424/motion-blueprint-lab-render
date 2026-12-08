@@ -9,6 +9,7 @@ on:
   push:
     paths:
       - '.github/workflows/stage_verified_candidate.yml'
+      - 'scripts/native_cloudinary_stage.py'
       - 'episodes/EP*_R3_Release_QA.json'
       - 'episodes/EP*_Cloudinary_Staging.json'
       - 'episodes/EP*_Caption_Pixel_QA.json'
@@ -34,16 +35,23 @@ jobs:
           fetch-depth: 0
       - name: Install free bundled FFmpeg for exact decode
         run: python -m pip install --disable-pip-version-check --retries 2 -q imageio-ffmpeg
+      - name: Self-test direct staging without keys or network
+        run: python3 scripts/native_cloudinary_stage.py --self-test
       - name: Verify, stage and record only the exact fully approved candidate
         env:
           GH_TOKEN: ${{ github.token }}
+          MBL_DIRECT_CLOUDINARY: ${{ vars.MBL_DIRECT_CLOUDINARY }}
+          MBL_CLOUDINARY_API_KEY: ${{ secrets.MBL_CLOUDINARY_API_KEY }}
+          MBL_CLOUDINARY_API_SECRET: ${{ secrets.MBL_CLOUDINARY_API_SECRET }}
         run: |
           python - <<'PY'
-          import hashlib, json, pathlib, re, subprocess, tempfile, urllib.parse, urllib.request, imageio_ffmpeg
+          import hashlib, json, os, pathlib, re, subprocess, tempfile, urllib.parse, urllib.request, imageio_ffmpeg
           P = pathlib.Path
           import sys
           sys.path.insert(0, 'scripts')
           from documentary_mix import release_source_count, motion_pass
+          from native_cloudinary_stage import stage as direct_cloudinary_stage
+          direct = os.environ.get('MBL_DIRECT_CLOUDINARY') == 'true'
           REPO = 'cloud424/motion-blueprint-lab-render'
           def read(p): return json.loads(P(p).read_text())
           def sha(p): return hashlib.sha256(P(p).read_bytes()).hexdigest()
@@ -120,7 +128,7 @@ jobs:
                           record.update(status='cloudinary_exact_binary_verified',cloudinary_url=url,bytes=v.stat().st_size)
                           save(ep,record)
                       continue
-                  require(mixed is None,'mixed candidate requires an authorized staging route, not a public GitHub asset')
+                  require(direct or mixed is None,'mixed candidate requires authorized Cloudinary staging, not a public GitHub release')
                   require(gh('run','view',run,'--repo',REPO,'--json','conclusion','--jq','.conclusion')=='success','render not successful')
                   a=json.loads(gh('api',f'repos/{REPO}/actions/runs/{run}/artifacts?per_page=100'))['artifacts']
                   require(any(x['id']==aid and x['name']==name and not x['expired'] for x in a),'exact artifact missing or expired')
@@ -132,6 +140,14 @@ jobs:
                       t=read(reports[0]); require(t.get('episode')==ep and t.get('sha256')==digest and t.get('published') is False,'technical report mismatch')
                       require(t.get('unique_source_ids')==real_count and t.get('distinct_original_mechanisms')==3 and t.get('on_screen_caption_events',0)>=30,'technical gate mismatch')
                       subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(),'-v','error','-xerror','-i',str(v),'-f','null','-'],check=True,timeout=300)
+                      if direct:
+                          size=q['actual_media']['bytes']
+                          require(type(size) is int and v.stat().st_size==size,'approved byte count differs from artifact')
+                          url=direct_cloudinary_stage(v,ep,digest,size)
+                          record.update(status='cloudinary_exact_binary_verified',cloudinary_url=url,bytes=size,staging_transport='github_actions_direct_cloudinary')
+                          save(ep,record)
+                          print(ep,'DIRECT_CLOUDINARY_EXACT_BINARY_VERIFIED',digest,size)
+                          continue
                       tag=f'mbl-{ep.lower()}-r3-qa-{digest[:16]}'
                       asset=f'{ep}_R3_{digest[:16]}_QA.mp4'; target=tmp/asset; v.rename(target)
                       try:
