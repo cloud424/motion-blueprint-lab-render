@@ -1,0 +1,48 @@
+name: Motion Blueprint Lab | Make-free API preflight
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/direct_service_preflight.yml
+  pull_request:
+    paths:
+      - scripts/native_service_preflight.py
+      - scripts/native_cloudinary_stage.py
+      - .github/workflows/stage_verified_candidate.yml
+      - .github/workflows/direct_service_preflight.yml
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -m py_compile scripts/native_service_preflight.py scripts/native_cloudinary_stage.py
+          python3 scripts/native_service_preflight.py --self-test
+          python3 scripts/native_cloudinary_stage.py --self-test
+  probe:
+    needs: tests
+    if: github.repository == 'cloud424/motion-blueprint-lab-render' && (github.event_name == 'workflow_dispatch' || github.event_name == 'push') && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify exact service identities without uploading or publishing
+        env:
+          MBL_CLOUDINARY_API_KEY: ${{ secrets.MBL_CLOUDINARY_API_KEY }}
+          MBL_CLOUDINARY_API_SECRET: ${{ secrets.MBL_CLOUDINARY_API_SECRET }}
+          MBL_YOUTUBE_CLIENT_ID: ${{ secrets.MBL_YOUTUBE_CLIENT_ID }}
+          MBL_YOUTUBE_CLIENT_SECRET: ${{ secrets.MBL_YOUTUBE_CLIENT_SECRET }}
+          MBL_YOUTUBE_REFRESH_TOKEN: ${{ secrets.MBL_YOUTUBE_REFRESH_TOKEN }}
+          MBL_META_PAGE_ACCESS_TOKEN: ${{ secrets.MBL_META_PAGE_ACCESS_TOKEN }}
+          MBL_BUFFER_API_KEY: ${{ secrets.MBL_BUFFER_API_KEY }}
+          MBL_BUFFER_ORGANIZATION_ID: ${{ vars.MBL_BUFFER_ORGANIZATION_ID }}
+          MBL_BUFFER_TIKTOK_CHANNEL_ID: ${{ vars.MBL_BUFFER_TIKTOK_CHANNEL_ID }}
+        run: python3 scripts/native_service_preflight.py --read-only
