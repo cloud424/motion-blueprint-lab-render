@@ -60,6 +60,26 @@ def cloudinary(config, call):
     r = call("https://api.cloudinary.com/v1_1/" + CLOUD + "/ping", basic=(key,secret))
     require(r.get("status") == "ok", "CLOUD_NOT_VERIFIED")
 
+def cloudinary_folder_mode(result):
+    if not isinstance(result, dict):
+        return None
+    settings = result.get("settings")
+    modes = [result.get("folder_mode")]
+    if isinstance(settings, dict):
+        modes.append(settings.get("folder_mode"))
+    observed = {value for value in modes if isinstance(value, str)}
+    if (not any(value is not None and not isinstance(value, str) for value in modes)
+            and observed in ({"dynamic"}, {"fixed"})):
+        return observed.pop()
+    return None
+
+def cloudinary_folder_probe(config, call):
+    key, secret = env(config, "MBL_CLOUDINARY_API_KEY", "MBL_CLOUDINARY_API_SECRET")
+    result = call(f"https://api.cloudinary.com/v1_1/{CLOUD}/config?settings=true", basic=(key, secret))
+    mode = cloudinary_folder_mode(result)
+    require(mode is not None, "FOLDER_MODE_UNVERIFIED")
+    return mode
+
 def youtube(config, call):
     client, secret, refresh = env(config, "MBL_YOUTUBE_CLIENT_ID", "MBL_YOUTUBE_CLIENT_SECRET", "MBL_YOUTUBE_REFRESH_TOKEN")
     r = call("https://oauth2.googleapis.com/token", form={"client_id":client,"client_secret":secret,
@@ -130,7 +150,22 @@ def selftest():
         saved=responses[url]; responses[url]=bad
         assert expected in dict(results(cfg,fixture)).values()
         responses[url]=saved
-    print("Preflight 7 checks passed; no actual requests, uploads, posts or secrets.")
+    for response, expected in [
+        ({"settings": {"folder_mode": "dynamic"}}, "dynamic"),
+        ({"folder_mode": "fixed"}, "fixed"),
+        ({"folder_mode": "dynamic", "settings": {"folder_mode": "fixed"}}, None),
+        ({"folder_mode": ["dynamic"]}, None),
+        ({}, None),
+    ]:
+        def config_reply(url, **kwargs):
+            assert url == f"https://api.cloudinary.com/v1_1/{CLOUD}/config?settings=true"
+            assert kwargs == {"basic": ("fixture", "fixture")}
+            return response
+        try:
+            assert cloudinary_folder_probe(cfg, config_reply)==expected and expected is not None
+        except Blocked as e:
+            assert expected is None and str(e)=="FOLDER_MODE_UNVERIFIED"
+    print("Preflight 12 checks passed; no actual requests, uploads, posts or secrets.")
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--self-test"]:
@@ -139,6 +174,15 @@ if __name__ == "__main__":
         states = dict(results(os.environ, request))
         for provider, state in states.items():
             print(provider,state)
-        sys.exit(int(any(not x.startswith("READ_IDENTITY") for x in states.values())))
+        mode_verified = False
+        if states.get("cloudinary","").startswith("READ_IDENTITY"):
+            try:
+                mode = cloudinary_folder_probe(os.environ, request)
+            except Blocked as e:
+                print("cloudinary_folder", str(e), "NO_UPLOAD_PERMISSION_PROOF")
+            else:
+                print("cloudinary_folder", mode.upper(), "NO_UPLOAD_PERMISSION_PROOF")
+                mode_verified = True
+        sys.exit(int(not mode_verified or any(not x.startswith("READ_IDENTITY") for x in states.values())))
     else:
         raise SystemExit("Choose --self-test or --read-only")
