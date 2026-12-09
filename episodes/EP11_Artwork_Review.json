@@ -3,41 +3,37 @@
   "status": "rework_required",
   "scope": "exact_generated_artwork_visual_review",
   "source_report_sha256": "4481ae3cad3515103b5ece79d0aa95381403658f6840ffced4bb98f0a0c1a6f6",
-  "base_request_signature": "156aeebb964ff51012e030ac26b64fc5db80036a70a43ad905ace5182d7666b3",
-  "reviewed_candidate_sha256": "e2f97cdd62603ced4938b5a1c5df3cbbcba8e524fa73bd4745f34de19d205f98",
-  "reviewed_artwork_run_id": 48214341814,
-  "reviewed_artwork_artifact_id": 16244235186,
-  "reviewed_artwork_name": "EP11_MIXED_ARTWORK_156aeebb964ff51012e0",
+  "base_request_signature": "9dbf5517e8d6ed8dae1c81931bc3916a7b7939819ae3e8ec059ef4b45e2402cf",
+  "reviewed_candidate_sha256": "aa5fd31e5ad47547889c38af6b03831a9f797857363350300c15cca8a3b4376f",
+  "reviewed_artwork_run_id": 48230912630,
+  "reviewed_artwork_artifact_id": 16248649261,
+  "reviewed_artwork_name": "EP11_MIXED_ARTWORK_9dbf5517e8d6ed8dae1c",
   "reviewed_utc": "2026-12-09",
+  "review_packet_run_id": 48231551409,
+  "review_packet_artifact_id": 16250302654,
+  "review_packet_zip_sha256": "83c4160aa8836902ad4b16f15b0526b50070cde997c449575e95fe1c1df637ca",
+  "review_packet_sha256": "607e6369049fb37895f2bab69e48a06d420c0e82c3ee1047c16cae244274f100",
   "rejected": [
     {
-      "scene": 2,
-      "asset_sha256": "f202ad66a15ce73c963bdb5b5bd5b5b357b0ac3774222f57433ce8fec88eb2e4",
-      "provenance_sha256": "4c1b5bcb26d04751a00fbe9f2f30c435810c3850889bf858d9c0b57cdb6980ef",
-      "work_key": "05c264ec13e71342d0711a1a10903b1f1e498122b0eeac2153f1130b59b9f661",
-      "observation": "The generated still shows a freestanding bathtub, hanging fabric and wicker baskets. It does not visibly show prepared plant fibers in water. Do not use this as papermaking evidence.",
-      "replacement_prompt": "Single documentary photograph, tight overhead close-up of a shallow circular wooden basin filled with clear water and a large bundle of long pale fibrous strands of soaked mulberry bark bast. Visible individual ivory plant fibers spread through the water and a frayed small linen rag rests separately on a rough wooden workbench. Authentic simple handcraft tools, natural daylight, sharp wet fibrous textures, no people, one coherent image.",
-      "negative_prompt": "bathtub, bathroom, laundry room, hanging clothing, curtains, wicker basket, modern plumbing, porcelain, fabric showroom, collage, diptych, panels"
-    },
-    {
       "scene": 4,
-      "asset_sha256": "069f494c8457f5387cb04f0b077b9cf58e9732ca1591995e3bf26ba23843709e",
-      "provenance_sha256": "9d70a59ae9d304548a588c39c237db58fc6a379a2f1cc9034b9fead27a5f38c6",
-      "work_key": "18d42cb9c12025362d57be75e2b68ba9d18f49c6bca63fc4213ddab6b22856f4",
-      "observation": "The hand and tools rest on a fabric-covered work table; no clearly identifiable wet fiber pulp being worked inside a heavy mortar is visible.",
-      "replacement_prompt": "Single photoreal documentary close-up, three-quarter view of a large deep rough gray stone mortar containing wet creamy white stringy plant fiber pulp, a thick straight wooden pestle descending vertically into the wet pulp, one craftsman's hand gripping the pestle near its top, wet fibers and liquid visible inside the mortar, rustic wooden workbench, bright natural workshop daylight, one coherent scene.",
-      "negative_prompt": "pottery, ceramics, spinning wheel, fabric covering table, flour, kitchen food, baking, pottery jars, dry powder, textile workshop, collage, montage, diptych"
+      "observation": "Six actual encoded frames show the same stone vessel from its side with an unclear suspended object; the interior is occluded and wet fibrous pulp and pestle contact cannot be distinguished. The illustration therefore does not demonstrate the mechanical beating discussed in the narration.",
+      "replacement_prompt": "Realistic close-up documentary photograph of traditional wet plant-fiber pulp being beaten by hand. Overhead view looking directly into a wide open shallow wooden trough full of visibly wet white fibrous pulp, with a broad solid wooden mallet resting in direct contact with a flattened mound of stringy white pulp. The mallet has a long wooden handle extending out of frame. The wet fibers and contact surface dominate the frame. Natural daylight in a rustic papermaking workshop, one image.",
+      "negative_prompt": "side view, obscured interior, empty mortar, stone bowl side profile, suspended object, hovering pestle, vase, pottery, kitchen food, white slab, dry powder, split screen, collage, text, logo",
+      "asset_sha256": "659b69aff33d2eac9b66f5f4fed3ba3f30a987e094765e9f0d93a48b59455a32",
+      "provenance_sha256": "f28f62343089d902d5ef56f63d6e1f573b441fc1aa1b9346e3ed61f42399ad4d",
+      "work_key": "18d42cb9c12025362d57be75e2b68ba9d18f49c6bca63fc4213ddab6b22856f4"
     },
     {
       "scene": 11,
-      "asset_sha256": "d799e15e7f120d1966aefc05e8bbb6abd8006caa11868a4a46da7c115aab4148",
-      "provenance_sha256": "d46f316fef0c85f77cc9f93a0fd14a595f02767adb397a0e14f50cd05e284f5b",
-      "work_key": "912e64baa528a7558e9a3c3f48cb98b5bc857a5bdcdd5924b174a30b220bf765",
-      "observation": "The still is a split-image montage with hanging textiles and a seated worker. It does not provide one unambiguous view of individual handmade paper sheets drying.",
-      "replacement_prompt": "Single photoreal documentary photograph in a simple wooden hand papermaking workshop, three distinct flat rectangular thin off-white handmade PAPER sheets with irregular deckle edges, each sheet clipped at two top corners to a taut horizontal drying cord by small wooden clips. The paper surfaces are matte, thin and slightly wavy, no woven fabric or garments. Soft daylight, orderly separated rectangular sheets, wide close view, no people, no text, one photograph only.",
-      "negative_prompt": "clothes, garments, curtains, bed linen, laundry, hanging robes, bedsheets, folded cloth, human, collage, split screen, diptych, triptych, montage, panels, black borders"
+      "observation": "Six encoded samples show smooth thick rectangular white slabs with squared raised edges lying on a tabletop. They resemble rigid boards or foam rather than thin handmade paper sheets drying; the intended evaporation/drying stage is not visually identifiable.",
+      "replacement_prompt": "Realistic documentary photograph of traditional handmade paper drying, one view inside a rustic wood workshop. Several very thin separate off-white rectangular sheets of handmade paper with rough deckled edges hanging vertically from a single taut clothesline, small wooden clothespins at the upper corners, daylight shines through the delicate translucent paper, slightly curled paper corners, plain wooden wall behind, no people. Emphasize thin sheets of PAPER, not cloth and not boards.",
+      "negative_prompt": "thick white slab, rigid board, foam board, stacked panels, book, paper ream, tabletop, horizontal white block, mattress, sheets of cloth, garments, curtains, collage, triptych, text, logo",
+      "asset_sha256": "c18c33b4a55c5734cc48c0ca60fe7760874a34689fdf9e31729a43e4aaf6efdd",
+      "provenance_sha256": "7e4d64cdbf15b8b9be9f8a3777e15dca7f9a6086e415a865170d9e9eaf6d8abd",
+      "work_key": "912e64baa528a7558e9a3c3f48cb98b5bc857a5bdcdd5924b174a30b220bf765"
     }
   ],
-  "review_method": "Downloaded original artwork ZIP, independently recomputed all three SHA256 hashes, visually inspected every original image. Generation success is not semantic approval.",
+  "retained_scene_note": "Scene 2 shows fibrous raw material, not a claim that soaking is visible; preserve its exact image and provenance for this targeted repair. This is not final scene approval.",
+  "review_method": "Downloaded exact private semantic review archive and verified archive SHA256, all 84 frame/sheet hashes, and original artwork/provenance/gap hashes. Inspected all twelve six-frame sheets. Targeted visual rejection only; preserve other exact artwork and source content. New independent QA and rights/semantic review required.",
   "release_authorized": false
 }
