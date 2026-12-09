@@ -24,9 +24,10 @@
     "caption_events": 48,
     "caption_word_coverage_exact": true,
     "full_decode_pass": true,
-    "run_id": 48241155310
+    "run_id": 48241155310,
+    "artifact_id": 16253848468
   },
-  "last_checked_utc": "2026-12-09T06:07:57.710860+00:00",
+  "last_checked_utc": "2026-12-09T06:08:21.764532+00:00",
   "last_error": null,
   "last_source_result": {
     "artifact_id": 16127381254,
