@@ -222,5 +222,22 @@
   ],
   "stage": "private_draft_pending_actual_render_and_QA",
   "title": "How People Turned Plant Fibers Into Paper",
-  "topic": "paper"
+  "topic": "paper",
+  "voice_speed": 1.18,
+  "auto_speech_recovery": {
+    "content_sha256": "97bc2f7124c39a6d5fc81858d9b6a63af1c7575b21bbe2cd7f62f9e791a2a06d",
+    "failed_variants": [
+      {
+        "voice_speed": 1.24,
+        "candidate_sha256": "e2f97cdd62603ced4938b5a1c5df3cbbcba8e524fa73bd4745f34de19d205f98",
+        "render_run_id": 48214341814,
+        "speech_run_id": 48216580993,
+        "aligned_word_fraction": 0.9299719887955182,
+        "extra_word_fraction": 0.08403361344537816,
+        "caption_word_timing_p90_seconds": 0.0
+      }
+    ],
+    "next_speed": 1.18,
+    "reason": "exact independent speech defect; synthesis-only repair; full QA pending"
+  }
 }
