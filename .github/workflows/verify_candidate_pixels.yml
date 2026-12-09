@@ -28,6 +28,9 @@ jobs:
       actions: read
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -83,7 +86,7 @@ jobs:
                   def current(path,verifier,gate):
                       if not path.exists():return False
                       old=read(path)
-                      return old.get('candidate_sha256')==digest and old.get('candidate_run_id')==c.get('run_id') and old.get('verifier_sha256')==verifier and old.get(gate)=='pass'
+                      return old.get('candidate_sha256')==digest and old.get('candidate_run_id')==c.get('run_id') and old.get('candidate_artifact_id')==c.get('artifact_id') and old.get('verifier_sha256')==verifier and old.get(gate)=='pass'
                   legacy_pin_ok=not mixed or (motion_path.exists() and read(motion_path).get('legacy_measure_verifier_sha256')==legacy_motion_sha)
                   if legacy_pin_ok and current(report_path,verifier_sha,'caption_pixel_gate') and current(motion_path,motion_verifier_sha,'motion_signal_gate'):
                       print(ep,'EXACT_PIXEL_AND_MOTION_EVIDENCE_ALREADY_VERIFIED');continue
@@ -120,7 +123,61 @@ jobs:
             echo 'No new pixel evidence.'
           else
             git commit -m 'Record exact candidate caption pixel and motion QA evidence, no release approval'
-            git push origin HEAD:main
+            # Rebase unrelated native checkpoint commits, never force push or
+            # overwrite competing evidence. Validate against rebased main on
+            # every attempt, so a superseded candidate is never persisted.
+            for attempt in 1 2 3; do
+              git fetch origin main
+              if ! git rebase origin/main; then
+                git rebase --abort
+                echo 'Same-file evidence conflict; re-evaluate latest candidate next recovery.'
+                exit 1
+              fi
+              if git diff --quiet origin/main HEAD; then
+                echo 'Exact evidence already present.'
+                exit 0
+              fi
+              python - <<'PY'
+              import hashlib,json,pathlib,re,subprocess,sys
+              P=pathlib.Path
+              sys.path.insert(0,'scripts')
+              import select_private_candidate as selector
+              def read(p): return json.loads(P(p).read_text())
+              def sha(p): return hashlib.sha256(P(p).read_bytes()).hexdigest()
+              def need(ok,msg):
+                  if not ok: raise SystemExit(msg)
+              def matches(proof,c,ep,verifier):
+                  return proof.get('episode')==ep and proof.get('candidate_sha256')==c.get('sha256') and proof.get('candidate_run_id')==c.get('run_id') and proof.get('candidate_artifact_id')==c.get('artifact_id') and proof.get('verifier_sha256')==verifier and proof.get('release_approval')=='pending'
+              fixture={'sha256':'a'*64,'run_id':1,'artifact_id':2}
+              proof={'episode':'EP99','candidate_sha256':'a'*64,'candidate_run_id':1,'candidate_artifact_id':2,'verifier_sha256':'b'*64,'release_approval':'pending'}
+              need(matches(proof,fixture,'EP99','b'*64),'identity fixture failed')
+              for bad in (dict(fixture,sha256='c'*64),dict(fixture,run_id=3),dict(fixture,artifact_id=4)):
+                  need(not matches(proof,bad,'EP99','b'*64),'superseded candidate fixture accepted')
+              need(not matches(dict(proof,release_approval='approved'),fixture,'EP99','b'*64),'approval fixture accepted')
+              need(not matches(proof,fixture,'EP99','c'*64),'stale verifier fixture accepted')
+              print('PIXEL_PERSIST_IDENTITY_SELFTEST_PASS 6 fixtures')
+              paths=subprocess.check_output(['git','diff','--name-only','origin/main','HEAD'],text=True).splitlines()
+              for path in paths:
+                  m=re.fullmatch(r'episodes/(EP[0-9]{2,})_(Caption_Pixel_QA|Motion_Signal_QA)\.json',path)
+                  need(m is not None,'unexpected evidence path')
+                  ep,kind=m.groups()
+                  s=read(P('episodes')/f'{ep}_Recovery_State.json')
+                  c=s.get('latest_candidate',{}); a=s.get('independent_speech_review',{})
+                  need(not P('published',ep+'.json').exists() and s.get('stage')=='render_qa' and s.get('approval')=='pending','candidate no longer eligible')
+                  need(c.get('recipe')==selector.expected_recipe(s) and a.get('status')=='pass' and a.get('candidate_sha256')==c.get('sha256') and a.get('candidate_run_id')==c.get('run_id'),'current recipe or speech evidence changed')
+                  mixed=c.get('media_profile')=='documentary_mixed_v1'
+                  verifier='verify_candidate_pixels.py' if kind=='Caption_Pixel_QA' else ('verify_candidate_mixed_motion.py' if mixed else 'verify_candidate_motion.py')
+                  evidence=read(path)
+                  need(matches(evidence,c,ep,sha(P('scripts')/verifier)),'exact evidence became stale; retry current candidate')
+                  if kind=='Motion_Signal_QA' and mixed:
+                      need(evidence.get('legacy_measure_verifier_sha256')==sha(P('scripts/verify_candidate_motion.py')),'mixed measurement verifier changed')
+                  print(ep,kind,'EXACT_CURRENT_EVIDENCE_SAFE_TO_PERSIST')
+              PY
+              if git push origin HEAD:main; then exit 0; fi
+              sleep $((attempt * 2))
+            done
+            echo 'Concurrent main updates persisted; retry next scheduled recovery.'
+            exit 1
           fi
       - name: Fail if real caption QA remains unresolved
         run: |
