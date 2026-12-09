@@ -32,17 +32,34 @@
     "key": "223931fb555e",
     "status": "buffer_source_research_pending"
   },
-  "next_action": "Bind the exact mixed candidate to verified private staging and production release evidence. Verify native AI disclosure routing and per-platform duplicate absence; do not substitute other source clips or reimpose a nine-live-clip quota.",
+  "mixed_request_signature": "156aeebb964ff51012e030ac26b64fc5db80036a70a43ad905ace5182d7666b3",
+  "next_action": "Generate original report-bound cinematic stills; retain six distinct real roles and three mechanisms. No release approval.",
   "policy": "editorial/Autonomous_Recovery_Policy.json",
   "predecessor_publication_required_for_private_production": false,
   "predecessor_publication_required_for_public_release": true,
+  "private_mixed_candidate_review": {
+    "bytes": 18778159,
+    "disclosed_ai_still_scenes": [
+      2,
+      4,
+      11
+    ],
+    "duration_seconds": 173.5,
+    "notes": "Scene 12 re-edited from one licensed source with editorial retiming; passed the unchanged production temporal threshold. All nine moving scenes passed, all three stills stayed distinct from motion and their in-frame labels were read from the encoded pixels; all 46 spoken subtitle cues passed sampled pixel/audio checks.",
+    "original_moving_cutaways": 3,
+    "real_footage_fraction": 0.5,
+    "real_moving_scenes": 6,
+    "scope": "private exact-media technical evidence; no upload, release QA approval, or public receipt",
+    "sha256": "6db9784548e53b9b2b4852abbf70eb66300818ff0580b2d1d3f5eb10ac0721ea",
+    "supersedes_private_preview_sha256": "aeccfb37137643c7113117478cdb6dc0b311b9c6cc90e8e275a5ab26a87efbde"
+  },
   "provider_cooldowns": {
     "wikimedia_commons": {
       "retry_not_before_epoch": 0
     }
   },
   "qa_status": "incomplete_verified_candidate_coverage",
-  "render_provisioning": "pending; do not count as ready buffer",
+  "render_provisioning": "original_stills_pending",
   "renderer": "scripts/render_buffer_R3.py",
   "revision": "R3",
   "selected_real_source_count": 0,
@@ -73,23 +90,7 @@
   "source_workflow": ".github/workflows/acquire_EP11_R3.yml",
   "source_workflow_run_id": 47833072316,
   "source_workflow_run_status": "complete_private_source_candidate_artifact",
-  "stage": "source_acquisition",
+  "stage": "mixed_artwork_pending",
   "status": "buffer_source_research_pending",
-  "topic": "How People Turned Plant Fibers Into Paper",
-  "private_mixed_candidate_review": {
-    "sha256": "6db9784548e53b9b2b4852abbf70eb66300818ff0580b2d1d3f5eb10ac0721ea",
-    "bytes": 18778159,
-    "duration_seconds": 173.5,
-    "real_moving_scenes": 6,
-    "original_moving_cutaways": 3,
-    "disclosed_ai_still_scenes": [
-      2,
-      4,
-      11
-    ],
-    "real_footage_fraction": 0.5,
-    "notes": "Scene 12 re-edited from one licensed source with editorial retiming; passed the unchanged production temporal threshold. All nine moving scenes passed, all three stills stayed distinct from motion and their in-frame labels were read from the encoded pixels; all 46 spoken subtitle cues passed sampled pixel/audio checks.",
-    "scope": "private exact-media technical evidence; no upload, release QA approval, or public receipt",
-    "supersedes_private_preview_sha256": "aeccfb37137643c7113117478cdb6dc0b311b9c6cc90e8e275a5ab26a87efbde"
-  }
+  "topic": "How People Turned Plant Fibers Into Paper"
 }
