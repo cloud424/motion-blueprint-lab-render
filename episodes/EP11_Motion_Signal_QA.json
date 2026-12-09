@@ -1,11 +1,11 @@
 {
-  "candidate_artifact_id": 16245168825,
-  "candidate_run_id": 48218638388,
-  "candidate_sha256": "b868f2780dde78f7f6db116636b15b25855843dee4c66339ac5ba6a7ff90f84f",
+  "candidate_artifact_id": 16248584550,
+  "candidate_run_id": 48230912630,
+  "candidate_sha256": "aa5fd31e5ad47547889c38af6b03831a9f797857363350300c15cca8a3b4376f",
   "episode": "EP11",
   "legacy_measure_verifier_sha256": "302412d321d7906bd9845b1c6a73b3ca15ffd362911f1a2510d6df0dcd679e35",
-  "manifest_sha256": "8db3beb23523e1b3c39b8ed9a66f0baca81281a5752268eb59e24c19dd06786d",
-  "motion_signal_gate": "review_required",
+  "manifest_sha256": "17dc304647d0efa839057d6a792ee8947fe45eb19a0dea4f309cb93dfff1ca2f",
+  "motion_signal_gate": "pass",
   "real_ratio": 0.499885,
   "release_approval": "pending",
   "samples": [
@@ -126,7 +126,7 @@
       "identity": "commons:The_Gori\u010dane_company_-_press_group.webm",
       "kind": "real",
       "motion_signal_pass": true,
-      "one_second_change_peak": 0.7497,
+      "one_second_change_peak": 0.7492,
       "sample_count": 80,
       "scene": 9,
       "third_coverage": [
@@ -164,23 +164,23 @@
       ]
     },
     {
-      "active_interval_fraction": 0.41333,
+      "active_interval_fraction": 0.50667,
       "identity": "7235104",
       "kind": "real",
-      "motion_signal_pass": false,
-      "one_second_change_peak": 0.32899,
+      "motion_signal_pass": true,
+      "one_second_change_peak": 0.33212,
       "sample_count": 81,
       "scene": 12,
       "third_coverage": [
-        0.68,
-        0.56,
-        0.0
+        0.72,
+        0.4,
+        0.4
       ]
     }
   ],
   "scene_count": 12,
-  "scene_pass_count": 8,
+  "scene_pass_count": 9,
   "scope": "Exact temporal pixel signal; stills must not qualify as movement. No semantic, label, rights, or publication approval inferred.",
-  "verification_run_id": 48227915320,
+  "verification_run_id": 48231471060,
   "verifier_sha256": "00933f599cb2f67175ced43608d91d0a7b7831fd3431b48014dababa032b3187"
 }
