@@ -18,16 +18,15 @@
     "status": "pass",
     "candidate_sha256": "60525d84ae206e8804629682135ac6ad77be56c8dc2926c2ce842eec1a025e83",
     "candidate_run_id": 48255280018,
-    "aligned_word_fraction": 0.9551820728291317,
-    "extra_word_fraction": 0.05042016806722689,
+    "aligned_word_fraction": 0.9439775910364145,
+    "extra_word_fraction": 0.058823529411764705,
     "caption_word_timing_p90_seconds": 0.0,
     "caption_events": 48,
     "caption_word_coverage_exact": true,
     "full_decode_pass": true,
-    "run_id": 48258083444,
-    "artifact_id": 16262465508
+    "run_id": 48422715226
   },
-  "last_checked_utc": "2026-12-09T11:55:48.537697+00:00",
+  "last_checked_utc": "2026-12-09T22:41:34.130155+00:00",
   "last_error": null,
   "last_source_result": {
     "artifact_id": 16127381254,
