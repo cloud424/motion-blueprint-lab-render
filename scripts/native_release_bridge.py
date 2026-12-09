@@ -271,6 +271,37 @@ def recover_upload(ep,digest,size,pid,cloud,intent,api):
         print(ep,"CDN_BYTES_FOUND_WAIT_NATIVE_GATE");return True
     return False
 
+def revoke_superseded_queue(ep,state,q,api):
+    """Revoke only a proven stale, never-dispatched ready record; no upload or publish."""
+    old=q.get("source_sha256","");new=state.get("latest_candidate",{}).get("sha256","")
+    require(SHA.fullmatch(old) and SHA.fullmatch(new) and old!=new,"SUPERSESSION_NOT_PROVEN")
+    require(state.get("stage")=="render_qa" and state.get("approval")=="pending" and q.get("episode")==ep and q.get("release_authorized") is True and q.get("published") is False,"STALE_APPROVAL_SCOPE")
+    require(not Path("published",ep+".json").exists() and not (ROOT/f"{ep}_Makeup_Dispatch.json").exists(),"PRIOR_DISPATCH_DO_NOT_MUTATE")
+    key=q["publication_copy"]["sourceKey"]
+    r=api.queue_record(state,ep,key)
+    data=r["data"]
+    if data.get("approval")=="pending" and data.get("status") in PENDING-{"ready_for_autopublish"}:
+        print(ep,"SUPERSEDED_QUEUE_ALREADY_PENDING");return
+    require(data.get("approval")=="approved" and data.get("status")=="ready_for_autopublish" and all(data.get(k)=="verified" for k in FLAGS),"STALE_QUEUE_NOT_EXACT_READY")
+    expected=f"{ep}_R3_{old[:16]}_FINAL.mp4"
+    require(data.get("outputName")==expected and re.fullmatch(re.escape(CDN)+r"(?:v[0-9]+/)?motionblueprintlab/"+re.escape(expected),str(data.get("outputUrl",""))) and old in str(data.get("storyboard","")),"STALE_QUEUE_MEDIA_MISMATCH")
+    def no_attempt():
+        api.dedup_absent(key)
+        require(not any(x["key"] in {site+":"+key for site in ("youtube","facebook","instagram","tiktok")} for x in api.records(218326)),"PRIOR_PLATFORM_ATTEMPT")
+    no_attempt()
+    record={"episode":ep,"old_sha256":old,"current_sha256":new,"queue_key":r["key"],"sourceKey":key,"old_outputUrl":data["outputUrl"],"status":"revocation_intent_recorded","publication_allowed":False}
+    rp=ROOT/f"{ep}_Superseded_Queue_QA.json"
+    save(rp,record)
+    require(api.queue_record(state,ep,key)==r,"QUEUE_CHANGED_BEFORE_REVOCATION")
+    no_attempt()
+    payload={"status":"render_qa_pending_visual_rights_review","approval":"pending",**{k:"pending" for k in FLAGS},"outputUrl":"","outputName":"","storyboard":f"Superseded approval {old}; current candidate {new}. Current exact editorial, technical and staging QA required before dispatch.","lastUpdated":datetime.now(ZoneInfo("Asia/Taipei")).date().isoformat()}
+    api.call("PATCH",f"/data-stores/{QUEUE}/data/"+urllib.parse.quote(r["key"],safe=""),payload)
+    back=api.queue_record(state,ep,key)
+    require(all(back["data"].get(k,"")==v for k,v in payload.items()),"STALE_QUEUE_REVOCATION_READBACK_MISMATCH")
+    record["status"]="queue_pending_verified"
+    save(rp,record)
+    print(ep,"STALE_APPROVAL_REVOKED_VERIFIED",old,new)
+
 def bridge(ep,state,q,stage,api):
     digest,size,key=exact_qa(ep,state,q)
     native_stage(ep,q,stage,digest,size)
@@ -403,6 +434,16 @@ def main():
         if len(rows)==1 and rows[0]["data"].get("status") in {"dispatch_intent_pending","dispatch_in_progress","dispatched_pending_public_verification"}:
             print(ep,"ALREADY_DISPATCHED_NATIVE_VERIFICATION_ONLY");continue
         qpath=ROOT/f"{ep}_R3_Release_QA.json";spath=ROOT/f"{ep}_Native_Staging.json"
+        # Reconcile superseded approval even before current QA/staging exists.
+        if qpath.exists():
+            prior=read(qpath)
+            old=prior.get("source_sha256","");new=state.get("latest_candidate",{}).get("sha256","")
+            if SHA.fullmatch(old) and SHA.fullmatch(new) and old!=new:
+                try:revoke_superseded_queue(ep,state,prior,api)
+                except (Blocked,KeyError,TypeError,ValueError,OSError,subprocess.SubprocessError) as ex:
+                    failures.append(ep);print(ep,"STALE_QUEUE_REVOCATION_PENDING",str(ex)[:180])
+                print(ep,"WAIT_CURRENT_EXACT_RELEASE_EVIDENCE",new)
+                continue
         if not qpath.exists() or not spath.exists():
             missing=[str(x) for x in (qpath,spath) if not x.exists()]
             print(ep,"BLOCKED_MISSING_RELEASE_PREREQUISITES",",".join(missing), "NEXT_ACTION",state.get("next_action","review checkpoint"))

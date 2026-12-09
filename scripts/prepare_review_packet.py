@@ -3,7 +3,9 @@
 This job does not decide copyright, scientific correctness, or release approval.
 """
 import argparse, hashlib, json, os, re, subprocess, tempfile
-from pathlib import Path
+from pathlib import Path, PurePosixPath
+import shutil, zipfile, stat
+from release_revision import current_release_record
 from datetime import datetime,timezone
 from PIL import Image,ImageDraw
 import select_private_candidate as selector
@@ -33,8 +35,29 @@ def technical(s,ep):
 def download(run,aid,name,dest):
     req(type(run) is int and run>0 and type(aid) is int and aid>0,"invalid artifact identity")
     req(re.fullmatch(r"EP[0-9]{2,}_[A-Za-z0-9_]+",name),"invalid artifact scope")
-    req(selector.artifacts(run).get(name,{}).get("id")==aid,"artifact missing, expired or changed")
-    selector.gh("run","download",run,"--repo",selector.REPO,"--name",name,"--dir",str(dest),timeout=220)
+    # A workflow re-run can leave multiple artifacts with the same name.
+    # Bind the actual archive to its numeric ID, not a name-keyed dictionary.
+    listing=json.loads(selector.gh("api",f"repos/{selector.REPO}/actions/runs/{run}/artifacts?per_page=100"))
+    exact=[x for x in listing.get("artifacts",[]) if x.get("id")==aid and x.get("name")==name and x.get("expired") is False]
+    req(len(exact)==1,"exact artifact missing, expired or changed")
+    dest=Path(dest);dest.mkdir(parents=True,exist_ok=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        archive=Path(tmp)/"artifact.zip"
+        with archive.open("wb") as out:
+            subprocess.run(["gh","api",f"repos/{selector.REPO}/actions/artifacts/{aid}/zip"],stdout=out,check=True,timeout=240)
+        signed=exact[0].get("digest")
+        if signed:req(signed=="sha256:"+sha(archive),"artifact archive digest mismatch")
+        with zipfile.ZipFile(archive) as z:
+            entries=[i for i in z.infolist() if not i.is_dir()]
+            req(len(entries)<=1000 and sum(i.file_size for i in entries)<=2*1024**3,"artifact archive exceeds private review bounds")
+            seen=set()
+            for i in entries:
+                path=PurePosixPath(i.filename)
+                req(not path.is_absolute() and all(x not in ("..",".","") for x in path.parts) and "\\" not in i.filename and not stat.S_ISLNK(i.external_attr>>16),"unsafe artifact member")
+                target=dest.joinpath(*path.parts)
+                req(target not in seen and not target.exists(),"duplicate artifact member")
+                seen.add(target);target.parent.mkdir(parents=True,exist_ok=True)
+                with z.open(i) as src,target.open("xb") as dst:shutil.copyfileobj(src,dst)
 
 def ledger(ep,d,t,e,report,items,source_root):
     req(d["episode"]==t["episode"]==e["episode"]==report["episode"]==ep,"episode mismatch")
@@ -104,8 +127,11 @@ def main():
     for path in sorted(ROOT.glob("EP*_Recovery_State.json")):
         s=read(path);ep=s.get("episode","")
         if not re.fullmatch(r"EP[0-9]{2,}",ep) or path.name!=ep+"_Recovery_State.json":continue
-        if s.get("approval")!="pending" or s.get("stage")!="render_qa" or Path("published",ep+".json").exists() or (ROOT/f"{ep}_R3_Release_QA.json").exists():continue
+        if s.get("approval")!="pending" or s.get("stage")!="render_qa" or Path("published",ep+".json").exists():continue
         try:
+            prior=ROOT/f"{ep}_R3_Release_QA.json"
+            if prior.exists() and current_release_record(s,read(prior),ROOT):
+                evidence.append({"episode":ep,"decision":"exact_current_release_evidence_exists"});continue
             c,a,p,m=technical(s,ep)
             key=f"{ep}_SEMANTIC_REVIEW_{c['sha256'][:16]}_{sha(Path(__file__))[:10]}"
             # Only reuse exact current script/candidate/independent-proof bundle.
@@ -129,6 +155,7 @@ def selftest():
     assert exact_proof(d,c,"EP99")
     assert not exact_proof(dict(d,candidate_run_id=3),c,"EP99")
     assert not exact_proof(dict(d,release_approval="approved"),c,"EP99")
+    assert not current_release_record({"episode":"EP99","latest_candidate":c},{"episode":"EP99","source_sha256":"b"*64})
     print("SEMANTIC_REVIEW_PACKET_SELF_TEST_PASS")
 if __name__=="__main__":
     ap=argparse.ArgumentParser();ap.add_argument("--self-test",action="store_true")

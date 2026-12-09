@@ -10,6 +10,7 @@ import select_private_candidate as selector
 from prepare_review_packet import technical, download, req, sha
 from native_release_bridge import MakeApi, QUEUE, YT_DEDUP, OTHER_DEDUP
 from publication_copy import build as public_copy, fingerprint
+from release_revision import current_release_record
 
 ROOT=Path("episodes")
 SITES=("youtube","facebook","instagram","tiktok")
@@ -108,10 +109,16 @@ def main():
         review=read(rp);ep=review.get("episode","")
         if not re.fullmatch(r"EP[0-9]{2,}",ep) or rp.name!=ep+"_Editorial_Review.json":continue
         qp=ROOT/f"{ep}_R3_Release_QA.json"
-        if qp.exists() or Path("published",ep+".json").exists():continue
+        if Path("published",ep+".json").exists():continue
         try:
             state=read(ROOT/f"{ep}_Recovery_State.json")
+            if qp.exists() and current_release_record(state,read(qp),ROOT):continue
             req(state.get("approval")=="pending" and state.get("stage")=="render_qa","episode not pending technical QA")
+            latest=state.get("latest_candidate",{})
+            if (review.get("candidate_sha256")!=latest.get("sha256") or
+                review.get("candidate_run_id")!=latest.get("run_id") or
+                review.get("candidate_artifact_id")!=latest.get("artifact_id")):
+                print(ep,"WAIT_CURRENT_EXACT_EDITORIAL_REVIEW","old approval cannot be reused");continue
             with tempfile.TemporaryDirectory() as td:
                 download(review["packet_run_id"],review["packet_artifact_id"],review["packet_artifact_name"],td)
                 p=Path(td,f"{ep}_Semantic_Review_Packet.json");req(p.is_file() and sha(p)==review["packet_sha256"],"exact packet SHA mismatch")
@@ -150,6 +157,7 @@ def selftest():
     try:review_rows(p,r)
     except ValueError:pass
     else:raise AssertionError("unreviewed source accepted")
+    assert not current_release_record({"episode":"EP99","latest_candidate":{"sha256":"b"*64}},{"episode":"EP99","source_sha256":"a"*64})
     print("RELEASE_EVIDENCE_COMPILER_SELF_TEST_PASS")
 
 if __name__=="__main__":
