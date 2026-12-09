@@ -3,6 +3,7 @@
   "acquisition_script": "scripts/acquire_buffer_sources.py",
   "approval": "pending",
   "buffer": true,
+  "draft": "episodes/EP11_SourceLed_R3_Draft.json",
   "episode": "EP11",
   "four_site_public_verified": false,
   "last_checked_utc": "2026-12-08T02:13:52.016751+00:00",
@@ -33,7 +34,7 @@
     "status": "buffer_source_research_pending"
   },
   "mixed_request_signature": "156aeebb964ff51012e030ac26b64fc5db80036a70a43ad905ace5182d7666b3",
-  "next_action": "Generate original report-bound cinematic stills; retain six distinct real roles and three mechanisms. No release approval.",
+  "next_action": "Render and independently verify the exact mixed documentary. Native AI disclosure and rights review remain mandatory.",
   "policy": "editorial/Autonomous_Recovery_Policy.json",
   "predecessor_publication_required_for_private_production": false,
   "predecessor_publication_required_for_public_release": true,
@@ -59,10 +60,13 @@
     }
   },
   "qa_status": "incomplete_verified_candidate_coverage",
-  "render_provisioning": "original_stills_pending",
-  "renderer": "scripts/render_buffer_R3.py",
+  "render_artifact": "EP11_R3_PRIVATE_QA",
+  "render_provisioning": "mixed_original_artwork_bound",
+  "render_qa_artifact": "EP11_R3_QA_EVIDENCE",
+  "render_workflow": ".github/workflows/render_mixed_R3.yml",
+  "renderer": "scripts/render_mixed_R3.py",
   "revision": "R3",
-  "selected_real_source_count": 0,
+  "selected_real_source_count": 6,
   "source_artifact": "EP11_R3_REAL_ENGINEERING_SOURCES_PRIVATE",
   "source_artifact_id": 16127381254,
   "source_candidate_count": 12,
@@ -90,7 +94,7 @@
   "source_workflow": ".github/workflows/acquire_EP11_R3.yml",
   "source_workflow_run_id": 47833072316,
   "source_workflow_run_status": "complete_private_source_candidate_artifact",
-  "stage": "mixed_artwork_pending",
+  "stage": "render_pending",
   "status": "buffer_source_research_pending",
   "topic": "How People Turned Plant Fibers Into Paper"
 }
