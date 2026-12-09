@@ -8,6 +8,7 @@ from pathlib import Path
 from datetime import datetime, timezone
 import select_private_candidate as selector
 from reconcile_native_checkpoint import verify_speech, state_eligible
+from documentary_mix import composition, digest as is_digest, LABEL
 
 SPEEDS=(1.18,1.12,1.06,1.00,1.24)
 ROOT=Path("episodes")
@@ -36,7 +37,14 @@ def diagnostic(d,report):
 
 def repair(d,c,proof,report):
     ep=d.get("episode")
-    if not isinstance(d.get("scenes"),list) or len(d["scenes"])!=12 or len([s for s in d["scenes"] if s.get("type")=="real"])!=9:return None,{"decision":"unsupported_recipe"}
+    try:
+        rows=[dict(x,kind=x["type"]) for x in d["scenes"]]
+        counts=composition(rows)
+        mixed=d.get("media_profile","all_footage_legacy")=="documentary_mixed_v1"
+        if mixed!=(counts["ai_still"]>0):raise ValueError("profile mismatch")
+        if any(not all(is_digest(x.get(k)) for k in ("asset_sha256","provenance_sha256","gap_evidence_sha256","work_key")) or x.get("label")!=LABEL or x.get("count_as_real_motion") is not False for x in rows if x["kind"]=="ai_still"):raise ValueError("unbound still")
+    except (ValueError,KeyError,TypeError):
+        return None,{"decision":"unsupported_recipe"}
     v=verify_speech(report,ep,c)
     if not v or v["status"]!="review_required" or any(v[k]!=proof.get(k) for k in ("status","candidate_sha256","candidate_run_id","aligned_word_fraction","extra_word_fraction","caption_word_timing_p90_seconds")):
         return None,{"decision":"proof_not_exact_failed_speech"}
@@ -73,7 +81,7 @@ def run():
         if not re.fullmatch(r"EP[0-9]{2,}",ep) or p.name!=ep+"_Recovery_State.json":continue
         if (Path("published")/(ep+".json")).exists() or (ROOT/(ep+"_R3_Release_QA.json")).exists() or not state_eligible(s,ep):continue
         if s.get("qa_status")!="speech_defect_needs_review":continue
-        if s.get("renderer")!="scripts/render_buffer_R3.py":continue
+        if s.get("renderer") not in {"scripts/render_buffer_R3.py","scripts/render_mixed_R3.py"}:continue
         c=s.get("latest_candidate",{});proof=s.get("independent_speech_review",{})
         try:
             dp=selector.confined(s["draft"],"episodes")
@@ -93,7 +101,21 @@ def run():
                 e["decision"]="current_main_advanced_recompute_next_run";break
             mutation_failed=True
             dp.write_text(json.dumps(new,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-            subprocess.run(["git","add","--",str(dp)],check=True,timeout=30)
+            # Mixed rendering must re-enter the existing private worker instead
+            # of remaining stuck in render_qa with an obsolete recipe.
+            paths=[str(dp)]
+            if s["renderer"]=="scripts/render_mixed_R3.py":
+                req_sig=s.get("mixed_request_signature","")
+                if not is_digest(req_sig) or new.get("media_profile")!="documentary_mixed_v1":
+                    raise ValueError("mixed artwork request not frozen")
+                next_state=copy.deepcopy(s)
+                next_state.update(stage="render_pending",qa_status="independent_speech_retry_pending",
+                    next_action="Reuse the exact frozen artwork/source assets, render the new synthesis recipe, and repeat independent QA.",
+                    last_checked_utc=utc())
+                next_state["speech_repair_pending"]={"from_sha256":c["sha256"],"from_run_id":c["run_id"],"voice_speed":new["voice_speed"],"request_signature":req_sig}
+                p.write_text(json.dumps(next_state,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+                paths.append(str(p))
+            subprocess.run(["git","add","--",*paths],check=True,timeout=30)
             subprocess.run(["git","commit","-m",ep+" recover exact failed speech recipe; no approval"],check=True,timeout=30)
             subprocess.run(["git","push","origin","HEAD:main"],check=True,timeout=90)
             e["persisted"]=True
@@ -124,6 +146,14 @@ def selftest():
         next_d,e=repair(n,cc,pp,rr)
         if i<3:assert next_d and next_d["scenes"]==d["scenes"];n=next_d
         else:assert next_d is None and e["decision"]=="all_supported_speed_variants_have_evidence"
+    mixed=copy.deepcopy(d);mixed["media_profile"]="documentary_mixed_v1"
+    for i in (2,4,11):
+        mixed["scenes"][i-1].update(type="ai_still",asset_sha256="a"*64,provenance_sha256="b"*64,gap_evidence_sha256="c"*64,work_key="d"*64,label=LABEL,count_as_real_motion=False)
+    repaired,ev=repair(mixed,c,proof,report)
+    assert repaired and repaired["voice_speed"]==1.18 and repaired["scenes"]==mixed["scenes"]
+    broken=copy.deepcopy(mixed);broken["scenes"][1]["asset_sha256"]="missing"
+    assert repair(broken,c,proof,report)[0] is None
+    print("MIXED_SPEECH_REPAIR_REGRESSION_PASS")
     print("AUTO_SPEECH_RECOVERY_SELF_TEST_PASS")
 
 if __name__=="__main__":

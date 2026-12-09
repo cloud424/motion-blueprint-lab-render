@@ -4,7 +4,7 @@ on:
   schedule:
     - cron: '12,42 * * * *'
   workflow_run:
-    workflows: ["Motion Blueprint Lab | Source-led private draft provisioning"]
+    workflows: ["Motion Blueprint Lab | Source-led private draft provisioning", "Motion Blueprint Lab | Autonomous speech recipe repair"]
     types: [completed]
   push:
     paths:

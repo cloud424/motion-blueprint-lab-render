@@ -18,6 +18,15 @@ def req(ok,msg):
 def read(p):return json.loads(Path(p).read_text())
 def write(p,obj):Path(p).write_text(json.dumps(obj,indent=2,sort_keys=True,ensure_ascii=False)+"\n")
 def key(x):return hashlib.sha256(json.dumps(x,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
+def frozen_request_signature(s,gp,pp):
+    # Worker code updates and audio-only repairs must not change an existing
+    # artwork request or regenerate its bound original images.
+    if s.get("stage")!="source_acquisition":
+        old=s.get("mixed_request_signature","")
+        req(isinstance(old,str) and re.fullmatch(r"[a-f0-9]{64}",old),"frozen request identity missing")
+        return old
+    return key({"episode":s["episode"],"gap":digest(gp),"plan":digest(pp),"model":MODEL,"recipe":digest(Path(__file__))})
+
 def candidates():
     for sp in sorted(ROOT.glob("EP*_Recovery_State.json")):
         s=read(sp);ep=s["episode"]
@@ -43,7 +52,7 @@ def select():
     if chosen:
         sp,s,gp,g,pp,plan=chosen
         ep=s["episode"]
-        sig=key({"episode":ep,"gap":digest(gp),"plan":digest(pp),"model":MODEL,"recipe":digest(Path(__file__))})
+        sig=frozen_request_signature(s,gp,pp)
         values.update(needed="true",episode=ep,asset_key=sig[:20])
     with open(os.environ["GITHUB_OUTPUT"],"a") as f:
         for k,v in values.items():f.write(k+"="+v+"\n")
@@ -54,11 +63,14 @@ def evidence_ok(asset,prov,w,sig):
         a=read(prov)
         return a.get("asset_sha256")==digest(asset) and a.get("work_key")==w["work_key"] and a.get("request_signature")==sig and a.get("generator")==MODEL and a.get("commercial_use_allowed") is True and a.get("original_generated_artwork") is True and a.get("paid_generation") is False
     except (ValueError,OSError):return False
-def recover_art(ep,sig,art,works):
+def recover_art(ep,sig,art,works,prior=None):
     # Fetch only trusted workflow artifacts of the exact request/recipe.
     from prepare_review_packet import download
     name=f"{ep}_MIXED_ARTWORK_{sig[:20]}"
-    for run in runs(WORKFLOW):
+    recent=runs(WORKFLOW)
+    if prior and isinstance(prior.get("run_id"),int):
+        recent=[{"databaseId":prior["run_id"],"status":"completed"}]+[r for r in recent if r["databaseId"]!=prior["run_id"]]
+    for run in recent:
         if run.get("status")!="completed":continue
         ar=artifacts(run["databaseId"]).get(name)
         if not ar:continue
@@ -111,7 +123,7 @@ def produce(ep,shortsig):
     chosen=next((x for x in candidates() if x[1]["episode"]==ep),None)
     req(chosen is not None,"mixed request changed or already rendered")
     sp,s,gp,g,pp,plan=chosen;proof=s["last_source_result"]
-    sig=key({"episode":ep,"gap":digest(gp),"plan":digest(pp),"model":MODEL,"recipe":digest(Path(__file__))})
+    sig=frozen_request_signature(s,gp,pp)
     req(sig[:20]==shortsig,"request changed")
     works=g["still_fallback"]["requests"];by_scene={x["scene"]:x for x in works}
     req(len(by_scene)==len(works) and all(x["episode"]==ep and x["paid_generation_allowed"] is False and x["on_screen_disclosure"]==LABEL and x["count_as_real_motion"] is False and g["source_role_coverage"][str(x["scene"])]["actual_options"]==0 for x in works),"still request not justified")
@@ -140,8 +152,19 @@ def produce(ep,shortsig):
         persist(sp,s)
     else:req(s.get("mixed_request_signature")==sig,"request revision changed; reconcile prior artwork")
     shutil.copyfile(gp,art/gp.name)
-    recover_art(ep,sig,art,works)
-    generate(ep,sig,art,works)
+    dp=ROOT/f"{ep}_SourceLed_R3_Draft.json"
+    bound=read(dp) if dp.exists() else None
+    recover_art(ep,sig,art,works,s.get("latest_candidate"))
+    if bound is not None:
+        # Reuse the exact original artwork bytes. A missing bound still cannot
+        # be silently regenerated under an already approved provenance hash.
+        for w in works:
+            i=w["scene"];a=art/f"{ep}_Still_{i:02d}.png";p=art/f"{ep}_Still_{i:02d}_Provenance.json"
+            row=bound["scenes"][i-1]
+            req(evidence_ok(a,p,w,sig) and digest(a)==row["asset_sha256"] and digest(p)==row["provenance_sha256"] and digest(gp)==row["gap_evidence_sha256"],"bound artwork missing or changed; retain exact original evidence")
+        print("EXACT_BOUND_ARTWORK_REUSED",ep,len(works),flush=True)
+    else:
+        generate(ep,sig,art,works)
     scenes=[]
     for x in plan["scenes"]:
         n=x["n"];v={k:z for k,z in x.items() if k not in ("aliases","role")}
@@ -162,8 +185,11 @@ def produce(ep,shortsig):
     shutil.copyfile(gp,src/gp.name)
     draft={k:v for k,v in plan.items() if k!="scenes"}
     draft.update(scenes=scenes,media_profile="documentary_mixed_v1",stage="private_draft_pending_actual_render_and_QA",selected_acquisition_report_sha256=digest(rp),selected_source_run_id=proof["run_id"],selected_source_artifact_id=proof["artifact_id"],source_role_selection_only=True)
-    dp=ROOT/f"{ep}_SourceLed_R3_Draft.json"
-    if dp.exists():req(read(dp)==draft,"existing mixed draft differs; retain exact old bytes")
+    if bound is not None:
+        from recover_speech_recipe import content_id
+        req(content_id(bound)==content_id(draft),"existing mixed draft content differs; retain exact old bytes")
+        req(read(dp)==bound,"mixed draft changed during recovery")
+        print("EXACT_MIXED_CONTENT_REUSED",ep,"voice_speed",bound.get("voice_speed",1.24),flush=True)
     else:persist(dp,draft)
     current=read(sp)
     req(current.get("approval")=="pending" and current.get("mixed_request_signature")==sig and current["last_source_result"]["report_sha256"]==proof["report_sha256"],"current checkpoint changed")
