@@ -15,17 +15,17 @@
   "episode": "EP11",
   "four_site_public_verified": false,
   "independent_speech_review": {
-    "status": "pass",
-    "candidate_sha256": "60525d84ae206e8804629682135ac6ad77be56c8dc2926c2ce842eec1a025e83",
-    "candidate_run_id": 48255280018,
     "aligned_word_fraction": 0.9439775910364145,
-    "extra_word_fraction": 0.058823529411764705,
-    "caption_word_timing_p90_seconds": 0.0,
+    "artifact_id": 16343995910,
+    "candidate_run_id": 48255280018,
+    "candidate_sha256": "60525d84ae206e8804629682135ac6ad77be56c8dc2926c2ce842eec1a025e83",
     "caption_events": 48,
     "caption_word_coverage_exact": true,
+    "caption_word_timing_p90_seconds": 0.0,
+    "extra_word_fraction": 0.058823529411764705,
     "full_decode_pass": true,
     "run_id": 48422715226,
-    "artifact_id": 16343995910
+    "status": "pass"
   },
   "last_checked_utc": "2026-12-09T22:46:57.239766+00:00",
   "last_error": null,
@@ -50,27 +50,28 @@
     "verified_proxy_hashes": 9
   },
   "latest_candidate": {
-    "run_id": 48255280018,
+    "acquisition_report_sha256": "4481ae3cad3515103b5ece79d0aa95381403658f6840ffced4bb98f0a0c1a6f6",
     "artifact_id": 16261892043,
-    "qa_artifact_id": 16261911937,
     "artifact_name": "EP11_R3_PRIVATE_QA",
-    "sha256": "60525d84ae206e8804629682135ac6ad77be56c8dc2926c2ce842eec1a025e83",
     "duration_seconds": 173.54,
     "head_sha": "9caab3700260d5f30f50e261ab437938a19105ae",
+    "media_profile": "documentary_mixed_v1",
+    "qa_artifact_id": 16261911937,
+    "real_source_count": 6,
     "recipe": {
       "draft_sha256": "27048b88963733efaa8e0e717def134d0cadb92d57df97858232c480e1ab2d1d",
-      "renderer_sha256": "a2faad707dd0bbf49a6628edc644f6fb75b572101e6231cb64baaf2759ed37c8",
-      "mechanism_sha256": "d8c364bdd479fcb1a9b8964e5b762e0c5dc986405ce9cbb4a945bc8ecab86496"
+      "mechanism_sha256": "d8c364bdd479fcb1a9b8964e5b762e0c5dc986405ce9cbb4a945bc8ecab86496",
+      "renderer_sha256": "a2faad707dd0bbf49a6628edc644f6fb75b572101e6231cb64baaf2759ed37c8"
     },
-    "acquisition_report_sha256": "4481ae3cad3515103b5ece79d0aa95381403658f6840ffced4bb98f0a0c1a6f6",
-    "status": "technical_candidate_only",
-    "media_profile": "documentary_mixed_v1",
-    "real_source_count": 6
+    "run_id": 48255280018,
+    "sha256": "60525d84ae206e8804629682135ac6ad77be56c8dc2926c2ce842eec1a025e83",
+    "status": "technical_candidate_only"
   },
   "make_queue": {
     "data_store": 201478,
     "key": "223931fb555e",
-    "status": "buffer_source_research_pending"
+    "native_technical_sync": "verified_pending_only",
+    "status": "render_qa_pending_visual_rights_review"
   },
   "mixed_artwork_signatures": {
     "11": "6b2829b003afc6b4b2e1bc4dfb2aea8c940a06055b4dc415291ab32c0ef9f890",
