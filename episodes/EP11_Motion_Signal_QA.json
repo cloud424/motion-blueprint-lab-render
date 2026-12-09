@@ -1,10 +1,10 @@
 {
-  "candidate_artifact_id": 16254632462,
-  "candidate_run_id": 48238819831,
-  "candidate_sha256": "34130e472ccb3ab8a73294849aa6e67001df1afca4cb9f60da2d10806523b26f",
+  "candidate_artifact_id": 16261892043,
+  "candidate_run_id": 48255280018,
+  "candidate_sha256": "60525d84ae206e8804629682135ac6ad77be56c8dc2926c2ce842eec1a025e83",
   "episode": "EP11",
   "legacy_measure_verifier_sha256": "302412d321d7906bd9845b1c6a73b3ca15ffd362911f1a2510d6df0dcd679e35",
-  "manifest_sha256": "d4c156c54d40251d853081adeb87f68f80ad60e00d95cfa2527f2452e573295d",
+  "manifest_sha256": "e19c0693b4892d8ce4bcb6a1043660ce1ea444fdbc7743c37103e07dad6671d5",
   "motion_signal_gate": "pass",
   "real_ratio": 0.499885,
   "release_approval": "pending",
@@ -53,7 +53,7 @@
     },
     {
       "active_interval_fraction": 0.0,
-      "identity": "65e4bc16a7268a6a745f24d22e7b4b9fb45183acd3b7385bbb50a942a8a45cae",
+      "identity": "bdbd46e0fd6ebd41e6707da11b4e008181c168621d5e767a2adf9c0dc85ff67a",
       "kind": "ai_still",
       "motion_signal_pass": false,
       "one_second_change_peak": 0.0,
@@ -126,7 +126,7 @@
       "identity": "commons:The_Gori\u010dane_company_-_press_group.webm",
       "kind": "real",
       "motion_signal_pass": true,
-      "one_second_change_peak": 0.7497,
+      "one_second_change_peak": 0.74842,
       "sample_count": 80,
       "scene": 9,
       "third_coverage": [
@@ -151,7 +151,7 @@
     },
     {
       "active_interval_fraction": 0.0,
-      "identity": "fc7979dcddfd0fe6504c64356324776e8489ac1ced3f25c2c83ae0a94bb10b23",
+      "identity": "48c9820ff6dcac2212d08389cbf797aa8115e6f7728426fa5c760d85a383ef9f",
       "kind": "ai_still",
       "motion_signal_pass": false,
       "one_second_change_peak": 0.0,
@@ -181,6 +181,6 @@
   "scene_count": 12,
   "scene_pass_count": 9,
   "scope": "Exact temporal pixel signal; stills must not qualify as movement. No semantic, label, rights, or publication approval inferred.",
-  "verification_run_id": 48246933371,
+  "verification_run_id": 48258269804,
   "verifier_sha256": "00933f599cb2f67175ced43608d91d0a7b7831fd3431b48014dababa032b3187"
 }
