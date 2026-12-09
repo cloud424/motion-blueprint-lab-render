@@ -1,7 +1,7 @@
 {
-  "candidate_artifact_id": 16007355126,
-  "candidate_run_id": 47694723426,
-  "candidate_sha256": "731e8798ce6736149681297c3c30f86320c8bd807ebf9fc1edac1752344556dc",
+  "candidate_artifact_id": 16280141968,
+  "candidate_run_id": 48295681492,
+  "candidate_sha256": "b8776515ddcb243b25d68e6d855abab5854ff3e74b4a60f506a4690361576643",
   "episode": "EP12",
   "manifest_sha256": "69f8a41420bba86891fbba3c8b6d7ae0b1a2544d17397d292baf652ca18be425",
   "motion_signal_gate": "pass",
@@ -180,6 +180,6 @@
   "scene_count": 12,
   "scene_pass_count": 12,
   "scope": "Independent temporal pixel variation in main content region, exact EDL/identity/coverage checks. Does not establish genuine source motion, semantic relevance, science, rights, or release approval.",
-  "verification_run_id": 47695166999,
+  "verification_run_id": 48296380048,
   "verifier_sha256": "302412d321d7906bd9845b1c6a73b3ca15ffd362911f1a2510d6df0dcd679e35"
 }

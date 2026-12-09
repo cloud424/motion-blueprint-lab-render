@@ -1,8 +1,8 @@
 {
   "ass_sha256": "c78375860ee6024071fb411734b9b5afa89946245db1ef8dafc3776b5a5bf761",
-  "candidate_artifact_id": 16007355126,
-  "candidate_run_id": 47694723426,
-  "candidate_sha256": "731e8798ce6736149681297c3c30f86320c8bd807ebf9fc1edac1752344556dc",
+  "candidate_artifact_id": 16280141968,
+  "candidate_run_id": 48295681492,
+  "candidate_sha256": "b8776515ddcb243b25d68e6d855abab5854ff3e74b4a60f506a4690361576643",
   "caption_pixel_gate": "pass",
   "cue_count": 36,
   "cue_pass_count": 36,
@@ -516,6 +516,6 @@
   ],
   "scope": "Actual final encoded caption pixels vs expected libass reference at every cue midpoint; semantic, full-motion, rights and final visual review remain mandatory.",
   "srt_sha256": "b969351e30f04996923e539eafa12c6c567999296d8d19eb5e362b5a031aac0a",
-  "verification_run_id": 47695166999,
+  "verification_run_id": 48296380048,
   "verifier_sha256": "421a45b0adfc7affbd8031af55fc269c48252cf8d0c56975adb151bb92cd7906"
 }
