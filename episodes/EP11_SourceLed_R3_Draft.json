@@ -216,6 +216,39 @@
       ],
       "clip_start": 0.0,
       "layout": "context",
+      "motion_recovery": {
+        "failed_candidate_sha256": "b868f2780dde78f7f6db116636b15b25855843dee4c66339ac5ba6a7ff90f84f",
+        "failed_final_variants": [
+          {
+            "candidate_sha256": "b868f2780dde78f7f6db116636b15b25855843dee4c66339ac5ba6a7ff90f84f",
+            "rate": 1.102478,
+            "start": 0.0
+          }
+        ],
+        "failed_verification_run_id": 48227915320,
+        "original_window": {
+          "end_seconds": 16.0,
+          "original_sha256": "c394348ab113f02a946cd47071d12a70269f507a739985e68b712a53d74157be",
+          "sha256": "f7678d47fcc715969a980ab79ca5683f10727643e5d6c71579be5ebe2e94d59d",
+          "start_seconds": 0.0
+        },
+        "scope": "Same licensed source, continuous reviewed interval, exact encoded trial only; final independent motion and all release QA required.",
+        "source_candidates": [
+          "artem_torn_white_paper_7235104"
+        ],
+        "trial_measurement": {
+          "active_interval_fraction": 0.54054,
+          "motion_signal_pass": true,
+          "one_second_change_peak": 0.32511,
+          "sample_count": 80,
+          "third_coverage": [
+            0.72,
+            0.44,
+            0.45833
+          ]
+        },
+        "trial_sha256": "cb85a9e140d897d10ef5963acaa5686dc2c6630fff0789f05c4340b62b2eea99"
+      },
       "n": 12,
       "narration": "A dry sheet can be used, sized or finished for particular purposes. Its properties reflect fiber preparation, sheet formation, pressing and drying. These linked operations made paper possible before modern factories.",
       "reviewed_proxy_window": {
@@ -224,8 +257,8 @@
         "sha256": "f7678d47fcc715969a980ab79ca5683f10727643e5d6c71579be5ebe2e94d59d",
         "start_seconds": 0.0
       },
-      "source_note": "FINISHED PAPER: MODERN TORN-EDGE CLOSE-UP",
-      "source_playback_rate": 1.102478386167147,
+      "source_note": "FINISHED PAPER: MODERN TORN-EDGE CLOSE-UP | RETIMED",
+      "source_playback_rate": 0.7,
       "source_role": "finished_sheet",
       "source_selection_basis": "exact_proxy_visual_review",
       "subtitle": "An interwoven fiber network",
