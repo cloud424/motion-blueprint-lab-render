@@ -8,6 +8,7 @@ on:
     - cron: '15,45 * * * *'
   push:
     paths:
+      - '.github/workflows/stage_verified_candidate.yml'
       - 'episodes/EP*_R3_Release_QA.json'
       - 'episodes/EP*_Cloudinary_Staging.json'
       - 'episodes/EP*_Caption_Pixel_QA.json'
@@ -57,6 +58,39 @@ jobs:
               return subprocess.check_output(['gh', *map(str,args)], text=True, timeout=240).strip()
           def require(ok, message):
               if not ok: raise ValueError(message)
+          def cloud_record_matches(c, ep, digest, direct):
+              # A superseded version's delivery record is historical evidence, not
+              # a candidate for the current release. Only the exact, independently
+              # approved new artifact may use the idempotent direct staging route.
+              if c is None:
+                  return False
+              old=c.get('expected_sha256','')
+              require(c.get('episode')==ep and re.fullmatch(r'[a-f0-9]{64}',old),'invalid Cloudinary record identity')
+              if old==digest:
+                  return True
+              require(direct,'superseded Cloudinary record requires direct exact-SHA staging')
+              pid=f'motionblueprintlab/{ep}_R3_{old[:16]}_FINAL'
+              u=urllib.parse.urlsplit(c.get('url',''))
+              require(c.get('public_id')==pid and type(c.get('expected_bytes')) is int and c['expected_bytes']>0,'invalid superseded Cloudinary record')
+              require(u.scheme=='https' and u.netloc=='res.cloudinary.com' and not u.query and not u.fragment and re.fullmatch(r'/juhsntij/video/upload/(?:v[0-9]+/)?'+re.escape(pid)+r'\.mp4',u.path),'invalid superseded Cloudinary namespace')
+              require(old[:16]!=digest[:16],'Cloudinary short digest collision')
+              return False
+          # Offline fixture checks run before any staging or upload.
+          def cloud_record_selftest():
+              ep='EP99'; old='a'*64; new='b'*64
+              pid=f'motionblueprintlab/{ep}_R3_{old[:16]}_FINAL'
+              c={'episode':ep,'expected_sha256':old,'expected_bytes':123456,'public_id':pid,'url':'https://res.cloudinary.com/juhsntij/video/upload/'+pid+'.mp4'}
+              assert not cloud_record_matches(None,ep,new,True)
+              assert cloud_record_matches(c,ep,old,False)
+              assert not cloud_record_matches(c,ep,new,True)
+              for record,digest,enabled in [(c,new,False),(dict(c,episode='EP98'),new,True),(dict(c,url='https://wrong.example/video.mp4'),new,True),(dict(c,public_id='wrong'),new,True),(c,old[:16]+'b'*48,True)]:
+                  try:
+                      cloud_record_matches(record,ep,digest,enabled)
+                  except ValueError:
+                      continue
+                  raise AssertionError('superseded Cloudinary negative control accepted')
+              print('CLOUDINARY_SUPERSESSION_SELFTEST_PASS 8 fixtures')
+          cloud_record_selftest()
           def save(ep, record):
               p=P('episodes')/f'{ep}_Native_Staging.json'
               text=json.dumps(record,indent=2,sort_keys=True)+'\n'
@@ -112,8 +146,12 @@ jobs:
                   require(isinstance(name,str) and re.fullmatch(ep+r'_[A-Za-z0-9_-]+',name),'artifact not episode scoped')
                   record={'episode':ep,'source_sha256':digest,'render_run_id':run,'artifact_id':aid,'caption_pixel_proof_sha256':sha(P('episodes')/f'{ep}_Caption_Pixel_QA.json'),'motion_signal_proof_sha256':sha(motionpath),'publication_allowed':False}
                   cloud=P('episodes')/f'{ep}_Cloudinary_Staging.json'
-                  if cloud.exists():
-                      c=read(cloud); url=c['url']; u=urllib.parse.urlsplit(url)
+                  c=read(cloud) if cloud.exists() else None
+                  use_existing_cloud=cloud_record_matches(c,ep,digest,direct)
+                  if c is not None and not use_existing_cloud:
+                      print(ep,'SUPERSEDED_CLOUDINARY_RECORD_PRESERVED',c['expected_sha256'],digest)
+                  if use_existing_cloud:
+                      url=c['url']; u=urllib.parse.urlsplit(url)
                       require(c.get('episode')==ep and c.get('expected_sha256')==digest,'Cloudinary QA SHA mismatch')
                       expected_public_id=f'motionblueprintlab/{ep}_R3_{digest[:16]}_FINAL'
                       require(c.get('public_id')==expected_public_id and int(c['expected_bytes'])==int(q['actual_media']['bytes']),'Cloudinary exact approved identity or size mismatch')
