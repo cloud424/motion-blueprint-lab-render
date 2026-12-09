@@ -50,6 +50,146 @@ def frozen_request_signature(s,gp,pp):
         return old
     return key({"episode":s["episode"],"gap":digest(gp),"plan":digest(pp),"model":MODEL,"recipe":digest(Path(__file__))})
 
+def exact_motion_failure(s):
+    """Select only a current independently failed real scene, never a still."""
+    ep=s["episode"]
+    if s.get("stage")!="render_qa" or s.get("renderer")!="scripts/render_mixed_R3.py":
+        return None
+    if (ROOT/f"{ep}_R3_Release_QA.json").exists() or Path("published",ep+".json").exists():
+        return None
+    mp=ROOT/f"{ep}_Motion_Signal_QA.json"
+    if not mp.is_file():return None
+    from select_private_candidate import expected_recipe
+    c=s.get("latest_candidate",{});p=read(mp)
+    if not c or c.get("recipe")!=expected_recipe(s):return None
+    if not (p.get("episode")==ep and p.get("candidate_sha256")==c.get("sha256")
+            and p.get("candidate_run_id")==c.get("run_id") and p.get("candidate_artifact_id")==c.get("artifact_id")
+            and p.get("release_approval")=="pending" and p.get("motion_signal_gate")=="review_required"
+            and p.get("verifier_sha256")==digest(Path("scripts/verify_candidate_mixed_motion.py"))
+            and p.get("legacy_measure_verifier_sha256")==digest(Path("scripts/verify_candidate_motion.py"))
+            and c.get("acquisition_report_sha256")==s.get("last_source_result",{}).get("report_sha256")):
+        return None
+    rows=p.get("samples",[])
+    if len(rows)!=12 or [x.get("scene") for x in rows]!=list(range(1,13)):return None
+    failures=[x for x in rows if x.get("kind") in ("real","animation") and x.get("motion_signal_pass") is False]
+    if not failures or any(x.get("kind")!="real" for x in failures):return None
+    return p,failures
+
+MOTION_RATES=(1.10,1.0,.90,.80,.70,.60,.50)
+def motion_windows(lo,hi,seconds):
+    # All trials are one contiguous interval of the SAME reviewed source.
+    # Never loop, reverse, inject moving overlays or synthesize source motion.
+    import math
+    for rate in MOTION_RATES:
+        last=hi-seconds*rate-.06
+        if last<lo:continue
+        starts={round(lo,3),math.floor(last*1000)/1000}
+        starts.update(round(lo+i*.5,3) for i in range(int((last-lo)/.5)+1))
+        for start in sorted(starts):
+            if start>=lo-.000001 and start+seconds*rate+.02<=hi:
+                yield start,rate
+
+def restore_motion_scene(base,bound):
+    """Rebuild from the canonical plan, accepting only a previously scoped trim."""
+    import copy
+    ev=bound.get("motion_recovery")
+    if ev is None:return base
+    win=base.get("reviewed_proxy_window",{})
+    req(base["type"]=="real" and ev.get("original_window")==win and ev.get("source_candidates")==base.get("clip_candidates"),"motion recovery source changed")
+    candidate=copy.deepcopy(base)
+    for k in ("clip_start","source_playback_rate","source_note","reviewed_proxy_window","motion_recovery"):
+        candidate[k]=bound[k]
+    req(candidate==bound,"motion recovery changed unrelated editorial fields")
+    start=float(bound["clip_start"]);rate=float(bound["source_playback_rate"])
+    w=bound["reviewed_proxy_window"]
+    req(.5<=rate<=1.12 and win["start_seconds"]<=start and start+(347/24)*rate+.02<=win["end_seconds"]+.001
+        and w==dict(win,start_seconds=start),"motion recovery escaped reviewed source window")
+    req(ev.get("trial_measurement",{}).get("motion_signal_pass") is True,"motion recovery lacks actual passing trial")
+    return candidate
+
+def recover_real_motion(ep,scene,meta,source,proof,row):
+    """Measure source frames, then render and remeasure actual encoded trial.
+    Independent final whole-film verification remains mandatory.
+    """
+    import copy, numpy as np
+    import render_mixed_R3 as renderer
+    from verify_candidate_motion import measures
+    renderer.EP=ep
+    previous=scene.get("motion_recovery",{})
+    win=previous.get("original_window",scene.get("reviewed_proxy_window"))
+    req(isinstance(win,dict) and win.get("sha256")==meta["sha256"]==digest(source)
+        and win.get("original_sha256")==meta["original_sha256"]
+        and row["identity"]==str(meta["pexels_id"]),"failed scene source identity changed")
+    lo,hi=float(win["start_seconds"]),float(win["end_seconds"])
+    req(0<=lo<hi<=float(meta["duration"])+.001 and hi-lo<=90,"reviewed window unavailable or unbounded")
+    # Use the same visual composition and content region as the final gate.
+    if scene.get("layout")=="context":
+        vf=("[0:v]setpts=PTS-STARTPTS,split=2[bg0][fg0];"
+            "[bg0]scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280,"
+            "boxblur=22:2,eq=brightness=-0.16:saturation=0.8,setsar=1,fps=24[bg];"
+            "[fg0]scale=720:900:force_original_aspect_ratio=decrease,setsar=1,fps=24[fg];"
+            "[bg][fg]overlay=(W-w)/2:(H-h)/2-40:shortest=1,crop=720:576:0:290,scale=240:192[v]")
+    else:
+        vf=("[0:v]setpts=PTS-STARTPTS,scale=720:1280:force_original_aspect_ratio=increase,"
+            "crop=720:1280,setsar=1,fps=24,crop=720:576:0:290,scale=240:192[v]")
+    raw=subprocess.check_output(["ffmpeg","-v","error","-xerror","-ss",str(lo),"-i",str(source),"-t",str(hi-lo),
+        "-filter_complex",vf,"-map","[v]","-an","-pix_fmt","rgb24","-f","rawvideo","-"],timeout=180)
+    frames=np.frombuffer(raw,np.uint8).reshape(-1,192,240,3)
+    times=np.arange(.5,renderer.SCENE_SEC-.5,1/6)
+    tried={(round(float(scene["clip_start"]),3),round(float(scene["source_playback_rate"]),6))}
+    tried.update((float(x["start"]),float(x["rate"])) for x in previous.get("failed_final_variants",[]))
+    ranked=[]
+    for start,rate in motion_windows(lo,hi,renderer.SCENE_SEC):
+        if (start,rate) in tried:continue
+        ix=np.rint((start-lo+times*rate)*24).astype(int)
+        if ix[-1]>=len(frames):continue
+        m=measures(frames[ix])
+        ranked.append((m["motion_signal_pass"],min(m["third_coverage"]),m["active_interval_fraction"],-abs(1-rate),start,rate,m))
+    ranked.sort(key=lambda x:x[:4],reverse=True)
+    req(ranked,"no new reviewed contiguous motion window")
+    history=list(previous.get("failed_final_variants",[]))
+    history.append({"start":round(float(scene["clip_start"]),3),"rate":round(float(scene["source_playback_rate"]),6),"candidate_sha256":proof["candidate_sha256"]})
+    diagnostics=[]
+    with tempfile.TemporaryDirectory() as td:
+        work=Path(td)
+        for _,_,_,_,start,rate,estimate in ranked[:5]:
+            trial=copy.deepcopy(scene)
+            trial.update(clip_start=start,source_playback_rate=rate,reviewed_proxy_window=dict(win,start_seconds=start))
+            note=scene["source_note"].split(" | RETIMED")[0]
+            trial["source_note"]=note+(" | RETIMED" if rate!=1 else "")
+            dst=work/"trial.mp4"
+            renderer.render_real(trial,source,dst,work)
+            data=subprocess.check_output(["ffmpeg","-v","error","-xerror","-i",str(dst),"-an","-vf",
+                "crop=720:576:0:290,scale=240:192,fps=6","-pix_fmt","rgb24","-f","rawvideo","-"],timeout=90)
+            f=np.frombuffer(data,np.uint8).reshape(-1,192,240,3)
+            m=measures(f[int(.5*6):int((renderer.SCENE_SEC-.5)*6)])
+            diagnostics.append({"start":start,"rate":rate,"measurement":m})
+            if m["motion_signal_pass"]:
+                trial["motion_recovery"]={"original_window":win,"source_candidates":scene["clip_candidates"],
+                    "failed_candidate_sha256":proof["candidate_sha256"],"failed_verification_run_id":proof["verification_run_id"],
+                    "failed_final_variants":history,"trial_measurement":m,"trial_sha256":digest(dst),
+                    "scope":"Same licensed source, continuous reviewed interval, exact encoded trial only; final independent motion and all release QA required."}
+                print("REAL_SCENE_MOTION_REPAIR_TRIAL_PASS",ep,scene["n"],json.dumps(diagnostics),flush=True)
+                return trial
+    print("REAL_SCENE_MOTION_REPAIR_TRIALS_BLOCKED",ep,scene["n"],json.dumps(diagnostics),flush=True)
+    raise ValueError("no tested contiguous reviewed window passed unchanged motion gate; review different eligible source")
+
+def motion_selftest():
+    import copy
+    v=list(motion_windows(0,16,347/24))
+    assert v and all(s>=0 and s+(347/24)*r+.02<=16 and .5<=r<=1.12 for s,r in v)
+    assert not list(motion_windows(0,2,347/24))
+    a={"type":"real","clip_candidates":["source"],"clip_start":0,"source_playback_rate":1,
+       "source_note":"REAL","reviewed_proxy_window":{"start_seconds":0,"end_seconds":16,"sha256":"a"*64,"original_sha256":"b"*64},"narration":"same"}
+    b=copy.deepcopy(a);b.update(clip_start=1,source_playback_rate=.5,reviewed_proxy_window=dict(a["reviewed_proxy_window"],start_seconds=1),source_note="REAL | RETIMED")
+    b["motion_recovery"]={"original_window":a["reviewed_proxy_window"],"source_candidates":["source"],"trial_measurement":{"motion_signal_pass":True}}
+    assert restore_motion_scene(a,b)==b
+    for bad in (dict(b,clip_start=20),dict(b,narration="changed"),dict(b,clip_candidates=["other"])):
+        try:restore_motion_scene(a,bad)
+        except ValueError:continue
+        raise AssertionError("unsafe trim accepted")
+    print("MIXED_REAL_MOTION_RECOVERY_SELFTEST_PASS",flush=True)
+
 def candidates():
     for sp in sorted(ROOT.glob("EP*_Recovery_State.json")):
         s=read(sp);ep=s["episode"]
@@ -64,13 +204,14 @@ def candidates():
         if not h.get("requests") or g.get("conflict_roles"):continue
         if g.get("report_sha256")!=proof.get("report_sha256") or h.get("source_report_sha256")!=proof.get("report_sha256"):continue
         revision=artwork_revision(s,gp)
-        if stage=="render_qa" and revision is None:continue
+        if stage=="render_qa" and revision is None and exact_motion_failure(s) is None:continue
         if stage=="render_pending" and revision is None:
             try:
                 if newest_candidate(ep,s,{}):continue
             except (OSError,ValueError,KeyError,RuntimeError):pass
         yield sp,s,gp,g,pp,plan
 def select():
+    motion_selftest()
     chosen=next(candidates(),None)
     values={"needed":"false"}
     if chosen:
@@ -157,6 +298,7 @@ def produce(ep,shortsig):
     req(chosen is not None,"mixed request changed or already rendered")
     sp,s,gp,g,pp,plan=chosen;proof=s["last_source_result"]
     revision=artwork_revision(s,gp)
+    motion_failure=exact_motion_failure(s) if revision is None else None
     sig=frozen_request_signature(s,gp,pp)
     req(sig[:20]==shortsig,"request changed")
     works=g["still_fallback"]["requests"];by_scene={x["scene"]:x for x in works}
@@ -242,6 +384,8 @@ def produce(ep,shortsig):
                 # Use the reviewed window without duplicating footage. Modest speed-up
                 # for an extended window is explicitly recorded in the edit manifest.
                 v["source_playback_rate"]=min(1.12,max(1.0,(r["end_seconds"]-r["start_seconds"]-.06)/(347/24)))
+        if bound is not None and v["type"]=="real":
+            v=restore_motion_scene(v,bound["scenes"][n-1])
         scenes.append(v)
     shutil.copyfile(gp,src/gp.name)
     draft={k:v for k,v in plan.items() if k!="scenes"}
@@ -262,10 +406,23 @@ def produce(ep,shortsig):
         else:
             req(content_id(bound)==content_id(draft),"existing mixed draft content differs; retain exact old bytes")
             print("EXACT_MIXED_CONTENT_REUSED",ep,"voice_speed",bound.get("voice_speed",1.24),flush=True)
+            if motion_failure is not None:
+                import copy
+                draft=copy.deepcopy(bound)
+                motion_proof,failures=motion_failure
+                for row in failures:
+                    n=row["scene"];m=selected[n]
+                    draft["scenes"][n-1]=recover_real_motion(ep,draft["scenes"][n-1],m,src/(m["slug"]+".mp4"),motion_proof,row)
+                # Recheck exact current recipe and proof before changing draft.
+                req(read(sp)==s and read(dp)==bound and exact_motion_failure(s)==motion_failure,"motion recovery evidence advanced")
+                persist(dp,draft)
     else:persist(dp,draft)
     current=read(sp)
     req(current.get("approval")=="pending" and current.get("mixed_request_signature")==sig and current["last_source_result"]["report_sha256"]==proof["report_sha256"],"current checkpoint changed")
     current.update(stage="render_pending",draft=str(dp),renderer="scripts/render_mixed_R3.py",render_workflow=".github/workflows/render_mixed_R3.yml",render_artifact=f"{ep}_R3_PRIVATE_QA",render_qa_artifact=f"{ep}_R3_QA_EVIDENCE",selected_real_source_count=len(selected),render_provisioning="mixed_original_artwork_bound",next_action="Render and independently verify the exact mixed documentary. Native AI disclosure and rights review remain mandatory.")
+    if motion_failure is not None:
+        current["motion_repair_pending"]={"from_sha256":motion_failure[0]["candidate_sha256"],"from_run_id":motion_failure[0]["candidate_run_id"],"verification_run_id":motion_failure[0]["verification_run_id"],"scenes":[{"scene":x["scene"],"evidence":draft["scenes"][x["scene"]-1]["motion_recovery"]} for x in motion_failure[1]],"draft_sha256":digest(dp),"release_approval":"pending"}
+        current["qa_status"]="independent_motion_retry_pending"
     persist(sp,current)
     print("MIXED_DRAFT_BOUND",ep,len(selected),len(works),digest(dp),flush=True)
     subprocess.run(["python","scripts/render_mixed_R3.py","--episode",ep,"--draft",str(dp),"--source-dir",str(src),"--out-dir",str(out)],check=True)
