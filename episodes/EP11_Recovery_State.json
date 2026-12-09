@@ -18,7 +18,7 @@
     "full_decode_pass": true,
     "run_id": 48218490153
   },
-  "last_checked_utc": "2026-12-09T03:08:30.505393+00:00",
+  "last_checked_utc": "2026-12-09T03:08:46.225411+00:00",
   "last_error": null,
   "last_source_result": {
     "artifact_id": 16127381254,
@@ -64,7 +64,7 @@
     "status": "buffer_source_research_pending"
   },
   "mixed_request_signature": "156aeebb964ff51012e030ac26b64fc5db80036a70a43ad905ace5182d7666b3",
-  "next_action": "Review actual speech defect evidence and repair only affected narration/caption recipe.",
+  "next_action": "Reuse the exact frozen artwork/source assets, render the new synthesis recipe, and repeat independent QA.",
   "policy": "editorial/Autonomous_Recovery_Policy.json",
   "predecessor_publication_required_for_private_production": false,
   "predecessor_publication_required_for_public_release": true,
@@ -89,7 +89,7 @@
       "retry_not_before_epoch": 0
     }
   },
-  "qa_status": "speech_defect_needs_review",
+  "qa_status": "independent_speech_retry_pending",
   "render_artifact": "EP11_R3_PRIVATE_QA",
   "render_provisioning": "mixed_original_artwork_bound",
   "render_qa_artifact": "EP11_R3_QA_EVIDENCE",
@@ -128,12 +128,12 @@
   "source_workflow_run_id": 47833072316,
   "source_workflow_run_status": "complete_private_source_candidate_artifact",
   "speech_repair_pending": {
-    "from_run_id": 48214341814,
-    "from_sha256": "e2f97cdd62603ced4938b5a1c5df3cbbcba8e524fa73bd4745f34de19d205f98",
-    "request_signature": "156aeebb964ff51012e030ac26b64fc5db80036a70a43ad905ace5182d7666b3",
-    "voice_speed": 1.18
+    "from_sha256": "a1b4bc6f6cbac6f15201d09422158bf5a2031fc2f6d8abd3bf556b69a314f096",
+    "from_run_id": 48218033130,
+    "voice_speed": 1.12,
+    "request_signature": "156aeebb964ff51012e030ac26b64fc5db80036a70a43ad905ace5182d7666b3"
   },
-  "stage": "render_qa",
+  "stage": "render_pending",
   "status": "render_qa_pending_visual_rights_review",
   "topic": "How People Turned Plant Fibers Into Paper",
   "previous_technical_candidate": {

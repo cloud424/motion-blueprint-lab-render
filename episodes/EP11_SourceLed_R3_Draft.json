@@ -223,7 +223,7 @@
   "stage": "private_draft_pending_actual_render_and_QA",
   "title": "How People Turned Plant Fibers Into Paper",
   "topic": "paper",
-  "voice_speed": 1.18,
+  "voice_speed": 1.12,
   "auto_speech_recovery": {
     "content_sha256": "97bc2f7124c39a6d5fc81858d9b6a63af1c7575b21bbe2cd7f62f9e791a2a06d",
     "failed_variants": [
@@ -235,9 +235,18 @@
         "aligned_word_fraction": 0.9299719887955182,
         "extra_word_fraction": 0.08403361344537816,
         "caption_word_timing_p90_seconds": 0.0
+      },
+      {
+        "voice_speed": 1.18,
+        "candidate_sha256": "a1b4bc6f6cbac6f15201d09422158bf5a2031fc2f6d8abd3bf556b69a314f096",
+        "render_run_id": 48218033130,
+        "speech_run_id": 48218490153,
+        "aligned_word_fraction": 0.938375350140056,
+        "extra_word_fraction": 0.07282913165266107,
+        "caption_word_timing_p90_seconds": 0.0
       }
     ],
-    "next_speed": 1.18,
+    "next_speed": 1.12,
     "reason": "exact independent speech defect; synthesis-only repair; full QA pending"
   }
 }
