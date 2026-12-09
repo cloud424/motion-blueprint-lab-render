@@ -10,6 +10,7 @@ import subprocess
 import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
+from documentary_mix import technical_composition
 
 REPO = "cloud424/motion-blueprint-lab-render"
 EP_RE = re.compile(r"EP[0-9]{2,}")
@@ -96,10 +97,14 @@ def validate_report(report, ep, expected):
         not all(report.get(k) == v for k, v in expected.items()) or
         not SHA_RE.fullmatch(str(report.get("sha256", ""))) or
         not SHA_RE.fullmatch(str(report.get("acquisition_report_sha256", ""))) or
-        report.get("unique_source_ids") != 9 or report.get("distinct_original_mechanisms") != 3 or
+        report.get("distinct_original_mechanisms") != 3 or
         report.get("caption_word_coverage_exact") is not True or
         not 165 <= float(report.get("duration", 0)) <= 175 or
         report.get("width") != 720 or report.get("height") != 1280):
+        return False
+    try:
+        technical_composition(report)
+    except (ValueError,TypeError,KeyError):
         return False
     return True
 
@@ -147,6 +152,8 @@ def newest_candidate(ep, state, evidence):
             "recipe": expected,
             "acquisition_report_sha256": report["acquisition_report_sha256"],
             "status": "technical_candidate_only",
+            "media_profile": report.get("media_profile","all_footage_legacy"),
+            "real_source_count": report["unique_source_ids"],
         }
     evidence["decision"] = "no_current_recipe_candidate"
     return None

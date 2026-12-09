@@ -7,6 +7,8 @@ on:
     paths:
       - 'episodes/EP*_Editorial_Review.json'
       - 'scripts/compile_release_evidence.py'
+      - 'scripts/documentary_mix.py'
+      - 'scripts/release_revision.py'
       - 'scripts/publication_copy.py'
       - '.github/workflows/compile_release_evidence.yml'
 permissions:

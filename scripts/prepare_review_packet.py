@@ -6,6 +6,7 @@ import argparse, hashlib, json, os, re, subprocess, tempfile
 from pathlib import Path, PurePosixPath
 import shutil, zipfile, stat
 from release_revision import current_release_record
+from documentary_mix import technical_composition, composition, motion_pass, digest as valid_digest, LABEL
 from datetime import datetime,timezone
 from PIL import Image,ImageDraw
 import select_private_candidate as selector
@@ -29,7 +30,18 @@ def technical(s,ep):
     p=read(ROOT/f"{ep}_Caption_Pixel_QA.json");m=read(ROOT/f"{ep}_Motion_Signal_QA.json")
     req(exact_proof(p,c,ep) and exact_proof(m,c,ep),"pixel or motion proof candidate mismatch")
     req(p.get("verifier_sha256")==sha(Path("scripts/verify_candidate_pixels.py")) and p.get("caption_pixel_gate")=="pass" and p.get("cue_count")==p.get("cue_pass_count")==a["caption_events"] and p["cue_count"]>=30 and len(p["samples"])==p["cue_count"] and all(x.get("pass") is True for x in p["samples"]),"pixel gate not satisfied")
-    req(m.get("verifier_sha256")==sha(Path("scripts/verify_candidate_motion.py")) and m.get("motion_signal_gate")=="pass" and m.get("scene_count")==m.get("scene_pass_count")==12 and len(m["samples"])==12 and all(x.get("motion_signal_pass") is True for x in m["samples"]),"motion gate not satisfied")
+    profile=c.get("media_profile","all_footage_legacy")
+    req(profile in ("all_footage_legacy","documentary_mixed_v1"),"unknown candidate media profile")
+    mixed=profile=="documentary_mixed_v1"
+    legacy=Path("scripts/verify_candidate_motion.py")
+    verifier=Path("scripts/verify_candidate_mixed_motion.py") if mixed else legacy
+    req(m.get("verifier_sha256")==sha(verifier) and m.get("motion_signal_gate")=="pass","motion verifier stale or failed")
+    if mixed:
+        req(m.get("legacy_measure_verifier_sha256")==sha(legacy),"mixed measurement verifier stale")
+        rows=m["samples"];counts=composition(rows)
+        req(counts["ai_still"]>0 and m["scene_count"]==12 and m["scene_pass_count"]==12-counts["ai_still"] and all(x.get("motion_signal_pass") is (x["kind"]!="ai_still") for x in rows),"mixed moving/still signal mismatch")
+    else:
+        req(motion_pass(m),"motion gate not satisfied")
     return c,a,p,m
 
 def download(run,aid,name,dest):
@@ -59,12 +71,41 @@ def download(run,aid,name,dest):
                 seen.add(target);target.parent.mkdir(parents=True,exist_ok=True)
                 with z.open(i) as src,target.open("xb") as dst:shutil.copyfileobj(src,dst)
 
-def ledger(ep,d,t,e,report,items,source_root):
+def still_input(ep,i,s,b,final_root,report_sha,out):
+    """Read original artwork and documented search gap; never manufacture review flags."""
+    req(final_root is not None and out is not None,"mixed candidate original assets unavailable")
+    fields=("asset_sha256","gap_evidence_sha256","provenance_sha256","label","work_key","count_as_real_motion")
+    req(all(s.get(k)==b.get(k) for k in fields),"still draft/EDL identity mismatch")
+    req(all(valid_digest(b.get(k)) for k in ("asset_sha256","gap_evidence_sha256","provenance_sha256","work_key")) and b["label"]==LABEL and b["count_as_real_motion"] is False,"still identity incomplete")
+    gap=one(final_root,f"{ep}_Source_Role_Gaps.json")
+    prov=one(final_root,f"{ep}_Still_{i:02d}_Provenance.json")
+    asset=one(final_root,f"{ep}_Still_{i:02d}.png")
+    req(sha(gap)==b["gap_evidence_sha256"] and sha(prov)==b["provenance_sha256"] and sha(asset)==b["asset_sha256"],"still original/gap/provenance bytes changed")
+    g=read(gap);a=read(prov)
+    req(g.get("episode")==ep and g.get("report_sha256")==report_sha and g.get("still_fallback",{}).get("source_report_sha256")==report_sha,"gap belongs to another acquisition")
+    matches=[x for x in g["still_fallback"]["requests"] if x.get("scene")==i and x.get("work_key")==b["work_key"]]
+    req(len(matches)==1,"exact still request missing")
+    work=matches[0]
+    role=work.get("role")
+    req(work.get("episode")==ep and role in g.get("missing_roles",[]) and g["source_role_coverage"][str(i)]["actual_options"]==0 and work.get("on_screen_disclosure")==LABEL and work.get("count_as_real_motion") is False,"unsubstantiated source gap")
+    req(a.get("episode")==ep and a.get("scene")==i and a.get("work_key")==b["work_key"] and a.get("asset_sha256")==b["asset_sha256"] and a.get("original_generated_artwork") is True and a.get("commercial_use_allowed") is True,"artwork origin/rights record incomplete")
+    req(all(isinstance(a.get(k),str) and len(a[k].strip())>=3 for k in ("generator","generation_reference","rights_basis")),"artwork generation provenance missing")
+    with Image.open(asset) as im:
+        req(im.format=="PNG" and min(im.size)>=512,"original artwork dimensions/format invalid")
+        im.verify()
+    for path in (asset,prov,gap):
+        dst=out/path.name
+        if dst.exists():req(sha(dst)==sha(path),"conflicting still evidence file")
+        else:shutil.copyfile(path,dst)
+    return {**{k:b[k] for k in fields},"source_role":role,"original_asset":asset.name,"provenance_file":prov.name,"gap_file":gap.name,"generation_provenance":a,"label_pixel_review":"pending","originality_review":"pending","rights_and_third_party_review":"pending"}
+
+def ledger(ep,d,t,e,report,items,source_root,final_root=None,out=None,report_sha=None):
     req(d["episode"]==t["episode"]==e["episode"]==report["episode"]==ep,"episode mismatch")
     req(report["QA_APPROVED"] is False and t["qa_approval"]=="pending" and t["published"] is False,"invalid private evidence")
     req(t["edl"]==e["scenes"] and len(e["scenes"])==len(d["scenes"])==12,"timeline mismatch")
     rows={x["meta"]["slug"]:x["meta"] for x in report["outputs"] if x.get("result")=="downloaded_valid_media_not_release_approved"}
-    ids=set();hashes=set();groups=set();mechanisms=set();result=[]
+    counts=technical_composition(t)
+    ids=set();hashes=set();groups=set();mechanisms=set();still_hashes=set();result=[]
     for i,(s,b) in enumerate(zip(d["scenes"],e["scenes"]),1):
         req(s["n"]==i and s["type"]==b["kind"],"scene type mismatch")
         start=float(b["start"]);end=float(b["end"]);req(abs(start-(i-1)*347/24)<.06 and abs(end-i*347/24)<.06,"timeline drift")
@@ -79,14 +120,20 @@ def ledger(ep,d,t,e,report,items,source_root):
             req(str(item["id"])==sid==b["source_id"] and item["author"]==v["contributor"]==b["creator"] and item["url"]==v["page"]==b["source_url"] and item["license"]==v["license"]==b["license_url"],"source attribution mismatch")
             path=one(source_root,slug+".mp4")
             req(path.stat().st_size==v["bytes"] and sha(path)==v["sha256"]==b["source_sha256"] and h==b["original_sha256"],"source bytes/EDL mismatch")
-            begin=float(b["proxy_start"]);req(begin>=0 and begin+end-start<=float(v["duration"])+.05,"source time outside proxy")
+            begin=float(b["proxy_start"]);rate=float(b.get("source_playback_rate",1))
+            req(.25<=rate<=4 and begin>=0 and begin+(end-start)*rate<=float(v["duration"])+.05,"source time outside proxy")
             req(abs(float(b["source_start"])-begin-float(v.get("source_time_offset_seconds",0)))<.05,"original timestamp mismatch")
             ids.add(sid);hashes.add(h);groups.add(group)
             z.update(source_id=sid,source_group=group,source_slug=slug,creator=v["contributor"],url=v["page"],license=v["license"],source_sha256=v["sha256"],original_sha256=h,source_start_seconds=b["source_start"],proxy_start_seconds=begin,duration_used_seconds=end-start,modification=b["modification"],provider_identity=v.get("provider_identity"),source_audio=v.get("audio"),source_selection_basis=s.get("source_selection_basis"),prior_window_review=item.get("reviewed_proxy_window"),rights_and_third_party_review="pending",source_metadata_verified=True)
-        else:
+        elif b["kind"]=="animation":
             k=s["mechanism"];req(k==b["mechanism"] and k not in mechanisms,"animation identity mismatch");mechanisms.add(k);z.update(mechanism=k,originality_review="pending")
+        else:
+            req(b["kind"]=="ai_still" and b.get("scene")==i,"unknown scene kind")
+            z.update(still_input(ep,i,s,b,final_root,report_sha,out))
+            req(z["asset_sha256"] not in still_hashes,"repeated still")
+            still_hashes.add(z["asset_sha256"])
         result.append(z)
-    req(len(ids)==len(hashes)==len(groups)==9 and len(mechanisms)==3,"independent source/mechanism count")
+    req(len(ids)==len(hashes)==len(groups)==counts["real"] and len(mechanisms)==3 and len(still_hashes)==counts["ai_still"],"independent typed scene count")
     return result
 
 def frame_sheets(video,rows,out):
@@ -113,13 +160,18 @@ def build(ep,s,c,a,p,m,out):
         video=one(f,"*_PRIVATE_QA.mp4");t=read(one(f,f"{ep}_R3_Technical_Source_QA.json"));edlp=one(f,f"{ep}_R3_Edit_Manifest_PENDING.json");e=read(edlp)
         req(sha(video)==t["sha256"]==c["sha256"] and sha(edlp)==m["manifest_sha256"],"final video/EDL bytes changed")
         req(sha(one(f,f"{ep}_English_Subtitles.srt"))==p["srt_sha256"] and sha(one(f,f"{ep}_R3_MobileSafe_English_Captions.ass"))==p["ass_sha256"],"caption bytes changed")
-        req(t["unique_source_ids"]==9 and t["distinct_original_mechanisms"]==3 and 165<=t["duration"]<=175 and t["real_ratio"]==.75 and t["width"]==720 and t["height"]==1280 and t["on_screen_caption_events"]==p["cue_count"],"final profile mismatch")
+        counts=technical_composition(t)
+        profile=c.get("media_profile","all_footage_legacy")
+        req(t.get("media_profile","all_footage_legacy")==profile and e.get("media_profile","all_footage_legacy")==profile and t["width"]==720 and t["height"]==1280 and t["on_screen_caption_events"]==p["cue_count"],"final profile mismatch")
+        req(motion_pass(m,{"scenes":e["scenes"]} if counts["ai_still"] else None),"exact typed motion proof mismatch")
         req(all(t.get(k)==v for k,v in c["recipe"].items()) and t["acquisition_report_sha256"]==proof["report_sha256"],"technical recipe mismatch")
         rp=one(src,f"{ep}_Source_Acquisition_Report.json");r=read(rp);manifest=Path(s["source_candidates_document"]);req(sha(rp)==proof["report_sha256"] and r["candidate_manifest_sha256"]==sha(manifest),"source manifest/report mismatch")
         items={v["slug"]:v for v in read(manifest)["source_candidates"]}
-        d=read(Path(s["draft"]));rows=ledger(ep,d,t,e,r,items,src)
+        d=read(Path(s["draft"]));rows=ledger(ep,d,t,e,r,items,src,f,out,proof["report_sha256"])
         frame_sheets(video,rows,out)
         result={"episode":ep,"candidate_sha256":c["sha256"],"candidate_run_id":c["run_id"],"candidate_artifact_id":c["artifact_id"],"recipe":c["recipe"],"acquisition_report_sha256":proof["report_sha256"],"source_artifact_id":proof["artifact_id"],"source_run_id":proof["run_id"],"actual_bytes":video.stat().st_size,"duration_seconds":t["duration"],"real_ratio":t["real_ratio"],"speech_review":a,"pixel_proof_sha256":sha(ROOT/f"{ep}_Caption_Pixel_QA.json"),"motion_proof_sha256":sha(ROOT/f"{ep}_Motion_Signal_QA.json"),"science_reference_candidates":d.get("sources",[]),"scenes":rows,"temporal_frame_count":72,"full_semantic_factual_rights_review":"pending","release_approval":"pending","publication_allowed":False,"method":"Six actual final encoded frames per scene, exact original/proxy identities, EDL, caption and motion evidence. This is not continuous visual review, legal clearance or final release approval."}
+        if counts["ai_still"]:
+            result.update(media_profile=profile,scene_counts=counts)
         (out/f"{ep}_Semantic_Review_Packet.json").write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 
 def main():

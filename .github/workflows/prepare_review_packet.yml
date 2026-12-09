@@ -9,6 +9,8 @@ on:
   push:
     paths:
       - 'scripts/prepare_review_packet.py'
+      - 'scripts/documentary_mix.py'
+      - 'scripts/release_revision.py'
       - '.github/workflows/prepare_review_packet.yml'
 permissions:
   contents: read

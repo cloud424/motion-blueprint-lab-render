@@ -19,6 +19,34 @@ def composition(scenes):
     check(counts["animation"]==3,"three distinct scientific animations required")
     return counts
 
+def technical_composition(report):
+    """Validate the reported timeline, not a footage quota. No release approval."""
+    profile=report.get("media_profile","all_footage_legacy")
+    check(profile in ("all_footage_legacy","documentary_mixed_v1"),"unknown documentary profile")
+    rows=report.get("edl",[])
+    scenes=[dict(s,scene=s.get("scene",i)) for i,s in enumerate(rows,1)]
+    counts=composition(scenes)
+    check(report.get("unique_source_ids")==counts["real"] and report.get("distinct_original_mechanisms")==counts["animation"],"reported composition count mismatch")
+    check(len({s.get("source_id") for s in scenes if s["kind"]=="real"})==counts["real"] and all(s.get("source_id") for s in scenes if s["kind"]=="real"),"repeated or missing real source identity")
+    check(len({s.get("mechanism") for s in scenes if s["kind"]=="animation"})==3 and all(s.get("mechanism") for s in scenes if s["kind"]=="animation"),"repeated or missing mechanism")
+    mixed=profile=="documentary_mixed_v1"
+    check(mixed==(counts["ai_still"]>0),"media profile and scene types disagree")
+    stills=[s for s in scenes if s["kind"]=="ai_still"]
+    check(len({s.get("asset_sha256") for s in stills})==len(stills),"repeated still identity")
+    for s in stills:
+        check(digest(s.get("asset_sha256")) and digest(s.get("gap_evidence_sha256")) and digest(s.get("provenance_sha256")) and s.get("label")==LABEL and s.get("count_as_real_motion") is False,"still byte, provenance, gap or disclosure identity missing")
+    end=0.;real=0.
+    for s in scenes:
+        a,b=float(s["start"]),float(s["end"])
+        check(math.isfinite(a) and math.isfinite(b) and abs(a-end)<.06 and 10<=b-a<=16,"invalid scene timing")
+        if s["kind"]=="real":real+=b-a
+        end=b
+    duration=float(report["duration"])
+    check(math.isfinite(duration) and 165<=duration<=175 and abs(end-duration)<.12,"invalid timeline duration")
+    ratio=float(report["real_ratio"])
+    check(math.isfinite(ratio) and 0<=ratio<=1 and abs(real/duration-ratio)<.002,"incorrect measured footage ratio")
+    return counts
+
 def release_source_count(q):
     ids=q["real_source_ids"]; ledger=q["rights_evidence"]["source_ledger"]
     check(isinstance(ids,list) and isinstance(ledger,list) and len(ids)==len(set(ids))==len(ledger) and {s["id"] for s in ledger}==set(ids),"rights ledger must match every real source")

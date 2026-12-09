@@ -85,7 +85,7 @@ def reconcile_state(state, ep, candidate, expected_recipe, speech):
                   render_workflow_run_id=candidate["run_id"],
                   render_workflow_run_status="success_real_mp4",
                   latest_candidate=latest,
-                  selected_real_source_count=9,
+                  selected_real_source_count=candidate.get("real_source_count",9),
                   source_acquisition_report_sha256=candidate["acquisition_report_sha256"])
     if speech is not None:
         result["independent_speech_review"] = speech
