@@ -85,7 +85,7 @@ def expected_recipe(state):
     draft = confined(state["draft"], "episodes")
     renderer = confined(state["renderer"], "scripts")
     expected = {"draft_sha256": digest(draft), "renderer_sha256": digest(renderer)}
-    if renderer.name == "render_buffer_R3.py":
+    if renderer.name in {"render_buffer_R3.py","render_mixed_R3.py"}:
         expected["mechanism_sha256"] = digest(confined("scripts/buffer_mechanisms.py", "scripts"))
     return expected
 

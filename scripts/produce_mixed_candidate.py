@@ -1,0 +1,182 @@
+#!/usr/bin/env python3
+"""Produce only private, report-bound original-still fallback candidates.
+No public posting, paid API, guessed rights, or technical-to-release promotion.
+"""
+import argparse, hashlib, json, os, re, shutil, subprocess, tempfile
+from pathlib import Path
+from datetime import datetime, timezone
+from select_private_candidate import gh, artifacts, runs, digest, newest_candidate
+from provision_source_led_draft import choose, reviewed_window, exact_source_archive, distinct_role_coverage
+from native_dispatch import persist
+from documentary_mix import LABEL
+ROOT=Path("episodes")
+WORK=Path("out_mixed")
+MODEL="stable-diffusion-v1-5/stable-diffusion-v1-5"
+WORKFLOW="render_mixed_R3.yml"
+def req(ok,msg):
+    if not ok:raise ValueError(msg)
+def read(p):return json.loads(Path(p).read_text())
+def write(p,obj):Path(p).write_text(json.dumps(obj,indent=2,sort_keys=True,ensure_ascii=False)+"\n")
+def key(x):return hashlib.sha256(json.dumps(x,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
+def candidates():
+    for sp in sorted(ROOT.glob("EP*_Recovery_State.json")):
+        s=read(sp);ep=s["episode"]
+        if not re.fullmatch(r"EP[0-9]{2,}",ep) or s.get("approval")!="pending" or Path("published",ep+".json").exists():continue
+        stage=s.get("stage")
+        if stage=="render_qa":continue
+        if stage not in ("source_acquisition","mixed_artwork_pending","render_pending"):continue
+        if stage=="render_pending" and s.get("renderer")!="scripts/render_mixed_R3.py":continue
+        gp=ROOT/f"{ep}_Source_Role_Gaps.json";pp=Path("editorial",f"{ep}_Source_Led_Plan.json")
+        if not gp.is_file() or not pp.is_file():continue
+        g=read(gp);plan=read(pp);proof=s.get("last_source_result",{})
+        h=g.get("still_fallback",{})
+        if not h.get("requests") or g.get("conflict_roles"):continue
+        if g.get("report_sha256")!=proof.get("report_sha256") or h.get("source_report_sha256")!=proof.get("report_sha256"):continue
+        if stage=="render_pending":
+            try:
+                if newest_candidate(ep,s,{}):continue
+            except (OSError,ValueError,KeyError,RuntimeError):pass
+        yield sp,s,gp,g,pp,plan
+def select():
+    chosen=next(candidates(),None)
+    values={"needed":"false"}
+    if chosen:
+        sp,s,gp,g,pp,plan=chosen
+        ep=s["episode"]
+        sig=key({"episode":ep,"gap":digest(gp),"plan":digest(pp),"model":MODEL,"recipe":digest(Path(__file__))})
+        values.update(needed="true",episode=ep,asset_key=sig[:20])
+    with open(os.environ["GITHUB_OUTPUT"],"a") as f:
+        for k,v in values.items():f.write(k+"="+v+"\n")
+    print("MIXED_WORK_SELECTION",values,flush=True)
+def evidence_ok(asset,prov,w,sig):
+    if not asset.is_file() or not prov.is_file():return False
+    try:
+        a=read(prov)
+        return a.get("asset_sha256")==digest(asset) and a.get("work_key")==w["work_key"] and a.get("request_signature")==sig and a.get("generator")==MODEL and a.get("commercial_use_allowed") is True and a.get("original_generated_artwork") is True and a.get("paid_generation") is False
+    except (ValueError,OSError):return False
+def recover_art(ep,sig,art,works):
+    # Fetch only trusted workflow artifacts of the exact request/recipe.
+    from prepare_review_packet import download
+    name=f"{ep}_MIXED_ARTWORK_{sig[:20]}"
+    for run in runs(WORKFLOW):
+        if run.get("status")!="completed":continue
+        ar=artifacts(run["databaseId"]).get(name)
+        if not ar:continue
+        try:
+            with tempfile.TemporaryDirectory() as td:
+                tmp=Path(td);download(int(run["databaseId"]),ar["id"],name,tmp)
+                for w in works:
+                    i=w["scene"];a=tmp/f"{ep}_Still_{i:02d}.png";p=tmp/f"{ep}_Still_{i:02d}_Provenance.json"
+                    if evidence_ok(a,p,w,sig):
+                        for f in (a,p):shutil.copyfile(f,art/f.name)
+                if all(evidence_ok(art/f'{ep}_Still_{w["scene"]:02d}.png',art/f'{ep}_Still_{w["scene"]:02d}_Provenance.json',w,sig) for w in works):return
+        except (ValueError,KeyError,OSError,RuntimeError,subprocess.SubprocessError) as e:
+            print("ARTWORK_RECOVERY_PENDING",str(e)[:180],flush=True)
+def generate(ep,sig,art,works):
+    from PIL import Image
+    missing=[w for w in works if not evidence_ok(art/f'{ep}_Still_{w["scene"]:02d}.png',art/f'{ep}_Still_{w["scene"]:02d}_Provenance.json',w,sig)]
+    if not missing:return
+    import torch
+    from huggingface_hub import HfApi, hf_hub_download
+    from diffusers import StableDiffusionPipeline, DPMSolverMultistepScheduler
+    info=HfApi().model_info(MODEL)
+    license_name=getattr(info.card_data,"license",None)
+    req(license_name=="creativeml-openrail-m" and re.fullmatch(r"[a-f0-9]{40}",str(info.sha)),"public model commercial-use license/revision not verified")
+    revision=info.sha
+    card=Path(hf_hub_download(MODEL,"README.md",revision=revision)).read_text()
+    req("creativeml-openrail-m" in card.lower(),"model license declaration missing")
+    torch.set_num_threads(min(4,os.cpu_count() or 2))
+    pipe=StableDiffusionPipeline.from_pretrained(MODEL,revision=revision,torch_dtype=torch.float32,use_safetensors=True)
+    pipe.scheduler=DPMSolverMultistepScheduler.from_config(pipe.scheduler.config)
+    pipe=pipe.to("cpu");pipe.enable_attention_slicing()
+    details={
+        "fiber_prep":"close-up of wet pale bast fibers and clean linen rags in separate wooden tubs, craftsperson rinsing fibers in clear water, natural workshop light",
+        "beating":"wooden pestle and shallow heavy stone mortar filled with damp white plant-fiber pulp, traditional hand papermaking workshop, realistic wooden implements",
+        "drying":"rows of distinct wet handmade ivory paper sheets carefully hung over wooden drying poles in a traditional craft workshop, diffuse daylight, no printing or writing"
+    }
+    for w in missing:
+        i=w["scene"];role=w["role"]
+        prompt="Photorealistic cinematic documentary reenactment, historically plausible handcraft, "+details.get(role,w["subject"]+". "+w["visual_fact"])+", natural realistic materials, well lit, detailed composition, no text, no watermark, no logos, anonymous adult craftspeople if needed"
+        seed=int(w["work_key"][:8],16)
+        output=pipe(prompt,negative_prompt="cartoon, CGI, diagram, blurry, text, watermark, modern branding, distorted anatomy",width=768,height=512,num_inference_steps=20,guidance_scale=7.0,generator=torch.Generator(device="cpu").manual_seed(seed))
+        req(output.nsfw_content_detected is not None and not any(output.nsfw_content_detected),"model safety result unavailable or flagged")
+        image=output.images[0].convert("RGB")
+        req(image.size==(768,512),"unexpected generated dimensions")
+        a=art/f"{ep}_Still_{i:02d}.png";p=art/f"{ep}_Still_{i:02d}_Provenance.json"
+        image.save(a)
+        with Image.open(a) as im:im.verify()
+        write(p,{"episode":ep,"scene":i,"work_key":w["work_key"],"request_signature":sig,"asset_sha256":digest(a),"generator":MODEL,"generation_reference":f"https://huggingface.co/{MODEL}/tree/{revision}","model_revision":revision,"model_card_sha256":hashlib.sha256(card.encode()).hexdigest(),"model_license":license_name,"rights_basis":"CreativeML Open RAIL-M public model license permits commercial output use subject to license restrictions and third-party rights; original text-to-image with no supplied third-party image. Semantic and third-party review remains pending.","commercial_use_allowed":True,"original_generated_artwork":True,"paid_generation":False,"prompt":prompt,"seed":seed,"generation_settings":{"steps":20,"width":768,"height":512},"source_role":role,"label":LABEL,"review":"pending"})
+        print("ORIGINAL_ARTWORK_BYTES",ep,i,digest(a),flush=True)
+def produce(ep,shortsig):
+    chosen=next((x for x in candidates() if x[1]["episode"]==ep),None)
+    req(chosen is not None,"mixed request changed or already rendered")
+    sp,s,gp,g,pp,plan=chosen;proof=s["last_source_result"]
+    sig=key({"episode":ep,"gap":digest(gp),"plan":digest(pp),"model":MODEL,"recipe":digest(Path(__file__))})
+    req(sig[:20]==shortsig,"request changed")
+    works=g["still_fallback"]["requests"];by_scene={x["scene"]:x for x in works}
+    req(len(by_scene)==len(works) and all(x["episode"]==ep and x["paid_generation_allowed"] is False and x["on_screen_disclosure"]==LABEL and x["count_as_real_motion"] is False and g["source_role_coverage"][str(x["scene"])]["actual_options"]==0 for x in works),"still request not justified")
+    base=WORK/ep;art=base/"artwork";src=base/"sources";out=base/"candidate"
+    for d in (art,src,out):d.mkdir(parents=True,exist_ok=True)
+    exact_source_archive(proof["run_id"],proof["artifact_id"],s["source_artifact"],src)
+    rp=src/f"{ep}_Source_Acquisition_Report.json";report=read(rp);manifest=Path(s["source_candidates_document"])
+    req(digest(rp)==proof["report_sha256"]==g["report_sha256"] and report["candidate_manifest_sha256"]==digest(manifest) and report["QA_APPROVED"] is False,"source checkpoint mismatch")
+    items={x["slug"]:x for x in read(manifest)["source_candidates"] if not x.get("skip_reason")}
+    rows=[]
+    for v in report["outputs"]:
+        if v.get("result")!="downloaded_valid_media_not_release_approved":continue
+        m=v["meta"];item=items.get(m["slug"])
+        if not item:continue
+        f=src/(m["slug"]+".mp4")
+        req(f.is_file() and f.stat().st_size==m["bytes"] and digest(f)==m["sha256"] and str(m["pexels_id"])==str(item["id"]) and m["page"]==item["url"] and m["license"]==item["license"] and m["contributor"]==item["author"],"source identity mismatch")
+        if m["duration"]>=14.5 and item.get("page_verified") is True:rows.append(m)
+    coverage=distinct_role_coverage(plan["scenes"],rows,items)
+    req(not coverage["conflict_roles"] and {x["role"] for x in works}==set(coverage["missing_roles"]),"source gaps no longer current")
+    selected,_=choose([x for x in plan["scenes"] if x["n"] not in by_scene],rows,items)
+    req(selected is not None and len(selected)+len(works)==9,"distinct source assignment incomplete")
+    # Freeze this exact report so a concurrent source poll cannot change the draft.
+    if s["stage"]=="source_acquisition":
+        req(read(sp)==s,"checkpoint advanced")
+        s.update(stage="mixed_artwork_pending",render_provisioning="original_stills_pending",mixed_request_signature=sig,next_action="Generate original report-bound cinematic stills; retain six distinct real roles and three mechanisms. No release approval.")
+        persist(sp,s)
+    else:req(s.get("mixed_request_signature")==sig,"request revision changed; reconcile prior artwork")
+    shutil.copyfile(gp,art/gp.name)
+    recover_art(ep,sig,art,works)
+    generate(ep,sig,art,works)
+    scenes=[]
+    for x in plan["scenes"]:
+        n=x["n"];v={k:z for k,z in x.items() if k not in ("aliases","role")}
+        if n in by_scene:
+            w=by_scene[n];a=art/f"{ep}_Still_{n:02d}.png";p=art/f"{ep}_Still_{n:02d}_Provenance.json"
+            req(evidence_ok(a,p,w,sig),"artwork file/provenance invalid")
+            v.update(type="ai_still",label=LABEL,asset_sha256=digest(a),provenance_sha256=digest(p),gap_evidence_sha256=digest(gp),work_key=w["work_key"],count_as_real_motion=False,source_role=w["role"],source_note=LABEL)
+            for f in (a,p):shutil.copyfile(f,src/f.name)
+        elif x["type"]=="real":
+            m=selected[n];item=items[m["slug"]];r=reviewed_window(m,item);req(r is not None,"source review changed")
+            v.update(clip_candidates=[m["slug"]],clip_start=r["start_seconds"],source_note=r["source_note"],source_role=x["role"],source_selection_basis=r["basis"])
+            if r["basis"]=="exact_proxy_visual_review":
+                v["reviewed_proxy_window"]={"sha256":m["sha256"],"original_sha256":m["original_sha256"],"start_seconds":r["start_seconds"],"end_seconds":r["end_seconds"]}
+                # Use the reviewed window without duplicating footage. Modest speed-up
+                # for an extended window is explicitly recorded in the edit manifest.
+                v["source_playback_rate"]=min(1.12,max(1.0,(r["end_seconds"]-r["start_seconds"]-.06)/(347/24)))
+        scenes.append(v)
+    shutil.copyfile(gp,src/gp.name)
+    draft={k:v for k,v in plan.items() if k!="scenes"}
+    draft.update(scenes=scenes,media_profile="documentary_mixed_v1",stage="private_draft_pending_actual_render_and_QA",selected_acquisition_report_sha256=digest(rp),selected_source_run_id=proof["run_id"],selected_source_artifact_id=proof["artifact_id"],source_role_selection_only=True)
+    dp=ROOT/f"{ep}_SourceLed_R3_Draft.json"
+    if dp.exists():req(read(dp)==draft,"existing mixed draft differs; retain exact old bytes")
+    else:persist(dp,draft)
+    current=read(sp)
+    req(current.get("approval")=="pending" and current.get("mixed_request_signature")==sig and current["last_source_result"]["report_sha256"]==proof["report_sha256"],"current checkpoint changed")
+    current.update(stage="render_pending",draft=str(dp),renderer="scripts/render_mixed_R3.py",render_workflow=".github/workflows/render_mixed_R3.yml",render_artifact=f"{ep}_R3_PRIVATE_QA",render_qa_artifact=f"{ep}_R3_QA_EVIDENCE",selected_real_source_count=len(selected),render_provisioning="mixed_original_artwork_bound",next_action="Render and independently verify the exact mixed documentary. Native AI disclosure and rights review remain mandatory.")
+    persist(sp,current)
+    print("MIXED_DRAFT_BOUND",ep,len(selected),len(works),digest(dp),flush=True)
+    subprocess.run(["python","scripts/render_mixed_R3.py","--episode",ep,"--draft",str(dp),"--source-dir",str(src),"--out-dir",str(out)],check=True)
+    from documentary_mix import technical_composition
+    q=read(out/f"{ep}_R3_Technical_Source_QA.json")
+    counts=technical_composition(q)
+    req(q["sha256"]==digest(out/q["media"]) and counts["real"]==len(selected) and counts["ai_still"]==len(works),"render bytes/composition mismatch")
+    print("PRIVATE_MIXED_RENDER_READY",ep,q["sha256"],counts,"NO_RELEASE_APPROVAL",flush=True)
+if __name__=="__main__":
+    p=argparse.ArgumentParser();p.add_argument("--select",action="store_true");p.add_argument("--episode");p.add_argument("--asset-key");a=p.parse_args()
+    if a.select:select()
+    else:produce(a.episode,a.asset_key)

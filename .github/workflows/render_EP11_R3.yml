@@ -45,6 +45,10 @@ jobs:
               print('WAIT_SOURCE_LED_ROLE_COMPLETE_DRAFT_NO_RENDER')
               raise SystemExit(0)
           draft=json.loads(dp.read_text(encoding='utf-8'))
+          if draft.get('media_profile')=='documentary_mixed_v1':
+              with open(os.environ['GITHUB_OUTPUT'],'a') as f:f.write('needed=false\n')
+              print('MIXED_DOCUMENTARY_USES_NATIVE_MIXED_RENDER_WORKER')
+              raise SystemExit(0)
           assert draft['episode']=='EP11' and len(draft['scenes'])==12
           real=[x for x in draft['scenes'] if x['type']=='real']
           assert len(real)==9 and len({x['clip_candidates'][0] for x in real})==9
