@@ -6,6 +6,18 @@
   "draft": "episodes/EP11_SourceLed_R3_Draft.json",
   "episode": "EP11",
   "four_site_public_verified": false,
+  "independent_speech_review": {
+    "aligned_word_fraction": 0.9299719887955182,
+    "candidate_run_id": 48214341814,
+    "candidate_sha256": "e2f97cdd62603ced4938b5a1c5df3cbbcba8e524fa73bd4745f34de19d205f98",
+    "caption_events": 48,
+    "caption_word_coverage_exact": true,
+    "caption_word_timing_p90_seconds": 0.0,
+    "extra_word_fraction": 0.08403361344537816,
+    "full_decode_pass": true,
+    "run_id": 48216580993,
+    "status": "review_required"
+  },
   "last_checked_utc": "2026-12-09T03:04:23.751958+00:00",
   "last_error": null,
   "last_source_result": {
@@ -28,13 +40,31 @@
     "unique_downloaded_video_files": 9,
     "verified_proxy_hashes": 9
   },
+  "latest_candidate": {
+    "acquisition_report_sha256": "4481ae3cad3515103b5ece79d0aa95381403658f6840ffced4bb98f0a0c1a6f6",
+    "artifact_id": 16242129332,
+    "artifact_name": "EP11_R3_PRIVATE_QA",
+    "duration_seconds": 173.54,
+    "head_sha": "d2e7e914e2f3db7e5f2aa4d31245227ae56f6d34",
+    "media_profile": "documentary_mixed_v1",
+    "qa_artifact_id": 16241774929,
+    "real_source_count": 6,
+    "recipe": {
+      "draft_sha256": "1c30c73832d3b4a1b1ff358f94229339e8ba8765b782b359660d74640bd73f0e",
+      "mechanism_sha256": "d8c364bdd479fcb1a9b8964e5b762e0c5dc986405ce9cbb4a945bc8ecab86496",
+      "renderer_sha256": "a2faad707dd0bbf49a6628edc644f6fb75b572101e6231cb64baaf2759ed37c8"
+    },
+    "run_id": 48214341814,
+    "sha256": "e2f97cdd62603ced4938b5a1c5df3cbbcba8e524fa73bd4745f34de19d205f98",
+    "status": "technical_candidate_only"
+  },
   "make_queue": {
     "data_store": 201478,
     "key": "223931fb555e",
     "status": "buffer_source_research_pending"
   },
   "mixed_request_signature": "156aeebb964ff51012e030ac26b64fc5db80036a70a43ad905ace5182d7666b3",
-  "next_action": "Reuse the exact frozen artwork/source assets, render the new synthesis recipe, and repeat independent QA.",
+  "next_action": "Render and independently verify the exact mixed documentary. Native AI disclosure and rights review remain mandatory.",
   "policy": "editorial/Autonomous_Recovery_Policy.json",
   "predecessor_publication_required_for_private_production": false,
   "predecessor_publication_required_for_public_release": true,
@@ -64,9 +94,12 @@
   "render_provisioning": "mixed_original_artwork_bound",
   "render_qa_artifact": "EP11_R3_QA_EVIDENCE",
   "render_workflow": ".github/workflows/render_mixed_R3.yml",
+  "render_workflow_run_id": 48214341814,
+  "render_workflow_run_status": "success_real_mp4",
   "renderer": "scripts/render_mixed_R3.py",
   "revision": "R3",
   "selected_real_source_count": 6,
+  "source_acquisition_report_sha256": "4481ae3cad3515103b5ece79d0aa95381403658f6840ffced4bb98f0a0c1a6f6",
   "source_artifact": "EP11_R3_REAL_ENGINEERING_SOURCES_PRIVATE",
   "source_artifact_id": 16127381254,
   "source_candidate_count": 12,
@@ -94,46 +127,13 @@
   "source_workflow": ".github/workflows/acquire_EP11_R3.yml",
   "source_workflow_run_id": 47833072316,
   "source_workflow_run_status": "complete_private_source_candidate_artifact",
+  "speech_repair_pending": {
+    "from_run_id": 48214341814,
+    "from_sha256": "e2f97cdd62603ced4938b5a1c5df3cbbcba8e524fa73bd4745f34de19d205f98",
+    "request_signature": "156aeebb964ff51012e030ac26b64fc5db80036a70a43ad905ace5182d7666b3",
+    "voice_speed": 1.18
+  },
   "stage": "render_pending",
   "status": "render_qa_pending_visual_rights_review",
-  "topic": "How People Turned Plant Fibers Into Paper",
-  "render_workflow_run_id": 48214341814,
-  "render_workflow_run_status": "success_real_mp4",
-  "latest_candidate": {
-    "run_id": 48214341814,
-    "artifact_id": 16242129332,
-    "qa_artifact_id": 16241774929,
-    "artifact_name": "EP11_R3_PRIVATE_QA",
-    "sha256": "e2f97cdd62603ced4938b5a1c5df3cbbcba8e524fa73bd4745f34de19d205f98",
-    "duration_seconds": 173.54,
-    "head_sha": "d2e7e914e2f3db7e5f2aa4d31245227ae56f6d34",
-    "recipe": {
-      "draft_sha256": "1c30c73832d3b4a1b1ff358f94229339e8ba8765b782b359660d74640bd73f0e",
-      "renderer_sha256": "a2faad707dd0bbf49a6628edc644f6fb75b572101e6231cb64baaf2759ed37c8",
-      "mechanism_sha256": "d8c364bdd479fcb1a9b8964e5b762e0c5dc986405ce9cbb4a945bc8ecab86496"
-    },
-    "acquisition_report_sha256": "4481ae3cad3515103b5ece79d0aa95381403658f6840ffced4bb98f0a0c1a6f6",
-    "status": "technical_candidate_only",
-    "media_profile": "documentary_mixed_v1",
-    "real_source_count": 6
-  },
-  "source_acquisition_report_sha256": "4481ae3cad3515103b5ece79d0aa95381403658f6840ffced4bb98f0a0c1a6f6",
-  "independent_speech_review": {
-    "status": "review_required",
-    "candidate_sha256": "e2f97cdd62603ced4938b5a1c5df3cbbcba8e524fa73bd4745f34de19d205f98",
-    "candidate_run_id": 48214341814,
-    "aligned_word_fraction": 0.9299719887955182,
-    "extra_word_fraction": 0.08403361344537816,
-    "caption_word_timing_p90_seconds": 0.0,
-    "caption_events": 48,
-    "caption_word_coverage_exact": true,
-    "full_decode_pass": true,
-    "run_id": 48216580993
-  },
-  "speech_repair_pending": {
-    "from_sha256": "e2f97cdd62603ced4938b5a1c5df3cbbcba8e524fa73bd4745f34de19d205f98",
-    "from_run_id": 48214341814,
-    "voice_speed": 1.18,
-    "request_signature": "156aeebb964ff51012e030ac26b64fc5db80036a70a43ad905ace5182d7666b3"
-  }
+  "topic": "How People Turned Plant Fibers Into Paper"
 }
