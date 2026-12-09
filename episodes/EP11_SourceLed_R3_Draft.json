@@ -75,14 +75,14 @@
       "type": "animation"
     },
     {
-      "asset_sha256": "659b69aff33d2eac9b66f5f4fed3ba3f30a987e094765e9f0d93a48b59455a32",
+      "asset_sha256": "65e4bc16a7268a6a745f24d22e7b4b9fb45183acd3b7385bbb50a942a8a45cae",
       "count_as_real_motion": false,
       "gap_evidence_sha256": "ac5fe68d5b8f4265a9e7282788e225967b096ca9ed6b0d88db0af0499fe0c091",
       "label": "AI-GENERATED REENACTMENT",
       "layout": "context",
       "n": 4,
       "narration": "Repeated mechanical working changes the fibers and helps prepare the pulp for forming. Different workshops used hand tools or powered stampers. The choice depended on the material and available equipment.",
-      "provenance_sha256": "f28f62343089d902d5ef56f63d6e1f573b441fc1aa1b9346e3ed61f42399ad4d",
+      "provenance_sha256": "86d9ae4a206dfe2d5d038c9e98b5c6194aefae195a6f11df5e590bf57eba0095",
       "source_note": "AI-GENERATED REENACTMENT",
       "source_role": "beating",
       "subtitle": "Preparing fibers by beating",
@@ -195,14 +195,14 @@
       "type": "animation"
     },
     {
-      "asset_sha256": "c18c33b4a55c5734cc48c0ca60fe7760874a34689fdf9e31729a43e4aaf6efdd",
+      "asset_sha256": "fc7979dcddfd0fe6504c64356324776e8489ac1ced3f25c2c83ae0a94bb10b23",
       "count_as_real_motion": false,
       "gap_evidence_sha256": "ac5fe68d5b8f4265a9e7282788e225967b096ca9ed6b0d88db0af0499fe0c091",
       "label": "AI-GENERATED REENACTMENT",
       "layout": "context",
       "n": 11,
       "narration": "Once a sheet can support itself, remaining moisture must leave it. Makers have dried paper on lines, boards or screens. The suitable method depends on the fibers and local practice.",
-      "provenance_sha256": "7e4d64cdbf15b8b9be9f8a3777e15dca7f9a6086e415a865170d9e9eaf6d8abd",
+      "provenance_sha256": "87ce881e2de01dc2b4e442fa18e9c9c561663793332fceb9ec48f42afb0817fe",
       "source_note": "AI-GENERATED REENACTMENT",
       "source_role": "drying",
       "subtitle": "Water leaves the fiber network",
