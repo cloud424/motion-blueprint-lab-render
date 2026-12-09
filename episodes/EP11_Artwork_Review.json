@@ -1,0 +1,43 @@
+{
+  "episode": "EP11",
+  "status": "rework_required",
+  "scope": "exact_generated_artwork_visual_review",
+  "source_report_sha256": "4481ae3cad3515103b5ece79d0aa95381403658f6840ffced4bb98f0a0c1a6f6",
+  "base_request_signature": "156aeebb964ff51012e030ac26b64fc5db80036a70a43ad905ace5182d7666b3",
+  "reviewed_candidate_sha256": "e2f97cdd62603ced4938b5a1c5df3cbbcba8e524fa73bd4745f34de19d205f98",
+  "reviewed_artwork_run_id": 48214341814,
+  "reviewed_artwork_artifact_id": 16244235186,
+  "reviewed_artwork_name": "EP11_MIXED_ARTWORK_156aeebb964ff51012e0",
+  "reviewed_utc": "2026-12-09",
+  "rejected": [
+    {
+      "scene": 2,
+      "asset_sha256": "f202ad66a15ce73c963bdb5b5bd5b5b357b0ac3774222f57433ce8fec88eb2e4",
+      "provenance_sha256": "4c1b5bcb26d04751a00fbe9f2f30c435810c3850889bf858d9c0b57cdb6980ef",
+      "work_key": "05c264ec13e71342d0711a1a10903b1f1e498122b0eeac2153f1130b59b9f661",
+      "observation": "The generated still shows a freestanding bathtub, hanging fabric and wicker baskets. It does not visibly show prepared plant fibers in water. Do not use this as papermaking evidence.",
+      "replacement_prompt": "Single documentary photograph, tight overhead close-up of a shallow circular wooden basin filled with clear water and a large bundle of long pale fibrous strands of soaked mulberry bark bast. Visible individual ivory plant fibers spread through the water and a frayed small linen rag rests separately on a rough wooden workbench. Authentic simple handcraft tools, natural daylight, sharp wet fibrous textures, no people, one coherent image.",
+      "negative_prompt": "bathtub, bathroom, laundry room, hanging clothing, curtains, wicker basket, modern plumbing, porcelain, fabric showroom, collage, diptych, panels"
+    },
+    {
+      "scene": 4,
+      "asset_sha256": "069f494c8457f5387cb04f0b077b9cf58e9732ca1591995e3bf26ba23843709e",
+      "provenance_sha256": "9d70a59ae9d304548a588c39c237db58fc6a379a2f1cc9034b9fead27a5f38c6",
+      "work_key": "18d42cb9c12025362d57be75e2b68ba9d18f49c6bca63fc4213ddab6b22856f4",
+      "observation": "The hand and tools rest on a fabric-covered work table; no clearly identifiable wet fiber pulp being worked inside a heavy mortar is visible.",
+      "replacement_prompt": "Single photoreal documentary close-up, three-quarter view of a large deep rough gray stone mortar containing wet creamy white stringy plant fiber pulp, a thick straight wooden pestle descending vertically into the wet pulp, one craftsman's hand gripping the pestle near its top, wet fibers and liquid visible inside the mortar, rustic wooden workbench, bright natural workshop daylight, one coherent scene.",
+      "negative_prompt": "pottery, ceramics, spinning wheel, fabric covering table, flour, kitchen food, baking, pottery jars, dry powder, textile workshop, collage, montage, diptych"
+    },
+    {
+      "scene": 11,
+      "asset_sha256": "d799e15e7f120d1966aefc05e8bbb6abd8006caa11868a4a46da7c115aab4148",
+      "provenance_sha256": "d46f316fef0c85f77cc9f93a0fd14a595f02767adb397a0e14f50cd05e284f5b",
+      "work_key": "912e64baa528a7558e9a3c3f48cb98b5bc857a5bdcdd5924b174a30b220bf765",
+      "observation": "The still is a split-image montage with hanging textiles and a seated worker. It does not provide one unambiguous view of individual handmade paper sheets drying.",
+      "replacement_prompt": "Single photoreal documentary photograph in a simple wooden hand papermaking workshop, three distinct flat rectangular thin off-white handmade PAPER sheets with irregular deckle edges, each sheet clipped at two top corners to a taut horizontal drying cord by small wooden clips. The paper surfaces are matte, thin and slightly wavy, no woven fabric or garments. Soft daylight, orderly separated rectangular sheets, wide close view, no people, no text, one photograph only.",
+      "negative_prompt": "clothes, garments, curtains, bed linen, laundry, hanging robes, bedsheets, folded cloth, human, collage, split screen, diptych, triptych, montage, panels, black borders"
+    }
+  ],
+  "review_method": "Downloaded original artwork ZIP, independently recomputed all three SHA256 hashes, visually inspected every original image. Generation success is not semantic approval.",
+  "release_authorized": false
+}

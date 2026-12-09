@@ -9,6 +9,7 @@ on:
   push:
     paths:
       - 'scripts/produce_mixed_candidate.py'
+      - 'episodes/EP*_Artwork_Review.json'
       - 'scripts/render_mixed_R3.py'
       - '.github/workflows/render_mixed_R3.yml'
 permissions:
