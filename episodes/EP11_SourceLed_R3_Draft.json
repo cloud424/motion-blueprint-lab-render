@@ -1,0 +1,226 @@
+{
+  "episode": "EP11",
+  "media_profile": "documentary_mixed_v1",
+  "revision": "R3",
+  "scenes": [
+    {
+      "clip_candidates": [
+        "washi_iwakuni_demonstration"
+      ],
+      "clip_start": 5.5,
+      "layout": "context",
+      "n": 1,
+      "narration": "Paper begins with tiny plant fibers. Long before industrial paper machines, craftspeople made individual sheets using water, a forming surface and methods that varied across regions and centuries.",
+      "reviewed_proxy_window": {
+        "end_seconds": 21.0,
+        "original_sha256": "bc9125e5984cb5af19b6716acfe695f556350c0465ccae8e5f216e5d493b9863",
+        "sha256": "318b41f309bf0deebb09c48831b7330b5b30f5c34d42a55c5b600dfbcde3992b",
+        "start_seconds": 5.5
+      },
+      "source_note": "MODERN WASHI WORKSHOP DEMONSTRATION",
+      "source_playback_rate": 1.0678962536023053,
+      "source_role": "craft",
+      "source_selection_basis": "exact_proxy_visual_review",
+      "subtitle": "A craft practiced in many regions",
+      "title": "PAPER FROM FIBERS",
+      "type": "real"
+    },
+    {
+      "asset_sha256": "f202ad66a15ce73c963bdb5b5bd5b5b357b0ac3774222f57433ce8fec88eb2e4",
+      "count_as_real_motion": false,
+      "gap_evidence_sha256": "ac5fe68d5b8f4265a9e7282788e225967b096ca9ed6b0d88db0af0499fe0c091",
+      "label": "AI-GENERATED REENACTMENT",
+      "layout": "context",
+      "n": 2,
+      "narration": "The starting material might be bark fibers, cotton or linen rags. Papermakers cleaned and prepared the fibers so they could be separated and dispersed in water. Materials varied between traditions.",
+      "provenance_sha256": "4c1b5bcb26d04751a00fbe9f2f30c435810c3850889bf858d9c0b57cdb6980ef",
+      "source_note": "AI-GENERATED REENACTMENT",
+      "source_role": "fiber_prep",
+      "subtitle": "Cellulose-rich raw material",
+      "title": "PREPARING FIBERS",
+      "type": "ai_still",
+      "work_key": "05c264ec13e71342d0711a1a10903b1f1e498122b0eeac2153f1130b59b9f661"
+    },
+    {
+      "mechanism": "paper_fiber_dispersion",
+      "n": 3,
+      "narration": "The goal is a suspension of separated fibers rather than a tangled mass. Mixing in water helps spread the fibers. Their distribution influences how evenly the finished sheet is formed.",
+      "subtitle": "Separating and dispersing the stock",
+      "title": "FIBERS IN WATER",
+      "type": "animation"
+    },
+    {
+      "asset_sha256": "069f494c8457f5387cb04f0b077b9cf58e9732ca1591995e3bf26ba23843709e",
+      "count_as_real_motion": false,
+      "gap_evidence_sha256": "ac5fe68d5b8f4265a9e7282788e225967b096ca9ed6b0d88db0af0499fe0c091",
+      "label": "AI-GENERATED REENACTMENT",
+      "layout": "context",
+      "n": 4,
+      "narration": "Repeated mechanical working changes the fibers and helps prepare the pulp for forming. Different workshops used hand tools or powered stampers. The choice depended on the material and available equipment.",
+      "provenance_sha256": "9d70a59ae9d304548a588c39c237db58fc6a379a2f1cc9034b9fead27a5f38c6",
+      "source_note": "AI-GENERATED REENACTMENT",
+      "source_role": "beating",
+      "subtitle": "Preparing fibers by beating",
+      "title": "WORKING THE PULP",
+      "type": "ai_still",
+      "work_key": "18d42cb9c12025362d57be75e2b68ba9d18f49c6bca63fc4213ddab6b22856f4"
+    },
+    {
+      "clip_candidates": [
+        "craft_pulp_color"
+      ],
+      "clip_start": 18.0,
+      "layout": "context",
+      "n": 5,
+      "narration": "Water carries the fibers so they can move freely. The papermaker distributes the stock before forming each sheet. The amount of fiber affects thickness and the evenness of the paper.",
+      "reviewed_proxy_window": {
+        "end_seconds": 38.0,
+        "original_sha256": "d7583e5fb9454cadfc5fe94419f7f45bea9ed6ef40998954ee6404fe0064b6e8",
+        "sha256": "36f8018947d12f2a05bad7f8d1e58d43623343939698b75b00da1b14ed85353a",
+        "start_seconds": 18.0
+      },
+      "source_note": "MODERN HANDMADE PAPER DEMONSTRATION",
+      "source_playback_rate": 1.12,
+      "source_role": "vat",
+      "source_selection_basis": "exact_proxy_visual_review",
+      "subtitle": "Dilute pulp before forming",
+      "title": "THE PAPERMAKER'S VAT",
+      "type": "real"
+    },
+    {
+      "clip_candidates": [
+        "bhutan_nagashizuki"
+      ],
+      "clip_start": 3.0,
+      "layout": "context",
+      "n": 6,
+      "narration": "In one common hand method, the maker lifts a screen through the stock. Fibers collect across the screen. Other traditions pour stock onto a mould instead of dipping it.",
+      "reviewed_proxy_window": {
+        "end_seconds": 19.0,
+        "original_sha256": "c1229f42db7291f3467b92c1d06ae32924428e7f6f647c72e3a40442e56bcbb3",
+        "sha256": "ed2649d88fa2c815477a931bdf8b406e14af707abf77b648f18ebf626f2ced45",
+        "start_seconds": 3.0
+      },
+      "source_note": "MODERN BHUTANESE HAND PAPERMAKING DEMONSTRATION",
+      "source_playback_rate": 1.102478386167147,
+      "source_role": "sheet_forming",
+      "source_selection_basis": "exact_proxy_visual_review",
+      "subtitle": "A mould or screen",
+      "title": "FORMING A WET SHEET",
+      "type": "real"
+    },
+    {
+      "mechanism": "paper_screen_drainage",
+      "n": 7,
+      "narration": "The screen holds a mat of fibers while excess water drains through. The wet layer is fragile, but the fibers overlap and begin to form a continuous network across the surface.",
+      "subtitle": "Water drains through the mesh",
+      "title": "FIBERS STAY ON THE SCREEN",
+      "type": "animation"
+    },
+    {
+      "clip_candidates": [
+        "museum_screen_reconstruction"
+      ],
+      "clip_start": 23.0,
+      "layout": "context",
+      "n": 8,
+      "narration": "In traditional European hand papermaking, the wet sheet was transferred from the mould to a felt. Makers could stack successive sheets with absorbent layers separating them before pressing.",
+      "reviewed_proxy_window": {
+        "end_seconds": 39.0,
+        "original_sha256": "f2a11aeded8fefe75e4923f66752c40869d2153b40b58940f6f24e6bbe8c4297",
+        "sha256": "12702162ccd9ff4b7bbfe151d042cfd768c1ffc08e1382ca675f79e991e2a1c5",
+        "start_seconds": 23.0
+      },
+      "source_note": "EUROPEAN HISTORICAL CRAFT REENACTMENT",
+      "source_playback_rate": 1.102478386167147,
+      "source_role": "couching",
+      "source_selection_basis": "exact_proxy_visual_review",
+      "subtitle": "A supported fragile layer",
+      "title": "TRANSFER THE WET SHEET",
+      "type": "real"
+    },
+    {
+      "clip_candidates": [
+        "goricane_press_group"
+      ],
+      "clip_start": 8.0,
+      "layout": "context",
+      "n": 9,
+      "narration": "Pressing forces water out of wet paper. Some European workshops used a screw press on sheets stacked with felt. This modern comparison uses hydraulically loaded rollers to do the same basic job.",
+      "reviewed_proxy_window": {
+        "end_seconds": 25.0,
+        "original_sha256": "2cbbd5210aa29c4ae6544a41b2304389dfd73287b12865b756f8df4a08e31832",
+        "sha256": "84fd0a473812445582606d9cd98d0e7c8b7263bd05e7bda36774c99bbc0585f3",
+        "start_seconds": 8.0
+      },
+      "source_note": "MODERN PAPER MILL: HYDRAULIC PRESS SECTION",
+      "source_playback_rate": 1.12,
+      "source_role": "pressing",
+      "source_selection_basis": "exact_proxy_visual_review",
+      "subtitle": "Traditional screw presses and modern rollers",
+      "title": "PRESSING OUT WATER",
+      "type": "real"
+    },
+    {
+      "mechanism": "paper_press_dewater",
+      "n": 10,
+      "narration": "Compression reduces the thickness of the wet stack and helps remove water before drying. The illustrated layers show one traditional arrangement. It is not a universal press design.",
+      "subtitle": "Alternating sheet and felt layers",
+      "title": "PRESS AND DRAIN",
+      "type": "animation"
+    },
+    {
+      "asset_sha256": "d799e15e7f120d1966aefc05e8bbb6abd8006caa11868a4a46da7c115aab4148",
+      "count_as_real_motion": false,
+      "gap_evidence_sha256": "ac5fe68d5b8f4265a9e7282788e225967b096ca9ed6b0d88db0af0499fe0c091",
+      "label": "AI-GENERATED REENACTMENT",
+      "layout": "context",
+      "n": 11,
+      "narration": "Once a sheet can support itself, remaining moisture must leave it. Makers have dried paper on lines, boards or screens. The suitable method depends on the fibers and local practice.",
+      "provenance_sha256": "d46f316fef0c85f77cc9f93a0fd14a595f02767adb397a0e14f50cd05e284f5b",
+      "source_note": "AI-GENERATED REENACTMENT",
+      "source_role": "drying",
+      "subtitle": "Water leaves the fiber network",
+      "title": "DRYING THE SHEETS",
+      "type": "ai_still",
+      "work_key": "912e64baa528a7558e9a3c3f48cb98b5bc857a5bdcdd5924b174a30b220bf765"
+    },
+    {
+      "clip_candidates": [
+        "artem_torn_white_paper_7235104"
+      ],
+      "clip_start": 0.0,
+      "layout": "context",
+      "n": 12,
+      "narration": "A dry sheet can be used, sized or finished for particular purposes. Its properties reflect fiber preparation, sheet formation, pressing and drying. These linked operations made paper possible before modern factories.",
+      "reviewed_proxy_window": {
+        "end_seconds": 16.0,
+        "original_sha256": "c394348ab113f02a946cd47071d12a70269f507a739985e68b712a53d74157be",
+        "sha256": "f7678d47fcc715969a980ab79ca5683f10727643e5d6c71579be5ebe2e94d59d",
+        "start_seconds": 0.0
+      },
+      "source_note": "FINISHED PAPER: MODERN TORN-EDGE CLOSE-UP",
+      "source_playback_rate": 1.102478386167147,
+      "source_role": "finished_sheet",
+      "source_selection_basis": "exact_proxy_visual_review",
+      "subtitle": "An interwoven fiber network",
+      "title": "THE FINISHED PAPER",
+      "type": "real"
+    }
+  ],
+  "science_scope": "Traditional hand papermaking physical principles; specific materials and equipment varied with region and period. Modern demonstration or reenactment must be labeled; never call it historical footage.",
+  "selected_acquisition_report_sha256": "4481ae3cad3515103b5ece79d0aa95381403658f6840ffced4bb98f0a0c1a6f6",
+  "selected_source_artifact_id": 16127381254,
+  "selected_source_run_id": 47833072316,
+  "source_role_selection_only": true,
+  "sources": [
+    "https://paper.gatech.edu/early-papermaking",
+    "https://paper.lib.uiowa.edu/european.php",
+    "https://www.mfa.org/programs/community-programs/art-making-at-home/handmade-paper",
+    "https://www.handpapermaking.org/magazine-articles/thirty-one-years-of-field-research-in-traditional-hand-papermaking",
+    "https://commons.wikimedia.org/wiki/File:The_Gori%C4%8Dane_company_-_press_group.webm"
+  ],
+  "stage": "private_draft_pending_actual_render_and_QA",
+  "title": "How People Turned Plant Fibers Into Paper",
+  "topic": "paper"
+}
