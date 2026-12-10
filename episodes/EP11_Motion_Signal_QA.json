@@ -1,10 +1,10 @@
 {
-  "candidate_artifact_id": 16424612994,
-  "candidate_run_id": 48587136965,
-  "candidate_sha256": "64d79010a49e8d3b90d6a7ebb2f81f3ad3d6d9b19d445c17744e416912f83ec0",
+  "candidate_artifact_id": 16470041055,
+  "candidate_run_id": 48675232287,
+  "candidate_sha256": "6907163f7c0a783d6c494181694f794d3177bad081cc391f5cfaafe3933fc0d0",
   "episode": "EP11",
   "legacy_measure_verifier_sha256": "302412d321d7906bd9845b1c6a73b3ca15ffd362911f1a2510d6df0dcd679e35",
-  "manifest_sha256": "ad0af37116a62d39dbbba6e3db55bd2bb03901f54c2ecc305beac2edd37b6f54",
+  "manifest_sha256": "5c34beded72b99d266c9d8cc9d3e5560b4a20f29a36d3b59357e677271cc1571",
   "motion_signal_gate": "pass",
   "real_ratio": 0.499885,
   "release_approval": "pending",
@@ -14,7 +14,7 @@
       "identity": "commons:Washi_Paper_Making,_Miwa,_Iwakuni,_Japan,_2025_(987591).webm",
       "kind": "real",
       "motion_signal_pass": true,
-      "one_second_change_peak": 0.95215,
+      "one_second_change_peak": 0.9526,
       "sample_count": 80,
       "scene": 1,
       "third_coverage": [
@@ -53,7 +53,7 @@
     },
     {
       "active_interval_fraction": 0.0,
-      "identity": "a5324a75c13ccd973c319eedc65faf21a5119dac6d69a4b562aad129e306b68c",
+      "identity": "2b787e2ec8c2e034c54646fc4e936a1d544098064ea4dc304799f70f42891403",
       "kind": "ai_still",
       "motion_signal_pass": false,
       "one_second_change_peak": 0.0,
@@ -70,7 +70,7 @@
       "identity": "37329039",
       "kind": "real",
       "motion_signal_pass": true,
-      "one_second_change_peak": 0.78153,
+      "one_second_change_peak": 0.78186,
       "sample_count": 80,
       "scene": 5,
       "third_coverage": [
@@ -84,7 +84,7 @@
       "identity": "commons:Papermaking_in_Bhutan,_April_2015.webm",
       "kind": "real",
       "motion_signal_pass": true,
-      "one_second_change_peak": 0.62177,
+      "one_second_change_peak": 0.62281,
       "sample_count": 81,
       "scene": 6,
       "third_coverage": [
@@ -112,7 +112,7 @@
       "identity": "commons:Herstellung_von_Papier_mit_dem_Sch\u00f6pfsieb_und_auf_der_Papiermaschine.webm",
       "kind": "real",
       "motion_signal_pass": true,
-      "one_second_change_peak": 0.50228,
+      "one_second_change_peak": 0.50273,
       "sample_count": 81,
       "scene": 8,
       "third_coverage": [
@@ -126,7 +126,7 @@
       "identity": "commons:The_Gori\u010dane_company_-_press_group.webm",
       "kind": "real",
       "motion_signal_pass": true,
-      "one_second_change_peak": 0.74842,
+      "one_second_change_peak": 0.75033,
       "sample_count": 80,
       "scene": 9,
       "third_coverage": [
@@ -140,7 +140,7 @@
       "identity": "paper_press_dewater",
       "kind": "animation",
       "motion_signal_pass": true,
-      "one_second_change_peak": 0.14755,
+      "one_second_change_peak": 0.14872,
       "sample_count": 81,
       "scene": 10,
       "third_coverage": [
@@ -151,7 +151,7 @@
     },
     {
       "active_interval_fraction": 0.0,
-      "identity": "84e8ae180021593f04f5e228536d74e1d919b88f1509c67ec9696b8c384ac3af",
+      "identity": "5802c89187b9de670d1667579de922b1af16ef9cd46c61e7ac526a886dc3bd9b",
       "kind": "ai_still",
       "motion_signal_pass": false,
       "one_second_change_peak": 0.0,
@@ -168,7 +168,7 @@
       "identity": "7235104",
       "kind": "real",
       "motion_signal_pass": true,
-      "one_second_change_peak": 0.33212,
+      "one_second_change_peak": 0.3319,
       "sample_count": 81,
       "scene": 12,
       "third_coverage": [
@@ -181,6 +181,6 @@
   "scene_count": 12,
   "scene_pass_count": 9,
   "scope": "Exact temporal pixel signal; stills must not qualify as movement. No semantic, label, rights, or publication approval inferred.",
-  "verification_run_id": 48597110896,
+  "verification_run_id": 48676221454,
   "verifier_sha256": "00933f599cb2f67175ced43608d91d0a7b7831fd3431b48014dababa032b3187"
 }
