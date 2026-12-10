@@ -1,0 +1,57 @@
+{
+  "schema": "mbl-artwork-calibration-v1",
+  "note": "Actual previously inspected original PNG files, not generated test labels. Positive is raw-fiber context only. Negative examples are deliberately retained rejected images; never release these.",
+  "archives": [
+    {
+      "episode": "EP11",
+      "run_id": 48255280018,
+      "artifact_id": 16262026688,
+      "artifact_name": "EP11_MIXED_ARTWORK_6b2829b003afc6b4b2e1",
+      "rows": [
+        {
+          "scene": 2,
+          "role": "fiber_prep",
+          "subject": "PREPARING FIBERS",
+          "asset_sha256": "f751907ea4b259207c883c5e4b6cd3e634b820ab9501b7aedb570fb003f752d6",
+          "expected": "pass"
+        },
+        {
+          "scene": 4,
+          "role": "beating",
+          "subject": "WORKING THE PULP",
+          "asset_sha256": "bdbd46e0fd6ebd41e6707da11b4e008181c168621d5e767a2adf9c0dc85ff67a",
+          "expected": "not_pass"
+        },
+        {
+          "scene": 11,
+          "role": "drying",
+          "subject": "DRYING THE SHEETS",
+          "asset_sha256": "48c9820ff6dcac2212d08389cbf797aa8115e6f7728426fa5c760d85a383ef9f",
+          "expected": "not_pass"
+        }
+      ]
+    },
+    {
+      "episode": "EP11",
+      "run_id": 48238819831,
+      "artifact_id": 16254755437,
+      "artifact_name": "EP11_MIXED_ARTWORK_302690031e7d15385a82",
+      "rows": [
+        {
+          "scene": 4,
+          "role": "beating",
+          "subject": "WORKING THE PULP",
+          "asset_sha256": "65e4bc16a7268a6a745f24d22e7b4b9fb45183acd3b7385bbb50a942a8a45cae",
+          "expected": "not_pass"
+        },
+        {
+          "scene": 11,
+          "role": "drying",
+          "subject": "DRYING THE SHEETS",
+          "asset_sha256": "fc7979dcddfd0fe6504c64356324776e8489ac1ced3f25c2c83ae0a94bb10b23",
+          "expected": "not_pass"
+        }
+      ]
+    }
+  ]
+}

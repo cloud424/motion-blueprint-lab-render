@@ -1,0 +1,107 @@
+{
+  "schema": "mbl-independent-artwork-semantic-v1",
+  "policy": "Independent visual screening only; no copyright, historical, full-film or release approval. Never use generator prompt as image evidence. Unknown or conflicting predictions remain pending.",
+  "models": {
+    "vision": "HuggingFaceTB/SmolVLM-500M-Instruct",
+    "similarity": "google/siglip-base-patch16-224"
+  },
+  "minimum_similarity_margin": 0.25,
+  "role_rules": {
+    "fiber_prep": {
+      "subject_match": "PREPARING FIBERS",
+      "required": [
+        "Are loose strands or bundles of fibrous raw material clearly visible?",
+        "Is the fibrous raw material visibly collected in a vessel or on a work surface?"
+      ],
+      "forbidden": [
+        "Does the main subject instead show hanging clothes, a bathroom, or laundry with no visible loose raw fibers?"
+      ],
+      "positive": [
+        "loose raw plant fibers collected in a rustic wooden basin",
+        "a close view of tangled raw fibrous material in a container"
+      ],
+      "negative": [
+        "laundry hanging beside a bathtub",
+        "a textile showroom with hanging curtains",
+        "an empty vessel without any raw fibers"
+      ],
+      "variants": [
+        {
+          "prompt": "Documentary photograph, a shallow wooden basin filled with pale loose plant bast fibers, visibly wet individual strands, water around the fibers, rustic work surface, natural daylight, single coherent image.",
+          "negative": "bathtub, bathroom, clothesline, hanging garments, laundry, curtains, fabric showroom, collage"
+        }
+      ]
+    },
+    "beating": {
+      "subject_match": "WORKING THE PULP",
+      "required": [
+        "Can you clearly see a solid wooden beating tool such as a mallet or pestle?",
+        "Can you clearly see moist fibrous pulp that the beating tool is in contact with?"
+      ],
+      "forbidden": [
+        "Is the picture mainly isolated rocks, dry loose straw, brushes, or an unrelated textile scene without visible pulp working?"
+      ],
+      "positive": [
+        "a wooden mallet pressing into moist white paper pulp on a rustic workbench",
+        "a wooden pestle working wet fibrous paper pulp inside an open mortar",
+        "traditional papermaker using a heavy wooden tool to beat wet paper fibers"
+      ],
+      "negative": [
+        "a close-up of isolated round grey stones",
+        "a thin stick lying across dry straw and loose fibers",
+        "a group of bristle brushes resting on a table",
+        "a stone vessel with no visible wet pulp or beating action",
+        "an unrelated textile workshop"
+      ],
+      "variants": [
+        {
+          "prompt": "Medium-wide realistic documentary photograph of an adult traditional papermaker using both hands to press a broad wooden mallet head onto moist white cellulose pulp on a low timber workbench; wet pulp, hands and tool in direct contact are clearly visible, natural workshop daylight, one image.",
+          "negative": "macro, isolated stones, abstract textures, dry straw, brushes, floating tool, fabric, collage"
+        },
+        {
+          "prompt": "A single realistic documentary photograph of a traditional hand-paper workshop: three-quarter view of a shallow wooden trough filled with wet pale fibrous paper pulp, a heavy rectangular wooden beating paddle held by a craftsperson visibly pressing down on the pulp, open trough interior and physical contact in clear view, natural light.",
+          "negative": "empty vessel, rock surface, dry fiber pile, pottery, laundry, disconnected tools, collage"
+        },
+        {
+          "prompt": "Traditional paper making documentary reenactment, a wooden stamping beam with its blunt vertical wooden foot pressing into a shallow open trough containing visibly wet fibrous pulp, the timber frame and slurry both visible in a medium view, rustic workshop, realistic single photograph.",
+          "negative": "modern machinery, isolated close-up, rocks, brush, dry straw, milling grain, abstract texture, collage"
+        }
+      ]
+    },
+    "drying": {
+      "subject_match": "DRYING THE SHEETS",
+      "required": [
+        "Are separate flat thin rectangular pale paper sheets visibly identifiable?",
+        "Are the visible paper sheets supported on drying screens, a board, or a line with their edges clearly visible?"
+      ],
+      "forbidden": [
+        "Is the main subject brushes, hanging woven cloth or clothing, thick rigid white slabs, or unrelated objects rather than paper sheets drying?"
+      ],
+      "positive": [
+        "thin rectangular handmade paper sheets drying flat on bamboo mesh screens",
+        "a thin handmade paper sheet with visible deckled edges on a wooden drying board",
+        "separate thin rectangular paper sheets drying in a traditional workshop"
+      ],
+      "negative": [
+        "several wooden-handled bristle brushes laid side by side",
+        "long hanging strips of woven cloth and curtains",
+        "thick rigid white foam boards stacked on a table",
+        "a close-up of unrelated wooden tools"
+      ],
+      "variants": [
+        {
+          "prompt": "Medium-wide documentary photograph of a traditional paper workshop courtyard. Several complete flat rectangular bamboo mesh screens stand on wooden trestles. Each screen carries one thin ivory rectangular sheet of handmade paper, with the dark mesh border and irregular paper edges visible. Natural sunlight. Single image.",
+          "negative": "brush, bristles, wooden handles, cloth, garments, hanging drapes, thick boards, foam, collage"
+        },
+        {
+          "prompt": "Realistic traditional handmade paper drying workshop, medium view of two broad upright wooden drying boards leaning against a timber wall. Each board supports one single thin flat square ivory sheet of handmade paper, all four deckle edges distinct against exposed wood, no people or tools, soft daylight, single photograph.",
+          "negative": "paintbrush, broom, bristles, books, white slabs, cloth, curtains, stacked boards, collage"
+        },
+        {
+          "prompt": "A traditional hand papermaking courtyard photographed from an oblique medium-wide angle. Multiple separate thin rectangular off-white paper sheets with slightly uneven edges rest individually on open lattice drying racks. Clearly distinguish paper from the lattice and the gaps between sheets, natural daylight, coherent realistic documentary photograph.",
+          "negative": "close-up, brushes, textile rolls, clothing, foam slabs, books, opaque stacked boards, collage"
+        }
+      ]
+    }
+  }
+}

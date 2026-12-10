@@ -1,0 +1,65 @@
+name: Motion Blueprint Lab | Autonomous artwork semantic screening
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_run:
+    workflows: ["Motion Blueprint Lab | Independent candidate speech QA", "Motion Blueprint Lab | Native original still documentary fallback"]
+    types: [completed]
+  push:
+    paths:
+      - 'scripts/verify_artwork_semantics.py'
+      - 'editorial/Artwork_Semantic_Rules.json'
+      - 'editorial/Artwork_Semantic_Calibration.json'
+      - '.github/workflows/verify_artwork_semantics.yml'
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: mbl-independent-artwork-semantic
+  cancel-in-progress: false
+jobs:
+  inspect:
+    if: github.repository == 'cloud424/motion-blueprint-lab-render' && github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || (github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.event != 'pull_request'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      GH_TOKEN: ${{ github.token }}
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Select a changed exact mixed candidate or untested calibration
+        id: select
+        run: |
+          python -m pip install --disable-pip-version-check -q Pillow numpy
+          python -m py_compile scripts/verify_artwork_semantics.py
+          python scripts/verify_artwork_semantics.py --select
+      - name: Install independent free CPU vision and similarity models
+        if: steps.select.outputs.needed == 'true'
+        run: |
+          python -m pip install --disable-pip-version-check --retries 3 -q torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --disable-pip-version-check --retries 3 -q 'transformers==4.48.3' 'huggingface-hub>=0.26,<1' accelerate safetensors sentencepiece imageio-ffmpeg
+          mkdir -p "$RUNNER_TEMP/ffmpeg-tools"
+          python -c 'import imageio_ffmpeg,os; os.symlink(imageio_ffmpeg.get_ffmpeg_exe(),os.path.join(os.environ["RUNNER_TEMP"],"ffmpeg-tools","ffmpeg"))'
+          echo "$RUNNER_TEMP/ffmpeg-tools" >> "$GITHUB_PATH"
+      - name: Calibrate on actual rejected images and inspect actual encoded artwork
+        if: steps.select.outputs.needed == 'true'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python scripts/verify_artwork_semantics.py
+      - name: Retain actual independent model observations
+        if: always() && steps.select.outputs.needed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARTWORK_SEMANTIC_EVIDENCE_${{ github.run_id }}
+          path: artwork_semantic_evidence/
+          if-no-files-found: warn
+          retention-days: 30
