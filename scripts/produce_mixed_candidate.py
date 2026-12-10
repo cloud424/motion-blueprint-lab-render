@@ -250,6 +250,80 @@ def recover_art(ep,sig,art,works,prior=None,expected_signatures=None):
                 if all(evidence_ok(art/f'{ep}_Still_{w["scene"]:02d}.png',art/f'{ep}_Still_{w["scene"]:02d}_Provenance.json',w,expected_signatures[w["scene"]]) for w in works):return
         except (ValueError,KeyError,OSError,RuntimeError,subprocess.SubprocessError) as e:
             print("ARTWORK_RECOVERY_PENDING",str(e)[:180],flush=True)
+def bound_artifact_candidates(ep, sig, signatures, prior):
+    """Find recipe-named artifacts even after many retries push out the original run."""
+    from select_private_candidate import REPO
+    req(re.fullmatch(r"EP[0-9]{2,}",ep),"invalid episode")
+    keys={sig,*signatures.values()}
+    req(all(re.fullmatch(r"[a-f0-9]{64}",x) for x in keys),"invalid request recipe hash")
+    names={f"{ep}_MIXED_ARTWORK_{x[:20]}" for x in keys}
+    def valid(r):
+        return (r.get("name") in names and type(r.get("id")) is int and r["id"]>0 and
+                r.get("expired") is False and type(r.get("size_in_bytes")) is int and
+                0<r["size_in_bytes"]<=40*1024*1024)
+    seen=set()
+    old=prior.get("run_id") if prior else None
+    recent=[r for r in runs(WORKFLOW) if r.get("status")=="completed"]
+    recent.sort(key=lambda r:r["databaseId"]!=old)
+    for run in recent:
+        rid=run["databaseId"]
+        try:
+            for a in artifacts(rid).values():
+                if valid(a) and a["id"] not in seen:
+                    seen.add(a["id"]);yield rid,a["id"],a["name"]
+        except (ValueError,TypeError,KeyError,OSError,RuntimeError,subprocess.SubprocessError) as e:
+            print("BOUND_ARTWORK_RECOVERY_PENDING",str(e)[:180],flush=True)
+    # Retried no-op runs may outnumber the rolling recent history. Search exact
+    # names in this repository, then qualify the numerical workflow and run.
+    meta=json.loads(gh("api",f"repos/{REPO}/actions/workflows/{WORKFLOW}"))
+    wid=meta.get("id")
+    req(type(wid) is int and wid>0 and meta.get("path")==f".github/workflows/{WORKFLOW}","could not verify artwork workflow")
+    qualified={}
+    for name in sorted(names,key=lambda n:(n==f"{ep}_MIXED_ARTWORK_{sig[:20]}",n)):
+        result=json.loads(gh("api",f"repos/{REPO}/actions/artifacts?name={name}&per_page=100"))
+        for a in result.get("artifacts",[]):
+            if not valid(a) or a["name"]!=name or a["id"] in seen:continue
+            rid=(a.get("workflow_run") or {}).get("id")
+            if type(rid) is not int or rid<=0:continue
+            if rid not in qualified:
+                row=json.loads(gh("api",f"repos/{REPO}/actions/runs/{rid}"))
+                qualified[rid]=(row.get("id")==rid and row.get("workflow_id")==wid and
+                    row.get("status")=="completed" and row.get("repository",{}).get("full_name")==REPO and
+                    row.get("head_repository",{}).get("full_name")==REPO and row.get("head_branch")=="main" and
+                    row.get("event") in {"workflow_dispatch","schedule","workflow_run"})
+            if not qualified[rid]:continue
+            seen.add(a["id"]);yield rid,a["id"],name
+
+def recover_bound_art(ep, sig, art, works, prior, expected_signatures, bound, gp):
+    """Recover only previously bound bytes, even under an older archive name."""
+    from prepare_review_packet import download
+    rows={r["n"]:r for r in bound["scenes"] if r.get("type")=="ai_still"}
+    wanted={w["scene"] for w in works}
+    gap_sha=digest(gp)
+    req(set(rows)==wanted and all(rows[i].get("gap_evidence_sha256")==gap_sha for i in wanted),
+        "bound role gap evidence changed")
+    prefix=f"{ep}_MIXED_ARTWORK_"
+    def exact(folder,w):
+        i=w["scene"];r=rows[i]
+        a=folder/f"{ep}_Still_{i:02d}.png";p=folder/f"{ep}_Still_{i:02d}_Provenance.json"
+        return evidence_ok(a,p,w,expected_signatures[i]) and digest(a)==r["asset_sha256"] and digest(p)==r["provenance_sha256"]
+    def done():
+        return all(exact(art,w) for w in works)
+    if done():return
+    for rid,aid,name in bound_artifact_candidates(ep,sig,expected_signatures,prior):
+        try:
+            with tempfile.TemporaryDirectory() as td:
+                tmp=Path(td)
+                download(rid,aid,name,tmp)
+                if not (tmp/gp.name).is_file() or digest(tmp/gp.name)!=gap_sha:continue
+                for w in works:
+                    if exact(art,w) or not exact(tmp,w):continue
+                    i=w["scene"]
+                    for name2 in (f"{ep}_Still_{i:02d}.png",f"{ep}_Still_{i:02d}_Provenance.json"):
+                        shutil.copyfile(tmp/name2,art/name2)
+            if done():return
+        except (ValueError,KeyError,OSError,RuntimeError,subprocess.SubprocessError) as e:
+            print("BOUND_ARTWORK_RECOVERY_PENDING",str(e)[:180],flush=True)
 def generate(ep,sig,art,works,expected_signatures=None,overrides=None):
     expected_signatures=expected_signatures or {w["scene"]:sig for w in works}
     overrides=overrides or {}
@@ -341,7 +415,10 @@ def produce(ep,shortsig):
     shutil.copyfile(gp,art/gp.name)
     dp=ROOT/f"{ep}_SourceLed_R3_Draft.json"
     bound=read(dp) if dp.exists() else None
-    recover_art(ep,sig,art,works,s.get("latest_candidate"),expected_signatures)
+    if bound is not None and not revision:
+        recover_bound_art(ep,sig,art,works,s.get("latest_candidate"),expected_signatures,bound,gp)
+    else:
+        recover_art(ep,sig,art,works,s.get("latest_candidate"),expected_signatures)
     if revision:
         # The current review is bound to actual previous artwork. Preserve any
         # non-rejected originals using its exact archive, not a new generation.
