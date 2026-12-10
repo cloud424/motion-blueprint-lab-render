@@ -1,10 +1,10 @@
 {
-  "candidate_artifact_id": 16351656996,
-  "candidate_run_id": 48438920928,
-  "candidate_sha256": "7eb9e5acc6fe9fe6bd93a988983ccc34df78a10ce8099470660f4d8f548a9e09",
+  "candidate_artifact_id": 16398645558,
+  "candidate_run_id": 48518806965,
+  "candidate_sha256": "27014dd90bf24397d33673b30583efe799b45f8a9082cbd5e5e9887ed6207dc5",
   "episode": "EP11",
   "legacy_measure_verifier_sha256": "302412d321d7906bd9845b1c6a73b3ca15ffd362911f1a2510d6df0dcd679e35",
-  "manifest_sha256": "c038dd7f5f87c8ad0f00e15fce48e8fd93d506f7fe0a2feac87c07fc3a8e1f12",
+  "manifest_sha256": "367d475edcd4a57c4f9f2b65ac57d5bc92bb10f5d0aab26a5582a3652dee929b",
   "motion_signal_gate": "pass",
   "real_ratio": 0.499885,
   "release_approval": "pending",
@@ -14,7 +14,7 @@
       "identity": "commons:Washi_Paper_Making,_Miwa,_Iwakuni,_Japan,_2025_(987591).webm",
       "kind": "real",
       "motion_signal_pass": true,
-      "one_second_change_peak": 0.95215,
+      "one_second_change_peak": 0.95237,
       "sample_count": 80,
       "scene": 1,
       "third_coverage": [
@@ -53,7 +53,7 @@
     },
     {
       "active_interval_fraction": 0.0,
-      "identity": "dcc45aaa40fbad1760e77324854433ad261d8a46a22619d82e6c950067df11b9",
+      "identity": "6a6cb1680ae81781fddc57fa23afef745767121882f6d4b2f388a190b4eb682c",
       "kind": "ai_still",
       "motion_signal_pass": false,
       "one_second_change_peak": 0.0,
@@ -126,7 +126,7 @@
       "identity": "commons:The_Gori\u010dane_company_-_press_group.webm",
       "kind": "real",
       "motion_signal_pass": true,
-      "one_second_change_peak": 0.74842,
+      "one_second_change_peak": 0.7492,
       "sample_count": 80,
       "scene": 9,
       "third_coverage": [
@@ -151,7 +151,7 @@
     },
     {
       "active_interval_fraction": 0.0,
-      "identity": "e035005e42c9387764f98261042ece2e6a20291f67f97732bc4c839d65e21861",
+      "identity": "fb250b3eef6805099254d21999b205fcb2fc7427edbeaf564d04197bd75d5384",
       "kind": "ai_still",
       "motion_signal_pass": false,
       "one_second_change_peak": 0.0,
@@ -181,6 +181,6 @@
   "scene_count": 12,
   "scene_pass_count": 9,
   "scope": "Exact temporal pixel signal; stills must not qualify as movement. No semantic, label, rights, or publication approval inferred.",
-  "verification_run_id": 48441815668,
+  "verification_run_id": 48530751412,
   "verifier_sha256": "00933f599cb2f67175ced43608d91d0a7b7831fd3431b48014dababa032b3187"
 }

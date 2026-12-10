@@ -1,8 +1,8 @@
 {
-  "ass_sha256": "2958d38d0fdc4952e38e3f510bab036d24cace9c98af95209a7d8992cbd0c02d",
-  "candidate_artifact_id": 16351656996,
-  "candidate_run_id": 48438920928,
-  "candidate_sha256": "7eb9e5acc6fe9fe6bd93a988983ccc34df78a10ce8099470660f4d8f548a9e09",
+  "ass_sha256": "25a1a25556b2bcddd151861e06689fb0839843c6949ce4b56a65a9f486490144",
+  "candidate_artifact_id": 16398645558,
+  "candidate_run_id": 48518806965,
+  "candidate_sha256": "27014dd90bf24397d33673b30583efe799b45f8a9082cbd5e5e9887ed6207dc5",
   "caption_pixel_gate": "pass",
   "cue_count": 48,
   "cue_pass_count": 48,
@@ -33,7 +33,7 @@
       "cue": 2,
       "outline_hit": 1.0,
       "pass": true,
-      "sample_sec": 5.708333333333333,
+      "sample_sec": 5.666666666666667,
       "shifted_negative_hit": 0.3352,
       "white_hit": 1.0
     },
@@ -47,8 +47,8 @@
       "cue": 3,
       "outline_hit": 1.0,
       "pass": true,
-      "sample_sec": 9.291666666666666,
-      "shifted_negative_hit": 0.3194,
+      "sample_sec": 9.25,
+      "shifted_negative_hit": 0.3198,
       "white_hit": 1.0
     },
     {
@@ -75,7 +75,7 @@
       "cue": 5,
       "outline_hit": 1.0,
       "pass": true,
-      "sample_sec": 16.541666666666668,
+      "sample_sec": 16.5,
       "shifted_negative_hit": 0.3323,
       "white_hit": 1.0
     },
@@ -229,7 +229,7 @@
       "cue": 16,
       "outline_hit": 1.0,
       "pass": true,
-      "sample_sec": 55.833333333333336,
+      "sample_sec": 55.791666666666664,
       "shifted_negative_hit": 0.3092,
       "white_hit": 1.0
     },
@@ -496,7 +496,7 @@
       "outline_hit": 1.0,
       "pass": true,
       "sample_sec": 124.58333333333333,
-      "shifted_negative_hit": 0.3468,
+      "shifted_negative_hit": 0.3463,
       "white_hit": 1.0
     },
     {
@@ -510,7 +510,7 @@
       "outline_hit": 1.0,
       "pass": true,
       "sample_sec": 128.25,
-      "shifted_negative_hit": 0.3197,
+      "shifted_negative_hit": 0.3202,
       "white_hit": 1.0
     },
     {
@@ -551,7 +551,7 @@
       "cue": 39,
       "outline_hit": 1.0,
       "pass": true,
-      "sample_sec": 139.08333333333334,
+      "sample_sec": 139.04166666666666,
       "shifted_negative_hit": 0.3391,
       "white_hit": 1.0
     },
@@ -683,7 +683,7 @@
     }
   ],
   "scope": "Actual final encoded caption pixels vs expected libass reference at every cue midpoint; semantic, full-motion, rights and final visual review remain mandatory.",
-  "srt_sha256": "ca90b5c8b0ff469c4b8d99f27ac4ecacefcd0a4f89327eca48a60bb2a485ff83",
-  "verification_run_id": 48441815668,
+  "srt_sha256": "673169580bb6dc6701a84484463567792859efb24d05439a65afe2d4c5fd71e1",
+  "verification_run_id": 48530751412,
   "verifier_sha256": "421a45b0adfc7affbd8031af55fc269c48252cf8d0c56975adb151bb92cd7906"
 }
