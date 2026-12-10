@@ -1,35 +1,51 @@
 {
+  "automatic_repair_history": [
+    {
+      "asset_sha256": "dcc45aaa40fbad1760e77324854433ad261d8a46a22619d82e6c950067df11b9",
+      "candidate_sha256": "7eb9e5acc6fe9fe6bd93a988983ccc34df78a10ce8099470660f4d8f548a9e09",
+      "scene": 4,
+      "screen_result": "private_rework_candidate",
+      "variant_index": 0
+    },
+    {
+      "asset_sha256": "e035005e42c9387764f98261042ece2e6a20291f67f97732bc4c839d65e21861",
+      "candidate_sha256": "7eb9e5acc6fe9fe6bd93a988983ccc34df78a10ce8099470660f4d8f548a9e09",
+      "scene": 11,
+      "screen_result": "private_rework_candidate",
+      "variant_index": 0
+    }
+  ],
+  "base_request_signature": "1a9ab1c14db6f877159363c2793912cd5896585e87ae5f16790403ca14b81a5c",
   "episode": "EP11",
-  "status": "rework_required",
-  "scope": "exact_generated_artwork_visual_review",
-  "source_report_sha256": "4481ae3cad3515103b5ece79d0aa95381403658f6840ffced4bb98f0a0c1a6f6",
-  "base_request_signature": "6b2829b003afc6b4b2e1bc4dfb2aea8c940a06055b4dc415291ab32c0ef9f890",
-  "reviewed_candidate_sha256": "60525d84ae206e8804629682135ac6ad77be56c8dc2926c2ce842eec1a025e83",
-  "reviewed_artwork_run_id": 48255280018,
-  "reviewed_artwork_artifact_id": 16262026688,
-  "reviewed_artwork_name": "EP11_MIXED_ARTWORK_6b2829b003afc6b4b2e1",
-  "reviewed_utc": "2026-12-10",
   "rejected": [
     {
+      "asset_sha256": "dcc45aaa40fbad1760e77324854433ad261d8a46a22619d82e6c950067df11b9",
+      "negative_prompt": "macro, isolated stones, abstract textures, dry straw, brushes, floating tool, fabric, collage",
+      "observation": "Independent visual screening could not establish the intended subject and process in the actual original and encoded content. Decisions: uncertain, uncertain, uncertain. Failed/uncertain required observations: . This is a private replacement request, not a definitive historical or rights judgment.",
+      "provenance_sha256": "92d7d36d745f73856e20bdadcdca21e0938689f784a4da40435cd76964892a01",
+      "replacement_prompt": "Medium-wide realistic documentary photograph of an adult traditional papermaker using both hands to press a broad wooden mallet head onto moist white cellulose pulp on a low timber workbench; wet pulp, hands and tool in direct contact are clearly visible, natural workshop daylight, one image.",
       "scene": 4,
-      "asset_sha256": "bdbd46e0fd6ebd41e6707da11b4e008181c168621d5e767a2adf9c0dc85ff67a",
-      "provenance_sha256": "563a01519e811d6743c30eea9bd77846114346f9d4a396d353e53b0eb771f847",
-      "observation": "Actual source and encoded frame depict two large grey stone-like round surfaces. No artisan, wooden beating tool, identifiable wet paper pulp, or contact action is visible. Previous macro compositions repeatedly lost the process. Use a medium-wide workshop action composition, not another vessel close-up.",
-      "replacement_prompt": "A realistic documentary photograph of a traditional handmade paper workshop. Medium-wide side view of an adult papermaker standing at a low wooden workbench, both hands firmly gripping a heavy wooden mallet and pressing its broad wooden head onto a mound of moist white fibrous paper pulp on the wooden bench. A bucket of water stands beside the bench. Clearly visible human hands, mallet head touching wet pulp, simple timber workshop and daylight. One coherent historical craft reenactment photograph.",
-      "negative_prompt": "macro, extreme close-up, isolated stone, round rock, abstract grey texture, stone disk, empty bowl, dry straw, brushes, pottery, kitchen, food, collage, split panels, text, logo",
       "work_key": "18d42cb9c12025362d57be75e2b68ba9d18f49c6bca63fc4213ddab6b22856f4"
     },
     {
+      "asset_sha256": "e035005e42c9387764f98261042ece2e6a20291f67f97732bc4c839d65e21861",
+      "negative_prompt": "brush, bristles, wooden handles, cloth, garments, hanging drapes, thick boards, foam, collage",
+      "observation": "Independent visual screening could not establish the intended subject and process in the actual original and encoded content. Decisions: reject, reject, reject. Failed/uncertain required observations: Are separate flat thin rectangular pale paper sheets visibly identifiable? => no. This is a private replacement request, not a definitive historical or rights judgment.",
+      "provenance_sha256": "78a87e745fa641858e11ccdb19cbafdb77572e6839579025ff143656cf42a4d8",
+      "replacement_prompt": "Medium-wide documentary photograph of a traditional paper workshop courtyard. Several complete flat rectangular bamboo mesh screens stand on wooden trestles. Each screen carries one thin ivory rectangular sheet of handmade paper, with the dark mesh border and irregular paper edges visible. Natural sunlight. Single image.",
       "scene": 11,
-      "asset_sha256": "48c9820ff6dcac2212d08389cbf797aa8115e6f7728426fa5c760d85a383ef9f",
-      "provenance_sha256": "fb74ea81172c4d25925d93d3be41b9b4553fd6ef479f7f24db88655bb1fbff73",
-      "observation": "Actual source and encoded frame show several wooden-handled bristle brushes laid side by side. There is no identifiable paper sheet or drying surface. Remove the brush cue entirely; depict the documented screen-drying option as a medium-wide context.",
-      "replacement_prompt": "A realistic documentary photograph of traditional handmade paper drying in a sunlit rural craft workshop courtyard. A row of broad rectangular bamboo mesh drying screens rests horizontally on wooden trestles. Each screen supports one flat thin rectangular ivory handmade paper sheet, with the edges of the white paper clearly distinguishable against the exposed dark mesh border. Show the complete screens and individual flat sheets from a medium-wide oblique angle. Natural daylight, no tools in the foreground, one coherent photograph.",
-      "negative_prompt": "brush, bristles, broom, wooden handles, paintbrush, close-up texture, laundry, fabric, clothes, drapes, book, foam slabs, stacked boards, collage, printed words, logo",
       "work_key": "912e64baa528a7558e9a3c3f48cb98b5bc857a5bdcdd5924b174a30b220bf765"
     }
   ],
-  "retained_scene_note": "Scene 2 original raw-fiber context preserved. Retain the six real clips, three mechanisms, scientific narration and 1.12 voice recipe. The new rejection does not invalidate previously inspected unchanged source assets or grant release approval.",
-  "review_method": "Downloaded exact private candidate artifact 16261892043. Independently verified actual MP4 SHA256 and 20,343,333-byte size, full FFmpeg decode, original image hashes and provenance hashes. Inspected all three original stills and actual encoded midpoint frames. Scene 4 midpoint JPEG SHA256 5b0bfba3c7730f196824c0a13a592f6fe243abfa5893102f24f80559f1f2c60d; scene 11 midpoint JPEG SHA256 3d01d98db27ab60dc16537901a2166efef3414d99484f37bd7cf1d4a8ffce17d. Previous close-up prompts repeatedly failed; switch to wider process/context composition and eliminate brush cue. Exact new visual and factual QA remains mandatory.",
-  "release_authorized": false
+  "release_authorized": false,
+  "review_method": "Independent locally executed calibrated visual-language and similarity models read the original PNG and two actual encoded content crops; disagreement or uncertainty requests only a new private candidate. No release approval.",
+  "reviewed_artwork_artifact_id": 16351656996,
+  "reviewed_artwork_name": "EP11_R3_PRIVATE_QA",
+  "reviewed_artwork_run_id": 48438920928,
+  "reviewed_candidate_sha256": "7eb9e5acc6fe9fe6bd93a988983ccc34df78a10ce8099470660f4d8f548a9e09",
+  "reviewed_utc": "2026-12-10T10:19:57.066872+00:00",
+  "scope": "exact_generated_artwork_visual_review",
+  "screen_sha256": "078b8d61ee2084fff1873de079601a1b3e6239b8eca8d25a28628f2a8e4fecef",
+  "source_report_sha256": "4481ae3cad3515103b5ece79d0aa95381403658f6840ffced4bb98f0a0c1a6f6",
+  "status": "rework_required"
 }
