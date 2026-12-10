@@ -28,7 +28,7 @@
     "status": "pass"
   },
   "last_checked_utc": "2026-12-10T17:50:42.640636+00:00",
-  "last_error": null,
+  "last_error": "Private source artifact expired; reacquire exact or alternate eligible sources before new private draft.",
   "last_source_result": {
     "artifact_id": 16127381254,
     "artifact_raw_unique_downloaded_video_files": 9,
@@ -45,7 +45,7 @@
       "traditional_bamboo_mould"
     ],
     "run_id": 47833072316,
-    "stage_ready": true,
+    "stage_ready": false,
     "unique_downloaded_video_files": 9,
     "verified_proxy_hashes": 9
   },
@@ -124,7 +124,7 @@
     ],
     "verification_run_id": 48227915320
   },
-  "next_action": "Render and independently verify the exact mixed documentary. Native AI disclosure and rights review remain mandatory.",
+  "next_action": "Resume native acquisition; no release approval.",
   "policy": "editorial/Autonomous_Recovery_Policy.json",
   "predecessor_publication_required_for_private_production": false,
   "predecessor_publication_required_for_public_release": true,
@@ -169,7 +169,7 @@
   },
   "qa_status": "artwork_semantic_repair_pending",
   "render_artifact": "EP11_R3_PRIVATE_QA",
-  "render_provisioning": "mixed_original_artwork_bound",
+  "render_provisioning": "reacquire_expired_private_source",
   "render_qa_artifact": "EP11_R3_QA_EVIDENCE",
   "render_workflow": ".github/workflows/render_mixed_R3.yml",
   "render_workflow_run_id": 48587136965,
@@ -211,7 +211,7 @@
     "request_signature": "156aeebb964ff51012e030ac26b64fc5db80036a70a43ad905ace5182d7666b3",
     "voice_speed": 1.12
   },
-  "stage": "render_pending",
+  "stage": "source_acquisition",
   "status": "render_qa_pending_visual_rights_review",
   "topic": "How People Turned Plant Fibers Into Paper"
 }
