@@ -73,21 +73,34 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          python scripts/reconcile_native_checkpoint.py --evidence-dir qa
+          set -euo pipefail
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -u -- 'episodes/EP*_Recovery_State.json'
-          if git diff --cached --quiet; then
-            echo 'No technical checkpoint change.'
-          else
+          # Keep this run's independent evidence outside the worktree. On a
+          # competing main update, recompute from current state, never rebase
+          # or overwrite a stale whole-episode JSON checkpoint.
+          evidence_dir="$(mktemp -d "$RUNNER_TEMP/mbl-qa.XXXXXX")"
+          cp -a qa/. "$evidence_dir/"
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git reset --hard origin/main
+            python scripts/reconcile_native_checkpoint.py --self-test
+            python scripts/reconcile_native_checkpoint.py --evidence-dir "$evidence_dir"
+            git add -u -- 'episodes/EP*_Recovery_State.json'
+            if git diff --cached --quiet; then
+              echo 'CHECKPOINT_RECONCILED_CURRENT_MAIN_NO_CHANGE'
+              exit 0
+            fi
             git commit -m 'Reconcile exact native technical QA checkpoints, no release approval'
-            for attempt in 1 2 3; do
-              if git push origin HEAD:main; then exit 0; fi
-              git fetch origin main
-              if ! git rebase origin/main; then git rebase --abort; exit 1; fi
-            done
-            exit 1
-          fi
+            if git push origin HEAD:main; then
+              echo 'CHECKPOINT_RECONCILED_CURRENT_MAIN_PUSH_OK'
+              exit 0
+            fi
+            echo 'CHECKPOINT_PUSH_RACED_RECOMPUTE_FROM_CURRENT_MAIN'
+            sleep "$attempt"
+          done
+          echo 'CHECKPOINT_RECONCILIATION_DEFERRED_TO_EXISTING_RECOVERY'
+          exit 1
       - name: Preserve actual independent recovery decision even when blocked
         if: always()
         uses: actions/upload-artifact@v4
