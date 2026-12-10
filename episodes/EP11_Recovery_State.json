@@ -15,19 +15,18 @@
   "episode": "EP11",
   "four_site_public_verified": false,
   "independent_speech_review": {
-    "aligned_word_fraction": 0.9551820728291317,
-    "artifact_id": 16350759786,
-    "candidate_run_id": 48438920928,
-    "candidate_sha256": "7eb9e5acc6fe9fe6bd93a988983ccc34df78a10ce8099470660f4d8f548a9e09",
+    "status": "pass",
+    "candidate_sha256": "27014dd90bf24397d33673b30583efe799b45f8a9082cbd5e5e9887ed6207dc5",
+    "candidate_run_id": 48518806965,
+    "aligned_word_fraction": 0.9607843137254902,
+    "extra_word_fraction": 0.047619047619047616,
+    "caption_word_timing_p90_seconds": 0.0,
     "caption_events": 48,
     "caption_word_coverage_exact": true,
-    "caption_word_timing_p90_seconds": 0.0,
-    "extra_word_fraction": 0.05322128851540616,
     "full_decode_pass": true,
-    "run_id": 48441678316,
-    "status": "pass"
+    "run_id": 48530861266
   },
-  "last_checked_utc": "2026-12-10T00:40:46.364329+00:00",
+  "last_checked_utc": "2026-12-10T11:01:11.968563+00:00",
   "last_error": null,
   "last_source_result": {
     "artifact_id": 16127381254,
@@ -50,22 +49,22 @@
     "verified_proxy_hashes": 9
   },
   "latest_candidate": {
-    "acquisition_report_sha256": "4481ae3cad3515103b5ece79d0aa95381403658f6840ffced4bb98f0a0c1a6f6",
-    "artifact_id": 16351656996,
+    "run_id": 48518806965,
+    "artifact_id": 16398645558,
+    "qa_artifact_id": 16399420721,
     "artifact_name": "EP11_R3_PRIVATE_QA",
+    "sha256": "27014dd90bf24397d33673b30583efe799b45f8a9082cbd5e5e9887ed6207dc5",
     "duration_seconds": 173.54,
-    "head_sha": "c47db2c88eab80c3f3c476f3d24a784b3d60fc47",
-    "media_profile": "documentary_mixed_v1",
-    "qa_artifact_id": 16351512365,
-    "real_source_count": 6,
+    "head_sha": "1e69cbd49ff416f9d7dabf1681216b6189c0a712",
     "recipe": {
-      "draft_sha256": "5b0e5e98a0441fece323167d3982295c733af14374b89e42b01d8c01889c9048",
-      "mechanism_sha256": "d8c364bdd479fcb1a9b8964e5b762e0c5dc986405ce9cbb4a945bc8ecab86496",
-      "renderer_sha256": "a2faad707dd0bbf49a6628edc644f6fb75b572101e6231cb64baaf2759ed37c8"
+      "draft_sha256": "90bf92880ba2dc87c86625804feca5838088e1255ea850764685f3fb239d28ff",
+      "renderer_sha256": "a2faad707dd0bbf49a6628edc644f6fb75b572101e6231cb64baaf2759ed37c8",
+      "mechanism_sha256": "d8c364bdd479fcb1a9b8964e5b762e0c5dc986405ce9cbb4a945bc8ecab86496"
     },
-    "run_id": 48438920928,
-    "sha256": "7eb9e5acc6fe9fe6bd93a988983ccc34df78a10ce8099470660f4d8f548a9e09",
-    "status": "technical_candidate_only"
+    "acquisition_report_sha256": "4481ae3cad3515103b5ece79d0aa95381403658f6840ffced4bb98f0a0c1a6f6",
+    "status": "technical_candidate_only",
+    "media_profile": "documentary_mixed_v1",
+    "real_source_count": 6
   },
   "make_queue": {
     "data_store": 201478,
@@ -124,26 +123,26 @@
     ],
     "verification_run_id": 48227915320
   },
-  "next_action": "Render and independently verify the exact mixed documentary. Native AI disclosure and rights review remain mandatory.",
+  "next_action": "Inspect exact final MP4 full motion, real-pixel caption safe zone, factual accuracy and rights for each source; no release until every gate passes.",
   "policy": "editorial/Autonomous_Recovery_Policy.json",
   "predecessor_publication_required_for_private_production": false,
   "predecessor_publication_required_for_public_release": true,
   "previous_technical_candidate": {
     "acquisition_report_sha256": "4481ae3cad3515103b5ece79d0aa95381403658f6840ffced4bb98f0a0c1a6f6",
-    "artifact_id": 16261892043,
+    "artifact_id": 16351656996,
     "artifact_name": "EP11_R3_PRIVATE_QA",
     "duration_seconds": 173.54,
-    "head_sha": "9caab3700260d5f30f50e261ab437938a19105ae",
+    "head_sha": "c47db2c88eab80c3f3c476f3d24a784b3d60fc47",
     "media_profile": "documentary_mixed_v1",
-    "qa_artifact_id": 16261911937,
+    "qa_artifact_id": 16351512365,
     "real_source_count": 6,
     "recipe": {
-      "draft_sha256": "27048b88963733efaa8e0e717def134d0cadb92d57df97858232c480e1ab2d1d",
+      "draft_sha256": "5b0e5e98a0441fece323167d3982295c733af14374b89e42b01d8c01889c9048",
       "mechanism_sha256": "d8c364bdd479fcb1a9b8964e5b762e0c5dc986405ce9cbb4a945bc8ecab86496",
       "renderer_sha256": "a2faad707dd0bbf49a6628edc644f6fb75b572101e6231cb64baaf2759ed37c8"
     },
-    "run_id": 48255280018,
-    "sha256": "60525d84ae206e8804629682135ac6ad77be56c8dc2926c2ce842eec1a025e83",
+    "run_id": 48438920928,
+    "sha256": "7eb9e5acc6fe9fe6bd93a988983ccc34df78a10ce8099470660f4d8f548a9e09",
     "status": "technical_candidate_only"
   },
   "private_mixed_candidate_review": {
@@ -167,12 +166,12 @@
       "retry_not_before_epoch": 0
     }
   },
-  "qa_status": "artwork_semantic_repair_pending",
+  "qa_status": "speech_pass_visual_rights_pending",
   "render_artifact": "EP11_R3_PRIVATE_QA",
   "render_provisioning": "mixed_original_artwork_bound",
   "render_qa_artifact": "EP11_R3_QA_EVIDENCE",
   "render_workflow": ".github/workflows/render_mixed_R3.yml",
-  "render_workflow_run_id": 48438920928,
+  "render_workflow_run_id": 48518806965,
   "render_workflow_run_status": "success_real_mp4",
   "renderer": "scripts/render_mixed_R3.py",
   "revision": "R3",
@@ -211,7 +210,7 @@
     "request_signature": "156aeebb964ff51012e030ac26b64fc5db80036a70a43ad905ace5182d7666b3",
     "voice_speed": 1.12
   },
-  "stage": "render_pending",
+  "stage": "render_qa",
   "status": "render_qa_pending_visual_rights_review",
   "topic": "How People Turned Plant Fibers Into Paper"
 }
