@@ -78,7 +78,7 @@
     "2": "9dbf5517e8d6ed8dae1c81931bc3916a7b7939819ae3e8ec059ef4b45e2402cf",
     "4": "c6e66f56acda98c2836402b27a24affa03a20efa53aa3c30ec397786d5131782"
   },
-  "mixed_request_signature": "c6e66f56acda98c2836402b27a24affa03a20efa53aa3c30ec397786d5131782",
+  "mixed_request_signature": "8ad5be07e553ad10635bc4b038de8f266e2bc56824592f6274d2a45714e7ea8f",
   "motion_repair_pending": {
     "draft_sha256": "ad77b7f565014a434f6aa90fe347258ccf819e604bcf30d729202c64a119dc99",
     "from_run_id": 48218638388,
@@ -124,7 +124,7 @@
     ],
     "verification_run_id": 48227915320
   },
-  "next_action": "Resume native acquisition; no release approval.",
+  "next_action": "Generate original report-bound cinematic stills; retain six distinct real roles and three mechanisms. No release approval.",
   "policy": "editorial/Autonomous_Recovery_Policy.json",
   "predecessor_publication_required_for_private_production": false,
   "predecessor_publication_required_for_public_release": true,
@@ -169,7 +169,7 @@
   },
   "qa_status": "artwork_semantic_repair_pending",
   "render_artifact": "EP11_R3_PRIVATE_QA",
-  "render_provisioning": "reacquire_expired_private_source",
+  "render_provisioning": "original_stills_pending",
   "render_qa_artifact": "EP11_R3_QA_EVIDENCE",
   "render_workflow": ".github/workflows/render_mixed_R3.yml",
   "render_workflow_run_id": 48587136965,
@@ -211,7 +211,7 @@
     "request_signature": "156aeebb964ff51012e030ac26b64fc5db80036a70a43ad905ace5182d7666b3",
     "voice_speed": 1.12
   },
-  "stage": "source_acquisition",
+  "stage": "mixed_artwork_pending",
   "status": "render_qa_pending_visual_rights_review",
   "topic": "How People Turned Plant Fibers Into Paper"
 }
