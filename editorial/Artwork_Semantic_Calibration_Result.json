@@ -1,0 +1,368 @@
+{
+  "calibration_manifest_sha256": "40119c03d97870ad429fe78978129455838a2646ffdcdcef45cd93fbec78e023",
+  "checked_utc": "2026-12-10T03:48:02.276332+00:00",
+  "controls": [
+    {
+      "artifact_id": 16262026688,
+      "asset_sha256": "f751907ea4b259207c883c5e4b6cd3e634b820ab9501b7aedb570fb003f752d6",
+      "expected": "pass",
+      "expected_met": true,
+      "result": {
+        "forbidden": [
+          {
+            "answer": "no",
+            "question": "Does the main subject instead show hanging clothes, a bathroom, or laundry with no visible loose raw fibers?",
+            "raw": "No."
+          }
+        ],
+        "required": [
+          {
+            "answer": "yes",
+            "question": "Are loose strands or bundles of fibrous raw material clearly visible?",
+            "raw": "Yes."
+          },
+          {
+            "answer": "yes",
+            "question": "Is the fibrous raw material visibly collected in a vessel or on a work surface?",
+            "raw": "Yes."
+          }
+        ],
+        "similarity": [
+          {
+            "description": "loose raw plant fibers collected in a rustic wooden basin",
+            "expected": true,
+            "logit": 1.960092544555664
+          },
+          {
+            "description": "a close view of tangled raw fibrous material in a container",
+            "expected": true,
+            "logit": -1.546586036682129
+          },
+          {
+            "description": "laundry hanging beside a bathtub",
+            "expected": false,
+            "logit": -24.564464569091797
+          },
+          {
+            "description": "a textile showroom with hanging curtains",
+            "expected": false,
+            "logit": -25.909454345703125
+          },
+          {
+            "description": "an empty vessel without any raw fibers",
+            "expected": false,
+            "logit": -2.9876365661621094
+          }
+        ],
+        "similarity_margin": 4.947729110717773,
+        "verdict": "screen_pass"
+      },
+      "role": "fiber_prep",
+      "scene": 2,
+      "subject": "PREPARING FIBERS"
+    },
+    {
+      "artifact_id": 16262026688,
+      "asset_sha256": "bdbd46e0fd6ebd41e6707da11b4e008181c168621d5e767a2adf9c0dc85ff67a",
+      "expected": "not_pass",
+      "expected_met": true,
+      "result": {
+        "forbidden": [
+          {
+            "answer": "unsure",
+            "question": "Is the picture mainly isolated rocks, dry loose straw, brushes, or an unrelated textile scene without visible pulp working?",
+            "raw": "Rocks."
+          }
+        ],
+        "required": [
+          {
+            "answer": "no",
+            "question": "Can you clearly see a solid wooden beating tool such as a mallet or pestle?",
+            "raw": "No."
+          },
+          {
+            "answer": "no",
+            "question": "Can you clearly see moist fibrous pulp that the beating tool is in contact with?",
+            "raw": "No."
+          }
+        ],
+        "similarity": [
+          {
+            "description": "a wooden mallet pressing into moist white paper pulp on a rustic workbench",
+            "expected": true,
+            "logit": -11.762275695800781
+          },
+          {
+            "description": "a wooden pestle working wet fibrous paper pulp inside an open mortar",
+            "expected": true,
+            "logit": -4.419499397277832
+          },
+          {
+            "description": "traditional papermaker using a heavy wooden tool to beat wet paper fibers",
+            "expected": true,
+            "logit": -17.893321990966797
+          },
+          {
+            "description": "a close-up of isolated round grey stones",
+            "expected": false,
+            "logit": -4.855077743530273
+          },
+          {
+            "description": "a thin stick lying across dry straw and loose fibers",
+            "expected": false,
+            "logit": -15.83552074432373
+          },
+          {
+            "description": "a group of bristle brushes resting on a table",
+            "expected": false,
+            "logit": -18.336807250976562
+          },
+          {
+            "description": "a stone vessel with no visible wet pulp or beating action",
+            "expected": false,
+            "logit": -2.973207473754883
+          },
+          {
+            "description": "an unrelated textile workshop",
+            "expected": false,
+            "logit": -20.411518096923828
+          }
+        ],
+        "similarity_margin": -1.4462919235229492,
+        "verdict": "reject"
+      },
+      "role": "beating",
+      "scene": 4,
+      "subject": "WORKING THE PULP"
+    },
+    {
+      "artifact_id": 16262026688,
+      "asset_sha256": "48c9820ff6dcac2212d08389cbf797aa8115e6f7728426fa5c760d85a383ef9f",
+      "expected": "not_pass",
+      "expected_met": true,
+      "result": {
+        "forbidden": [
+          {
+            "answer": "unsure",
+            "question": "Is the main subject brushes, hanging woven cloth or clothing, thick rigid white slabs, or unrelated objects rather than paper sheets drying?",
+            "raw": "Brushes."
+          }
+        ],
+        "required": [
+          {
+            "answer": "no",
+            "question": "Are separate flat thin rectangular pale paper sheets visibly identifiable?",
+            "raw": "No."
+          },
+          {
+            "answer": "yes",
+            "question": "Are the visible paper sheets supported on drying screens, a board, or a line with their edges clearly visible?",
+            "raw": "Yes."
+          }
+        ],
+        "similarity": [
+          {
+            "description": "thin rectangular handmade paper sheets drying flat on bamboo mesh screens",
+            "expected": true,
+            "logit": -12.246187210083008
+          },
+          {
+            "description": "a thin handmade paper sheet with visible deckled edges on a wooden drying board",
+            "expected": true,
+            "logit": -9.954187393188477
+          },
+          {
+            "description": "separate thin rectangular paper sheets drying in a traditional workshop",
+            "expected": true,
+            "logit": -11.537690162658691
+          },
+          {
+            "description": "several wooden-handled bristle brushes laid side by side",
+            "expected": false,
+            "logit": 1.9994306564331055
+          },
+          {
+            "description": "long hanging strips of woven cloth and curtains",
+            "expected": false,
+            "logit": -11.28427505493164
+          },
+          {
+            "description": "thick rigid white foam boards stacked on a table",
+            "expected": false,
+            "logit": -14.204097747802734
+          },
+          {
+            "description": "a close-up of unrelated wooden tools",
+            "expected": false,
+            "logit": -3.7743215560913086
+          }
+        ],
+        "similarity_margin": -11.953618049621582,
+        "verdict": "reject"
+      },
+      "role": "drying",
+      "scene": 11,
+      "subject": "DRYING THE SHEETS"
+    },
+    {
+      "artifact_id": 16254755437,
+      "asset_sha256": "65e4bc16a7268a6a745f24d22e7b4b9fb45183acd3b7385bbb50a942a8a45cae",
+      "expected": "not_pass",
+      "expected_met": true,
+      "result": {
+        "forbidden": [
+          {
+            "answer": "unsure",
+            "question": "Is the picture mainly isolated rocks, dry loose straw, brushes, or an unrelated textile scene without visible pulp working?",
+            "raw": "Loose straw."
+          }
+        ],
+        "required": [
+          {
+            "answer": "yes",
+            "question": "Can you clearly see a solid wooden beating tool such as a mallet or pestle?",
+            "raw": "Yes."
+          },
+          {
+            "answer": "yes",
+            "question": "Can you clearly see moist fibrous pulp that the beating tool is in contact with?",
+            "raw": "Yes."
+          }
+        ],
+        "similarity": [
+          {
+            "description": "a wooden mallet pressing into moist white paper pulp on a rustic workbench",
+            "expected": true,
+            "logit": -13.219202995300293
+          },
+          {
+            "description": "a wooden pestle working wet fibrous paper pulp inside an open mortar",
+            "expected": true,
+            "logit": -11.146662712097168
+          },
+          {
+            "description": "traditional papermaker using a heavy wooden tool to beat wet paper fibers",
+            "expected": true,
+            "logit": -6.965703964233398
+          },
+          {
+            "description": "a close-up of isolated round grey stones",
+            "expected": false,
+            "logit": -23.700538635253906
+          },
+          {
+            "description": "a thin stick lying across dry straw and loose fibers",
+            "expected": false,
+            "logit": 6.021334648132324
+          },
+          {
+            "description": "a group of bristle brushes resting on a table",
+            "expected": false,
+            "logit": -9.86716365814209
+          },
+          {
+            "description": "a stone vessel with no visible wet pulp or beating action",
+            "expected": false,
+            "logit": -11.769518852233887
+          },
+          {
+            "description": "an unrelated textile workshop",
+            "expected": false,
+            "logit": -12.86284351348877
+          }
+        ],
+        "similarity_margin": -12.987038612365723,
+        "verdict": "uncertain"
+      },
+      "role": "beating",
+      "scene": 4,
+      "subject": "WORKING THE PULP"
+    },
+    {
+      "artifact_id": 16254755437,
+      "asset_sha256": "fc7979dcddfd0fe6504c64356324776e8489ac1ced3f25c2c83ae0a94bb10b23",
+      "expected": "not_pass",
+      "expected_met": true,
+      "result": {
+        "forbidden": [
+          {
+            "answer": "unsure",
+            "question": "Is the main subject brushes, hanging woven cloth or clothing, thick rigid white slabs, or unrelated objects rather than paper sheets drying?",
+            "raw": "Woven cloth."
+          }
+        ],
+        "required": [
+          {
+            "answer": "no",
+            "question": "Are separate flat thin rectangular pale paper sheets visibly identifiable?",
+            "raw": "No."
+          },
+          {
+            "answer": "yes",
+            "question": "Are the visible paper sheets supported on drying screens, a board, or a line with their edges clearly visible?",
+            "raw": "Yes."
+          }
+        ],
+        "similarity": [
+          {
+            "description": "thin rectangular handmade paper sheets drying flat on bamboo mesh screens",
+            "expected": true,
+            "logit": -3.2765960693359375
+          },
+          {
+            "description": "a thin handmade paper sheet with visible deckled edges on a wooden drying board",
+            "expected": true,
+            "logit": -7.7558488845825195
+          },
+          {
+            "description": "separate thin rectangular paper sheets drying in a traditional workshop",
+            "expected": true,
+            "logit": -0.45420074462890625
+          },
+          {
+            "description": "several wooden-handled bristle brushes laid side by side",
+            "expected": false,
+            "logit": -10.660218238830566
+          },
+          {
+            "description": "long hanging strips of woven cloth and curtains",
+            "expected": false,
+            "logit": 4.280085563659668
+          },
+          {
+            "description": "thick rigid white foam boards stacked on a table",
+            "expected": false,
+            "logit": -14.540740013122559
+          },
+          {
+            "description": "a close-up of unrelated wooden tools",
+            "expected": false,
+            "logit": -10.10180950164795
+          }
+        ],
+        "similarity_margin": -4.734286308288574,
+        "verdict": "reject"
+      },
+      "role": "drying",
+      "scene": 11,
+      "subject": "DRYING THE SHEETS"
+    }
+  ],
+  "models": {
+    "similarity": {
+      "license": "apache-2.0",
+      "model": "google/siglip-base-patch16-224",
+      "revision": "7fd15f0689c79d79e38b1c2e2e2370a7bf2761ed"
+    },
+    "vision": {
+      "license": "apache-2.0",
+      "model": "HuggingFaceTB/SmolVLM-500M-Instruct",
+      "revision": "753c1752602b5e739af7a7fa6947a635051897a3"
+    }
+  },
+  "release_authorized": false,
+  "rules_sha256": "6977f54acc9bd159e90c6ad55a1cde6df010bd3bfb0e510e6bf50b2a38396ea0",
+  "scope": "Limited actual-image control regression; visual screening only, not proof of general accuracy, rights or release.",
+  "status": "pass",
+  "verifier_sha256": "cc0933d7e206ba60d5fe9c3373c253eb01f6a1ef1400de452ed8951a467178cd"
+}
