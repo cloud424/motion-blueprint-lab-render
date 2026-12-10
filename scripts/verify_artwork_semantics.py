@@ -49,7 +49,44 @@ def verdict(required,forbidden,margin,threshold):
     if all(x=="yes" for x in required) and all(x=="no" for x in forbidden) and margin>=threshold:return "screen_pass"
     if (any(x=="no" for x in required) or any(x=="yes" for x in forbidden)) and margin<0:return "reject"
     return "uncertain"
+def exact_mixed_edl(root, ep, qa):
+    # The mixed renderer publishes one canonical R3 manifest. Its scene
+    # entries are also embedded in the verified candidate technical report.
+    manifest=read(one(root,f"{ep}_R3_Edit_Manifest_PENDING.json"))
+    scenes=manifest.get("scenes")
+    req(manifest.get("episode")==qa.get("episode")==ep and
+        manifest.get("media_profile")==qa.get("media_profile")=="documentary_mixed_v1" and
+        isinstance(scenes,list) and bool(scenes) and scenes==qa.get("edl"),
+        "exact mixed edit manifest identity or scene evidence mismatch")
+    return scenes
+def test_exact_mixed_edl():
+    with tempfile.TemporaryDirectory() as td:
+        root=Path(td)
+        ep="EP99"
+        scenes=[{"kind":"ai_still","scene":1,"asset_sha256":"a"*64}]
+        qa={"episode":ep,"media_profile":"documentary_mixed_v1","edl":scenes}
+        exact=root/f"{ep}_R3_Edit_Manifest_PENDING.json"
+        manifest={"episode":ep,"media_profile":"documentary_mixed_v1","scenes":scenes}
+        def rejected():
+            try:exact_mixed_edl(root,ep,qa)
+            except ValueError:return
+            raise AssertionError("bad mixed provenance accepted")
+        write(root/f"{ep}_Edit_Manifest_PENDING.json",manifest)
+        rejected()
+        write(exact,manifest)
+        assert exact_mixed_edl(root,ep,qa)==scenes
+        write(exact,dict(manifest,scenes=[dict(scenes[0],scene=2)]))
+        rejected()
+        write(exact,dict(manifest,episode="EP98"))
+        rejected()
+        write(exact,dict(manifest,media_profile="all_footage_legacy"))
+        rejected()
+        write(exact,manifest)
+        write(root/"duplicate"/exact.name,manifest)
+        rejected()
+    print("ARTWORK_CANONICAL_MIXED_MANIFEST_SELFTEST_PASS",flush=True)
 def selftest():
+    test_exact_mixed_edl()
     assert answer("Yes.")=="yes" and answer("No, the object is not present.")=="no"
     assert answer("I think yes")=="unsure" and answer("Unknown")=="unsure"
     assert verdict(["yes","yes"],["no"],1.,.25)=="screen_pass"
@@ -179,7 +216,7 @@ def screen(chosen,models,policy,cal):
         qa=read(one(root,f"{ep}_R3_Technical_Source_QA.json"))
         video=one(root,qa["media"])
         req(digest(video)==qa["sha256"]==c["sha256"],"actual candidate SHA changed")
-        edl=read(one(root,f"{ep}_Edit_Manifest_PENDING.json"))["scenes"]
+        edl=exact_mixed_edl(root,ep,qa)
         gap=one(root,f"{ep}_Source_Role_Gaps.json")
         req(digest(gap)==digest(gp),"exact source gap bytes changed")
         for row in stills:
