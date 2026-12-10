@@ -45,8 +45,9 @@ jobs:
         if: steps.select.outputs.needed == 'true'
         run: |
           python -m pip install --disable-pip-version-check --retries 3 -q torch torchvision --index-url https://download.pytorch.org/whl/cpu
-          python -m pip install --disable-pip-version-check --retries 3 -q 'transformers==4.48.3' 'huggingface-hub>=0.26,<1' accelerate safetensors sentencepiece 'protobuf>=4.25,<7' imageio-ffmpeg
-          python -c 'import google.protobuf, sentencepiece; from transformers import AutoModelForVision2Seq, SiglipModel, SiglipTokenizer; print("VISION_DEPENDENCIES_IMPORT_PASS")'
+          python -m pip install --disable-pip-version-check --retries 3 -q 'transformers==4.48.3' 'huggingface-hub>=0.26,<1' accelerate safetensors 'sentencepiece==0.2.0' 'protobuf==6.33.6' imageio-ffmpeg
+          python -m pip check
+          python -c 'import google.protobuf, sentencepiece; from sentencepiece import sentencepiece_model_pb2; from transformers import AutoModelForVision2Seq, SiglipModel, SiglipTokenizer; from transformers.convert_slow_tokenizer import import_protobuf; import_protobuf().ModelProto(); print("VISION_PROTOBUF_RUNTIME_PASS", sentencepiece.__version__, google.protobuf.__version__)'
           mkdir -p "$RUNNER_TEMP/ffmpeg-tools"
           python -c 'import imageio_ffmpeg,os; os.symlink(imageio_ffmpeg.get_ffmpeg_exe(),os.path.join(os.environ["RUNNER_TEMP"],"ffmpeg-tools","ffmpeg"))'
           echo "$RUNNER_TEMP/ffmpeg-tools" >> "$GITHUB_PATH"
