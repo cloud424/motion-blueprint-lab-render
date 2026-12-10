@@ -13,39 +13,53 @@
       "scene": 11,
       "screen_result": "private_rework_candidate",
       "variant_index": 0
+    },
+    {
+      "asset_sha256": "6a6cb1680ae81781fddc57fa23afef745767121882f6d4b2f388a190b4eb682c",
+      "candidate_sha256": "27014dd90bf24397d33673b30583efe799b45f8a9082cbd5e5e9887ed6207dc5",
+      "scene": 4,
+      "screen_result": "private_rework_candidate",
+      "variant_index": 1
+    },
+    {
+      "asset_sha256": "fb250b3eef6805099254d21999b205fcb2fc7427edbeaf564d04197bd75d5384",
+      "candidate_sha256": "27014dd90bf24397d33673b30583efe799b45f8a9082cbd5e5e9887ed6207dc5",
+      "scene": 11,
+      "screen_result": "private_rework_candidate",
+      "variant_index": 1
     }
   ],
-  "base_request_signature": "1a9ab1c14db6f877159363c2793912cd5896585e87ae5f16790403ca14b81a5c",
+  "base_request_signature": "bce1e563956e16d2cab36e63d40ccccd07588f7df15afc3b5381172eb3ef4a23",
   "episode": "EP11",
   "rejected": [
     {
-      "asset_sha256": "dcc45aaa40fbad1760e77324854433ad261d8a46a22619d82e6c950067df11b9",
-      "negative_prompt": "macro, isolated stones, abstract textures, dry straw, brushes, floating tool, fabric, collage",
+      "asset_sha256": "6a6cb1680ae81781fddc57fa23afef745767121882f6d4b2f388a190b4eb682c",
+      "negative_prompt": "empty vessel, rock surface, dry fiber pile, pottery, laundry, disconnected tools, collage",
       "observation": "Independent visual screening could not establish the intended subject and process in the actual original and encoded content. Decisions: uncertain, uncertain, uncertain. Failed/uncertain required observations: . This is a private replacement request, not a definitive historical or rights judgment.",
-      "provenance_sha256": "92d7d36d745f73856e20bdadcdca21e0938689f784a4da40435cd76964892a01",
-      "replacement_prompt": "Medium-wide realistic documentary photograph of an adult traditional papermaker using both hands to press a broad wooden mallet head onto moist white cellulose pulp on a low timber workbench; wet pulp, hands and tool in direct contact are clearly visible, natural workshop daylight, one image.",
+      "provenance_sha256": "d0ff5f272f59a0b4c27f3bf03baa9eb7ca93b691e3843ab916a260f643fa1336",
+      "replacement_prompt": "A single realistic documentary photograph of a traditional hand-paper workshop: three-quarter view of a shallow wooden trough filled with wet pale fibrous paper pulp, a heavy rectangular wooden beating paddle held by a craftsperson visibly pressing down on the pulp, open trough interior and physical contact in clear view, natural light.",
       "scene": 4,
       "work_key": "18d42cb9c12025362d57be75e2b68ba9d18f49c6bca63fc4213ddab6b22856f4"
     },
     {
-      "asset_sha256": "e035005e42c9387764f98261042ece2e6a20291f67f97732bc4c839d65e21861",
-      "negative_prompt": "brush, bristles, wooden handles, cloth, garments, hanging drapes, thick boards, foam, collage",
-      "observation": "Independent visual screening could not establish the intended subject and process in the actual original and encoded content. Decisions: reject, reject, reject. Failed/uncertain required observations: Are separate flat thin rectangular pale paper sheets visibly identifiable? => no. This is a private replacement request, not a definitive historical or rights judgment.",
-      "provenance_sha256": "78a87e745fa641858e11ccdb19cbafdb77572e6839579025ff143656cf42a4d8",
-      "replacement_prompt": "Medium-wide documentary photograph of a traditional paper workshop courtyard. Several complete flat rectangular bamboo mesh screens stand on wooden trestles. Each screen carries one thin ivory rectangular sheet of handmade paper, with the dark mesh border and irregular paper edges visible. Natural sunlight. Single image.",
+      "asset_sha256": "fb250b3eef6805099254d21999b205fcb2fc7427edbeaf564d04197bd75d5384",
+      "negative_prompt": "paintbrush, broom, bristles, books, white slabs, cloth, curtains, stacked boards, collage",
+      "observation": "Independent visual screening could not establish the intended subject and process in the actual original and encoded content. Decisions: uncertain, uncertain, uncertain. Failed/uncertain required observations: . This is a private replacement request, not a definitive historical or rights judgment.",
+      "provenance_sha256": "48836ac6a71dbac605d0e6a32d6bffe736dc072522003f4340594f2507120e9a",
+      "replacement_prompt": "Realistic traditional handmade paper drying workshop, medium view of two broad upright wooden drying boards leaning against a timber wall. Each board supports one single thin flat square ivory sheet of handmade paper, all four deckle edges distinct against exposed wood, no people or tools, soft daylight, single photograph.",
       "scene": 11,
       "work_key": "912e64baa528a7558e9a3c3f48cb98b5bc857a5bdcdd5924b174a30b220bf765"
     }
   ],
   "release_authorized": false,
   "review_method": "Independent locally executed calibrated visual-language and similarity models read the original PNG and two actual encoded content crops; disagreement or uncertainty requests only a new private candidate. No release approval.",
-  "reviewed_artwork_artifact_id": 16351656996,
+  "reviewed_artwork_artifact_id": 16398645558,
   "reviewed_artwork_name": "EP11_R3_PRIVATE_QA",
-  "reviewed_artwork_run_id": 48438920928,
-  "reviewed_candidate_sha256": "7eb9e5acc6fe9fe6bd93a988983ccc34df78a10ce8099470660f4d8f548a9e09",
-  "reviewed_utc": "2026-12-10T10:19:57.066872+00:00",
+  "reviewed_artwork_run_id": 48518806965,
+  "reviewed_candidate_sha256": "27014dd90bf24397d33673b30583efe799b45f8a9082cbd5e5e9887ed6207dc5",
+  "reviewed_utc": "2026-12-10T12:02:28.226139+00:00",
   "scope": "exact_generated_artwork_visual_review",
-  "screen_sha256": "078b8d61ee2084fff1873de079601a1b3e6239b8eca8d25a28628f2a8e4fecef",
+  "screen_sha256": "507eff09f128a4c71b6d794b9fce581ff5801216a8fa175378e99ecf2c69f7c2",
   "source_report_sha256": "4481ae3cad3515103b5ece79d0aa95381403658f6840ffced4bb98f0a0c1a6f6",
   "status": "rework_required"
 }
