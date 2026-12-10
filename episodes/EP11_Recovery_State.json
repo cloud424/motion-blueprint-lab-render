@@ -124,7 +124,7 @@
     ],
     "verification_run_id": 48227915320
   },
-  "next_action": "Generate original report-bound cinematic stills; retain six distinct real roles and three mechanisms. No release approval.",
+  "next_action": "Render and independently verify the exact mixed documentary. Native AI disclosure and rights review remain mandatory.",
   "policy": "editorial/Autonomous_Recovery_Policy.json",
   "predecessor_publication_required_for_private_production": false,
   "predecessor_publication_required_for_public_release": true,
@@ -169,7 +169,7 @@
   },
   "qa_status": "artwork_semantic_repair_pending",
   "render_artifact": "EP11_R3_PRIVATE_QA",
-  "render_provisioning": "original_stills_pending",
+  "render_provisioning": "mixed_original_artwork_bound",
   "render_qa_artifact": "EP11_R3_QA_EVIDENCE",
   "render_workflow": ".github/workflows/render_mixed_R3.yml",
   "render_workflow_run_id": 48587136965,
@@ -211,7 +211,7 @@
     "request_signature": "156aeebb964ff51012e030ac26b64fc5db80036a70a43ad905ace5182d7666b3",
     "voice_speed": 1.12
   },
-  "stage": "mixed_artwork_pending",
+  "stage": "render_pending",
   "status": "render_qa_pending_visual_rights_review",
   "topic": "How People Turned Plant Fibers Into Paper"
 }
