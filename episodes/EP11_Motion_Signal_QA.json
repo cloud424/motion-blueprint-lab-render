@@ -1,10 +1,10 @@
 {
-  "candidate_artifact_id": 16398645558,
-  "candidate_run_id": 48518806965,
-  "candidate_sha256": "27014dd90bf24397d33673b30583efe799b45f8a9082cbd5e5e9887ed6207dc5",
+  "candidate_artifact_id": 16406619329,
+  "candidate_run_id": 48530674697,
+  "candidate_sha256": "b489aea27ef7d9cd48668483aff92ec40d0d216dc851085ae8e8502882fad439",
   "episode": "EP11",
   "legacy_measure_verifier_sha256": "302412d321d7906bd9845b1c6a73b3ca15ffd362911f1a2510d6df0dcd679e35",
-  "manifest_sha256": "367d475edcd4a57c4f9f2b65ac57d5bc92bb10f5d0aab26a5582a3652dee929b",
+  "manifest_sha256": "703f5c3ddc3e9b14cfb2ada27319dcb35169b28f85b742517f5b1bc7f9cc761b",
   "motion_signal_gate": "pass",
   "real_ratio": 0.499885,
   "release_approval": "pending",
@@ -14,7 +14,7 @@
       "identity": "commons:Washi_Paper_Making,_Miwa,_Iwakuni,_Japan,_2025_(987591).webm",
       "kind": "real",
       "motion_signal_pass": true,
-      "one_second_change_peak": 0.95237,
+      "one_second_change_peak": 0.95215,
       "sample_count": 80,
       "scene": 1,
       "third_coverage": [
@@ -53,7 +53,7 @@
     },
     {
       "active_interval_fraction": 0.0,
-      "identity": "6a6cb1680ae81781fddc57fa23afef745767121882f6d4b2f388a190b4eb682c",
+      "identity": "44acb96c31fbc84b59d749366ad7f21b7bbd01cf81bada3da4eca52d5f066d69",
       "kind": "ai_still",
       "motion_signal_pass": false,
       "one_second_change_peak": 0.0,
@@ -151,7 +151,7 @@
     },
     {
       "active_interval_fraction": 0.0,
-      "identity": "fb250b3eef6805099254d21999b205fcb2fc7427edbeaf564d04197bd75d5384",
+      "identity": "101f47c47e07e9cc86d95b0ed047dd68f959a981791bf9d0d985160829312725",
       "kind": "ai_still",
       "motion_signal_pass": false,
       "one_second_change_peak": 0.0,
