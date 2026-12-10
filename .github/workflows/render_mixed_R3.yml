@@ -4,7 +4,7 @@ on:
   schedule:
     - cron: '12,42 * * * *'
   workflow_run:
-    workflows: ["Motion Blueprint Lab | Source-led private draft provisioning", "Motion Blueprint Lab | Autonomous speech recipe repair", "Motion Blueprint Lab | Autonomous artwork semantic screening"]
+    workflows: ["Motion Blueprint Lab | Source-led private draft provisioning", "Motion Blueprint Lab | Autonomous speech recipe repair"]
     types: [completed]
   push:
     paths:
@@ -20,7 +20,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   produce:
-    if: github.repository == 'cloud424/motion-blueprint-lab-render' && github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || (github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.event != 'pull_request' && (github.event.workflow_run.name != 'Motion Blueprint Lab | Autonomous artwork semantic screening' || github.event.workflow_run.conclusion == 'failure')))
+    if: github.repository == 'cloud424/motion-blueprint-lab-render' && github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || (github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.event != 'pull_request'))
     runs-on: ubuntu-latest
     timeout-minutes: 100
     steps:

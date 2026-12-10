@@ -247,7 +247,8 @@ def main():
         if cal["status"]!="pass":raise SystemExit("Visual calibration did not pass; no automatic accept/rework")
     chosen=next(current_candidate(),None)
     if chosen and screen(chosen,models,policy,cal):
-        # A failure conclusion here is intentional only after a durable private
-        # rework request, so the existing mixed producer can wake immediately.
-        raise SystemExit("PRIVATE_ARTWORK_REWORK_REQUESTED")
+        # Durable exact rework is picked up by the existing native mixed worker
+        # on its next recovery tick. Do not make a failing model or no-op run
+        # recursively enqueue more workers.
+        print("PRIVATE_ARTWORK_REWORK_RECORDED_FOR_NATIVE_RETRY",flush=True)
 if __name__=="__main__":main()
