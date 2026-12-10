@@ -1,10 +1,10 @@
 {
-  "candidate_artifact_id": 16261892043,
-  "candidate_run_id": 48255280018,
-  "candidate_sha256": "60525d84ae206e8804629682135ac6ad77be56c8dc2926c2ce842eec1a025e83",
+  "candidate_artifact_id": 16351656996,
+  "candidate_run_id": 48438920928,
+  "candidate_sha256": "7eb9e5acc6fe9fe6bd93a988983ccc34df78a10ce8099470660f4d8f548a9e09",
   "episode": "EP11",
   "legacy_measure_verifier_sha256": "302412d321d7906bd9845b1c6a73b3ca15ffd362911f1a2510d6df0dcd679e35",
-  "manifest_sha256": "e19c0693b4892d8ce4bcb6a1043660ce1ea444fdbc7743c37103e07dad6671d5",
+  "manifest_sha256": "c038dd7f5f87c8ad0f00e15fce48e8fd93d506f7fe0a2feac87c07fc3a8e1f12",
   "motion_signal_gate": "pass",
   "real_ratio": 0.499885,
   "release_approval": "pending",
@@ -53,7 +53,7 @@
     },
     {
       "active_interval_fraction": 0.0,
-      "identity": "bdbd46e0fd6ebd41e6707da11b4e008181c168621d5e767a2adf9c0dc85ff67a",
+      "identity": "dcc45aaa40fbad1760e77324854433ad261d8a46a22619d82e6c950067df11b9",
       "kind": "ai_still",
       "motion_signal_pass": false,
       "one_second_change_peak": 0.0,
@@ -151,7 +151,7 @@
     },
     {
       "active_interval_fraction": 0.0,
-      "identity": "48c9820ff6dcac2212d08389cbf797aa8115e6f7728426fa5c760d85a383ef9f",
+      "identity": "e035005e42c9387764f98261042ece2e6a20291f67f97732bc4c839d65e21861",
       "kind": "ai_still",
       "motion_signal_pass": false,
       "one_second_change_peak": 0.0,
@@ -181,6 +181,6 @@
   "scene_count": 12,
   "scene_pass_count": 9,
   "scope": "Exact temporal pixel signal; stills must not qualify as movement. No semantic, label, rights, or publication approval inferred.",
-  "verification_run_id": 48258269804,
+  "verification_run_id": 48441815668,
   "verifier_sha256": "00933f599cb2f67175ced43608d91d0a7b7831fd3431b48014dababa032b3187"
 }
