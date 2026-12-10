@@ -3,8 +3,8 @@
   "acquisition_script": "scripts/acquire_buffer_sources.py",
   "approval": "pending",
   "artwork_repair_pending": {
-    "base_request_signature": "302690031e7d15385a822fa189dc10de8b1d714610136c888e4e3f3f8e08b1ac",
-    "rejection_sha256": "846f7e3dbb00ff1a819ecb15608a9741f59b103e8644f66e7ef9696d312901ba",
+    "base_request_signature": "6b2829b003afc6b4b2e1bc4dfb2aea8c940a06055b4dc415291ab32c0ef9f890",
+    "rejection_sha256": "ee9656b664a93aee9fdf18842f81f7b20ec55b96dbfc5c6d708bca0d5085c6f4",
     "scenes": [
       4,
       11
@@ -74,11 +74,11 @@
     "status": "render_qa_pending_visual_rights_review"
   },
   "mixed_artwork_signatures": {
-    "11": "6b2829b003afc6b4b2e1bc4dfb2aea8c940a06055b4dc415291ab32c0ef9f890",
+    "11": "1a9ab1c14db6f877159363c2793912cd5896585e87ae5f16790403ca14b81a5c",
     "2": "9dbf5517e8d6ed8dae1c81931bc3916a7b7939819ae3e8ec059ef4b45e2402cf",
-    "4": "6b2829b003afc6b4b2e1bc4dfb2aea8c940a06055b4dc415291ab32c0ef9f890"
+    "4": "1a9ab1c14db6f877159363c2793912cd5896585e87ae5f16790403ca14b81a5c"
   },
-  "mixed_request_signature": "6b2829b003afc6b4b2e1bc4dfb2aea8c940a06055b4dc415291ab32c0ef9f890",
+  "mixed_request_signature": "1a9ab1c14db6f877159363c2793912cd5896585e87ae5f16790403ca14b81a5c",
   "motion_repair_pending": {
     "draft_sha256": "ad77b7f565014a434f6aa90fe347258ccf819e604bcf30d729202c64a119dc99",
     "from_run_id": 48218638388,
@@ -124,7 +124,7 @@
     ],
     "verification_run_id": 48227915320
   },
-  "next_action": "Inspect exact final MP4 full motion, real-pixel caption safe zone, factual accuracy and rights for each source; no release until every gate passes.",
+  "next_action": "Replace only exact rejected artwork; retain source clips, factual narration and original motion. New independent QA required.",
   "policy": "editorial/Autonomous_Recovery_Policy.json",
   "predecessor_publication_required_for_private_production": false,
   "predecessor_publication_required_for_public_release": true,
@@ -167,7 +167,7 @@
       "retry_not_before_epoch": 0
     }
   },
-  "qa_status": "speech_pass_visual_rights_pending",
+  "qa_status": "artwork_semantic_repair_pending",
   "render_artifact": "EP11_R3_PRIVATE_QA",
   "render_provisioning": "mixed_original_artwork_bound",
   "render_qa_artifact": "EP11_R3_QA_EVIDENCE",
@@ -211,7 +211,7 @@
     "request_signature": "156aeebb964ff51012e030ac26b64fc5db80036a70a43ad905ace5182d7666b3",
     "voice_speed": 1.12
   },
-  "stage": "render_qa",
+  "stage": "mixed_artwork_pending",
   "status": "render_qa_pending_visual_rights_review",
   "topic": "How People Turned Plant Fibers Into Paper"
 }
