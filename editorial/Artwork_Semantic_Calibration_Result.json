@@ -1,6 +1,6 @@
 {
   "calibration_manifest_sha256": "40119c03d97870ad429fe78978129455838a2646ffdcdcef45cd93fbec78e023",
-  "checked_utc": "2026-12-10T03:48:02.276332+00:00",
+  "checked_utc": "2026-12-10T10:07:18.939112+00:00",
   "controls": [
     {
       "artifact_id": 16262026688,
@@ -364,5 +364,5 @@
   "rules_sha256": "6977f54acc9bd159e90c6ad55a1cde6df010bd3bfb0e510e6bf50b2a38396ea0",
   "scope": "Limited actual-image control regression; visual screening only, not proof of general accuracy, rights or release.",
   "status": "pass",
-  "verifier_sha256": "cc0933d7e206ba60d5fe9c3373c253eb01f6a1ef1400de452ed8951a467178cd"
+  "verifier_sha256": "03cb9a3ff7ea5e01b744f0800158b150a05b8f4de347cdcadc857a8baac69131"
 }
