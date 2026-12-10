@@ -27,39 +27,53 @@
       "scene": 11,
       "screen_result": "private_rework_candidate",
       "variant_index": 1
+    },
+    {
+      "asset_sha256": "44acb96c31fbc84b59d749366ad7f21b7bbd01cf81bada3da4eca52d5f066d69",
+      "candidate_sha256": "b489aea27ef7d9cd48668483aff92ec40d0d216dc851085ae8e8502882fad439",
+      "scene": 4,
+      "screen_result": "private_rework_candidate",
+      "variant_index": 2
+    },
+    {
+      "asset_sha256": "101f47c47e07e9cc86d95b0ed047dd68f959a981791bf9d0d985160829312725",
+      "candidate_sha256": "b489aea27ef7d9cd48668483aff92ec40d0d216dc851085ae8e8502882fad439",
+      "scene": 11,
+      "screen_result": "private_rework_candidate",
+      "variant_index": 2
     }
   ],
-  "base_request_signature": "bce1e563956e16d2cab36e63d40ccccd07588f7df15afc3b5381172eb3ef4a23",
+  "base_request_signature": "37fd85b470bc56420391e3fc84ec5f1b3b26075c7a73149ba0366adf65ba3df8",
   "episode": "EP11",
   "rejected": [
     {
-      "asset_sha256": "6a6cb1680ae81781fddc57fa23afef745767121882f6d4b2f388a190b4eb682c",
-      "negative_prompt": "empty vessel, rock surface, dry fiber pile, pottery, laundry, disconnected tools, collage",
-      "observation": "Independent visual screening could not establish the intended subject and process in the actual original and encoded content. Decisions: uncertain, uncertain, uncertain. Failed/uncertain required observations: . This is a private replacement request, not a definitive historical or rights judgment.",
-      "provenance_sha256": "d0ff5f272f59a0b4c27f3bf03baa9eb7ca93b691e3843ab916a260f643fa1336",
-      "replacement_prompt": "A single realistic documentary photograph of a traditional hand-paper workshop: three-quarter view of a shallow wooden trough filled with wet pale fibrous paper pulp, a heavy rectangular wooden beating paddle held by a craftsperson visibly pressing down on the pulp, open trough interior and physical contact in clear view, natural light.",
+      "asset_sha256": "44acb96c31fbc84b59d749366ad7f21b7bbd01cf81bada3da4eca52d5f066d69",
+      "negative_prompt": "modern machinery, isolated close-up, rocks, brush, dry straw, milling grain, abstract texture, collage",
+      "observation": "Independent visual screening could not establish the intended subject and process in the actual original and encoded content. Decisions: reject, reject, reject. Failed/uncertain required observations: Can you clearly see a solid wooden beating tool such as a mallet or pestle? => no; Can you clearly see moist fibrous pulp that the beating tool is in contact with? => no. This is a private replacement request, not a definitive historical or rights judgment.",
+      "provenance_sha256": "1fe3ac094e316f30a7b07ef41ae37056f8967d81ad162923eab627d1a426f17f",
+      "replacement_prompt": "Traditional paper making documentary reenactment, a wooden stamping beam with its blunt vertical wooden foot pressing into a shallow open trough containing visibly wet fibrous pulp, the timber frame and slurry both visible in a medium view, rustic workshop, realistic single photograph.",
       "scene": 4,
       "work_key": "18d42cb9c12025362d57be75e2b68ba9d18f49c6bca63fc4213ddab6b22856f4"
     },
     {
-      "asset_sha256": "fb250b3eef6805099254d21999b205fcb2fc7427edbeaf564d04197bd75d5384",
-      "negative_prompt": "paintbrush, broom, bristles, books, white slabs, cloth, curtains, stacked boards, collage",
+      "asset_sha256": "101f47c47e07e9cc86d95b0ed047dd68f959a981791bf9d0d985160829312725",
+      "negative_prompt": "close-up, brushes, textile rolls, clothing, foam slabs, books, opaque stacked boards, collage",
       "observation": "Independent visual screening could not establish the intended subject and process in the actual original and encoded content. Decisions: uncertain, uncertain, uncertain. Failed/uncertain required observations: . This is a private replacement request, not a definitive historical or rights judgment.",
-      "provenance_sha256": "48836ac6a71dbac605d0e6a32d6bffe736dc072522003f4340594f2507120e9a",
-      "replacement_prompt": "Realistic traditional handmade paper drying workshop, medium view of two broad upright wooden drying boards leaning against a timber wall. Each board supports one single thin flat square ivory sheet of handmade paper, all four deckle edges distinct against exposed wood, no people or tools, soft daylight, single photograph.",
+      "provenance_sha256": "e89dec6fbdf0dd5a58bc50fe75ef634e2d7f00075b0a248c2de75cf4489125df",
+      "replacement_prompt": "A traditional hand papermaking courtyard photographed from an oblique medium-wide angle. Multiple separate thin rectangular off-white paper sheets with slightly uneven edges rest individually on open lattice drying racks. Clearly distinguish paper from the lattice and the gaps between sheets, natural daylight, coherent realistic documentary photograph.",
       "scene": 11,
       "work_key": "912e64baa528a7558e9a3c3f48cb98b5bc857a5bdcdd5924b174a30b220bf765"
     }
   ],
   "release_authorized": false,
   "review_method": "Independent locally executed calibrated visual-language and similarity models read the original PNG and two actual encoded content crops; disagreement or uncertainty requests only a new private candidate. No release approval.",
-  "reviewed_artwork_artifact_id": 16398645558,
+  "reviewed_artwork_artifact_id": 16406619329,
   "reviewed_artwork_name": "EP11_R3_PRIVATE_QA",
-  "reviewed_artwork_run_id": 48518806965,
-  "reviewed_candidate_sha256": "27014dd90bf24397d33673b30583efe799b45f8a9082cbd5e5e9887ed6207dc5",
-  "reviewed_utc": "2026-12-10T12:02:28.226139+00:00",
+  "reviewed_artwork_run_id": 48530674697,
+  "reviewed_candidate_sha256": "b489aea27ef7d9cd48668483aff92ec40d0d216dc851085ae8e8502882fad439",
+  "reviewed_utc": "2026-12-10T13:54:17.505004+00:00",
   "scope": "exact_generated_artwork_visual_review",
-  "screen_sha256": "507eff09f128a4c71b6d794b9fce581ff5801216a8fa175378e99ecf2c69f7c2",
+  "screen_sha256": "ac148a95a5d547f0db523b8069a2ac743e6ea92f7c465d1d6770511040d09ee5",
   "source_report_sha256": "4481ae3cad3515103b5ece79d0aa95381403658f6840ffced4bb98f0a0c1a6f6",
   "status": "rework_required"
 }
