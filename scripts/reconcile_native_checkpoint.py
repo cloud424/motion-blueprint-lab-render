@@ -72,6 +72,16 @@ def reconcile_state(state, ep, candidate, expected_recipe, speech):
         not isinstance(candidate.get("qa_artifact_id"), int) or
         not 165 <= float(candidate.get("duration_seconds", 0)) <= 175):
         return None
+    pin=state.get("last_source_result",{})
+    recovery=state.get("expired_source_recovery",{})
+    if recovery:
+        # A finished speech report can arrive after a private source rewind.
+        # Only the new ready source pin can advance the technical checkpoint.
+        if (pin.get("stage_ready") is not True or not pin.get("artifact_id") or
+            pin.get("artifact_id")==recovery.get("former_artifact_id") or
+            pin.get("report_sha256")!=candidate["acquisition_report_sha256"] or
+            state.get("stage") not in {"render_pending","render_qa"}):
+            return None
     if state.get("latest_candidate", {}).get("run_id", 0) > candidate["run_id"]:
         return None
     # Do not erase any semantic/rights evidence. Technical proof does not grant approval.
@@ -203,6 +213,15 @@ def self_test():
     assert reconcile_state(dict(state,stage="published"),ep,candidate,recipe,proof) is None
     assert reconcile_state(state,ep,candidate,{"draft_sha256":"f"*64},proof) is None
     assert reconcile_state(dict(state,latest_candidate={"run_id":9}),ep,candidate,recipe,proof) is None
+    recovery={"former_artifact_id":11}
+    def rewound(stage,aid,ready,sha="d"*64):
+        return dict(state,stage=stage,expired_source_recovery=recovery,
+                    last_source_result={"artifact_id":aid,"stage_ready":ready,"report_sha256":sha})
+    assert reconcile_state(rewound("source_acquisition",11,False),ep,candidate,recipe,proof) is None
+    assert reconcile_state(rewound("render_qa",11,True),ep,candidate,recipe,proof) is None
+    assert reconcile_state(rewound("render_pending",12,True,"e"*64),ep,candidate,recipe,proof) is None
+    assert reconcile_state(rewound("render_pending",12,False),ep,candidate,recipe,proof) is None
+    assert reconcile_state(rewound("render_pending",12,True),ep,candidate,recipe,proof)["stage"]=="render_qa"
     blocked=reconcile_state(state,ep,candidate,recipe,None)
     assert blocked["qa_status"]=="independent_speech_qa_pending"
     print("NATIVE_CHECKPOINT_SELF_TEST_PASS")
