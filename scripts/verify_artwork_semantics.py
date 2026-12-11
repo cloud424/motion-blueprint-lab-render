@@ -87,6 +87,7 @@ def test_exact_mixed_edl():
     print("ARTWORK_CANONICAL_MIXED_MANIFEST_SELFTEST_PASS",flush=True)
 def selftest():
     test_exact_mixed_edl()
+    semantic_state_guard_selftest()
     assert answer("Yes.")=="yes" and answer("No, the object is not present.")=="no"
     assert answer("I think yes")=="unsure" and answer("Unknown")=="unsure"
     assert verdict(["yes","yes"],["no"],1.,.25)=="screen_pass"
@@ -184,30 +185,67 @@ def frame(video,ts):
     # answer the scene title instead of looking at the image content.
     crop=im.crop((0,290,720,825))
     return crop,hashlib.sha256(raw).hexdigest(),hashlib.sha256(crop.tobytes()).hexdigest()
+def semantic_state_identity(s):
+    """Only fields that determine exact semantic eligibility and media identity.
+
+    Independent speech/pixel checkpoints and heartbeat timestamps may advance
+    concurrently. A different draft, source, artwork, candidate or approval may not.
+    """
+    fields=("episode","stage","approval","four_site_public_verified","latest_candidate",
+            "last_source_result","draft","renderer","mixed_request_signature","mixed_artwork_signatures",
+            "artwork_repair_pending","licenseVerified","qualityVerified","uniqueVerified","originalityVerified")
+    return {k:s.get(k) for k in fields}
+
+def semantic_state_guard_selftest():
+    state={"episode":"EP99","stage":"render_qa","approval":"pending",
+           "four_site_public_verified":False,"latest_candidate":{"sha256":"a"*64,"run_id":1,"artifact_id":2},
+           "mixed_request_signature":"b"*64}
+    same=dict(state,last_checked_utc="later",independent_speech_review={"status":"pass"},qa_status="speech_pass")
+    assert semantic_state_identity(state)==semantic_state_identity(same)
+    for changed in (dict(state,approval="approved"),dict(state,stage="published"),
+                    dict(state,latest_candidate={"sha256":"c"*64,"run_id":2}),
+                    dict(state,mixed_request_signature="d"*64),
+                    dict(state,four_site_public_verified=True)):
+        assert semantic_state_identity(state)!=semantic_state_identity(changed)
+    print("ARTWORK_CONCURRENT_SEMANTIC_STATE_GUARD_SELFTEST_PASS",flush=True)
+
 def git(*args,check=True):
     return subprocess.run(["git",*args],check=check,capture_output=True,timeout=90)
-def commit_exact(docs,guards):
-    # Never overwrite a concurrently advanced recipe, review or receipt.
-    git("fetch","origin","main")
-    for p,expected in guards.items():
-        r=git("show",f"origin/main:{p}",check=False)
-        current=hashlib.sha256(r.stdout).hexdigest() if r.returncode==0 else None
-        req(current==expected,"checkpoint advanced before semantic write: "+str(p))
-    if git("rev-parse","HEAD").stdout!=git("rev-parse","origin/main").stdout:
-        req(git("merge","--ff-only","origin/main",check=False).returncode==0,"cannot reconcile main safely")
-    for p,d in docs.items():write(p,d)
-    git("add","--",*map(str,docs))
-    if git("diff","--cached","--quiet",check=False).returncode==0:return
-    git("commit","-m","Record exact independent artwork screen and scoped private repair")
-    # Fail closed on race; no forced push or conflicting rebase.
-    req(git("push","origin","HEAD:main",check=False).returncode==0,"semantic evidence push raced; retry next invocation")
+def commit_exact(docs,guards,state_guards=None):
+    # Recompute eligibility on the latest trusted main before every attempt.
+    # A speech-only update is harmless; a new media identity, approval, source,
+    # review, rule or receipt is not. Never force-push stale evidence.
+    state_guards=state_guards or {}
+    for attempt in range(4):
+        git("fetch","origin","main")
+        for p,expected in guards.items():
+            r=git("show",f"origin/main:{p}",check=False)
+            current=hashlib.sha256(r.stdout).hexdigest() if r.returncode==0 else None
+            req(current==expected,"checkpoint advanced before semantic write: "+str(p))
+        for p,expected in state_guards.items():
+            r=git("show",f"origin/main:{p}",check=False)
+            req(r.returncode==0 and semantic_state_identity(json.loads(r.stdout))==expected,
+                "exact semantic candidate or eligibility advanced: "+str(p))
+        # This is the disposable Actions checkout; no user files are touched.
+        # Keep actual untracked observations in OUT, reconstruct only docs.
+        git("reset","--hard","origin/main")
+        for p,d in docs.items():write(p,d)
+        git("add","--",*map(str,docs))
+        if git("diff","--cached","--quiet",check=False).returncode==0:return
+        git("commit","-m","Record exact independent artwork screen and scoped private repair")
+        if git("push","origin","HEAD:main",check=False).returncode==0:
+            print("ARTWORK_SEMANTIC_WRITE_CURRENT_MAIN_PASS",flush=True)
+            return
+        print("ARTWORK_SEMANTIC_WRITE_RACED_RECHECK_EXACT_GUARDS",attempt+1,flush=True)
+    raise ValueError("semantic evidence push raced; preserve observations for native recovery")
 def screen(chosen,models,policy,cal):
     sp,s,dp,gp,rp,out=chosen;ep=s["episode"];c=s["latest_candidate"]
     d=read(dp);g=read(gp);requests={w["scene"]:w for w in g["still_fallback"]["requests"]}
     req(g["report_sha256"]==s["last_source_result"]["report_sha256"]==c["acquisition_report_sha256"],"source report mismatch")
     stills=[x for x in d["scenes"] if x["type"]=="ai_still"]
     req(stills and {x["n"] for x in stills}==set(requests),"still request identities incomplete")
-    guards={p:digest(p) if p.exists() else None for p in (sp,dp,gp,rp,out,CAL,Path("published",ep+".json"),ROOT/f"{ep}_R3_Release_QA.json")}
+    guards={p:digest(p) if p.exists() else None for p in (dp,gp,rp,out,CAL,RULES,FIXTURES,Path("scripts/verify_artwork_semantics.py"),Path("published",ep+".json"),ROOT/f"{ep}_R3_Release_QA.json")}
+    state_guards={sp:semantic_state_identity(s)}
     results=[];rejected=[]
     previous=read(rp) if rp.exists() else {}
     history=copy.deepcopy(previous.get("automatic_repair_history",[]))
@@ -259,7 +297,7 @@ def screen(chosen,models,policy,cal):
     docs={out:ev}
     if rejected:
         docs[rp]={"episode":ep,"status":"rework_required","scope":"exact_generated_artwork_visual_review","source_report_sha256":g["report_sha256"],"base_request_signature":s["mixed_request_signature"],"reviewed_candidate_sha256":c["sha256"],"reviewed_artwork_run_id":c["run_id"],"reviewed_artwork_artifact_id":c["artifact_id"],"reviewed_artwork_name":c["artifact_name"],"reviewed_utc":utc(),"rejected":rejected,"automatic_repair_history":history,"screen_sha256":stable(ev),"review_method":"Independent locally executed calibrated visual-language and similarity models read the original PNG and two actual encoded content crops; disagreement or uncertainty requests only a new private candidate. No release approval.","release_authorized":False}
-    commit_exact(docs,guards)
+    commit_exact(docs,guards,state_guards)
     print("ARTWORK_SCREEN_COMMITTED",ep,status,"RELEASE_APPROVAL_FALSE",flush=True)
     return bool(rejected)
 def main():
@@ -279,7 +317,7 @@ def main():
     if cal is None:
         cal=calibrate(models,policy)
         write(OUT/"Artwork_Semantic_Calibration_Result.json",cal)
-        commit_exact({CAL:cal},{CAL:digest(CAL) if CAL.exists() else None})
+        commit_exact({CAL:cal},{p:digest(p) if p.exists() else None for p in (CAL,RULES,FIXTURES,Path("scripts/verify_artwork_semantics.py"))})
         print("ARTWORK_ACTUAL_CONTROL_REGRESSION",cal["status"],sum(x["expected_met"] for x in cal["controls"]),"/",len(cal["controls"]),flush=True)
         if cal["status"]!="pass":raise SystemExit("Visual calibration did not pass; no automatic accept/rework")
     chosen=next(current_candidate(),None)
