@@ -1,6 +1,6 @@
 {
   "calibration_manifest_sha256": "40119c03d97870ad429fe78978129455838a2646ffdcdcef45cd93fbec78e023",
-  "checked_utc": "2026-12-10T10:07:18.939112+00:00",
+  "checked_utc": "2026-12-11T00:11:55.994312+00:00",
   "controls": [
     {
       "artifact_id": 16262026688,
@@ -36,25 +36,25 @@
           {
             "description": "a close view of tangled raw fibrous material in a container",
             "expected": true,
-            "logit": -1.546586036682129
+            "logit": -1.5465755462646484
           },
           {
             "description": "laundry hanging beside a bathtub",
             "expected": false,
-            "logit": -24.564464569091797
+            "logit": -24.564468383789062
           },
           {
             "description": "a textile showroom with hanging curtains",
             "expected": false,
-            "logit": -25.909454345703125
+            "logit": -25.90945816040039
           },
           {
             "description": "an empty vessel without any raw fibers",
             "expected": false,
-            "logit": -2.9876365661621094
+            "logit": -2.987626075744629
           }
         ],
-        "similarity_margin": 4.947729110717773,
+        "similarity_margin": 4.947718620300293,
         "verdict": "screen_pass"
       },
       "role": "fiber_prep",
@@ -90,45 +90,45 @@
           {
             "description": "a wooden mallet pressing into moist white paper pulp on a rustic workbench",
             "expected": true,
-            "logit": -11.762275695800781
+            "logit": -11.76225757598877
           },
           {
             "description": "a wooden pestle working wet fibrous paper pulp inside an open mortar",
             "expected": true,
-            "logit": -4.419499397277832
+            "logit": -4.419478416442871
           },
           {
             "description": "traditional papermaker using a heavy wooden tool to beat wet paper fibers",
             "expected": true,
-            "logit": -17.893321990966797
+            "logit": -17.893310546875
           },
           {
             "description": "a close-up of isolated round grey stones",
             "expected": false,
-            "logit": -4.855077743530273
+            "logit": -4.8550825119018555
           },
           {
             "description": "a thin stick lying across dry straw and loose fibers",
             "expected": false,
-            "logit": -15.83552074432373
+            "logit": -15.835517883300781
           },
           {
             "description": "a group of bristle brushes resting on a table",
             "expected": false,
-            "logit": -18.336807250976562
+            "logit": -18.33680534362793
           },
           {
             "description": "a stone vessel with no visible wet pulp or beating action",
             "expected": false,
-            "logit": -2.973207473754883
+            "logit": -2.973189353942871
           },
           {
             "description": "an unrelated textile workshop",
             "expected": false,
-            "logit": -20.411518096923828
+            "logit": -20.411514282226562
           }
         ],
-        "similarity_margin": -1.4462919235229492,
+        "similarity_margin": -1.4462890625,
         "verdict": "reject"
       },
       "role": "beating",
@@ -164,32 +164,32 @@
           {
             "description": "thin rectangular handmade paper sheets drying flat on bamboo mesh screens",
             "expected": true,
-            "logit": -12.246187210083008
+            "logit": -12.246200561523438
           },
           {
             "description": "a thin handmade paper sheet with visible deckled edges on a wooden drying board",
             "expected": true,
-            "logit": -9.954187393188477
+            "logit": -9.954198837280273
           },
           {
             "description": "separate thin rectangular paper sheets drying in a traditional workshop",
             "expected": true,
-            "logit": -11.537690162658691
+            "logit": -11.537700653076172
           },
           {
             "description": "several wooden-handled bristle brushes laid side by side",
             "expected": false,
-            "logit": 1.9994306564331055
+            "logit": 1.9994325637817383
           },
           {
             "description": "long hanging strips of woven cloth and curtains",
             "expected": false,
-            "logit": -11.28427505493164
+            "logit": -11.284290313720703
           },
           {
             "description": "thick rigid white foam boards stacked on a table",
             "expected": false,
-            "logit": -14.204097747802734
+            "logit": -14.204100608825684
           },
           {
             "description": "a close-up of unrelated wooden tools",
@@ -197,7 +197,7 @@
             "logit": -3.7743215560913086
           }
         ],
-        "similarity_margin": -11.953618049621582,
+        "similarity_margin": -11.953631401062012,
         "verdict": "reject"
       },
       "role": "drying",
@@ -233,17 +233,17 @@
           {
             "description": "a wooden mallet pressing into moist white paper pulp on a rustic workbench",
             "expected": true,
-            "logit": -13.219202995300293
+            "logit": -13.219198226928711
           },
           {
             "description": "a wooden pestle working wet fibrous paper pulp inside an open mortar",
             "expected": true,
-            "logit": -11.146662712097168
+            "logit": -11.146655082702637
           },
           {
             "description": "traditional papermaker using a heavy wooden tool to beat wet paper fibers",
             "expected": true,
-            "logit": -6.965703964233398
+            "logit": -6.965696334838867
           },
           {
             "description": "a close-up of isolated round grey stones",
@@ -258,20 +258,20 @@
           {
             "description": "a group of bristle brushes resting on a table",
             "expected": false,
-            "logit": -9.86716365814209
+            "logit": -9.86715316772461
           },
           {
             "description": "a stone vessel with no visible wet pulp or beating action",
             "expected": false,
-            "logit": -11.769518852233887
+            "logit": -11.769515037536621
           },
           {
             "description": "an unrelated textile workshop",
             "expected": false,
-            "logit": -12.86284351348877
+            "logit": -12.86284065246582
           }
         ],
-        "similarity_margin": -12.987038612365723,
+        "similarity_margin": -12.987030982971191,
         "verdict": "uncertain"
       },
       "role": "beating",
@@ -307,40 +307,40 @@
           {
             "description": "thin rectangular handmade paper sheets drying flat on bamboo mesh screens",
             "expected": true,
-            "logit": -3.2765960693359375
+            "logit": -3.2765913009643555
           },
           {
             "description": "a thin handmade paper sheet with visible deckled edges on a wooden drying board",
             "expected": true,
-            "logit": -7.7558488845825195
+            "logit": -7.755855560302734
           },
           {
             "description": "separate thin rectangular paper sheets drying in a traditional workshop",
             "expected": true,
-            "logit": -0.45420074462890625
+            "logit": -0.4542074203491211
           },
           {
             "description": "several wooden-handled bristle brushes laid side by side",
             "expected": false,
-            "logit": -10.660218238830566
+            "logit": -10.660226821899414
           },
           {
             "description": "long hanging strips of woven cloth and curtains",
             "expected": false,
-            "logit": 4.280085563659668
+            "logit": 4.280083656311035
           },
           {
             "description": "thick rigid white foam boards stacked on a table",
             "expected": false,
-            "logit": -14.540740013122559
+            "logit": -14.540746688842773
           },
           {
             "description": "a close-up of unrelated wooden tools",
             "expected": false,
-            "logit": -10.10180950164795
+            "logit": -10.101814270019531
           }
         ],
-        "similarity_margin": -4.734286308288574,
+        "similarity_margin": -4.734291076660156,
         "verdict": "reject"
       },
       "role": "drying",
@@ -364,5 +364,5 @@
   "rules_sha256": "6977f54acc9bd159e90c6ad55a1cde6df010bd3bfb0e510e6bf50b2a38396ea0",
   "scope": "Limited actual-image control regression; visual screening only, not proof of general accuracy, rights or release.",
   "status": "pass",
-  "verifier_sha256": "03cb9a3ff7ea5e01b744f0800158b150a05b8f4de347cdcadc857a8baac69131"
+  "verifier_sha256": "a73b9a48df29fa0fa8e4c6b65eb281115dd73c1405b843991906ccf8e6c786bc"
 }
