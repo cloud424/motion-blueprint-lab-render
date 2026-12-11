@@ -461,7 +461,29 @@ def ambience(sr,n,outdir):
     return path
 
 
+def render_photo(scene,source_dir,dest,outdir):
+    from PIL import ImageOps
+    from documentary_mix import photo_files
+    n=scene["n"]
+    photo=photo_files(EP,dict(scene,scene=n,kind="sourced_still"),source_dir)[0]
+    with Image.open(photo) as im:
+        art=ImageOps.contain(im.convert("RGB"),(720,640),method=Image.Resampling.LANCZOS)
+    canvas=Image.new("RGB",(W,H),BG)
+    canvas.paste(art,((W-art.width)//2,215+(640-art.height)//2))
+    painter=ImageDraw.Draw(canvas)
+    text(painter,37,36,f"MOTION BLUEPRINT LAB  {EP}",F(19,True),CYAN)
+    text(painter,35,98,scene["title"],F(31,True),INK)
+    label=scene["label"];font=F(24,True)
+    if font.getlength(label)>660:raise RuntimeError("Photo disclosure too long")
+    painter.rounded_rectangle((23,231,697,278),radius=10,fill="#101820")
+    text(painter,360,254,label,font,GOLD,anchor="mm")
+    text(painter,35,1110,"Sourced photograph; not moving footage",F(20),MUTE)
+    png=outdir/f"{EP}_photo_composite_{n:02d}.png"
+    canvas.save(png)
+    run(["ffmpeg","-v","error","-y","-loop","1","-framerate",str(FPS),"-i",png,"-frames:v",str(SCENE_FRAMES),"-an","-c:v","libx264","-preset","veryfast","-crf","21","-pix_fmt","yuv420p",dest])
+
 def main():
+    from documentary_mix import composition,scene_profile,STILLS,photo_files
     global EP,DOC
     ap=argparse.ArgumentParser()
     ap.add_argument("--episode",required=True)
@@ -475,12 +497,15 @@ def main():
     scenes=raw["scenes"]
     assert raw["episode"]==EP and raw["revision"]=="R3" and len(scenes)==12
     assert [x["n"] for x in scenes]==list(range(1,13))
-    assert all(x["type"] in {"real","animation","ai_still"} for x in scenes)
-    assert any(x["type"]=="ai_still" for x in scenes)
-    assert len({x["asset_sha256"] for x in scenes if x["type"]=="ai_still"})==sum(x["type"]=="ai_still" for x in scenes)
+    typed=[dict(x,scene=x["n"],kind=x["type"]) for x in scenes]
+    profile=scene_profile(composition(typed))
+    assert profile!="all_footage_legacy"
+    assert len({x["asset_sha256"] for x in scenes if x["type"] in STILLS})==sum(x["type"] in STILLS for x in scenes)
     mechanisms={x["mechanism"] for x in scenes if x["type"]=="animation"}
     assert len(mechanisms)==3 and mechanisms<=buffer_mechanisms.SUPPORTED
     footage=args.source_dir
+    for x in typed:
+        if x["kind"]=="sourced_still":photo_files(EP,x,footage)
     acq_path=footage/f"{EP}_Source_Acquisition_Report.json"
     acq=json.loads(acq_path.read_text())
     assert acq["episode"]==EP and acq["QA_APPROVED"] is False
@@ -513,7 +538,9 @@ def main():
         visual={k:v for k,v in scene.items() if k!="narration"}
         visual["renderer_sha256"]=sig["visual_recipe_sha256"]
         if scene["type"]=="animation":visual["mechanism_sha256"]=sig["mechanism_sha256"]
-        elif scene["type"]=="ai_still":visual["asset_sha256"]=scene["asset_sha256"]
+        elif scene["type"] in STILLS:
+            visual["asset_sha256"]=scene["asset_sha256"]
+            if scene["type"]=="sourced_still":visual["renderer_sha256"]=sig["renderer_sha256"]
         else:visual["source_sha256"]=selected[n]["sha256"]
         visual_key=hashlib.sha256(json.dumps(visual,sort_keys=True).encode()).hexdigest()
         r=progress["completed"].get(k,{})
@@ -531,6 +558,7 @@ def main():
             progress["completed"].pop(k,None);save();p.unlink(missing_ok=True)
             if scene["type"]=="animation":render_animation(scene,p)
             elif scene["type"]=="ai_still":render_still(scene,footage,p,out)
+            elif scene["type"]=="sourced_still":render_photo(scene,footage,p,out)
             else:render_real(scene,footage/(selected[n]["slug"]+".mp4"),p,out)
             verify(p)
             progress["completed"][k]={"visual_key":visual_key,"sha256":sha256(p),"bytes":p.stat().st_size};save()
@@ -564,18 +592,23 @@ def main():
             row["source_playback_rate"]=float(s.get("source_playback_rate",1))
             if row["source_playback_rate"]!=1:row["modification"]+=f'; source playback rate {row["source_playback_rate"]:.5f}x'
         elif s["type"]=="animation":row["mechanism"]=s["mechanism"]
+        elif s["type"]=="sourced_still":
+            row.update({k:s[k] for k in ("asset_sha256","original_sha256","provenance_sha256","source_url","label","count_as_real_motion")})
         else:
             row.update({k:s[k] for k in ("asset_sha256","gap_evidence_sha256","provenance_sha256","label","work_key","count_as_real_motion")})
         edl.append(row)
-    (out/f"{EP}_R3_Edit_Manifest_PENDING.json").write_text(json.dumps({"episode":EP,"media_profile":"documentary_mixed_v1","duration_seconds":duration,"scenes":edl,"status":"pending independent rights and motion review"},indent=2))
+    (out/f"{EP}_R3_Edit_Manifest_PENDING.json").write_text(json.dumps({"episode":EP,"media_profile":profile,"duration_seconds":duration,"scenes":edl,"status":"pending independent rights and motion review"},indent=2))
     import shutil
-    shutil.copyfile(footage/f"{EP}_Source_Role_Gaps.json",out/f"{EP}_Source_Role_Gaps.json")
+    if any(s["type"]=="ai_still" for s in scenes):shutil.copyfile(footage/f"{EP}_Source_Role_Gaps.json",out/f"{EP}_Source_Role_Gaps.json")
     for scene in scenes:
         if scene["type"]=="ai_still":
             i=scene["n"]
             for name in (f"{EP}_Still_{i:02d}.png",f"{EP}_Still_{i:02d}_Provenance.json"):
                 shutil.copyfile(footage/name,out/name)
-    report={"episode":EP,"revision":"R3","status":"TECHNICAL_QA_PASSED_VISUAL_RIGHTS_REVIEW_PENDING","qa_approval":"pending","published":False,"media":final.name,"sha256":sha256(final),"duration":duration,"width":720,"height":1280,"fps":24,"media_profile":"documentary_mixed_v1","real_seconds":len(selected)*SCENE_SEC,"real_ratio":len(selected)/12,"unique_source_ids":len(selected),"distinct_original_mechanisms":3,"on_screen_caption_events":nc,"caption_word_coverage_exact":True,"caption_timing":"actual_phrase_audio_samples","burned_caption_profile":{"font_px":40,"black_outline_px":4,"ass_margin_bottom_px":264,"play_res":[720,1280]},"scientific_sources":raw.get("sources",[]),"edl":edl,**sig}
+    for x in typed:
+        if x["kind"]=="sourced_still":
+            for f in photo_files(EP,x,footage):shutil.copyfile(f,out/f.name)
+    report={"episode":EP,"revision":"R3","status":"TECHNICAL_QA_PASSED_VISUAL_RIGHTS_REVIEW_PENDING","qa_approval":"pending","published":False,"media":final.name,"sha256":sha256(final),"duration":duration,"width":720,"height":1280,"fps":24,"media_profile":profile,"real_seconds":len(selected)*SCENE_SEC,"real_ratio":len(selected)/12,"unique_source_ids":len(selected),"distinct_original_mechanisms":3,"on_screen_caption_events":nc,"caption_word_coverage_exact":True,"caption_timing":"actual_phrase_audio_samples","burned_caption_profile":{"font_px":40,"black_outline_px":4,"ass_margin_bottom_px":264,"play_res":[720,1280]},"scientific_sources":raw.get("sources",[]),"edl":edl,**sig}
     (out/f"{EP}_R3_Technical_Source_QA.json").write_text(json.dumps(report,indent=2,ensure_ascii=False))
     print("PRIVATE_CANDIDATE_READY",EP,sha256(final),final.stat().st_size,flush=True)
 if __name__=="__main__":main()

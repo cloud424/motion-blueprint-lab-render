@@ -79,8 +79,8 @@ jobs:
                   req(c.get('recipe')==selector.expected_recipe(s),'Current recipe mismatch')
                   req(a.get('candidate_sha256')==digest and a.get('candidate_run_id')==c.get('run_id') and a.get('status')=='pass','Speech proof mismatch')
                   profile=c.get('media_profile','all_footage_legacy')
-                  req(profile in {'all_footage_legacy','documentary_mixed_v1'},'Unknown candidate media profile')
-                  mixed=profile=='documentary_mixed_v1'
+                  req(profile in {'all_footage_legacy','documentary_mixed_v1','documentary_mixed_sourced_still_v1'},'Unknown candidate media profile')
+                  mixed=profile!='all_footage_legacy'
                   motion_verifier_sha=mixed_motion_sha if mixed else legacy_motion_sha
                   verify_motion=verify_mixed_motion if mixed else verify_legacy_motion
                   def current(path,verifier,gate):
@@ -165,7 +165,7 @@ jobs:
               c=s.get('latest_candidate',{}); a=s.get('independent_speech_review',{})
               need(not P('published',ep+'.json').exists() and s.get('stage')=='render_qa' and s.get('approval')=='pending','candidate no longer eligible')
               need(c.get('recipe')==selector.expected_recipe(s) and a.get('status')=='pass' and a.get('candidate_sha256')==c.get('sha256') and a.get('candidate_run_id')==c.get('run_id'),'current recipe or speech evidence changed')
-              mixed=c.get('media_profile')=='documentary_mixed_v1'
+              mixed=c.get('media_profile','all_footage_legacy') in {'documentary_mixed_v1','documentary_mixed_sourced_still_v1'}
               verifier='verify_candidate_pixels.py' if kind=='Caption_Pixel_QA' else ('verify_candidate_mixed_motion.py' if mixed else 'verify_candidate_motion.py')
               evidence=read(path)
               need(matches(evidence,c,ep,sha(P('scripts')/verifier)),'exact evidence became stale; retry current candidate')

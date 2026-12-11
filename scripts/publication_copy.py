@@ -15,6 +15,7 @@ LICENSES={
     "https://creativecommons.org/licenses/by/4.0/":"CC BY 4.0",
     "https://creativecommons.org/publicdomain/zero/1.0/":"CC0",
     "https://www.dvidshub.net/about/copyright":"US government",
+    "https://creativecommons.org/publicdomain/mark/1.0/":"Public Domain Mark",
 }
 def req(ok,msg):
     if not ok:raise ValueError(msg)
@@ -41,6 +42,14 @@ def build(ep,q):
         req(bool(clean(x["modification"])),"PUBLIC_COPY_MISSING_EDIT")
         if lic not in licenses:licenses[lic]=str(len(licenses)+1)
         lines.append(f"{name} [{licenses[lic]}] {url}")
+    photos=q["rights_evidence"].get("sourced_still_ledger",[])
+    photo_lines=[]
+    for x in sorted(photos,key=lambda s:s["scene"]):
+        name=clean(x["creator"]);url=https(x["url"]);lic=https(x["license"])
+        req(lic in LICENSES,"PUBLIC_COPY_UNSUPPORTED_PHOTO_LICENSE")
+        change=clean(x["modification"])
+        if lic not in licenses:licenses[lic]=str(len(licenses)+1)
+        photo_lines.append(f"{name} [{licenses[lic]}] {url} ({change})")
     required=q["rights_evidence"].get("required_disclaimers",[])
     req(isinstance(required,list),"INVALID_DISCLAIMERS")
     # Preserve mandatory terms in the caption itself even for private GitHub.
@@ -50,7 +59,8 @@ def build(ep,q):
     notes="\n".join(clean(x) for x in required)
     rights="\n".join(f"[{n}] {LICENSES[lic]} {lic}" for lic,n in licenses.items())
     desc=title+"\n\nOriginal documentary. Footage trimmed/reframed; source audio removed; original narration, captions and cutaways added.\n\nFootage:\n"+"\n".join(lines)+"\n\nLicenses:\n"+rights
-    if q.get("documentary_composition"):
+    if photo_lines:desc=desc.replace("\n\nLicenses:\n","\n\nPhotographs:\n"+"\n".join(photo_lines)+"\n\nLicenses:\n",1)
+    if any(row.get("kind")=="ai_still" for row in (q.get("documentary_composition") or {}).get("scenes",[])):
         desc+="\n\nSome scenes are labeled AI-generated reenactments, not archival footage."
     if notes:desc+="\n"+notes
     desc+="\n\nFull review: "+credit

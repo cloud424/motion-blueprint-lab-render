@@ -8,7 +8,7 @@ from pathlib import Path
 
 import numpy as np
 
-from documentary_mix import composition, digest, motion_pass
+from documentary_mix import composition, digest, motion_pass, still_count, scene_profile
 import verify_candidate_motion as legacy
 
 
@@ -21,12 +21,12 @@ def verify(root, ep, candidate_sha):
     m, t = (json.loads(p.read_text()) for p in (manifest, technical))
     req(legacy.sha(media) == candidate_sha == t.get('sha256'), 'media digest mismatch')
     req(m.get('episode') == t.get('episode') == ep, 'episode mismatch')
-    req(m.get('media_profile') == t.get('media_profile') == 'documentary_mixed_v1', 'mixed format not declared')
+    req(m.get('media_profile') == t.get('media_profile'), 'mixed format disagrees with canonical EDL')
     req((t['width'], t['height'], t['fps']) == (720,1280,24), 'unexpected media profile')
     scenes = m['scenes']
     req(scenes == t['edl'], 'edit manifest and report disagree')
     counts = composition(scenes)
-    req(counts['ai_still'] > 0, 'mixed candidate must contain a still')
+    req(still_count(counts) > 0 and m.get('media_profile')==scene_profile(counts), 'mixed scene type/profile mismatch')
     rq = {'samples': [], 'scene_count': len(scenes)}
     duration = float(t['duration'])
     req(math.isfinite(duration) and 165 <= duration <= 175, 'unexpected duration')
@@ -39,7 +39,7 @@ def verify(root, ep, candidate_sha):
         end = b
         kind = s['kind']
         keys = {'real':('source_id','source_sha256','original_sha256'),
-                'animation':('mechanism',),'ai_still':('asset_sha256',)}[kind]
+                'animation':('mechanism',),'ai_still':('asset_sha256',),'sourced_still':('asset_sha256','original_sha256')}[kind]
         for key in keys:
             x = s.get(key)
             req((digest(x) if key.endswith('sha256') else isinstance(x,str) and bool(x.strip()))
