@@ -13,25 +13,25 @@
   },
   "four_site_public_verified": false,
   "independent_speech_review": {
-    "status": "pass",
-    "candidate_sha256": "b8776515ddcb243b25d68e6d855abab5854ff3e74b4a60f506a4690361576643",
-    "candidate_run_id": 48295681492,
     "aligned_word_fraction": 0.9570957095709571,
-    "extra_word_fraction": 0.0165016501650165,
-    "caption_word_timing_p90_seconds": 0.0,
+    "artifact_id": 16504372268,
+    "candidate_run_id": 48295681492,
+    "candidate_sha256": "b8776515ddcb243b25d68e6d855abab5854ff3e74b4a60f506a4690361576643",
     "caption_events": 36,
     "caption_word_coverage_exact": true,
+    "caption_word_timing_p90_seconds": 0.0,
+    "extra_word_fraction": 0.0165016501650165,
     "full_decode_pass": true,
     "run_id": 48753684562,
-    "artifact_id": 16504372268
+    "status": "pass"
   },
-  "last_checked_utc": "2026-12-11T09:25:38.230151+00:00",
-  "last_error": "Exact private source evidence is unavailable after rendering.",
+  "last_checked_utc": "2026-12-11T09:32:21.292294+00:00",
+  "last_error": null,
   "last_source_result": {
-    "artifact_id": 15806028989,
+    "artifact_id": 16504879560,
     "artifact_raw_unique_downloaded_video_files": 9,
     "candidate_manifest_current": true,
-    "report_sha256": "010087fbf729cc5481c70dcaea4c8dcb8a85045e47c35d5001e2ee271029485c",
+    "report_sha256": "bf0cd02e74144cb817431768e354f281c2eaedc20c3c582d6e9caa982a03be59",
     "roles": [
       "discovery_build",
       "discovery_extrusion",
@@ -42,8 +42,8 @@
       "printer_context",
       "specialized_material_extrusion_research_candidate"
     ],
-    "run_id": 47260451521,
-    "stage_ready": false,
+    "run_id": 48754412921,
+    "stage_ready": true,
     "unique_downloaded_video_files": 9,
     "verified_proxy_hashes": 9
   },
@@ -58,8 +58,8 @@
     "real_source_count": 9,
     "recipe": {
       "draft_sha256": "2190f184eed88cf5ab7cdec047b5b9ec16361f4053c9109fd798bbc1d7d6e3c6",
-      "renderer_sha256": "805923b7b78e567f38f6cdc635f6a24431a19de0a3ebe2fa16e81864716c57e6",
-      "mechanism_sha256": "d8c364bdd479fcb1a9b8964e5b762e0c5dc986405ce9cbb4a945bc8ecab86496"
+      "mechanism_sha256": "d8c364bdd479fcb1a9b8964e5b762e0c5dc986405ce9cbb4a945bc8ecab86496",
+      "renderer_sha256": "805923b7b78e567f38f6cdc635f6a24431a19de0a3ebe2fa16e81864716c57e6"
     },
     "run_id": 48295681492,
     "sha256": "b8776515ddcb243b25d68e6d855abab5854ff3e74b4a60f506a4690361576643",
@@ -70,7 +70,7 @@
     "key": "bf10e3c7de56",
     "status": "buffer_source_research_pending"
   },
-  "next_action": "Inspect exact final MP4 full motion, real-pixel caption safe zone, factual accuracy and rights for each source; no release until every gate passes.",
+  "next_action": "Independent real-motion, source semantic and third-party review before selecting nine distinct sources and rendering.",
   "policy": "editorial/Autonomous_Recovery_Policy.json",
   "predecessor_publication_required_for_private_production": false,
   "predecessor_publication_required_for_public_release": true,
@@ -107,7 +107,7 @@
   "selected_real_source_count": 9,
   "source_acquisition_report_sha256": "010087fbf729cc5481c70dcaea4c8dcb8a85045e47c35d5001e2ee271029485c",
   "source_artifact": "EP12_R3_REAL_ENGINEERING_SOURCES_PRIVATE",
-  "source_artifact_id": 15806028989,
+  "source_artifact_id": 16504879560,
   "source_candidate_count": 13,
   "source_candidates_document": "episodes/EP12_Source_Candidates.json",
   "source_failure_evidence": [
@@ -137,9 +137,9 @@
     }
   ],
   "source_workflow": ".github/workflows/acquire_EP12_R3.yml",
-  "source_workflow_run_id": 47260451521,
+  "source_workflow_run_id": 48754412921,
   "source_workflow_run_status": "complete_private_source_candidate_artifact",
-  "stage": "render_qa",
-  "status": "render_qa_pending_visual_rights_review",
+  "stage": "source_acquisition",
+  "status": "source_acquisition_recovery_pending",
   "topic": "How 3D Printers Build Objects Layer by Layer"
 }
