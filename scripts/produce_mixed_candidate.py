@@ -212,6 +212,7 @@ def candidates():
         yield sp,s,gp,g,pp,plan
 def select():
     motion_selftest()
+    artwork_preflight_selftest()
     chosen=next(candidates(),None)
     values={"needed":"false"}
     if chosen:
@@ -324,13 +325,63 @@ def recover_bound_art(ep, sig, art, works, prior, expected_signatures, bound, gp
             if done():return
         except (ValueError,KeyError,OSError,RuntimeError,subprocess.SubprocessError) as e:
             print("BOUND_ARTWORK_RECOVERY_PENDING",str(e)[:180],flush=True)
+def artwork_preflight(image, models, contract):
+    """Screen actual original and predicted visible content BEFORE full encoding.
+
+    This mirrors render_still's fit(720,640), y=215 and the independent
+    frame crop (0,290,720,825). Actual encoded-frame QA remains mandatory.
+    """
+    from PIL import Image, ImageOps
+    layout=ImageOps.fit(image.convert("RGB"),(720,640),method=Image.Resampling.LANCZOS).crop((0,75,720,610))
+    original=models.inspect(image,contract)
+    visible=models.inspect(layout,contract)
+    return {"original":original,"layout":visible,
+            "verdict":"screen_pass" if original["verdict"]==visible["verdict"]=="screen_pass" else "private_reject",
+            "release_authorized":False}
+
+def artwork_preflight_selftest():
+    from PIL import Image
+    class Probe:
+        def __init__(self,decision):self.decision=iter(decision);self.sizes=[]
+        def inspect(self,image,contract):
+            self.sizes.append(image.size)
+            return {"verdict":next(self.decision)}
+    image=Image.new("RGB",(576,512))
+    p=Probe(["screen_pass","screen_pass"])
+    result=artwork_preflight(image,p,{})
+    assert p.sizes==[(576,512),(720,535)] and result["verdict"]=="screen_pass" and result["release_authorized"] is False
+    for bad in (["screen_pass","uncertain"],["reject","screen_pass"],["uncertain","uncertain"]):
+        assert artwork_preflight(image,Probe(bad),{})["verdict"]=="private_reject"
+    print("ARTWORK_PREFLIGHT_LAYOUT_AND_FAIL_CLOSED_SELFTEST_PASS",flush=True)
+
 def generate(ep,sig,art,works,expected_signatures=None,overrides=None):
     expected_signatures=expected_signatures or {w["scene"]:sig for w in works}
     overrides=overrides or {}
     from PIL import Image
-    missing=[w for w in works if not evidence_ok(art/f'{ep}_Still_{w["scene"]:02d}.png',art/f'{ep}_Still_{w["scene"]:02d}_Provenance.json',w,expected_signatures[w["scene"]])]
+    from verify_artwork_semantics import identity, calibration, calibrate, Models, contract, RULES
+    # A cached replacement must have exact preflight evidence under the current
+    # verifier/rules. Previously bound non-rejected originals remain immutable.
+    def usable(w):
+        i=w["scene"];a=art/f"{ep}_Still_{i:02d}.png";p=art/f"{ep}_Still_{i:02d}_Provenance.json"
+        if not evidence_ok(a,p,w,expected_signatures[i]):return False
+        if i not in overrides:return True
+        proof=read(p).get("preflight",{})
+        return (proof.get("verdict")=="screen_pass" and proof.get("release_authorized") is False and
+                proof.get("asset_sha256")==digest(a) and proof.get("identity")==identity() and
+                proof.get("original",{}).get("verdict")==proof.get("layout",{}).get("verdict")=="screen_pass")
+    missing=[w for w in works if not usable(w)]
     req(all(expected_signatures[w["scene"]]==sig for w in missing),"preserved artwork missing; never regenerate retained originals")
     if not missing:return
+    screen_dir=art.parent/"artwork_screen"
+    screen_dir.mkdir(parents=True,exist_ok=True)
+    policy=read(RULES);cal=calibration();models=None
+    # The same actual-image control regression and dual models are used for
+    # new candidates. Do not trust a failed/stale calibration.
+    if any(w["scene"] in overrides for w in missing):
+        models=Models(policy,cal["models"] if cal else None)
+        if cal is None:cal=calibrate(models,policy)
+        write(screen_dir/"preflight_calibration.json",cal)
+        req(cal.get("status")=="pass","preflight calibration failed; no replacement or film authorized")
     import torch
     from huggingface_hub import HfApi, hf_hub_download
     from diffusers import StableDiffusionPipeline, DPMSolverMultistepScheduler
@@ -357,15 +408,51 @@ def generate(ep,sig,art,works,expected_signatures=None,overrides=None):
         if override:
             prompt=override["replacement_prompt"]
             negative+=", "+override["negative_prompt"]
-        seed=int(key({"work_key":w["work_key"],"revision":sig})[:8],16) if override else int(w["work_key"][:8],16)
-        output=pipe(prompt,negative_prompt=negative,width=768,height=512,num_inference_steps=20,guidance_scale=7.0,generator=torch.Generator(device="cpu").manual_seed(seed))
-        req(output.nsfw_content_detected is not None and not any(output.nsfw_content_detected),"model safety result unavailable or flagged")
-        image=output.images[0].convert("RGB")
-        req(image.size==(768,512),"unexpected generated dimensions")
+        # Only rejected scenes get the new adaptive candidate search. Work on
+        # exact layout aspect, multiple compositions and fresh seeds. Never
+        # encode a full film just to discover that the replacement is wrong.
+        run_id=os.environ.get("GITHUB_RUN_ID","local")
+        run_attempt=os.environ.get("GITHUB_RUN_ATTEMPT","1")
+        preflight=None;image=None
         a=art/f"{ep}_Still_{i:02d}.png";p=art/f"{ep}_Still_{i:02d}_Provenance.json"
-        image.save(a)
+        if override:
+            # Clear only this worktree's unbound replacement, not any archive
+            # or retained original. Failed alternatives go to a separate artifact.
+            a.unlink(missing_ok=True);p.unlink(missing_ok=True)
+            co=contract(w,policy)
+            choices=[{"prompt":prompt,"negative":override["negative_prompt"]}]
+            choices.extend(v for v in co["variants"] if v["prompt"]!=prompt)
+            width,height=576,512
+            for trial in range(3):
+                v=choices[trial%len(choices)]
+                prompt=v["prompt"]
+                negative="cartoon, CGI, diagram, blurry, text, watermark, modern branding, distorted anatomy, "+v["negative"]
+                seed=int(key({"work_key":w["work_key"],"revision":sig,"run_id":run_id,"run_attempt":run_attempt,"trial":trial})[:8],16)
+                steps=28+trial*4;guidance=(6.5,7.0,7.5)[trial]
+                output=pipe(prompt,negative_prompt=negative,width=width,height=height,num_inference_steps=steps,guidance_scale=guidance,generator=torch.Generator(device="cpu").manual_seed(seed))
+                req(output.nsfw_content_detected is not None and not any(output.nsfw_content_detected),"model safety result unavailable or flagged")
+                candidate=output.images[0].convert("RGB")
+                req(candidate.size==(width,height),"unexpected generated dimensions")
+                alternative=screen_dir/f"scene_{i:02d}_trial_{trial+1}.png"
+                candidate.save(alternative)
+                proof=artwork_preflight(candidate,models,co)
+                proof.update(scene=i,trial=trial+1,seed=seed,asset_sha256=digest(alternative),identity=identity(),models=models.meta,
+                             prompt=prompt,negative_prompt=negative,generation_settings={"steps":steps,"width":width,"height":height,"guidance_scale":guidance},
+                             scope="pre-render private screen only; actual encoded QA still required")
+                write(alternative.with_suffix(".json"),proof)
+                print("ARTWORK_PRE_RENDER_SCREEN",ep,i,trial+1,proof["verdict"],flush=True)
+                if proof["verdict"]=="screen_pass" and proof["asset_sha256"]!=override["asset_sha256"]:
+                    image=candidate;preflight=proof;shutil.copyfile(alternative,a);break
+            req(image is not None,"No acceptable replacement in this candidate batch; retain evidence and try new seeds on native recovery")
+        else:
+            seed=int(w["work_key"][:8],16);steps=20;width,height=768,512;guidance=7.0
+            output=pipe(prompt,negative_prompt=negative,width=width,height=height,num_inference_steps=steps,guidance_scale=guidance,generator=torch.Generator(device="cpu").manual_seed(seed))
+            req(output.nsfw_content_detected is not None and not any(output.nsfw_content_detected),"model safety result unavailable or flagged")
+            image=output.images[0].convert("RGB")
+            req(image.size==(width,height),"unexpected generated dimensions")
+            image.save(a)
         with Image.open(a) as im:im.verify()
-        write(p,{"episode":ep,"scene":i,"work_key":w["work_key"],"request_signature":sig,"asset_sha256":digest(a),"generator":MODEL,"generation_reference":f"https://huggingface.co/{MODEL}/tree/{revision}","model_revision":revision,"model_card_sha256":hashlib.sha256(card.encode()).hexdigest(),"model_license":license_name,"rights_basis":"CreativeML Open RAIL-M public model license permits commercial output use subject to license restrictions and third-party rights; original text-to-image with no supplied third-party image. Semantic and third-party review remains pending.","commercial_use_allowed":True,"original_generated_artwork":True,"paid_generation":False,"prompt":prompt,"seed":seed,"generation_settings":{"steps":20,"width":768,"height":512},"source_role":role,"label":LABEL,"review":"pending"})
+        write(p,{"episode":ep,"scene":i,"work_key":w["work_key"],"request_signature":sig,"asset_sha256":digest(a),"generator":MODEL,"generation_reference":f"https://huggingface.co/{MODEL}/tree/{revision}","model_revision":revision,"model_card_sha256":hashlib.sha256(card.encode()).hexdigest(),"model_license":license_name,"rights_basis":"CreativeML Open RAIL-M public model license permits commercial output use subject to license restrictions and third-party rights; original text-to-image with no supplied third-party image. Semantic and third-party review remains pending.","commercial_use_allowed":True,"original_generated_artwork":True,"paid_generation":False,"prompt":prompt,"seed":seed,"generation_settings":{"steps":steps,"width":width,"height":height,"guidance_scale":guidance},"preflight":preflight,"source_role":role,"label":LABEL,"review":"pending"})
         print("ORIGINAL_ARTWORK_BYTES",ep,i,digest(a),flush=True)
 def produce(ep,shortsig):
     chosen=next((x for x in candidates() if x[1]["episode"]==ep),None)
