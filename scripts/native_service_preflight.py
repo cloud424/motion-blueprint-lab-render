@@ -19,6 +19,26 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *args, **kwargs):
         return None
 
+def graph_http_reason(url, failure):
+    """Log only bounded numeric Graph diagnostics; never emit response strings."""
+    reason = f"HTTP_{failure.code}"
+    if urllib.parse.urlsplit(url).hostname != "graph.facebook.com":
+        return reason
+    try:
+        raw = failure.read(8193)
+        if len(raw) > 8192:
+            return reason
+        error = json.loads(raw).get("error", {})
+        code = error.get("code")
+        sub = error.get("error_subcode")
+    except (OSError, ValueError, AttributeError, TypeError):
+        return reason
+    if type(code) is int and 0 < code <= 999999:
+        reason += f"_GRAPH_{code}"
+        if type(sub) is int and 0 < sub <= 999999:
+            reason += f"_SUB_{sub}"
+    return reason
+
 def request(url, *, token=None, basic=None, json_body=None, form=None):
     headers = {"Accept": "application/json"}
     if token:
@@ -40,7 +60,7 @@ def request(url, *, token=None, basic=None, json_body=None, form=None):
         require(isinstance(data, dict) and "error" not in data and not data.get("errors"), "PROVIDER_ERROR")
         return data
     except urllib.error.HTTPError as e:
-        raise Blocked(f"HTTP_{e.code}") from None
+        raise Blocked(graph_http_reason(url, e)) from None
     except (OSError, UnicodeError, ValueError) as e:
         if isinstance(e, Blocked):
             raise
@@ -165,7 +185,18 @@ def selftest():
             assert cloudinary_folder_probe(cfg, config_reply)==expected and expected is not None
         except Blocked as e:
             assert expected is None and str(e)=="FOLDER_MODE_UNVERIFIED"
-    print("Preflight 12 checks passed; no actual requests, uploads, posts or secrets.")
+    import io
+    def http(payload):
+        return urllib.error.HTTPError("https://example.invalid/", 401, "", {}, io.BytesIO(payload))
+    assert graph_http_reason("https://graph.facebook.com/v27.0/me",
+        http(b'{"error":{"code":190,"error_subcode":463,"message":"NOT_FOR_LOGS"}}')) == "HTTP_401_GRAPH_190_SUB_463"
+    assert graph_http_reason("https://graph.facebook.com/v27.0/me",
+        http(b'{"error":{"code":"TOKEN","error_subcode":true}}')) == "HTTP_401"
+    assert graph_http_reason("https://api.buffer.com/",
+        http(b'{"error":{"code":190,"error_subcode":463}}')) == "HTTP_401"
+    assert graph_http_reason("https://graph.facebook.com/v27.0/me",http(b"malformed")) == "HTTP_401"
+    assert graph_http_reason("https://graph.facebook.com/v27.0/me",http(b" " * 8193)) == "HTTP_401"
+    print("Preflight self-tests passed; no actual requests, uploads, posts or secrets.")
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--self-test"]:
