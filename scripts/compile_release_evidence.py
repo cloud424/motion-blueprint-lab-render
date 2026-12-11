@@ -11,7 +11,7 @@ from prepare_review_packet import technical, download, req, sha
 from native_release_bridge import MakeApi, QUEUE, YT_DEDUP, OTHER_DEDUP
 from publication_copy import build as public_copy, fingerprint
 from release_revision import current_release_record
-from documentary_mix import composition, motion_pass, release_source_count, digest as valid_digest, LABEL
+from documentary_mix import composition, motion_pass, release_source_count, digest as valid_digest, LABEL, STILLS, still_count, scene_profile, photo_files, photo_rights
 
 ROOT=Path("episodes")
 SITES=("youtube","facebook","instagram","tiktok")
@@ -29,8 +29,7 @@ def review_rows(packet,review):
     refs=review["science_references"]
     req(isinstance(refs,list) and len(set(refs))>=3 and all(isinstance(x,str) and x.startswith("https://") for x in refs),"insufficient science reference set")
     counts=composition(packet["scenes"])
-    mixed=packet.get("media_profile","all_footage_legacy")=="documentary_mixed_v1"
-    req(mixed==(counts["ai_still"]>0),"review packet profile mismatch")
+    req(packet.get("media_profile","all_footage_legacy")==scene_profile(counts),"review packet profile mismatch")
     ledger=[];mechanisms=[];observations=[];stills=[]
     for i,(s,e) in enumerate(zip(packet["scenes"],review["scenes"]),1):
         req(s["scene"]==e["scene"]==i and s["kind"]==e["kind"],"scene sequence mismatch")
@@ -50,6 +49,15 @@ def review_rows(packet,review):
         elif s["kind"]=="animation":
             req(e["mechanism"]==s["mechanism"] and e["originality_review"]=="passed" and nonempty(e["originality_evidence"],20),"animation review incomplete")
             mechanisms.append(s["mechanism"])
+        elif s["kind"]=="sourced_still":
+            shared=("asset_sha256","original_sha256","provenance_sha256","label","count_as_real_motion")
+            req(all(s[k]==e[k] for k in shared) and s["source_url"]==e["url"],"photo review identity changed")
+            req(e["label_frame_sha256s"]==[x["sha256"] for x in s["temporal_frames"]],"photo review not tied to exact encoded frames")
+            record_keys=("creator","url","license","modification","rights_review","third_party_review",
+                "label_pixel_review","rights_evidence","territory_evidence","third_party_evidence",
+                "label_pixel_evidence","label_frame_sha256s")
+            stills.append({"scene":i,"kind":"sourced_still",**{k:s[k] for k in shared},
+                **{k:e[k] for k in record_keys},"candidate_sha256":packet["candidate_sha256"]})
         else:
             req(s["kind"]=="ai_still","unknown scene kind")
             fields=("asset_sha256","gap_evidence_sha256","provenance_sha256","work_key")
@@ -58,7 +66,9 @@ def review_rows(packet,review):
             req(e.get("label_pixel_review")=="passed" and e.get("label_frame_sha256s")==[x["sha256"] for x in s["temporal_frames"]] and nonempty(e.get("label_pixel_evidence"),25),"actual encoded disclosure not reviewed")
             req(e.get("originality_review")=="passed" and e.get("rights_review")=="passed" and e.get("third_party_review")=="passed" and all(nonempty(e.get(k),25) for k in ("originality_evidence","rights_evidence","third_party_evidence")),"still provenance/rights review incomplete")
             stills.append({"scene":i,"kind":"ai_still",**{k:s[k] for k in fields},"label":LABEL,"label_pixel_review":"passed","originality_review":"passed","rights_review":"passed","third_party_review":"passed","count_as_real_motion":False,"label_pixel_evidence":e["label_pixel_evidence"],"originality_evidence":e["originality_evidence"],"rights_evidence":e["rights_evidence"],"third_party_evidence":e["third_party_evidence"],"generation_provenance":s["generation_provenance"]})
-    req(len(ledger)==len({x["id"] for x in ledger})==len({x["original_sha256"] for x in ledger})==len({x["source_group"] for x in ledger})==counts["real"] and len(set(mechanisms))==3 and len(stills)==len({x["asset_sha256"] for x in stills})==counts["ai_still"],"independent typed source/mechanism count")
+    req(len(ledger)==len({x["id"] for x in ledger})==len({x["original_sha256"] for x in ledger})==len({x["source_group"] for x in ledger})==counts["real"] and len(set(mechanisms))==3 and len(stills)==len({x["asset_sha256"] for x in stills})==still_count(counts),"independent typed source/mechanism count")
+    photos=[s for s in stills if s["kind"]=="sourced_still"]
+    photo_rights({"source_sha256":packet["candidate_sha256"],"rights_evidence":{"sourced_still_ledger":photos}},photos)
     req(nonempty(review.get("third_party_summary"),40) and review.get("no_endorsement") is True and isinstance(review.get("required_disclaimers"),list),"third party summary incomplete")
     return ledger,mechanisms,observations,stills
 
@@ -71,6 +81,7 @@ def verify_packet_files(root,packet):
             p=Path(root,n);req(p.is_file() and sha(p)==image["sha256"],"review image hash mismatch");names.add(n)
     req(len(names)==84,"review images incomplete")
     for row in packet["scenes"]:
+        if row["kind"]=="sourced_still":photo_files(packet["episode"],row,root)
         if row["kind"]!="ai_still":continue
         ep=packet["episode"];i=row["scene"]
         for field,name,h in (("original_asset",f"{ep}_Still_{i:02d}.png","asset_sha256"),("provenance_file",f"{ep}_Still_{i:02d}_Provenance.json","provenance_sha256"),("gap_file",f"{ep}_Source_Role_Gaps.json","gap_evidence_sha256")):
@@ -83,8 +94,8 @@ def compile_one(ep,state,review,packet):
     req(packet["speech_review"]==a and packet["source_run_id"]==state["last_source_result"]["run_id"] and packet["source_artifact_id"]==state["last_source_result"]["artifact_id"],"packet source/speech changed")
     req(165<=packet["duration_seconds"]<=175 and 0<=packet["real_ratio"]<=1 and 100000<packet["actual_bytes"]<60000000,"media profile invalid")
     counts=composition(packet["scenes"])
-    mixed=counts["ai_still"]>0
-    req(mixed==(c.get("media_profile","all_footage_legacy")=="documentary_mixed_v1"),"candidate profile changed")
+    mixed=still_count(counts)>0
+    req(c.get("media_profile","all_footage_legacy")==scene_profile(counts),"candidate profile changed")
     req(motion_pass(m,{"scenes":packet["scenes"]} if mixed else None),"typed independent motion evidence mismatch")
     ledger,mechs,observations,stills=review_rows(packet,review)
     req(abs(sum(x["duration_used_seconds"] for x in ledger)/packet["duration_seconds"]-packet["real_ratio"])<.002,"actual footage ratio mismatch")
@@ -97,7 +108,8 @@ def compile_one(ep,state,review,packet):
         if prior.get("episode")==ep:continue
         req(not(ids & {normalize(x) for x in prior.get("real_source_ids",[])}),"source previously used")
         req(not(hashes & {x.get("original_sha256") for x in prior.get("rights_evidence",{}).get("source_ledger",[])}),"original bytes previously used")
-        req(not({x["asset_sha256"] for x in stills} & {x.get("asset_sha256") for x in prior.get("documentary_composition",{}).get("scenes",[]) if x.get("kind")=="ai_still"}),"original still previously used")
+        req(not({x["asset_sha256"] for x in stills} & {x.get("asset_sha256") for x in prior.get("documentary_composition",{}).get("scenes",[]) if x.get("kind") in STILLS}),"original still previously used")
+        req(not({x["original_sha256"] for x in stills if x["kind"]=="sourced_still"} & {x.get("original_sha256") for x in prior.get("rights_evidence",{}).get("sourced_still_ledger",[])}),"photo original previously used")
     slug=review["slug"];req(re.fullmatch(r"[a-z0-9_-]+",slug),"invalid episode slug")
     key=f"motionblueprintlab:{ep}:{slug}"
     token=os.environ.get("MBL_MAKE_API_TOKEN","").strip();req(bool(token),"Make credential unavailable")
@@ -124,10 +136,12 @@ def compile_one(ep,state,review,packet):
        "publication_copy":{"title":review["title"],"sourceKey":key,"sourceUrl":f"https://github.com/{selector.REPO}/blob/main/episodes/{ep}_R3_Release_QA.json"},
        "staging_note":"Exact candidate approved for staging only; the single native dispatcher still enforces predecessor complete receipt, scheduled slot, live dedup, and exact Cloudinary readback. Not a public receipt."}
     if mixed:
+        photos=[s for s in stills if s["kind"]=="sourced_still"]
+        if photos:q["rights_evidence"]["sourced_still_ledger"]=photos
         still_by_scene={s["scene"]:s for s in stills}
         scenes=[]
         for row in packet["scenes"]:
-            if row["kind"]=="ai_still":scenes.append(still_by_scene[row["scene"]])
+            if row["kind"] in STILLS:scenes.append(still_by_scene[row["scene"]])
             elif row["kind"]=="real":scenes.append({"scene":row["scene"],"kind":"real","source_id":row["source_id"]})
             else:scenes.append({"scene":row["scene"],"kind":"animation","mechanism":row["mechanism"]})
         q["documentary_composition"]={"candidate_sha256":c["sha256"],"actual_real_fraction":packet["real_ratio"],"scenes":scenes}
