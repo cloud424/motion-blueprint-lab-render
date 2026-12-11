@@ -167,12 +167,70 @@ def still_handoff(plan, coverage, report_sha):
         "release_authorized": False,
     }
 
+def private_source_recovery_allowed(plan,state,release,stage):
+    """Only an opted-in, private render can be reopened; existing evidence is preserved."""
+    sha_pattern=r"[a-f0-9]{64}"
+    latest=state.get("latest_candidate",{})
+    proof=state.get("last_source_result",{})
+    current=latest.get("sha256","")
+    return (plan.get("recover_missing_private_source_after_render") is True
+        and state.get("stage")=="render_qa" and state.get("approval")=="pending"
+        and state.get("four_site_public_verified") is False
+        and isinstance(current,str) and re.fullmatch(sha_pattern,current) is not None
+        and isinstance(proof.get("report_sha256"),str) and re.fullmatch(sha_pattern,proof["report_sha256"]) is not None
+        and latest.get("acquisition_report_sha256")==proof.get("report_sha256")
+        and proof.get("stage_ready") is True
+        and (release is None or (release.get("episode")==state.get("episode")
+            and release.get("published") is False and isinstance(release.get("source_sha256"),str)
+            and re.fullmatch(sha_pattern,release["source_sha256"])
+            and release["source_sha256"]!=current))
+        and (stage is None or (stage.get("episode")==state.get("episode")
+            and stage.get("status")=="blocked_retry_pending" and stage.get("publication_allowed") is False)))
+
+def missing_source_pin(run,aid,name):
+    req(type(run) is int and run>0 and type(aid) is int and aid>0
+        and isinstance(name,str) and re.fullmatch(r"EP[0-9]{2,}_[A-Za-z0-9_]+",name),"invalid source pin")
+    pages=json.loads(gh("api","--paginate","--slurp",
+        f"repos/cloud424/motion-blueprint-lab-render/actions/runs/{run}/artifacts?per_page=100"))
+    req(isinstance(pages,list) and len(pages)>0,"source artifact inventory unavailable")
+    total=pages[0].get("total_count")
+    req(type(total) is int and total>=0 and all(p.get("total_count")==total and isinstance(p.get("artifacts"),list) for p in pages),"incomplete source artifact inventory")
+    rows=[row for p in pages for row in p["artifacts"]]
+    req(len(rows)==total and len({row["id"] for row in rows})==total,"inconsistent source artifact inventory")
+    match=next((row for row in rows if row["id"]==aid),None)
+    if match is None:return True
+    req(match.get("name")==name and type(match.get("expired")) is bool,"pinned artifact metadata mismatch")
+    return match["expired"]
+
 def process(plan):
     ep=plan["episode"];req(re.fullmatch(r"EP[0-9]{2,}",ep),"invalid episode")
     sp=ROOT/f"{ep}_Recovery_State.json"
     if not sp.exists() or Path("published",ep+".json").exists():return
     state=read(sp)
     if state.get("approval")!="pending":return
+    qa_path=ROOT/f"{ep}_R3_Release_QA.json"
+    staging_path=ROOT/f"{ep}_Native_Staging.json"
+    if plan.get("recover_missing_private_source_after_render") is True and state.get("stage")=="render_qa":
+        release=read(qa_path) if qa_path.exists() else None
+        stage=read(staging_path) if staging_path.exists() else None
+        if private_source_recovery_allowed(plan,state,release,stage):
+            pin=state["last_source_result"]
+            if missing_source_pin(pin.get("run_id"),pin.get("artifact_id"),state.get("source_artifact")):
+                recovery={
+                    "former_candidate_sha256":state["latest_candidate"]["sha256"],
+                    "former_report_sha256":pin["report_sha256"],
+                    "former_artifact_id":pin["artifact_id"],
+                    "stale_release_sha256":release["source_sha256"] if release else None,
+                }
+                state.update(stage="source_acquisition",render_provisioning="reacquire_expired_private_source",
+                    expired_source_recovery=recovery,
+                    last_error="Exact private source evidence is unavailable after rendering.",
+                    next_action="Reacquire eligible source bytes. Preserve prior film and QA; independently requalify the next private candidate.")
+                pin["stage_ready"]=False
+                persist(sp,state)
+                print(ep,"MISSING_PRIVATE_SOURCE_REOPENED_NO_RELEASE")
+            else:print(ep,"EXACT_PRIVATE_SOURCE_ARTIFACT_STILL_AVAILABLE")
+        return
     if state.get("stage")=="render_pending":
         # Existing valid source artifact is reused until the renderer advances.
         # If it expired, reopen acquisition without granting any approval.
@@ -242,7 +300,20 @@ def process(plan):
     dp=ROOT/f"{ep}_SourceLed_R3_Draft.json"
     if dp.exists() and read(dp)!=draft:
         req(state.get("render_provisioning")=="reacquire_expired_private_source","existing private draft differs without explicit expired-source recovery")
-        req(not (ROOT/f"{ep}_R3_Release_QA.json").exists(),"release QA already exists; do not replace draft")
+        if qa_path.exists():
+            q=read(qa_path)
+            recovery=state.get("expired_source_recovery",{})
+            req(plan.get("recover_missing_private_source_after_render") is True
+                and q.get("episode")==ep and q.get("published") is False
+                and isinstance(q.get("source_sha256"),str)
+                and q["source_sha256"]==recovery.get("stale_release_sha256")
+                and recovery.get("former_candidate_sha256")==state.get("latest_candidate",{}).get("sha256")
+                and q["source_sha256"]!=recovery.get("former_candidate_sha256")
+                and (not staging_path.exists() or
+                     (read(staging_path).get("status")=="blocked_retry_pending"
+                      and read(staging_path).get("publication_allowed") is False))
+                and not Path("published",ep+".json").exists(),
+                "release QA already exists; do not replace draft")
         persist(dp,draft)
     elif not dp.exists():persist(dp,draft)
     if Path("published",ep+".json").exists():return
@@ -297,6 +368,31 @@ def selftest():
     print("SOURCE_LED_ASSIGNMENT_SELF_TEST_PASS")
     # A rerun left two live archives under one name. Download the pinned ID.
     from unittest.mock import patch
+    plan={"recover_missing_private_source_after_render":True}
+    state={"episode":"EP99","approval":"pending","stage":"render_qa","four_site_public_verified":False,
+        "latest_candidate":{"sha256":"a"*64,"acquisition_report_sha256":"c"*64},
+        "last_source_result":{"report_sha256":"c"*64,"stage_ready":True}}
+    q={"episode":"EP99","source_sha256":"b"*64,"published":False}
+    stage={"episode":"EP99","status":"blocked_retry_pending","publication_allowed":False}
+    assert private_source_recovery_allowed(plan,state,q,stage)
+    assert not private_source_recovery_allowed({},state,q,stage)
+    assert not private_source_recovery_allowed(plan,{**state,"stage":"publication_verification"},q,stage)
+    assert not private_source_recovery_allowed(plan,state,{**q,"published":True},stage)
+    assert not private_source_recovery_allowed(plan,state,{**q,"source_sha256":"a"*64},stage)
+    assert not private_source_recovery_allowed(plan,state,q,{**stage,"publication_allowed":True})
+    assert not private_source_recovery_allowed(plan,{**state,"four_site_public_verified":True},q,stage)
+    name="EP99_PRIVATE"
+    archive_row={"id":8,"name":name,"expired":False}
+    for listing,want in [([{"total_count":0,"artifacts":[]}],True),
+                         ([{"total_count":1,"artifacts":[archive_row]}],False),
+                         ([{"total_count":1,"artifacts":[{**archive_row,"expired":True}]}],True)]:
+        with patch(__name__+".gh",return_value=json.dumps(listing)):
+            assert missing_source_pin(10,8,name) is want
+    with patch(__name__+".gh",side_effect=RuntimeError("temporary GitHub or authorization failure")):
+        try:missing_source_pin(10,8,name)
+        except RuntimeError:pass
+        else:raise AssertionError("API failure must not count as expiration")
+    print("MISSING_PRIVATE_SOURCE_RECOVERY_SELF_TEST_PASS")
     with tempfile.TemporaryDirectory() as tmp:
         root=Path(tmp)
         matches=[{"id":8,"name":"sources","expired":False},
