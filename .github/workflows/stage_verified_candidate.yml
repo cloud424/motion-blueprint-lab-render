@@ -8,7 +8,6 @@ on:
     - cron: '15,45 * * * *'
   push:
     paths:
-      - '.github/workflows/stage_verified_candidate.yml'
       - 'episodes/EP*_R3_Release_QA.json'
       - 'episodes/EP*_Cloudinary_Staging.json'
       - 'episodes/EP*_Caption_Pixel_QA.json'
@@ -39,6 +38,11 @@ jobs:
       - name: Verify, stage and record only the exact fully approved candidate
         env:
           GH_TOKEN: ${{ github.token }}
+          MBL_DRIVE_STAGE_ENABLED: ${{ vars.MBL_DRIVE_STAGE_ENABLED }}
+          MBL_DRIVE_STAGE_FOLDER_ID: ${{ vars.MBL_DRIVE_STAGE_FOLDER_ID }}
+          MBL_DRIVE_CLIENT_ID: ${{ secrets.MBL_DRIVE_CLIENT_ID }}
+          MBL_DRIVE_CLIENT_SECRET: ${{ secrets.MBL_DRIVE_CLIENT_SECRET }}
+          MBL_DRIVE_REFRESH_TOKEN: ${{ secrets.MBL_DRIVE_REFRESH_TOKEN }}
           MBL_DIRECT_CLOUDINARY: ${{ vars.MBL_DIRECT_CLOUDINARY }}
           MBL_CLOUDINARY_API_KEY: ${{ secrets.MBL_CLOUDINARY_API_KEY }}
           MBL_CLOUDINARY_API_SECRET: ${{ secrets.MBL_CLOUDINARY_API_SECRET }}
@@ -50,6 +54,17 @@ jobs:
           sys.path.insert(0, 'scripts')
           from documentary_mix import release_source_count, motion_pass
           from native_cloudinary_stage import stage as direct_cloudinary_stage
+          from native_drive_stage import Drive, save_stage
+          drive_enabled = os.environ.get('MBL_DRIVE_STAGE_ENABLED') == 'true'
+          drive = None
+          def stage_private_drive(video, ep, digest, size):
+              global drive
+              if not drive_enabled:
+                  return
+              if drive is None:
+                  drive = Drive(os.environ.get('MBL_DRIVE_STAGE_FOLDER_ID'))
+              save_stage(ep,drive.stage(video,ep,digest,size))
+              print(ep,'PRIVATE_DRIVE_EXACT_BINARY_VERIFIED')
           direct = os.environ.get('MBL_DIRECT_CLOUDINARY') == 'true'
           REPO = 'cloud424/motion-blueprint-lab-render'
           def read(p): return json.loads(P(p).read_text())
@@ -160,11 +175,12 @@ jobs:
                           v=P(tmp)/'readback.mp4'
                           subprocess.run(['curl','--fail','--location','--proto','=https','--proto-redir','=https','--max-time','180','--retry','2',url,'-o',str(v)],check=True,timeout=220)
                           require(sha(v)==digest and v.stat().st_size==int(c['expected_bytes']),'Cloudinary exact byte readback mismatch')
+                          stage_private_drive(v,ep,digest,v.stat().st_size)
                           print(ep,'CLOUDINARY_EXACT_BINARY_VERIFIED',digest,v.stat().st_size)
                           record.update(status='cloudinary_exact_binary_verified',cloudinary_url=url,bytes=v.stat().st_size)
                           save(ep,record)
                       continue
-                  require(direct or mixed is None,'mixed candidate requires authorized Cloudinary staging, not a public GitHub release')
+                  require(direct or (mixed is None and not drive_enabled),'mixed candidate requires authorized Cloudinary staging, not a public GitHub release')
                   require(gh('run','view',run,'--repo',REPO,'--json','conclusion','--jq','.conclusion')=='success','render not successful')
                   a=json.loads(gh('api',f'repos/{REPO}/actions/runs/{run}/artifacts?per_page=100'))['artifacts']
                   require(any(x['id']==aid and x['name']==name and not x['expired'] for x in a),'exact artifact missing or expired')
@@ -176,9 +192,10 @@ jobs:
                       t=read(reports[0]); require(t.get('episode')==ep and t.get('sha256')==digest and t.get('published') is False,'technical report mismatch')
                       require(t.get('unique_source_ids')==real_count and t.get('distinct_original_mechanisms')==3 and t.get('on_screen_caption_events',0)>=30,'technical gate mismatch')
                       subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(),'-v','error','-xerror','-i',str(v),'-f','null','-'],check=True,timeout=300)
+                      size=q['actual_media']['bytes']
+                      require(type(size) is int and v.stat().st_size==size,'approved byte count differs from artifact')
+                      stage_private_drive(v,ep,digest,size)
                       if direct:
-                          size=q['actual_media']['bytes']
-                          require(type(size) is int and v.stat().st_size==size,'approved byte count differs from artifact')
                           url=direct_cloudinary_stage(v,ep,digest,size)
                           record.update(status='cloudinary_exact_binary_verified',cloudinary_url=url,bytes=size,staging_transport='github_actions_direct_cloudinary')
                           save(ep,record)
@@ -211,7 +228,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          find episodes -maxdepth 1 -type f -name 'EP*_Native_Staging.json' -print0 | xargs -0 -r git add --
+          find episodes -maxdepth 1 -type f \( -name 'EP*_Native_Staging.json' -o -name 'EP*_Drive_Staging.json' \) -print0 | xargs -0 -r git add --
           if git diff --cached --quiet; then
             echo 'No new native staging evidence; no commit.'
           else

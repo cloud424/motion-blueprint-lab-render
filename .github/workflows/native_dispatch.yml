@@ -17,7 +17,6 @@ on:
       - 'scripts/native_child_recovery.py'
       - 'scripts/publication_copy.py'
       - 'editorial/Native_Dispatch_Policy.json'
-      - '.github/workflows/native_dispatch.yml'
 permissions:
   contents: read
 concurrency:
@@ -25,7 +24,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   dispatch:
-    if: github.repository == 'cloud424/motion-blueprint-lab-render' && github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.path == '.github/workflows/native_release_bridge.yml' && github.event.workflow_run.event != 'pull_request' && github.event.workflow_run.event != 'pull_request_target'))
+    if: vars.MBL_DRIVE_STAGE_ENABLED != 'true' && github.repository == 'cloud424/motion-blueprint-lab-render' && github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.path == '.github/workflows/native_release_bridge.yml' && github.event.workflow_run.event != 'pull_request' && github.event.workflow_run.event != 'pull_request_target'))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
