@@ -1,46 +1,274 @@
 {
   "actual_proxy_count": 9,
   "approval": "pending",
+  "conflict_roles": [],
   "episode": "EP12",
   "independent_source_groups": 9,
-  "report_sha256": "017453a2217ae1df97614a7f5bd62e59f4f4a1d81e72b04605f9cda3913c05e8",
+  "maximum_distinct_assignments": 1,
+  "missing_roles": [
+    "bed",
+    "context",
+    "extrusion",
+    "filament",
+    "layers",
+    "part",
+    "research_extrusion",
+    "research_material"
+  ],
+  "report_sha256": "bf0cd02e74144cb817431768e354f281c2eaedc20c3c582d6e9caa982a03be59",
+  "required_distinct_assignments": 9,
+  "semantic_release_approval": false,
   "source_role_coverage": {
     "1": {
-      "actual_options": 3,
+      "actual_options": 0,
+      "exact_reviewed_independent_options": 0,
+      "independent_options": 0,
+      "maximum_assignment_matched": false,
       "role": "context"
     },
     "11": {
       "actual_options": 0,
-      "role": "removal"
+      "exact_reviewed_independent_options": 0,
+      "independent_options": 0,
+      "maximum_assignment_matched": false,
+      "role": "research_material"
     },
     "12": {
       "actual_options": 0,
+      "exact_reviewed_independent_options": 0,
+      "independent_options": 0,
+      "maximum_assignment_matched": false,
       "role": "part"
     },
     "2": {
       "actual_options": 0,
+      "exact_reviewed_independent_options": 0,
+      "independent_options": 0,
+      "maximum_assignment_matched": false,
       "role": "filament"
     },
     "4": {
-      "actual_options": 2,
+      "actual_options": 0,
+      "exact_reviewed_independent_options": 0,
+      "independent_options": 0,
+      "maximum_assignment_matched": false,
       "role": "extrusion"
     },
     "5": {
       "actual_options": 0,
+      "exact_reviewed_independent_options": 0,
+      "independent_options": 0,
+      "maximum_assignment_matched": false,
       "role": "bed"
     },
     "6": {
-      "actual_options": 2,
+      "actual_options": 1,
+      "exact_reviewed_independent_options": 0,
+      "independent_options": 1,
+      "maximum_assignment_matched": true,
       "role": "build"
     },
     "8": {
-      "actual_options": 2,
+      "actual_options": 0,
+      "exact_reviewed_independent_options": 0,
+      "independent_options": 0,
+      "maximum_assignment_matched": false,
       "role": "layers"
     },
     "9": {
       "actual_options": 0,
-      "role": "infill"
+      "exact_reviewed_independent_options": 0,
+      "independent_options": 0,
+      "maximum_assignment_matched": false,
+      "role": "research_extrusion"
     }
   },
-  "status": "private_role_coverage_incomplete"
+  "status": "private_role_coverage_incomplete",
+  "still_fallback": {
+    "release_authorized": false,
+    "render_authorized_by_this_record": false,
+    "requests": [
+      {
+        "asset_type": "original_photoreal_cinematic_still",
+        "count_as_real_motion": false,
+        "episode": "EP12",
+        "fact_references": [
+          "https://www.nist.gov/additive-manufacturing/research-areas/technologies",
+          "https://stage.energy.gov/articles/how-3d-printers-work",
+          "https://pmc.ncbi.nlm.nih.gov/articles/PMC9740552/",
+          "https://doi.org/10.1039/C7SM00950J",
+          "https://www.nist.gov/additive-manufacturing/research-areas/technologies/material-extrusion",
+          "https://doi.org/10.1039/c5nr00278h"
+        ],
+        "historical_scope": "Main topic: thermoplastic filament material extrusion. One clearly labeled contrasting research example uses solvent-cast deposition, not thermal filament melting or planar layer deposition. No material-specific temperatures, strength claims, or inferred equipment functions.",
+        "on_screen_disclosure": "AI-GENERATED REENACTMENT",
+        "paid_generation_allowed": false,
+        "role": "context",
+        "scene": 1,
+        "subject": "BUILDING IN THREE DIMENSIONS",
+        "visual_fact": "A desktop filament printer builds a physical object from a digital design. Instead of carving away a solid block, it places material where it is needed and repeats the process layer by layer.",
+        "work_key": "f584e9f701a7e4a9e618f715f8b1ec39702cca90a5dd8567b5c989f47fb1f13a"
+      },
+      {
+        "asset_type": "original_photoreal_cinematic_still",
+        "count_as_real_motion": false,
+        "episode": "EP12",
+        "fact_references": [
+          "https://www.nist.gov/additive-manufacturing/research-areas/technologies",
+          "https://stage.energy.gov/articles/how-3d-printers-work",
+          "https://pmc.ncbi.nlm.nih.gov/articles/PMC9740552/",
+          "https://doi.org/10.1039/C7SM00950J",
+          "https://www.nist.gov/additive-manufacturing/research-areas/technologies/material-extrusion",
+          "https://doi.org/10.1039/c5nr00278h"
+        ],
+        "historical_scope": "Main topic: thermoplastic filament material extrusion. One clearly labeled contrasting research example uses solvent-cast deposition, not thermal filament melting or planar layer deposition. No material-specific temperatures, strength claims, or inferred equipment functions.",
+        "on_screen_disclosure": "AI-GENERATED REENACTMENT",
+        "paid_generation_allowed": false,
+        "role": "filament",
+        "scene": 2,
+        "subject": "FEEDING MATERIAL",
+        "visual_fact": "The solid filament enters the printhead from above. In a typical filament printer, the feed mechanism controls the material supplied to the heated region. The cutaway shows the internal process.",
+        "work_key": "0af860c3d2faedf5592b88fa2b256d25431684e8ee42198ac25f9661860dc079"
+      },
+      {
+        "asset_type": "original_photoreal_cinematic_still",
+        "count_as_real_motion": false,
+        "episode": "EP12",
+        "fact_references": [
+          "https://www.nist.gov/additive-manufacturing/research-areas/technologies",
+          "https://stage.energy.gov/articles/how-3d-printers-work",
+          "https://pmc.ncbi.nlm.nih.gov/articles/PMC9740552/",
+          "https://doi.org/10.1039/C7SM00950J",
+          "https://www.nist.gov/additive-manufacturing/research-areas/technologies/material-extrusion",
+          "https://doi.org/10.1039/c5nr00278h"
+        ],
+        "historical_scope": "Main topic: thermoplastic filament material extrusion. One clearly labeled contrasting research example uses solvent-cast deposition, not thermal filament melting or planar layer deposition. No material-specific temperatures, strength claims, or inferred equipment functions.",
+        "on_screen_disclosure": "AI-GENERATED REENACTMENT",
+        "paid_generation_allowed": false,
+        "role": "extrusion",
+        "scene": 4,
+        "subject": "EXTRUDING A ROAD",
+        "visual_fact": "The nozzle follows a programmed route while depositing material. The width of each deposited road depends on flow, movement and nozzle geometry. Adjacent roads help make a continuous printed layer.",
+        "work_key": "046a3362af5967be529b5fdc76cb68161ac39b4cdb2e6d1acf17944dcccc4515"
+      },
+      {
+        "asset_type": "original_photoreal_cinematic_still",
+        "count_as_real_motion": false,
+        "episode": "EP12",
+        "fact_references": [
+          "https://www.nist.gov/additive-manufacturing/research-areas/technologies",
+          "https://stage.energy.gov/articles/how-3d-printers-work",
+          "https://pmc.ncbi.nlm.nih.gov/articles/PMC9740552/",
+          "https://doi.org/10.1039/C7SM00950J",
+          "https://www.nist.gov/additive-manufacturing/research-areas/technologies/material-extrusion",
+          "https://doi.org/10.1039/c5nr00278h"
+        ],
+        "historical_scope": "Main topic: thermoplastic filament material extrusion. One clearly labeled contrasting research example uses solvent-cast deposition, not thermal filament melting or planar layer deposition. No material-specific temperatures, strength claims, or inferred equipment functions.",
+        "on_screen_disclosure": "AI-GENERATED REENACTMENT",
+        "paid_generation_allowed": false,
+        "role": "bed",
+        "scene": 5,
+        "subject": "STARTING AT THE BUILD PLATE",
+        "visual_fact": "The first layer establishes the foundation for the rest of the object. The deposited material must adhere to the build surface. Problems at this stage can compromise everything printed above it.",
+        "work_key": "9bedb64a6a1cd3714b3d6729771a33ee84cba76745540918532567bd6a243315"
+      },
+      {
+        "asset_type": "original_photoreal_cinematic_still",
+        "count_as_real_motion": false,
+        "episode": "EP12",
+        "fact_references": [
+          "https://www.nist.gov/additive-manufacturing/research-areas/technologies",
+          "https://stage.energy.gov/articles/how-3d-printers-work",
+          "https://pmc.ncbi.nlm.nih.gov/articles/PMC9740552/",
+          "https://doi.org/10.1039/C7SM00950J",
+          "https://www.nist.gov/additive-manufacturing/research-areas/technologies/material-extrusion",
+          "https://doi.org/10.1039/c5nr00278h"
+        ],
+        "historical_scope": "Main topic: thermoplastic filament material extrusion. One clearly labeled contrasting research example uses solvent-cast deposition, not thermal filament melting or planar layer deposition. No material-specific temperatures, strength claims, or inferred equipment functions.",
+        "on_screen_disclosure": "AI-GENERATED REENACTMENT",
+        "paid_generation_allowed": false,
+        "role": "layers",
+        "scene": 8,
+        "subject": "LAYERS ACCUMULATE",
+        "visual_fact": "As layers accumulate, the object gains its height. Print time depends on the geometry, material and chosen process settings. Time lapse may compress a long operation into a short view.",
+        "work_key": "d2b9f979e21a92c58b9a85ad636f1900be1485a8aeebd76374ac089ab46f2a72"
+      },
+      {
+        "asset_type": "original_photoreal_cinematic_still",
+        "count_as_real_motion": false,
+        "episode": "EP12",
+        "fact_references": [
+          "https://www.nist.gov/additive-manufacturing/research-areas/technologies",
+          "https://stage.energy.gov/articles/how-3d-printers-work",
+          "https://pmc.ncbi.nlm.nih.gov/articles/PMC9740552/",
+          "https://doi.org/10.1039/C7SM00950J",
+          "https://www.nist.gov/additive-manufacturing/research-areas/technologies/material-extrusion",
+          "https://doi.org/10.1039/c5nr00278h"
+        ],
+        "historical_scope": "Main topic: thermoplastic filament material extrusion. One clearly labeled contrasting research example uses solvent-cast deposition, not thermal filament melting or planar layer deposition. No material-specific temperatures, strength claims, or inferred equipment functions.",
+        "on_screen_disclosure": "AI-GENERATED REENACTMENT",
+        "paid_generation_allowed": false,
+        "role": "research_extrusion",
+        "scene": 9,
+        "subject": "A DIFFERENT FORM OF DEPOSITION",
+        "visual_fact": "Extrusion-based research can also deposit a polymer composite as a freeform structure. This solvent-cast microcoil uses polylactide and carbon nanotubes. Unlike the filament printer, it is not ordinary thermal layer deposition.",
+        "work_key": "181a0992175825229da1b0a1e88d250efc7a8dd5ceabbfe372a476ed31e73631"
+      },
+      {
+        "asset_type": "original_photoreal_cinematic_still",
+        "count_as_real_motion": false,
+        "episode": "EP12",
+        "fact_references": [
+          "https://www.nist.gov/additive-manufacturing/research-areas/technologies",
+          "https://stage.energy.gov/articles/how-3d-printers-work",
+          "https://pmc.ncbi.nlm.nih.gov/articles/PMC9740552/",
+          "https://doi.org/10.1039/C7SM00950J",
+          "https://www.nist.gov/additive-manufacturing/research-areas/technologies/material-extrusion",
+          "https://doi.org/10.1039/c5nr00278h"
+        ],
+        "historical_scope": "Main topic: thermoplastic filament material extrusion. One clearly labeled contrasting research example uses solvent-cast deposition, not thermal filament melting or planar layer deposition. No material-specific temperatures, strength claims, or inferred equipment functions.",
+        "on_screen_disclosure": "AI-GENERATED REENACTMENT",
+        "paid_generation_allowed": false,
+        "role": "research_material",
+        "scene": 11,
+        "subject": "MATERIAL HANDLING MATTERS",
+        "visual_fact": "Different feedstock formulations can change the behavior of deposited material. This research demonstration shows filament preparation and handling. A printer's settings and material properties must be compatible for controlled deposition.",
+        "work_key": "c7c00f54f5df60f208df8068810988989bf62393fa2629f325825ae2435e9326"
+      },
+      {
+        "asset_type": "original_photoreal_cinematic_still",
+        "count_as_real_motion": false,
+        "episode": "EP12",
+        "fact_references": [
+          "https://www.nist.gov/additive-manufacturing/research-areas/technologies",
+          "https://stage.energy.gov/articles/how-3d-printers-work",
+          "https://pmc.ncbi.nlm.nih.gov/articles/PMC9740552/",
+          "https://doi.org/10.1039/C7SM00950J",
+          "https://www.nist.gov/additive-manufacturing/research-areas/technologies/material-extrusion",
+          "https://doi.org/10.1039/c5nr00278h"
+        ],
+        "historical_scope": "Main topic: thermoplastic filament material extrusion. One clearly labeled contrasting research example uses solvent-cast deposition, not thermal filament melting or planar layer deposition. No material-specific temperatures, strength claims, or inferred equipment functions.",
+        "on_screen_disclosure": "AI-GENERATED REENACTMENT",
+        "paid_generation_allowed": false,
+        "role": "part",
+        "scene": 12,
+        "subject": "THE FINISHED OBJECT",
+        "visual_fact": "The final part reflects the digital geometry, the printer motion, material flow and the bonding of many layers. Together these steps turn a file into a physical object through controlled material extrusion.",
+        "work_key": "3de5bbbc25c95ab09c2b18589ba7e101df084641e9b7416a734de390bb9d86c7"
+      }
+    ],
+    "separate_source_conflicts": [],
+    "source_report_sha256": "bf0cd02e74144cb817431768e354f281c2eaedc20c3c582d6e9caa982a03be59",
+    "status": "private_still_requests_pending"
+  },
+  "unmatched_roles": [
+    "bed",
+    "context",
+    "extrusion",
+    "filament",
+    "layers",
+    "part",
+    "research_extrusion",
+    "research_material"
+  ]
 }
