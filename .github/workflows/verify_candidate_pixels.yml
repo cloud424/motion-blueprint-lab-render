@@ -67,6 +67,7 @@ jobs:
           rotation=read('editorial/Motion_Blueprint_Lab_Rotation.json')
           allowed={x['episode'] for x in rotation['fixed_examples'] if re.fullmatch(r'EP[0-9]{2,}',x.get('episode',''))}
           failed=[]
+          waiting=[]
           for state_path in sorted(P('episodes').glob('EP*_Recovery_State.json')):
               s=read(state_path);ep=s.get('episode','')
               if ep not in allowed or state_path.name!=f'{ep}_Recovery_State.json' or P('published',ep+'.json').exists():continue
@@ -76,7 +77,17 @@ jobs:
               motion_path=P('episodes',ep+'_Motion_Signal_QA.json')
               try:
                   req(re.fullmatch(r'[a-f0-9]{64}',digest) and c.get('status')=='technical_candidate_only','Invalid candidate')
-                  req(c.get('recipe')==selector.expected_recipe(s),'Current recipe mismatch')
+                  current_recipe=selector.expected_recipe(s)
+                  cached_recipe=c.get('recipe')
+                  recipe_keys={'draft_sha256','renderer_sha256','mechanism_sha256'}
+                  def valid_recipe(recipe):
+                      return (isinstance(recipe,dict) and recipe_keys <= recipe.keys() and
+                              all(isinstance(recipe[k],str) and re.fullmatch(r'[a-f0-9]{64}',recipe[k]) for k in recipe_keys))
+                  req(valid_recipe(cached_recipe) and valid_recipe(current_recipe),'Missing or invalid candidate recipe')
+                  if cached_recipe != current_recipe:
+                      print(ep,'WAITING_FOR_CURRENT_RENDER','Superseded candidate; pixel and motion gates NOT RUN')
+                      waiting.append(ep)
+                      continue
                   req(a.get('candidate_sha256')==digest and a.get('candidate_run_id')==c.get('run_id') and a.get('status')=='pass','Speech proof mismatch')
                   profile=c.get('media_profile','all_footage_legacy')
                   req(profile in {'all_footage_legacy','documentary_mixed_v1','documentary_mixed_sourced_still_v1'},'Unknown candidate media profile')
@@ -113,6 +124,7 @@ jobs:
                   print(ep,'PIXEL_QA_PENDING',type(e).__name__,str(e)[:250])
                   failed.append(ep)
           P('pixel_qa_failures.txt').write_text(' '.join(failed))
+          P('pixel_qa_waiting.txt').write_text(' '.join(waiting))
           PY
       - name: Persist actual independent pixel evidence
         run: |
@@ -179,8 +191,11 @@ jobs:
             echo 'Concurrent main updates persisted; retry next scheduled recovery.'
             exit 1
           fi
-      - name: Fail if real caption QA remains unresolved
+      - name: Report waiting candidates and fail on real caption QA errors
         run: |
+          if test -s pixel_qa_waiting.txt; then
+            printf '### Waiting for current render\n%s\n\nNo caption or motion verification was performed for these episodes. Release remains blocked.\n' "$(cat pixel_qa_waiting.txt)" >> "$GITHUB_STEP_SUMMARY"
+          fi
           if test -s pixel_qa_failures.txt; then
             echo "Pixel or motion QA requires recovery: $(cat pixel_qa_failures.txt)"
             exit 1
