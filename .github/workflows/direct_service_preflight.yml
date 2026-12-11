@@ -12,6 +12,7 @@ on:
   pull_request:
     paths:
       - scripts/native_service_preflight.py
+      - scripts/mbl_youtube_setup.py
       - scripts/native_cloudinary_stage.py
       - .github/workflows/stage_verified_candidate.yml
       - .github/workflows/direct_service_preflight.yml
@@ -26,7 +27,8 @@ jobs:
         with:
           persist-credentials: false
       - run: |
-          python3 -m py_compile scripts/native_service_preflight.py scripts/native_cloudinary_stage.py
+          python3 -m py_compile scripts/native_service_preflight.py scripts/native_cloudinary_stage.py scripts/mbl_youtube_setup.py
+          python3 scripts/mbl_youtube_setup.py --self-test
           python3 scripts/native_service_preflight.py --self-test
           python3 scripts/native_cloudinary_stage.py --self-test
   probe:
