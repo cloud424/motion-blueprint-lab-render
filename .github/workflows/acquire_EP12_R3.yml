@@ -54,12 +54,15 @@ jobs:
               done=True
           stage=x.get('stage','')
           needed=not done and stage not in ('render_pending','render_qa','cloudinary_staging','release_ready','publication_verification','published')
+          recovery=x.get('expired_source_recovery',{})
+          fresh=needed and stage=='source_acquisition' and x.get('render_provisioning')=='reacquire_expired_private_source' and bool(recovery.get('former_artifact_id')) and x.get('last_source_result',{}).get('artifact_id')==recovery['former_artifact_id']
           with open(os.environ['GITHUB_OUTPUT'],'a') as f:
               f.write('needed='+str(needed).lower()+'\n')
+              f.write('fresh='+str(fresh).lower()+'\n')
           print('Private source work may run before predecessor publishes:',needed)
           PY
       - name: Recover latest exact-hash source cache
-        if: steps.pending.outputs.needed == 'true'
+        if: steps.pending.outputs.needed == 'true' && steps.pending.outputs.fresh != 'true'
         id: cache
         env:
           GH_TOKEN: ${{ github.token }}
