@@ -70,7 +70,8 @@
     "key": "bf10e3c7de56",
     "status": "buffer_source_research_pending"
   },
-  "next_action": "Independent real-motion, source semantic and third-party review before selecting nine distinct sources and rendering.",
+  "mixed_request_signature": "a5c66a5576871da50be27ed529c32580ea7070878b02cbccf3e50a3412c9a69c",
+  "next_action": "Generate original report-bound cinematic stills; retain six distinct real roles and three mechanisms. No release approval.",
   "policy": "editorial/Autonomous_Recovery_Policy.json",
   "predecessor_publication_required_for_private_production": false,
   "predecessor_publication_required_for_public_release": true,
@@ -97,7 +98,7 @@
   },
   "qa_status": "speech_pass_visual_rights_pending",
   "render_artifact": "EP12_R3_PRIVATE_QA",
-  "render_provisioning": "reacquire_expired_private_source",
+  "render_provisioning": "original_stills_pending",
   "render_qa_artifact": "EP12_R3_QA_EVIDENCE",
   "render_workflow": ".github/workflows/render_EP12_R3.yml",
   "render_workflow_run_id": 48295681492,
@@ -139,7 +140,7 @@
   "source_workflow": ".github/workflows/acquire_EP12_R3.yml",
   "source_workflow_run_id": 48754412921,
   "source_workflow_run_status": "complete_private_source_candidate_artifact",
-  "stage": "source_acquisition",
+  "stage": "mixed_artwork_pending",
   "status": "source_acquisition_recovery_pending",
   "topic": "How 3D Printers Build Objects Layer by Layer"
 }
