@@ -153,5 +153,6 @@
       "layout": "context"
     }
   ],
-  "editorial_repair": "Use actual physical process footage from reviewed exact intervals, not unobserved infill/removal. No replacement footage is approved solely by metadata. Research contrast scene is explicitly distinguished from FFF."
+  "editorial_repair": "Use actual physical process footage from reviewed exact intervals, not unobserved infill/removal. No replacement footage is approved solely by metadata. Research contrast scene is explicitly distinguished from FFF.",
+  "recover_missing_private_source_after_render": true
 }
