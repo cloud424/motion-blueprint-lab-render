@@ -10,6 +10,20 @@ def sha(p):
         for b in iter(lambda:f.read(1048576),b""):h.update(b)
     return h.hexdigest()
 
+def is_missing_source_recovery(state,ep):
+    marker=state.get("expired_source_recovery",{})
+    pin=state.get("last_source_result",{})
+    candidate=state.get("latest_candidate",{})
+    return (state.get("episode")==ep=="EP12" and state.get("approval")=="pending"
+            and state.get("four_site_public_verified") is False
+            and state.get("stage") in {"render_qa","source_acquisition"}
+            and state.get("render_provisioning")=="reacquire_expired_private_source"
+            and pin.get("stage_ready") is False and bool(pin.get("artifact_id"))
+            and pin.get("artifact_id")==marker.get("former_artifact_id")
+            and pin.get("report_sha256")==marker.get("former_report_sha256")
+            and candidate.get("sha256")==marker.get("former_candidate_sha256")
+            and candidate.get("acquisition_report_sha256")==pin.get("report_sha256"))
+
 def main(ep,run,aid):
     assert re.fullmatch(r"EP[0-9]{2,}",ep) and run>0 and aid>0
     root=Path("out_"+ep+"_sources"); rp=root/(ep+"_Source_Acquisition_Report.json")
@@ -28,7 +42,8 @@ def main(ep,run,aid):
     subprocess.run(["git","checkout","--detach","origin/main"],check=True)
     sp=Path("episodes",ep+"_Recovery_State.json")
     state=json.loads(sp.read_text())
-    if Path("published",ep+".json").exists() or state["stage"]!="source_acquisition" or state.get("approval")!="pending":
+    recovering=is_missing_source_recovery(state,ep)
+    if Path("published",ep+".json").exists() or (state["stage"]!="source_acquisition" and not recovering) or state.get("approval")!="pending":
         print(ep,"ACQUISITION_ALREADY_ADVANCED");return
     if int(state.get("source_workflow_run_id") or 0)>run:
         print(ep,"NEWER_ACQUISITION_ALREADY_RECORDED");return
@@ -46,6 +61,9 @@ def main(ep,run,aid):
     eligible_roles=sorted({active[str(m["pexels_id"])]["stage"] for m in eligible})
     ready=bool(report["stage_ready"] and current and eligible_count==count and eligible_count>=9 and len(eligible_roles)>=7)
     failures=[{k:x[k] for k in ("slug","id","stage","result","http_status","error","retry_after") if k in x} for x in report["outputs"] if x["result"]!="downloaded_valid_media_not_release_approved"]
+    if recovering:
+        state["stage"]="source_acquisition"
+        state["status"]="source_acquisition_recovery_pending"
     state["provider_cooldowns"]=report.get("provider_cooldowns",{})
     state["source_failure_evidence"]=failures
     state["source_candidate_count"]=len(report["outputs"])
