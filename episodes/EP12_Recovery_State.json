@@ -6,7 +6,7 @@
   "draft": "episodes/EP12_SourceLed_R3_Draft.json",
   "episode": "EP12",
   "four_site_public_verified": false,
-  "last_checked_utc": "2026-12-11T00:02:39.900611+00:00",
+  "last_checked_utc": "2026-12-11T00:03:01.506908+00:00",
   "last_error": null,
   "last_source_result": {
     "artifact_id": 15806028989,
@@ -117,7 +117,8 @@
     "caption_events": 36,
     "caption_word_coverage_exact": true,
     "full_decode_pass": true,
-    "run_id": 48677854910
+    "run_id": 48677854910,
+    "artifact_id": 16471345071
   },
   "previous_technical_candidate": {
     "run_id": 47694723426,
