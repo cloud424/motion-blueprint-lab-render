@@ -1,0 +1,21 @@
+name: Motion Blueprint Lab | Private Drive authorization probe
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.repository == 'cloud424/motion-blueprint-lab-render' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify exact private destination and authorization without upload
+        env:
+          MBL_DRIVE_STAGE_FOLDER_ID: ${{ vars.MBL_DRIVE_STAGE_FOLDER_ID }}
+          MBL_DRIVE_CLIENT_ID: ${{ secrets.MBL_DRIVE_CLIENT_ID }}
+          MBL_DRIVE_CLIENT_SECRET: ${{ secrets.MBL_DRIVE_CLIENT_SECRET }}
+          MBL_DRIVE_REFRESH_TOKEN: ${{ secrets.MBL_DRIVE_REFRESH_TOKEN }}
+        run: python scripts/native_drive_stage.py probe
