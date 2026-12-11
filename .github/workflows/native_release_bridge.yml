@@ -20,7 +20,10 @@ concurrency:
   cancel-in-progress: false
 jobs:
   bridge:
-    if: github.repository == 'cloud424/motion-blueprint-lab-render' && github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || (github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.event != 'pull_request' && github.event.workflow_run.conclusion == 'success'))
+    # Staging records are persisted per episode before its aggregate result.
+    # A failed peer must not suppress reconciliation of a fully staged episode.
+    # The bridge still rechecks exact approved bytes, rights evidence and dedup.
+    if: github.repository == 'cloud424/motion-blueprint-lab-render' && github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || (github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.event != 'pull_request' && (github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.conclusion == 'failure')))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
