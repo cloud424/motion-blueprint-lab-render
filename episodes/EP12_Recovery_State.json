@@ -22,9 +22,10 @@
     "caption_events": 36,
     "caption_word_coverage_exact": true,
     "full_decode_pass": true,
-    "run_id": 48753684562
+    "run_id": 48753684562,
+    "artifact_id": 16504372268
   },
-  "last_checked_utc": "2026-12-11T09:25:03.315400+00:00",
+  "last_checked_utc": "2026-12-11T09:25:38.230151+00:00",
   "last_error": "Exact private source evidence is unavailable after rendering.",
   "last_source_result": {
     "artifact_id": 15806028989,
