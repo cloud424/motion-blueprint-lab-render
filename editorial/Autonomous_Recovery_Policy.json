@@ -31,6 +31,17 @@
       "semantic_workflow": ".github/workflows/prepare_review_packet.yml",
       "semantic_cron_utc": "27,57 * * * *",
       "rule": "Renderer/draft/mechanism hash drift must trigger exact private re-render or wait for an already rendered exact candidate; retain source/art hashes and frozen artwork request. Semantic packet defers stale candidates with explicit summary, does not approve them; unexpected failures remain errors. New actual bytes require independent speech, caption, motion, editorial and rights QA. No duplicate dispatcher, no publication before full gates."
+    },
+    "artwork_uncertainty": {
+      "effective": "2026-12-12",
+      "scope": "Every pending generated-still episode; only private visual screening, no release approval.",
+      "rule": "Distinguish consistently calibrated rejection of original plus both encoded samples from disagreement/uncertainty. Rework confirmed rejected scenes only; preserve exact uncertain candidate and route to the existing independent editorial/factual/rights review. A private replacement batch may retain a non-rejected uncertain image with explicit private_review_pending and no release authorization, rather than looping on model uncertainty. Final actual encoded, caption, motion, factual, rights, originality and disclosure gates unchanged. Existing in-flight worker may finish, do not cancel or rewrite its checkpoint.",
+      "owner_feedback": "Owner reports no apparent visual problem; not an identification of exact published SHA or substitute for independent factual/rights proof."
+    },
+    "make_quota_and_pending": {
+      "effective": "2026-12-12",
+      "rule": "A pending private QA dependency is not a release bridge failure; a ready/approved record missing evidence is. Avoid repeat synchronization of identical pending queue record; keep actual API errors observable. A paused team due to provider operations/data-transfer limits cannot be fixed by re-enabling individual scenarios or using unauthorized billing or bypass. Preserve existing publication dedup, attempt locks, source records and sole dispatcher. Reconcile actual native publication before any replay; never infer publication from a missing receipt or owner's ambiguous report.",
+      "observed": "2026-12-12 read-only Make scenario execution rejected: organization or team paused until operations or data-transfer limit resolved; publishers isActive=true; retired 7091723 false."
     }
   },
   "automation_id": "6af660f40f34819199ff6e00c8532f21",

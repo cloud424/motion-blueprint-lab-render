@@ -49,6 +49,33 @@ def verdict(required,forbidden,margin,threshold):
     if all(x=="yes" for x in required) and all(x=="no" for x in forbidden) and margin>=threshold:return "screen_pass"
     if (any(x=="no" for x in required) or any(x=="yes" for x in forbidden)) and margin<0:return "reject"
     return "uncertain"
+def screen_disposition(outcomes, calibrated_role):
+    """Disagreement is evidence to review, not proof of a wrong image.
+
+    Only a calibrated, consistent rejection of original AND both encoded
+    crops justifies automatic regeneration. Any other non-pass keeps exact
+    bytes for independent editorial adjudication. Never grants release.
+    """
+    req(len(outcomes)==3 and all(x in {"screen_pass","reject","uncertain"} for x in outcomes),
+        "invalid artwork screen outcomes")
+    if all(x=="screen_pass" for x in outcomes):
+        return "screen_pass" if calibrated_role else "screen_pass_uncalibrated_role"
+    if calibrated_role and all(x=="reject" for x in outcomes):
+        return "private_rework_candidate"
+    return "independent_editorial_review_required"
+
+
+def screen_disposition_selftest():
+    assert screen_disposition(["screen_pass"]*3,True)=="screen_pass"
+    assert screen_disposition(["screen_pass"]*3,False)=="screen_pass_uncalibrated_role"
+    assert screen_disposition(["reject"]*3,True)=="private_rework_candidate"
+    assert screen_disposition(["reject"]*3,False)=="independent_editorial_review_required"
+    for x in (["uncertain"]*3,["screen_pass","reject","reject"],
+              ["reject","uncertain","reject"],["screen_pass","uncertain","screen_pass"]):
+        assert screen_disposition(x,True)=="independent_editorial_review_required"
+    print("ARTWORK_UNCERTAINTY_NOT_DEFECT_SELFTEST_PASS",flush=True)
+
+
 def exact_mixed_edl(root, ep, qa):
     # The mixed renderer publishes one canonical R3 manifest. Its scene
     # entries are also embedded in the verified candidate technical report.
@@ -88,6 +115,7 @@ def test_exact_mixed_edl():
 def selftest():
     test_exact_mixed_edl()
     semantic_state_guard_selftest()
+    screen_disposition_selftest()
     assert answer("Yes.")=="yes" and answer("No, the object is not present.")=="no"
     assert answer("I think yes")=="unsure" and answer("Unknown")=="unsure"
     assert verdict(["yes","yes"],["no"],1.,.25)=="screen_pass"
@@ -271,17 +299,14 @@ def screen(chosen,models,policy,cal):
                 im,fh,ch=frame(video,a+(b-a)*frac)
                 result=models.inspect(im,co);frames.append({"fraction":frac,"frame_sha256":fh,"content_rgb_sha256":ch,"result":result})
             outcomes=[original["verdict"]]+[f["result"]["verdict"] for f in frames]
-            passed=all(x=="screen_pass" for x in outcomes)
-            decision="screen_pass" if passed else "private_rework_candidate"
-            # Unknown role contracts may be screened but not promoted to
-            # verified semantic evidence by a paper-only calibration.
-            if not co["calibrated_role"] and passed:decision="screen_pass_uncalibrated_role"
+            decision=screen_disposition(outcomes,co["calibrated_role"])
             evidence={"scene":i,"role":w["role"],"asset_sha256":row["asset_sha256"],"provenance_sha256":row["provenance_sha256"],"gap_evidence_sha256":row["gap_evidence_sha256"],"work_key":w["work_key"],"contract_sha256":stable(co),"original":original,"encoded":frames,"decision":decision,"role_calibrated":co["calibrated_role"]}
             results.append(evidence)
             print("ARTWORK_CURRENT_VISUAL_SCREEN",ep,i,decision,outcomes,flush=True)
-            if not passed:
-                # Uncertainty is not a factual diagnosis. It is sufficient to
-                # seek a different private candidate without authorizing release.
+            if decision=="private_rework_candidate":
+                # A consistent calibrated negative is a repair request, not
+                # a release judgment. Conflicting/uncertain evidence is retained
+                # for the existing independent exact-candidate editorial gate.
                 variants=co["variants"];prior_n=sum(x.get("scene")==i for x in history);v=variants[prior_n%len(variants)]
                 req(isinstance(v.get("prompt"),str) and len(v["prompt"])>=20 and isinstance(v.get("negative"),str) and len(v["negative"])>=20,"invalid alternate composition")
                 obs=("Independent visual screening could not establish the intended subject and process in the actual original and encoded content. "
@@ -290,13 +315,15 @@ def screen(chosen,models,policy,cal):
                      +". This is a private replacement request, not a definitive historical or rights judgment.")
                 rejected.append({"scene":i,"asset_sha256":row["asset_sha256"],"provenance_sha256":row["provenance_sha256"],"work_key":w["work_key"],"observation":obs,"replacement_prompt":v["prompt"],"negative_prompt":v["negative"]})
                 history.append({"scene":i,"asset_sha256":row["asset_sha256"],"candidate_sha256":c["sha256"],"variant_index":prior_n%len(variants),"screen_result":decision})
-    status="rework_required" if rejected else ("screen_pass" if all(x["role_calibrated"] for x in results) else "screen_pass_uncalibrated_roles")
+    status=("rework_required" if rejected else
+            "independent_editorial_review_required" if any(x["decision"]=="independent_editorial_review_required" for x in results) else
+            "screen_pass" if all(x["role_calibrated"] for x in results) else "screen_pass_uncalibrated_roles")
     ev={**identity(),"episode":ep,"candidate_sha256":c["sha256"],"candidate_run_id":c["run_id"],"candidate_artifact_id":c["artifact_id"],"recipe":c["recipe"],"calibration_sha256":digest(CAL),"models":models.meta,"status":status,"scenes":results,"checked_utc":utc(),"release_authorized":False,
         "scope":"Original and actual encoded image visual relevance. Full independent editorial, factual, copyright, originality, disclosure and release QA remain mandatory."}
     write(OUT/f"{ep}_Artwork_Semantic_Screen.json",ev)
     docs={out:ev}
     if rejected:
-        docs[rp]={"episode":ep,"status":"rework_required","scope":"exact_generated_artwork_visual_review","source_report_sha256":g["report_sha256"],"base_request_signature":s["mixed_request_signature"],"reviewed_candidate_sha256":c["sha256"],"reviewed_artwork_run_id":c["run_id"],"reviewed_artwork_artifact_id":c["artifact_id"],"reviewed_artwork_name":c["artifact_name"],"reviewed_utc":utc(),"rejected":rejected,"automatic_repair_history":history,"screen_sha256":stable(ev),"review_method":"Independent locally executed calibrated visual-language and similarity models read the original PNG and two actual encoded content crops; disagreement or uncertainty requests only a new private candidate. No release approval.","release_authorized":False}
+        docs[rp]={"episode":ep,"status":"rework_required","scope":"exact_generated_artwork_visual_review","source_report_sha256":g["report_sha256"],"base_request_signature":s["mixed_request_signature"],"reviewed_candidate_sha256":c["sha256"],"reviewed_artwork_run_id":c["run_id"],"reviewed_artwork_artifact_id":c["artifact_id"],"reviewed_artwork_name":c["artifact_name"],"reviewed_utc":utc(),"rejected":rejected,"automatic_repair_history":history,"screen_sha256":stable(ev),"review_method":"Independent locally executed calibrated visual-language and similarity models read the original PNG and two actual encoded content crops; consistent calibrated rejection requests a new private candidate; uncertainty is retained for independent editorial review. No release approval.","release_authorized":False}
     commit_exact(docs,guards,state_guards)
     print("ARTWORK_SCREEN_COMMITTED",ep,status,"RELEASE_APPROVAL_FALSE",flush=True)
     return bool(rejected)

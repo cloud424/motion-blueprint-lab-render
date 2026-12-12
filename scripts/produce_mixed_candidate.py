@@ -356,9 +356,11 @@ def artwork_preflight(image, models, contract):
     layout=ImageOps.fit(image.convert("RGB"),(720,640),method=Image.Resampling.LANCZOS).crop((0,75,720,610))
     original=models.inspect(image,contract)
     visible=models.inspect(layout,contract)
+    outcomes=(original["verdict"],visible["verdict"])
+    verdict=("screen_pass" if outcomes==("screen_pass","screen_pass") else
+             "private_reject" if "reject" in outcomes else "private_review_pending")
     return {"original":original,"layout":visible,
-            "verdict":"screen_pass" if original["verdict"]==visible["verdict"]=="screen_pass" else "private_reject",
-            "release_authorized":False}
+            "verdict":verdict,"release_authorized":False}
 
 def artwork_preflight_selftest():
     from PIL import Image
@@ -371,7 +373,10 @@ def artwork_preflight_selftest():
     p=Probe(["screen_pass","screen_pass"])
     result=artwork_preflight(image,p,{})
     assert p.sizes==[(576,512),(720,535)] and result["verdict"]=="screen_pass" and result["release_authorized"] is False
-    for bad in (["screen_pass","uncertain"],["reject","screen_pass"],["uncertain","uncertain"]):
+    for pending in (["screen_pass","uncertain"],["uncertain","uncertain"]):
+        result=artwork_preflight(image,Probe(pending),{})
+        assert result["verdict"]=="private_review_pending" and result["release_authorized"] is False
+    for bad in (["reject","screen_pass"],["reject","uncertain"],["reject","reject"]):
         assert artwork_preflight(image,Probe(bad),{})["verdict"]=="private_reject"
     print("ARTWORK_PREFLIGHT_LAYOUT_AND_FAIL_CLOSED_SELFTEST_PASS",flush=True)
 
@@ -387,9 +392,12 @@ def generate(ep,sig,art,works,expected_signatures=None,overrides=None):
         if not evidence_ok(a,p,w,expected_signatures[i]):return False
         if i not in overrides:return True
         proof=read(p).get("preflight",{})
-        return (proof.get("verdict")=="screen_pass" and proof.get("release_authorized") is False and
-                proof.get("asset_sha256")==digest(a) and proof.get("identity")==identity() and
-                proof.get("original",{}).get("verdict")==proof.get("layout",{}).get("verdict")=="screen_pass")
+        outcomes=(proof.get("original",{}).get("verdict"),proof.get("layout",{}).get("verdict"))
+        disposition=("screen_pass" if outcomes==("screen_pass","screen_pass") else
+                     "private_review_pending" if all(x in ("screen_pass","uncertain") for x in outcomes) else "private_reject")
+        return (disposition in ("screen_pass","private_review_pending") and proof.get("verdict")==disposition
+                and proof.get("release_authorized") is False and
+                proof.get("asset_sha256")==digest(a) and proof.get("identity")==identity())
     missing=[w for w in works if not usable(w)]
     req(all(expected_signatures[w["scene"]]==sig for w in missing),"preserved artwork missing; never regenerate retained originals")
     if not missing:return
@@ -444,6 +452,7 @@ def generate(ep,sig,art,works,expected_signatures=None,overrides=None):
             choices=[{"prompt":prompt,"negative":override["negative_prompt"]}]
             choices.extend(v for v in co["variants"] if v["prompt"]!=prompt)
             width,height=576,512
+            deferred=[]
             for trial in range(3):
                 v=choices[trial%len(choices)]
                 prompt=v["prompt"]
@@ -462,9 +471,22 @@ def generate(ep,sig,art,works,expected_signatures=None,overrides=None):
                              scope="pre-render private screen only; actual encoded QA still required")
                 write(alternative.with_suffix(".json"),proof)
                 print("ARTWORK_PRE_RENDER_SCREEN",ep,i,trial+1,proof["verdict"],flush=True)
-                if proof["verdict"]=="screen_pass" and proof["asset_sha256"]!=override["asset_sha256"]:
+                if proof["asset_sha256"]==override["asset_sha256"]:continue
+                if proof["verdict"]=="screen_pass":
                     image=candidate;preflight=proof;shutil.copyfile(alternative,a);break
-            req(image is not None,"No acceptable replacement in this candidate batch; retain evidence and try new seeds on native recovery")
+                if proof["verdict"]=="private_review_pending":
+                    # Prefer the strongest minimum observed similarity; never
+                    # translate this ranking into an approval or screen pass.
+                    score=min(float(proof[x]["similarity_margin"]) for x in ("original","layout"))
+                    deferred.append((score,trial,alternative,proof))
+            if image is None and deferred:
+                _,_,alternative,preflight=max(deferred,key=lambda x:(x[0],-x[1]))
+                with Image.open(alternative) as im:image=im.convert("RGB")
+                prompt=preflight["prompt"];negative=preflight["negative_prompt"];seed=preflight["seed"]
+                steps=preflight["generation_settings"]["steps"];guidance=preflight["generation_settings"]["guidance_scale"]
+                shutil.copyfile(alternative,a)
+                print("ARTWORK_PRIVATE_REVIEW_PENDING_NOT_APPROVED",ep,i,preflight["asset_sha256"],flush=True)
+            req(image is not None,"All replacement trials have a real model rejection; retain evidence and retry through native recovery")
         else:
             seed=int(w["work_key"][:8],16);steps=20;width,height=768,512;guidance=7.0
             output=pipe(prompt,negative_prompt=negative,width=width,height=height,num_inference_steps=steps,guidance_scale=guidance,generator=torch.Generator(device="cpu").manual_seed(seed))

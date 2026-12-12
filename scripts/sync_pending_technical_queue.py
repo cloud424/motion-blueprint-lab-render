@@ -29,6 +29,9 @@ def reconcile(ep,s,row,api):
     require(s.get("make_queue",{}).get("data_store")==QUEUE and s["make_queue"].get("key")==row["key"],"QUEUE_KEY_MISMATCH")
     require(re.fullmatch(r"[A-Za-z0-9._:-]+",row["key"]),"QUEUE_KEY_INVALID")
     p=payload(ep,s,row["data"])
+    if all(row["data"].get(k)==v for k,v in p.items() if k!="lastUpdated") and s.get("make_queue",{}).get("status")==TARGET and s["make_queue"].get("native_technical_sync")=="verified_pending_only":
+        print("NATIVE_PENDING_QUEUE_EXACT_ALREADY_SYNCED_NO_MUTATION",ep,flush=True)
+        return
     api.dedup_absent(key)
     if not all(row["data"].get(k)==v for k,v in p.items() if k!="lastUpdated"):
         current=api.queue_record(s,ep,key)

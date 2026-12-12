@@ -446,8 +446,11 @@ def main():
                 continue
         if not qpath.exists() or not spath.exists():
             missing=[str(x) for x in (qpath,spath) if not x.exists()]
-            print(ep,"BLOCKED_MISSING_RELEASE_PREREQUISITES",",".join(missing), "NEXT_ACTION",state.get("next_action","review checkpoint"))
-            if state.get("stage") in {"render_qa","cloudinary_staging","release_ready"}:
+            print(ep,"WAITING_FOR_RELEASE_PREREQUISITES",",".join(missing), "NEXT_ACTION",state.get("next_action","review checkpoint"))
+            # Pending private QA is an expected upstream dependency. Keep it
+            # visible, never stage/publish it, but don't send a false run failure
+            # every half hour. A ready/approved state missing proof IS a defect.
+            if state.get("stage") in {"cloudinary_staging","release_ready"} or state.get("approval")=="approved":
                 failures.append(ep)
             continue
         try:
