@@ -1,8 +1,8 @@
 {
-  "ass_sha256": "7a234f92cc9cf45b0042f5e70746ae017275a67621869f6d0e6af0506730906c",
-  "candidate_artifact_id": 16606115339,
-  "candidate_run_id": 48948356014,
-  "candidate_sha256": "6e93d3d77b60d9b490750a92c8e01eba281ab43f6678e85bd55f36c0012599e3",
+  "ass_sha256": "af42ea3c54702a03fc755e3f9dd9accf5f7e27f143b35a6aafb4f2250cbd5639",
+  "candidate_artifact_id": 16615851094,
+  "candidate_run_id": 48966189675,
+  "candidate_sha256": "7a3eb33f7824e275baece7f2ad802c103d96b89928afeac044fc08731c71eb84",
   "caption_pixel_gate": "pass",
   "cue_count": 48,
   "cue_pass_count": 48,
@@ -104,7 +104,7 @@
       "outline_hit": 1.0,
       "pass": true,
       "sample_sec": 23.208333333333332,
-      "shifted_negative_hit": 0.3213,
+      "shifted_negative_hit": 0.321,
       "white_hit": 1.0
     },
     {
@@ -482,8 +482,8 @@
       "outline_hit": 1.0,
       "pass": true,
       "sample_sec": 120.875,
-      "shifted_negative_hit": 0.3669,
-      "white_hit": 0.9999
+      "shifted_negative_hit": 0.3663,
+      "white_hit": 1.0
     },
     {
       "bbox": [
@@ -496,7 +496,7 @@
       "outline_hit": 1.0,
       "pass": true,
       "sample_sec": 124.58333333333333,
-      "shifted_negative_hit": 0.3463,
+      "shifted_negative_hit": 0.3461,
       "white_hit": 1.0
     },
     {
@@ -538,7 +538,7 @@
       "outline_hit": 1.0,
       "pass": true,
       "sample_sec": 135.41666666666666,
-      "shifted_negative_hit": 0.3269,
+      "shifted_negative_hit": 0.3266,
       "white_hit": 1.0
     },
     {
@@ -552,7 +552,7 @@
       "outline_hit": 1.0,
       "pass": true,
       "sample_sec": 139.04166666666666,
-      "shifted_negative_hit": 0.3391,
+      "shifted_negative_hit": 0.3388,
       "white_hit": 1.0
     },
     {
@@ -608,7 +608,7 @@
       "outline_hit": 1.0,
       "pass": true,
       "sample_sec": 153.79166666666666,
-      "shifted_negative_hit": 0.3486,
+      "shifted_negative_hit": 0.3485,
       "white_hit": 1.0
     },
     {
@@ -683,7 +683,7 @@
     }
   ],
   "scope": "Actual final encoded caption pixels vs expected libass reference at every cue midpoint; semantic, full-motion, rights and final visual review remain mandatory.",
-  "srt_sha256": "b0de70343be0a2c6961037df5bb71e02d9e7acb1d3d8ef9b869d029210401576",
-  "verification_run_id": 48948734856,
+  "srt_sha256": "8a12eef6a629f171d42cbc0a5051875b6d4172d7ddeb07bb8ff0423210e350a3",
+  "verification_run_id": 48971914584,
   "verifier_sha256": "421a45b0adfc7affbd8031af55fc269c48252cf8d0c56975adb151bb92cd7906"
 }
