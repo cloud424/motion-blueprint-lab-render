@@ -1,19 +1,19 @@
 {
-  "candidate_artifact_id": 16280141968,
-  "candidate_run_id": 48295681492,
-  "candidate_sha256": "b8776515ddcb243b25d68e6d855abab5854ff3e74b4a60f506a4690361576643",
+  "candidate_artifact_id": 16591679072,
+  "candidate_run_id": 48919415856,
+  "candidate_sha256": "05ee558b27d65100e3a6dcc00969142a2ae6c1b79d7575ae9f3093621e0bc858",
   "episode": "EP12",
-  "manifest_sha256": "69f8a41420bba86891fbba3c8b6d7ae0b1a2544d17397d292baf652ca18be425",
+  "manifest_sha256": "61b60fa29ed00dae8024c7d8eb86e1de317a2e30df91d4c0c2a8b593de17871a",
   "motion_signal_gate": "pass",
   "real_ratio": 0.75,
   "release_approval": "pending",
   "samples": [
     {
       "active_interval_fraction": 1.0,
-      "identity": "34254813",
+      "identity": "35374693",
       "kind": "real",
       "motion_signal_pass": true,
-      "one_second_change_peak": 0.31788,
+      "one_second_change_peak": 0.79724,
       "sample_count": 80,
       "scene": 1,
       "third_coverage": [
@@ -27,7 +27,7 @@
       "identity": "18876492",
       "kind": "real",
       "motion_signal_pass": true,
-      "one_second_change_peak": 0.48776,
+      "one_second_change_peak": 0.48681,
       "sample_count": 81,
       "scene": 2,
       "third_coverage": [
@@ -55,7 +55,7 @@
       "identity": "30899795",
       "kind": "real",
       "motion_signal_pass": true,
-      "one_second_change_peak": 0.71504,
+      "one_second_change_peak": 0.7125,
       "sample_count": 81,
       "scene": 4,
       "third_coverage": [
@@ -69,7 +69,7 @@
       "identity": "commons:3D_Printing_at_FIMS_Library.webm",
       "kind": "real",
       "motion_signal_pass": true,
-      "one_second_change_peak": 0.90211,
+      "one_second_change_peak": 0.90265,
       "sample_count": 80,
       "scene": 5,
       "third_coverage": [
@@ -80,10 +80,10 @@
     },
     {
       "active_interval_fraction": 1.0,
-      "identity": "35374693",
+      "identity": "34254813",
       "kind": "real",
       "motion_signal_pass": true,
-      "one_second_change_peak": 0.79646,
+      "one_second_change_peak": 0.30981,
       "sample_count": 81,
       "scene": 6,
       "third_coverage": [
@@ -111,7 +111,7 @@
       "identity": "26621090",
       "kind": "real",
       "motion_signal_pass": true,
-      "one_second_change_peak": 0.68411,
+      "one_second_change_peak": 0.67934,
       "sample_count": 81,
       "scene": 8,
       "third_coverage": [
@@ -125,7 +125,7 @@
       "identity": "commons:3D_printing_of_PLA-CNT_microcoil.webm",
       "kind": "real",
       "motion_signal_pass": true,
-      "one_second_change_peak": 0.2686,
+      "one_second_change_peak": 0.20098,
       "sample_count": 80,
       "scene": 9,
       "third_coverage": [
@@ -153,7 +153,7 @@
       "identity": "commons:U.S._Army_Scientist's_Invention_Leads_to_Fused_Filament_Fabrication_Downrange_nxuFJ8MfNOc.webm",
       "kind": "real",
       "motion_signal_pass": true,
-      "one_second_change_peak": 0.91708,
+      "one_second_change_peak": 0.91491,
       "sample_count": 81,
       "scene": 11,
       "third_coverage": [
@@ -167,7 +167,7 @@
       "identity": "commons:3D_printing_on_replicator_2.webm",
       "kind": "real",
       "motion_signal_pass": true,
-      "one_second_change_peak": 0.6337,
+      "one_second_change_peak": 0.63741,
       "sample_count": 81,
       "scene": 12,
       "third_coverage": [
@@ -180,6 +180,6 @@
   "scene_count": 12,
   "scene_pass_count": 12,
   "scope": "Independent temporal pixel variation in main content region, exact EDL/identity/coverage checks. Does not establish genuine source motion, semantic relevance, science, rights, or release approval.",
-  "verification_run_id": 48296380048,
+  "verification_run_id": 48919924809,
   "verifier_sha256": "302412d321d7906bd9845b1c6a73b3ca15ffd362911f1a2510d6df0dcd679e35"
 }

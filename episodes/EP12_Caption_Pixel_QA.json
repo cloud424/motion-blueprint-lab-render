@@ -1,8 +1,8 @@
 {
   "ass_sha256": "c78375860ee6024071fb411734b9b5afa89946245db1ef8dafc3776b5a5bf761",
-  "candidate_artifact_id": 16280141968,
-  "candidate_run_id": 48295681492,
-  "candidate_sha256": "b8776515ddcb243b25d68e6d855abab5854ff3e74b4a60f506a4690361576643",
+  "candidate_artifact_id": 16591679072,
+  "candidate_run_id": 48919415856,
+  "candidate_sha256": "05ee558b27d65100e3a6dcc00969142a2ae6c1b79d7575ae9f3093621e0bc858",
   "caption_pixel_gate": "pass",
   "cue_count": 36,
   "cue_pass_count": 36,
@@ -20,7 +20,7 @@
       "outline_hit": 1.0,
       "pass": true,
       "sample_sec": 2.3333333333333335,
-      "shifted_negative_hit": 0.2833,
+      "shifted_negative_hit": 0.2835,
       "white_hit": 1.0
     },
     {
@@ -34,7 +34,7 @@
       "outline_hit": 1.0,
       "pass": true,
       "sample_sec": 5.916666666666667,
-      "shifted_negative_hit": 0.308,
+      "shifted_negative_hit": 0.3082,
       "white_hit": 1.0
     },
     {
@@ -48,7 +48,7 @@
       "outline_hit": 1.0,
       "pass": true,
       "sample_sec": 9.125,
-      "shifted_negative_hit": 0.3056,
+      "shifted_negative_hit": 0.3043,
       "white_hit": 1.0
     },
     {
@@ -62,7 +62,7 @@
       "outline_hit": 1.0,
       "pass": true,
       "sample_sec": 16.333333333333332,
-      "shifted_negative_hit": 0.3022,
+      "shifted_negative_hit": 0.3017,
       "white_hit": 1.0
     },
     {
@@ -76,7 +76,7 @@
       "outline_hit": 1.0,
       "pass": true,
       "sample_sec": 19.5,
-      "shifted_negative_hit": 0.3456,
+      "shifted_negative_hit": 0.3443,
       "white_hit": 1.0
     },
     {
@@ -90,7 +90,7 @@
       "outline_hit": 1.0,
       "pass": true,
       "sample_sec": 23.041666666666668,
-      "shifted_negative_hit": 0.3241,
+      "shifted_negative_hit": 0.3236,
       "white_hit": 1.0
     },
     {
@@ -146,7 +146,7 @@
       "outline_hit": 1.0,
       "pass": true,
       "sample_sec": 45.5,
-      "shifted_negative_hit": 0.3469,
+      "shifted_negative_hit": 0.3471,
       "white_hit": 1.0
     },
     {
@@ -160,7 +160,7 @@
       "outline_hit": 1.0,
       "pass": true,
       "sample_sec": 48.666666666666664,
-      "shifted_negative_hit": 0.3238,
+      "shifted_negative_hit": 0.3253,
       "white_hit": 1.0
     },
     {
@@ -174,7 +174,7 @@
       "outline_hit": 1.0,
       "pass": true,
       "sample_sec": 51.791666666666664,
-      "shifted_negative_hit": 0.299,
+      "shifted_negative_hit": 0.2987,
       "white_hit": 1.0
     },
     {
@@ -188,7 +188,7 @@
       "outline_hit": 1.0,
       "pass": true,
       "sample_sec": 59.75,
-      "shifted_negative_hit": 0.3109,
+      "shifted_negative_hit": 0.3105,
       "white_hit": 1.0
     },
     {
@@ -202,7 +202,7 @@
       "outline_hit": 1.0,
       "pass": true,
       "sample_sec": 62.875,
-      "shifted_negative_hit": 0.3295,
+      "shifted_negative_hit": 0.328,
       "white_hit": 1.0
     },
     {
@@ -216,7 +216,7 @@
       "outline_hit": 1.0,
       "pass": true,
       "sample_sec": 66.0,
-      "shifted_negative_hit": 0.3065,
+      "shifted_negative_hit": 0.3068,
       "white_hit": 1.0
     },
     {
@@ -230,7 +230,7 @@
       "outline_hit": 1.0,
       "pass": true,
       "sample_sec": 74.375,
-      "shifted_negative_hit": 0.3005,
+      "shifted_negative_hit": 0.2998,
       "white_hit": 1.0
     },
     {
@@ -244,7 +244,7 @@
       "outline_hit": 1.0,
       "pass": true,
       "sample_sec": 77.54166666666667,
-      "shifted_negative_hit": 0.2856,
+      "shifted_negative_hit": 0.2863,
       "white_hit": 1.0
     },
     {
@@ -258,7 +258,7 @@
       "outline_hit": 1.0,
       "pass": true,
       "sample_sec": 80.875,
-      "shifted_negative_hit": 0.3354,
+      "shifted_negative_hit": 0.3361,
       "white_hit": 1.0
     },
     {
@@ -314,7 +314,7 @@
       "outline_hit": 1.0,
       "pass": true,
       "sample_sec": 103.08333333333333,
-      "shifted_negative_hit": 0.2507,
+      "shifted_negative_hit": 0.2504,
       "white_hit": 1.0
     },
     {
@@ -328,7 +328,7 @@
       "outline_hit": 1.0,
       "pass": true,
       "sample_sec": 106.5,
-      "shifted_negative_hit": 0.3386,
+      "shifted_negative_hit": 0.3391,
       "white_hit": 1.0
     },
     {
@@ -342,7 +342,7 @@
       "outline_hit": 1.0,
       "pass": true,
       "sample_sec": 110.16666666666667,
-      "shifted_negative_hit": 0.3258,
+      "shifted_negative_hit": 0.3251,
       "white_hit": 1.0
     },
     {
@@ -356,7 +356,7 @@
       "outline_hit": 1.0,
       "pass": true,
       "sample_sec": 118.0,
-      "shifted_negative_hit": 0.3287,
+      "shifted_negative_hit": 0.3288,
       "white_hit": 1.0
     },
     {
@@ -370,8 +370,8 @@
       "outline_hit": 1.0,
       "pass": true,
       "sample_sec": 122.20833333333333,
-      "shifted_negative_hit": 0.3384,
-      "white_hit": 0.9999
+      "shifted_negative_hit": 0.3387,
+      "white_hit": 1.0
     },
     {
       "bbox": [
@@ -384,8 +384,8 @@
       "outline_hit": 1.0,
       "pass": true,
       "sample_sec": 126.45833333333333,
-      "shifted_negative_hit": 0.2879,
-      "white_hit": 0.999
+      "shifted_negative_hit": 0.2886,
+      "white_hit": 1.0
     },
     {
       "bbox": [
@@ -440,7 +440,7 @@
       "outline_hit": 1.0,
       "pass": true,
       "sample_sec": 146.75,
-      "shifted_negative_hit": 0.3558,
+      "shifted_negative_hit": 0.3546,
       "white_hit": 1.0
     },
     {
@@ -454,7 +454,7 @@
       "outline_hit": 1.0,
       "pass": true,
       "sample_sec": 150.16666666666666,
-      "shifted_negative_hit": 0.345,
+      "shifted_negative_hit": 0.3451,
       "white_hit": 1.0
     },
     {
@@ -468,7 +468,7 @@
       "outline_hit": 1.0,
       "pass": true,
       "sample_sec": 153.41666666666666,
-      "shifted_negative_hit": 0.3376,
+      "shifted_negative_hit": 0.3369,
       "white_hit": 1.0
     },
     {
@@ -516,6 +516,6 @@
   ],
   "scope": "Actual final encoded caption pixels vs expected libass reference at every cue midpoint; semantic, full-motion, rights and final visual review remain mandatory.",
   "srt_sha256": "b969351e30f04996923e539eafa12c6c567999296d8d19eb5e362b5a031aac0a",
-  "verification_run_id": 48296380048,
+  "verification_run_id": 48919924809,
   "verifier_sha256": "421a45b0adfc7affbd8031af55fc269c48252cf8d0c56975adb151bb92cd7906"
 }
