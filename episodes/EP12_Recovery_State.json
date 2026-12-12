@@ -70,8 +70,7 @@
     "key": "bf10e3c7de56",
     "status": "buffer_source_research_pending"
   },
-  "mixed_request_signature": "a5c66a5576871da50be27ed529c32580ea7070878b02cbccf3e50a3412c9a69c",
-  "next_action": "Generate original report-bound cinematic stills; retain six distinct real roles and three mechanisms. No release approval.",
+  "next_action": "Run private R3 rendering on exact nine role-matched source proxies; independent actual audio, visuals, science and rights final QA remains pending.",
   "policy": "editorial/Autonomous_Recovery_Policy.json",
   "predecessor_publication_required_for_private_production": false,
   "predecessor_publication_required_for_public_release": true,
@@ -91,6 +90,12 @@
     "sha256": "731e8798ce6736149681297c3c30f86320c8bd807ebf9fc1edac1752344556dc",
     "status": "technical_candidate_only"
   },
+  "private_proxy_rebind": {
+    "draft_sha256": "c9e727d69beaf157d302372a77376655d226f3473827a7e96a6722ac19656e9b",
+    "release_approved": false,
+    "review_sha256": "934e53d1c13c736ff89e688522e39dd3c0c0b2962458eed7088d8f3b14a303b0",
+    "source_artifact_id": 16504879560
+  },
   "provider_cooldowns": {
     "wikimedia_commons": {
       "retry_not_before_epoch": 0.0
@@ -98,7 +103,7 @@
   },
   "qa_status": "speech_pass_visual_rights_pending",
   "render_artifact": "EP12_R3_PRIVATE_QA",
-  "render_provisioning": "original_stills_pending",
+  "render_provisioning": "private_source_led_draft_ready",
   "render_qa_artifact": "EP12_R3_QA_EVIDENCE",
   "render_workflow": ".github/workflows/render_EP12_R3.yml",
   "render_workflow_run_id": 48295681492,
@@ -140,7 +145,7 @@
   "source_workflow": ".github/workflows/acquire_EP12_R3.yml",
   "source_workflow_run_id": 48754412921,
   "source_workflow_run_status": "complete_private_source_candidate_artifact",
-  "stage": "mixed_artwork_pending",
+  "stage": "render_pending",
   "status": "source_acquisition_recovery_pending",
   "topic": "How 3D Printers Build Objects Layer by Layer"
 }
