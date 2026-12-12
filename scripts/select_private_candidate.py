@@ -90,6 +90,57 @@ def expected_recipe(state):
     return expected
 
 
+def mixed_recipe_refresh_required(state, expected):
+    """A stale private mixed render is work for the renderer, not semantic QA.
+
+    Never select a published/approved/release-stage episode or change its
+    acquisition identity. Missing evidence remains a real blocker.
+    """
+    candidate = state.get("latest_candidate") or {}
+    recipe = candidate.get("recipe")
+    acquisition = (state.get("last_source_result") or {}).get("report_sha256")
+    return (
+        state.get("stage") == "render_qa"
+        and state.get("approval") == "pending"
+        and state.get("renderer") == "scripts/render_mixed_R3.py"
+        and state.get("four_site_public_verified") is not True
+        and isinstance(recipe, dict)
+        and set(recipe) == set(expected)
+        and all(SHA_RE.fullmatch(str(v)) for v in recipe.values())
+        and all(SHA_RE.fullmatch(str(v)) for v in expected.values())
+        and recipe != expected
+        and bool(SHA_RE.fullmatch(str(acquisition or "")))
+        and candidate.get("acquisition_report_sha256") == acquisition
+        and bool(SHA_RE.fullmatch(str(candidate.get("sha256", ""))))
+    )
+
+
+def recipe_refresh_selftest():
+    from copy import deepcopy
+    a, b, c, d, e = (x * 64 for x in "abcde")
+    old = {"draft_sha256": a, "renderer_sha256": b, "mechanism_sha256": c}
+    current = dict(old, renderer_sha256=d)
+    state = {"episode": "EP99", "stage": "render_qa", "approval": "pending",
+             "renderer": "scripts/render_mixed_R3.py", "four_site_public_verified": False,
+             "last_source_result": {"report_sha256": e},
+             "latest_candidate": {"recipe": old, "sha256": a,
+                                  "acquisition_report_sha256": e}}
+    assert mixed_recipe_refresh_required(state, current)
+    assert mixed_recipe_refresh_required(state, dict(old, mechanism_sha256=d))
+    assert mixed_recipe_refresh_required(state, dict(old, draft_sha256=d))
+    assert not mixed_recipe_refresh_required(state, old)
+    for patch in ({"stage": "published"}, {"stage": "release_ready"},
+                  {"approval": "approved"}, {"four_site_public_verified": True},
+                  {"renderer": "scripts/render_buffer_R3.py"},
+                  {"last_source_result": {"report_sha256": a}},
+                  {"latest_candidate": {}}, {"latest_candidate": dict(state["latest_candidate"], recipe={})}):
+        bad = deepcopy(state)
+        bad.update(patch)
+        assert not mixed_recipe_refresh_required(bad, current)
+    assert state["latest_candidate"]["recipe"] == old
+    print("MIXED_STALE_RECIPE_RECOVERY_SELFTEST_PASS", flush=True)
+
+
 def validate_report(report, ep, expected):
     if (report.get("episode") != ep or report.get("published") is not False or
         report.get("qa_approval") != "pending" or

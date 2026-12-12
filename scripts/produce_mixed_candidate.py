@@ -5,7 +5,9 @@ No public posting, paid API, guessed rights, or technical-to-release promotion.
 import argparse, hashlib, json, os, re, shutil, subprocess, tempfile
 from pathlib import Path
 from datetime import datetime, timezone
-from select_private_candidate import gh, artifacts, runs, digest, newest_candidate
+from select_private_candidate import (gh, artifacts, runs, digest, newest_candidate,
+                                      expected_recipe, mixed_recipe_refresh_required,
+                                      recipe_refresh_selftest)
 from provision_source_led_draft import choose, reviewed_window, exact_source_archive, distinct_role_coverage
 from native_dispatch import persist
 from documentary_mix import LABEL
@@ -204,13 +206,32 @@ def candidates():
         if not h.get("requests") or g.get("conflict_roles"):continue
         if g.get("report_sha256")!=proof.get("report_sha256") or h.get("source_report_sha256")!=proof.get("report_sha256"):continue
         revision=artwork_revision(s,gp)
-        if stage=="render_qa" and revision is None and exact_motion_failure(s) is None:continue
+        if stage=="render_qa" and revision is None:
+            motion_failure=exact_motion_failure(s)
+            refresh=(s.get("renderer")=="scripts/render_mixed_R3.py" and
+                     mixed_recipe_refresh_required(s,expected_recipe(s)))
+            if motion_failure is None and not refresh:continue
+            if refresh:
+                from release_revision import current_release_record
+                prior=ROOT/f"{ep}_R3_Release_QA.json"
+                if prior.exists() and current_release_record(s,read(prior),ROOT):continue
+                # Avoid duplicating an exact replacement already waiting for the
+                # independent speech selector. An unavailable API is not proof
+                # of absence; fail closed and let the next scheduled run retry.
+                if newest_candidate(ep,s,{}):
+                    print("MIXED_RECIPE_REFRESH_ALREADY_RENDERED",ep,flush=True)
+                    continue
+                print("MIXED_STALE_RECIPE_RECOVERY_SELECTED",ep,
+                      json.dumps({"old":s["latest_candidate"]["recipe"],
+                                  "current":expected_recipe(s),
+                                  "publication_allowed":False}),flush=True)
         if stage=="render_pending" and revision is None:
             try:
                 if newest_candidate(ep,s,{}):continue
             except (OSError,ValueError,KeyError,RuntimeError):pass
         yield sp,s,gp,g,pp,plan
 def select():
+    recipe_refresh_selftest()
     motion_selftest()
     artwork_preflight_selftest()
     chosen=next(candidates(),None)

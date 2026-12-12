@@ -21,7 +21,17 @@
     "handoff": "Reconcile buffer every recovery round, provision up to two ready future episodes ahead, even before predecessor publishes. After a release, replenish immediately, verify unique queue, checkpoint, workflow deployment and first eligible source run. Keep unfinished provisioning and missing QA pending.",
     "reuse": "Preserve original source bytes and per-scene visual/audio/caption evidence. Separate cache signatures by stage; a caption-only defect must not force fresh acquisition or unrelated animation regeneration. Do not accept stale cache without hash and decode verification.",
     "watchdog": "Hourly recovery checks the latest real workflow run, artifacts and stage checkpoint, records actual duration/error/next action, and diagnoses deterministic failures. No cumulative retry ceiling. Never claim enabled if the platform disables the task; genuine authorization is not bypassed.",
-    "caption_repair": "Preserve actual visual/caption/audio evidence per exact recipe and SHA. Repaired EP10 scene 7 mechanism animation and scene 11 internal wording. New render verified locally 12/12 motion; new speech/caption/rights/semantic QA required. Never transfer old approval."
+    "caption_repair": "Preserve actual visual/caption/audio evidence per exact recipe and SHA. Repaired EP10 scene 7 mechanism animation and scene 11 internal wording. New render verified locally 12/12 motion; new speech/caption/rights/semantic QA required. Never transfer old approval.",
+    "stale_private_mixed_recipe": {
+      "scope": "Every pending mixed-media episode; preserve existing source/artwork and approved/published receipts.",
+      "selector": "scripts/select_private_candidate.py::mixed_recipe_refresh_required",
+      "worker": "scripts/produce_mixed_candidate.py",
+      "render_workflow": ".github/workflows/render_mixed_R3.yml",
+      "render_cron_utc": "12,42 * * * *",
+      "semantic_workflow": ".github/workflows/prepare_review_packet.yml",
+      "semantic_cron_utc": "27,57 * * * *",
+      "rule": "Renderer/draft/mechanism hash drift must trigger exact private re-render or wait for an already rendered exact candidate; retain source/art hashes and frozen artwork request. Semantic packet defers stale candidates with explicit summary, does not approve them; unexpected failures remain errors. New actual bytes require independent speech, caption, motion, editorial and rights QA. No duplicate dispatcher, no publication before full gates."
+    }
   },
   "automation_id": "6af660f40f34819199ff6e00c8532f21",
   "approval": "No release approval from this policy; actual media, facts, license, visual, audio and captions gates remain mandatory.",

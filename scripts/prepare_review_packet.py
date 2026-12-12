@@ -192,6 +192,19 @@ def main():
             prior=ROOT/f"{ep}_R3_Release_QA.json"
             if prior.exists() and current_release_record(s,read(prior),ROOT):
                 evidence.append({"episode":ep,"decision":"exact_current_release_evidence_exists"});continue
+            # A stale mixed render is an expected upstream recovery condition,
+            # not a failed semantic review. The existing mixed render worker
+            # selects this exact pending episode at its next native invocation.
+            # Never build/reuse a review packet or authorize release from it.
+            candidate=s.get("latest_candidate") or {}
+            if s.get("renderer")=="scripts/render_mixed_R3.py":
+                expected=selector.expected_recipe(s)
+                if selector.mixed_recipe_refresh_required(s,expected):
+                    evidence.append({"episode":ep,"decision":"awaiting_current_recipe_render",
+                                     "old_recipe":candidate["recipe"],"current_recipe":expected,
+                                     "recovery_workflow":"render_mixed_R3.yml",
+                                     "release_approval":"pending","publication_allowed":False})
+                    continue
             c,a,p,m=technical(s,ep)
             key=f"{ep}_SEMANTIC_REVIEW_{c['sha256'][:16]}_{sha(Path(__file__))[:10]}"
             # Only reuse exact current script/candidate/independent-proof bundle.
@@ -205,11 +218,21 @@ def main():
         except (ValueError,KeyError,OSError,RuntimeError,TypeError,subprocess.SubprocessError) as ex:
             evidence.append({"episode":ep,"decision":"review_packet_blocked","error":str(ex)[:350]})
     print(json.dumps(evidence,ensure_ascii=False))
+    # Persist explicit deferred reasons in the Actions summary; real review
+    # failures below still fail the job. This is not a QA-pass or release flag.
+    summary=os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        with open(summary,"a",encoding="utf-8") as f:
+            f.write("### Exact semantic evidence status (not release approval)\n\n")
+            for row in evidence:
+                f.write("- `"+row["episode"]+"`: "+row["decision"]+
+                        (" — "+row["error"] if row.get("error") else "")+"\n")
     with open(os.environ["GITHUB_OUTPUT"],"a",encoding="utf-8") as f:
         for k,v in output.items():f.write(k+"="+v+"\n")
     if any(x["decision"]=="review_packet_blocked" for x in evidence) and output["needed"]=="false":raise SystemExit("Review packet blocked; retain exact evidence for recovery")
 
 def selftest():
+    selector.recipe_refresh_selftest()
     c={"sha256":"a"*64,"run_id":1,"artifact_id":2}
     d={"episode":"EP99","candidate_sha256":c["sha256"],"candidate_run_id":1,"candidate_artifact_id":2,"release_approval":"pending"}
     assert exact_proof(d,c,"EP99")

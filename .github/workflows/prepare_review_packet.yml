@@ -2,7 +2,8 @@ name: Motion Blueprint Lab | Exact private semantic review evidence
 on:
   workflow_dispatch:
   schedule:
-    - cron: '22,52 * * * *'
+    # Stagger after the existing mixed-recovery 12/42 slot; event QA remains primary.
+    - cron: '27,57 * * * *'
   workflow_run:
     workflows: ["Motion Blueprint Lab | Independent caption pixel QA"]
     types: [completed]
@@ -20,7 +21,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   packet:
-    if: github.repository == 'cloud424/motion-blueprint-lab-render' && github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || (github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.event != 'pull_request'))
+    if: github.repository == 'cloud424/motion-blueprint-lab-render' && github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || (github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.event != 'pull_request' && github.event.workflow_run.conclusion == 'success'))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -36,7 +37,7 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends ffmpeg
           ffmpeg -version
-          python -m py_compile scripts/prepare_review_packet.py
+          python -m py_compile scripts/prepare_review_packet.py scripts/select_private_candidate.py
           python scripts/prepare_review_packet.py --self-test
       - name: Assemble actual current pending candidate evidence
         id: packet
