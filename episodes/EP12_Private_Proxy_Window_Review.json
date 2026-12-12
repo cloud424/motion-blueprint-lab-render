@@ -1,0 +1,200 @@
+{
+  "artifact_id": 16504879560,
+  "episode": "EP12",
+  "manifest_sha256": "b3c8d5dc38dc92bc5c09e9acf3f71750172240eedbad3ed9a0227f749cb17624",
+  "method": "Five timestamped proxy frames sampled per source on the exact acquired bytes. Private editorial binding only.",
+  "release_approved": false,
+  "report_sha256": "bf0cd02e74144cb817431768e354f281c2eaedc20c3c582d6e9caa982a03be59",
+  "run_id": 48754412921,
+  "status": "private_proxy_window_review",
+  "windows": [
+    {
+      "end_seconds": 15.9,
+      "observation": "Desktop printer and white printed form; the later portion shows the already formed object. Not an internal cutaway.",
+      "original_sha256": "761bafb3a85ccf9153a6c2f82bdb3b388893c8106f7a1e2163f16d89bd1b848b",
+      "proxy_sha256": "da5662004ddf9692ba98d7524905c2a3980243e141fc1bff87f412c3be8b7988",
+      "roles": [
+        "context"
+      ],
+      "sample_seconds": [
+        0.15,
+        4,
+        8,
+        12,
+        14.35
+      ],
+      "scene": 1,
+      "slug": "white_filament_detail",
+      "source_note": "DESKTOP FILAMENT PRINTER",
+      "start_seconds": 0,
+      "status": "reviewed_private_window"
+    },
+    {
+      "end_seconds": 15.5,
+      "observation": "Orange solid filament visibly enters a moving printhead. Internal mechanism not visible.",
+      "original_sha256": "90627c8b61290f154fe8ec3f21a19e098a2a43361627326325be5b34900e2b22",
+      "proxy_sha256": "be45c0c5db6993ec9cb3cc23f88792adaf09c11b08c8d0408d5d12d2ee3bfd17",
+      "roles": [
+        "filament"
+      ],
+      "sample_seconds": [
+        0.65,
+        4.5,
+        8.5,
+        12.5,
+        14.85
+      ],
+      "scene": 2,
+      "slug": "nozzle_extrusion",
+      "source_note": "FILAMENT ENTERING PRINTHEAD",
+      "start_seconds": 0.5,
+      "status": "reviewed_private_window"
+    },
+    {
+      "end_seconds": 16,
+      "observation": "Moving printhead and adjacent deposited paths. No claims about hidden infill.",
+      "original_sha256": "723ddcdf67c4b366e25451054d75cf1543cd0c7a874fcd1b3d0f8e4bcba45198",
+      "proxy_sha256": "69f0d47d56377b9568391dccad35d2e40d4d4a6f8288b772d2e686dcf3bbd0c5",
+      "roles": [
+        "extrusion"
+      ],
+      "sample_seconds": [
+        0.15,
+        4,
+        8,
+        12,
+        14.35
+      ],
+      "scene": 4,
+      "slug": "factory_printer_closeup",
+      "source_note": "PRINTHEAD AND DEPOSITED PATH",
+      "start_seconds": 0,
+      "status": "reviewed_private_window"
+    },
+    {
+      "end_seconds": 15.6,
+      "observation": "Yellow deposited outline is visible on the build surface. No adhesive claimed.",
+      "original_sha256": "bf62c04c0a1023ebe8e36315737205977c89fe12f71cf0d473440d1fb27dae54",
+      "proxy_sha256": "73948454e59ec882a59e496a86f7b889345b42df16e951c558773dda9a9aa058",
+      "roles": [
+        "bed"
+      ],
+      "sample_seconds": [
+        0.4,
+        4.25,
+        8.25,
+        12.25,
+        14.6
+      ],
+      "scene": 5,
+      "slug": "library_printer",
+      "source_note": "BUILD PLATE AND INITIAL PATH",
+      "start_seconds": 0.25,
+      "status": "reviewed_private_window"
+    },
+    {
+      "end_seconds": 35,
+      "observation": "Head traverses the rim of an orange print; actual placement motion.",
+      "original_sha256": "cfd233b6415af455faf20b76f737143242d3f86867b96b46a23babf5ef86b40d",
+      "proxy_sha256": "3cbf57e29d6ebfc61fdb8a5c0db9717e65965b23250f731a9b6a787a66c3108a",
+      "roles": [
+        "build"
+      ],
+      "sample_seconds": [
+        20.15,
+        24,
+        28,
+        32,
+        34.35
+      ],
+      "scene": 6,
+      "slug": "orange_large_object",
+      "source_note": "PRINTHEAD TRACING A PART",
+      "start_seconds": 20,
+      "status": "reviewed_private_window"
+    },
+    {
+      "end_seconds": 15.6,
+      "observation": "Real yellow deposited cylinder and repeated motion along the top edge.",
+      "original_sha256": "2904173a7cd880f7075ec2f98588ac86b2031622a3d8178282a45f627faede87",
+      "proxy_sha256": "8f8062b406b9d6a3d3e34fc2616956d8d6bbcd1db6fc476c05a9f3c6e9a12a4d",
+      "roles": [
+        "layers"
+      ],
+      "sample_seconds": [
+        0.4,
+        4.25,
+        8.25,
+        12.25,
+        14.6
+      ],
+      "scene": 8,
+      "slug": "yellow_part",
+      "source_note": "LAYERS ON A YELLOW PRINT",
+      "start_seconds": 0.25,
+      "status": "reviewed_private_window"
+    },
+    {
+      "end_seconds": 22,
+      "observation": "Research microcoil grows at the nozzle. Preserve existing scale and playback disclaimer; not thermal planar FFF.",
+      "original_sha256": "d5980d98721058ce558560181786b2785d48570ab5f647d3af1bbf5daff7b11c",
+      "proxy_sha256": "2fff52ba3d01d5f89e6ed766c722c5ed576c92370077b226ed53be0dcb1f9d9e",
+      "roles": [
+        "research_extrusion"
+      ],
+      "sample_seconds": [
+        9,
+        13,
+        17,
+        19.35
+      ],
+      "scene": 9,
+      "slug": "pla_cnt_microcoil",
+      "source_note": "RESEARCH MICROCOIL - NOT REAL TIME",
+      "start_seconds": 6.5,
+      "status": "reviewed_private_window"
+    },
+    {
+      "end_seconds": 125.5,
+      "observation": "Actual material and spool handling with a research printer. Original source mark present; rights review remains required.",
+      "original_sha256": "29fa6901e09519384537290435e832572ccbf1a398a1f64d23996e2e5774c496",
+      "proxy_sha256": "4169ea354efd72155505e1274a28d397e5714f99429d93be0d631719734b0a4c",
+      "roles": [
+        "research_material"
+      ],
+      "sample_seconds": [
+        110.15,
+        114,
+        118,
+        122,
+        124.35
+      ],
+      "scene": 11,
+      "slug": "commons_8b02c6af87bbbc2f60",
+      "source_note": "RESEARCH FILAMENT HANDLING",
+      "start_seconds": 110,
+      "status": "reviewed_private_window"
+    },
+    {
+      "end_seconds": 14.5,
+      "observation": "Printer footage transitions to the completed hand. Original printer branding remains visible; rights review remains required.",
+      "original_sha256": "f295e7da2560326c34b09c8843c08a1ad04c14bd0553f157e7c6eb18a21aeb24",
+      "proxy_sha256": "cbaa877a66a79753e24df8d8a7c19f28ba0358e7cbea33314ad28f5fe579f8ea",
+      "roles": [
+        "part"
+      ],
+      "sample_seconds": [
+        0.15,
+        4,
+        8,
+        12,
+        14.35
+      ],
+      "scene": 12,
+      "slug": "poppy_hand",
+      "source_note": "FINISHED PRINT - TIME LAPSE",
+      "start_seconds": 0,
+      "status": "reviewed_private_window"
+    }
+  ]
+}

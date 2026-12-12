@@ -202,6 +202,31 @@ def missing_source_pin(run,aid,name):
     req(match.get("name")==name and type(match.get("expired")) is bool,"pinned artifact metadata mismatch")
     return match["expired"]
 
+def exact_proxy_rebind(plan, state, review_path, manifest_path, report_path, rows, items):
+    """Apply a separate private visual review without altering the acquisition manifest."""
+    r=read(review_path); proof=state["last_source_result"]
+    expected=(plan["episode"],proof["run_id"],proof["artifact_id"],digest(report_path),digest(manifest_path))
+    req((r.get("episode"),r.get("run_id"),r.get("artifact_id"),r.get("report_sha256"),r.get("manifest_sha256"))==expected
+        and r.get("status")=="private_proxy_window_review" and r.get("release_approved") is False,
+        "private proxy review lineage mismatch")
+    targets={s["n"]:s for s in plan["scenes"] if s["type"]=="real"}
+    media={m["slug"]:m for m in rows}
+    wins=r["windows"]
+    req(len(wins)==len(targets)==9 and {w["scene"] for w in wins}==set(targets)
+        and len({w["slug"] for w in wins})==len(wins),"private proxy review incomplete or duplicate")
+    rebound={}
+    for w in wins:
+        item=items[w["slug"]]; m=media[w["slug"]]; scene=targets[w["scene"]]
+        req(w["roles"]==[scene["role"]] and scene["role"] in scene["aliases"]
+            and w.get("observation") and len(w.get("sample_seconds",[]))>=4
+            and all(w["start_seconds"]<=t<=w["end_seconds"] for t in w["sample_seconds"]),
+            "private window review missing scene evidence")
+        fresh=dict(item,reviewed_proxy_window=w)
+        review=reviewed_window(m,fresh)
+        req(review is not None and review["basis"]=="exact_proxy_visual_review","private proxy bytes or interval changed")
+        rebound[w["slug"]]=fresh
+    return rebound
+
 def process(plan):
     ep=plan["episode"];req(re.fullmatch(r"EP[0-9]{2,}",ep),"invalid episode")
     sp=ROOT/f"{ep}_Recovery_State.json"
@@ -243,13 +268,32 @@ def process(plan):
                      next_action="Resume native acquisition; no release approval.")
         state["last_source_result"]["stage_ready"]=False
         persist(sp,state);return
-    if state.get("stage")!="source_acquisition":return
+    review_path=ROOT/f"{ep}_Private_Proxy_Window_Review.json"
+    rebind=(review_path.is_file() and state.get("stage")=="mixed_artwork_pending"
+            and state.get("render_provisioning")=="original_stills_pending"
+            and state.get("four_site_public_verified") is False
+            and plan.get("recover_missing_private_source_after_render") is True)
+    if state.get("stage")!="source_acquisition" and not rebind:return
+    if rebind:
+        review_pin=digest(review_path)
+        recovery=state.get("expired_source_recovery",{})
+        former=state.get("latest_candidate",{})
+        pin=state.get("last_source_result",{})
+        staging=read(staging_path) if staging_path.exists() else None
+        req(recovery.get("former_candidate_sha256") and recovery["former_candidate_sha256"]==former.get("sha256")
+            and recovery.get("former_report_sha256")==former.get("acquisition_report_sha256")
+            and recovery.get("former_artifact_id")!=pin.get("artifact_id")
+            and pin.get("stage_ready") is True and (staging is None or (
+                staging.get("episode")==ep and staging.get("status")=="blocked_retry_pending"
+                and staging.get("publication_allowed") is False)),
+            "private source recovery checkpoint missing or no longer blocked")
     proof=state.get("last_source_result",{})
     if not proof.get("run_id") or not proof.get("artifact_id"):
         print(ep,"WAIT_ACTUAL_SOURCE_ARTIFACT",state.get("acquired_source_count",0));return
     run=int(proof["run_id"]);aid=int(proof["artifact_id"])
     name=state["source_artifact"]
     cand_path=Path(state["source_candidates_document"])
+    r_manifest_pin=digest(cand_path)
     manifest=read(cand_path);req(manifest["episode"]==ep,"wrong source manifest")
     items={x["slug"]:x for x in manifest["source_candidates"] if not x.get("skip_reason")}
     with tempfile.TemporaryDirectory() as temp:
@@ -270,8 +314,11 @@ def process(plan):
             req(p.is_file() and p.stat().st_size==m["bytes"] and digest(p)==m["sha256"],"actual proxy hash mismatch")
             req(str(m["pexels_id"])==str(item["id"]) and m["page"]==item["url"] and m["license"]==item["license"] and m["contributor"]==item["author"],"source identity/rights metadata mismatch")
             if m["duration"]>=14.5 and re.fullmatch(r"[a-f0-9]{64}",str(m.get("original_sha256",""))):good.append(m)
+        if rebind:
+            items=exact_proxy_rebind(plan,state,review_path,cand_path,rp,good,items)
         selected,gaps=choose(plan["scenes"],good,items)
         if selected is None:
+            req(not rebind,"reviewed archive is not role complete; preserve old state")
             gap_path=ROOT/f"{ep}_Source_Role_Gaps.json"
             coverage=distinct_role_coverage(plan["scenes"],good,items)
             persist(gap_path,{"episode":ep,"report_sha256":digest(rp),"actual_proxy_count":len(good),**coverage,"approval":"pending","status":"private_role_coverage_incomplete",
@@ -295,11 +342,30 @@ def process(plan):
             scenes.append(s)
         req(len(scenes)==12 and len(selected)==9 and len({s["mechanism"] for s in scenes if s["type"]=="animation"})==3,"invalid plan")
         draft["scenes"]=scenes
+        if rebind:draft["private_proxy_window_review_sha256"]=review_pin
     # Preserve the exact private draft and connect the existing generic renderer.
     # Do not move from acquisition to release; speech and full QA still pending.
     dp=ROOT/f"{ep}_SourceLed_R3_Draft.json"
     if dp.exists() and read(dp)!=draft:
-        req(state.get("render_provisioning")=="reacquire_expired_private_source","existing private draft differs without explicit expired-source recovery")
+        req(rebind or state.get("render_provisioning")=="reacquire_expired_private_source","existing private draft differs without explicit expired-source recovery")
+        if rebind:
+            former=read(dp); recovery=state["expired_source_recovery"]
+            req(former.get("episode")==ep and (
+                    (former.get("selected_acquisition_report_sha256"),former.get("selected_source_artifact_id"))==
+                    (recovery["former_report_sha256"],recovery["former_artifact_id"]) or
+                    (former.get("selected_acquisition_report_sha256"),former.get("selected_source_artifact_id"),former.get("private_proxy_window_review_sha256"))==
+                    (proof["report_sha256"],aid,review_pin))
+                and all(x.get("type")!="ai_still" for x in former["scenes"])
+                and [x["n"] for x in former["scenes"]]==[x["n"] for x in draft["scenes"]],
+                "unexpected former draft; don't replace it")
+            for scene,before in zip(draft["scenes"],former["scenes"]):
+                req(scene["type"]==before["type"] and scene.get("mechanism")==before.get("mechanism"),
+                    "rebind cannot replace timeline or mechanisms")
+                for key in ("narration","subtitle","title"):
+                    if key in before:scene[key]=before[key]
+            if "voice_speed" in former:draft["voice_speed"]=former["voice_speed"]
+            req(read(sp)==state and digest(review_path)==review_pin and digest(cand_path)==r_manifest_pin,
+                "source or state advanced during review")
         if qa_path.exists():
             q=read(qa_path)
             recovery=state.get("expired_source_recovery",{})
@@ -318,7 +384,12 @@ def process(plan):
     elif not dp.exists():persist(dp,draft)
     if Path("published",ep+".json").exists():return
     current=read(sp)
-    req(current.get("approval")=="pending" and current.get("stage")=="source_acquisition" and current.get("last_source_result",{}).get("artifact_id")==aid,"source checkpoint advanced")
+    req(current.get("approval")=="pending" and current.get("stage")==state["stage"] and current.get("last_source_result",{}).get("artifact_id")==aid,"source checkpoint advanced")
+    if rebind:
+        req(current==state and digest(review_path)==review_pin,"rebind checkpoint advanced")
+        current["private_proxy_rebind"]={"review_sha256":review_pin,"draft_sha256":digest(dp),"source_artifact_id":aid,"release_approved":False}
+        for key in ("mixed_request_signature","mixed_artwork_signatures","artwork_repair_pending"):
+            current.pop(key,None)
     current.update(stage="render_pending",draft=str(dp),render_workflow=f".github/workflows/render_{ep}_R3.yml",
         render_artifact=f"{ep}_R3_PRIVATE_QA",render_qa_artifact=f"{ep}_R3_QA_EVIDENCE",selected_real_source_count=9,
         render_provisioning="private_source_led_draft_ready",next_action="Run private R3 rendering on exact nine role-matched source proxies; independent actual audio, visuals, science and rights final QA remains pending.")
@@ -416,3 +487,4 @@ if __name__=="__main__":
             except (OSError,ValueError,KeyError,RuntimeError,TypeError,subprocess.SubprocessError) as ex:
                 failed.append(p.name);print("SOURCE_LED_BLOCKED",p.name,type(ex).__name__,str(ex)[:180])
         if failed:raise SystemExit(1)
+
