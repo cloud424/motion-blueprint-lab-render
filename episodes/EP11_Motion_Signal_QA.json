@@ -1,7 +1,7 @@
 {
-  "candidate_artifact_id": 16470041055,
-  "candidate_run_id": 48675232287,
-  "candidate_sha256": "6907163f7c0a783d6c494181694f794d3177bad081cc391f5cfaafe3933fc0d0",
+  "candidate_artifact_id": 16606115339,
+  "candidate_run_id": 48948356014,
+  "candidate_sha256": "6e93d3d77b60d9b490750a92c8e01eba281ab43f6678e85bd55f36c0012599e3",
   "episode": "EP11",
   "legacy_measure_verifier_sha256": "302412d321d7906bd9845b1c6a73b3ca15ffd362911f1a2510d6df0dcd679e35",
   "manifest_sha256": "5c34beded72b99d266c9d8cc9d3e5560b4a20f29a36d3b59357e677271cc1571",
@@ -14,7 +14,7 @@
       "identity": "commons:Washi_Paper_Making,_Miwa,_Iwakuni,_Japan,_2025_(987591).webm",
       "kind": "real",
       "motion_signal_pass": true,
-      "one_second_change_peak": 0.9526,
+      "one_second_change_peak": 0.95237,
       "sample_count": 80,
       "scene": 1,
       "third_coverage": [
@@ -70,7 +70,7 @@
       "identity": "37329039",
       "kind": "real",
       "motion_signal_pass": true,
-      "one_second_change_peak": 0.78186,
+      "one_second_change_peak": 0.78153,
       "sample_count": 80,
       "scene": 5,
       "third_coverage": [
@@ -84,7 +84,7 @@
       "identity": "commons:Papermaking_in_Bhutan,_April_2015.webm",
       "kind": "real",
       "motion_signal_pass": true,
-      "one_second_change_peak": 0.62281,
+      "one_second_change_peak": 0.62177,
       "sample_count": 81,
       "scene": 6,
       "third_coverage": [
@@ -112,7 +112,7 @@
       "identity": "commons:Herstellung_von_Papier_mit_dem_Sch\u00f6pfsieb_und_auf_der_Papiermaschine.webm",
       "kind": "real",
       "motion_signal_pass": true,
-      "one_second_change_peak": 0.50273,
+      "one_second_change_peak": 0.50228,
       "sample_count": 81,
       "scene": 8,
       "third_coverage": [
@@ -126,7 +126,7 @@
       "identity": "commons:The_Gori\u010dane_company_-_press_group.webm",
       "kind": "real",
       "motion_signal_pass": true,
-      "one_second_change_peak": 0.75033,
+      "one_second_change_peak": 0.7492,
       "sample_count": 80,
       "scene": 9,
       "third_coverage": [
@@ -168,7 +168,7 @@
       "identity": "7235104",
       "kind": "real",
       "motion_signal_pass": true,
-      "one_second_change_peak": 0.3319,
+      "one_second_change_peak": 0.33212,
       "sample_count": 81,
       "scene": 12,
       "third_coverage": [
@@ -181,6 +181,6 @@
   "scene_count": 12,
   "scene_pass_count": 9,
   "scope": "Exact temporal pixel signal; stills must not qualify as movement. No semantic, label, rights, or publication approval inferred.",
-  "verification_run_id": 48676221454,
-  "verifier_sha256": "00933f599cb2f67175ced43608d91d0a7b7831fd3431b48014dababa032b3187"
+  "verification_run_id": 48948734856,
+  "verifier_sha256": "2c247d080818e03b2ea2a0ede555351caf8c7125d4a4929338881082542c8fcc"
 }
