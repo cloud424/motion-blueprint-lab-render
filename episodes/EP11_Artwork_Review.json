@@ -55,39 +55,53 @@
       "scene": 11,
       "screen_result": "private_rework_candidate",
       "variant_index": 0
+    },
+    {
+      "asset_sha256": "2b787e2ec8c2e034c54646fc4e936a1d544098064ea4dc304799f70f42891403",
+      "candidate_sha256": "6e93d3d77b60d9b490750a92c8e01eba281ab43f6678e85bd55f36c0012599e3",
+      "scene": 4,
+      "screen_result": "private_rework_candidate",
+      "variant_index": 1
+    },
+    {
+      "asset_sha256": "5802c89187b9de670d1667579de922b1af16ef9cd46c61e7ac526a886dc3bd9b",
+      "candidate_sha256": "6e93d3d77b60d9b490750a92c8e01eba281ab43f6678e85bd55f36c0012599e3",
+      "scene": 11,
+      "screen_result": "private_rework_candidate",
+      "variant_index": 1
     }
   ],
-  "base_request_signature": "2c05be3d77ae8bfe73b1cb87be48ca11d053477215db8fd21588e8f86fbcd2cc",
+  "base_request_signature": "8ad5be07e553ad10635bc4b038de8f266e2bc56824592f6274d2a45714e7ea8f",
   "episode": "EP11",
   "rejected": [
     {
-      "asset_sha256": "a5324a75c13ccd973c319eedc65faf21a5119dac6d69a4b562aad129e306b68c",
-      "negative_prompt": "macro, isolated stones, abstract textures, dry straw, brushes, floating tool, fabric, collage",
-      "observation": "Independent visual screening could not establish the intended subject and process in the actual original and encoded content. Decisions: reject, reject, reject. Failed/uncertain required observations: Can you clearly see a solid wooden beating tool such as a mallet or pestle? => no; Can you clearly see moist fibrous pulp that the beating tool is in contact with? => no. This is a private replacement request, not a definitive historical or rights judgment.",
-      "provenance_sha256": "672cf4674474e0f18504e2c7333ea19deba144ecf75a87dc60e615f0acd422c5",
-      "replacement_prompt": "Medium-wide realistic documentary photograph of an adult traditional papermaker using both hands to press a broad wooden mallet head onto moist white cellulose pulp on a low timber workbench; wet pulp, hands and tool in direct contact are clearly visible, natural workshop daylight, one image.",
+      "asset_sha256": "2b787e2ec8c2e034c54646fc4e936a1d544098064ea4dc304799f70f42891403",
+      "negative_prompt": "empty vessel, rock surface, dry fiber pile, pottery, laundry, disconnected tools, collage",
+      "observation": "Independent visual screening could not establish the intended subject and process in the actual original and encoded content. Decisions: uncertain, uncertain, uncertain. Failed/uncertain required observations: . This is a private replacement request, not a definitive historical or rights judgment.",
+      "provenance_sha256": "0f18016e344c6c1f1949084fbedaa83b6c98bd43d5f89cb685598177be656bf7",
+      "replacement_prompt": "A single realistic documentary photograph of a traditional hand-paper workshop: three-quarter view of a shallow wooden trough filled with wet pale fibrous paper pulp, a heavy rectangular wooden beating paddle held by a craftsperson visibly pressing down on the pulp, open trough interior and physical contact in clear view, natural light.",
       "scene": 4,
       "work_key": "18d42cb9c12025362d57be75e2b68ba9d18f49c6bca63fc4213ddab6b22856f4"
     },
     {
-      "asset_sha256": "84e8ae180021593f04f5e228536d74e1d919b88f1509c67ec9696b8c384ac3af",
-      "negative_prompt": "brush, bristles, wooden handles, cloth, garments, hanging drapes, thick boards, foam, collage",
-      "observation": "Independent visual screening could not establish the intended subject and process in the actual original and encoded content. Decisions: reject, reject, reject. Failed/uncertain required observations: Are separate flat thin rectangular pale paper sheets visibly identifiable? => no; Are the visible paper sheets supported on drying screens, a board, or a line with their edges clearly visible? => no. This is a private replacement request, not a definitive historical or rights judgment.",
-      "provenance_sha256": "dc6dcbbb87ab4dbdaa4fd2c0247997b6ef9059fe60fcc35a5f11426d43bb38b4",
-      "replacement_prompt": "Medium-wide documentary photograph of a traditional paper workshop courtyard. Several complete flat rectangular bamboo mesh screens stand on wooden trestles. Each screen carries one thin ivory rectangular sheet of handmade paper, with the dark mesh border and irregular paper edges visible. Natural sunlight. Single image.",
+      "asset_sha256": "5802c89187b9de670d1667579de922b1af16ef9cd46c61e7ac526a886dc3bd9b",
+      "negative_prompt": "paintbrush, broom, bristles, books, white slabs, cloth, curtains, stacked boards, collage",
+      "observation": "Independent visual screening could not establish the intended subject and process in the actual original and encoded content. Decisions: uncertain, uncertain, uncertain. Failed/uncertain required observations: Are separate flat thin rectangular pale paper sheets visibly identifiable? => no; Are the visible paper sheets supported on drying screens, a board, or a line with their edges clearly visible? => no. This is a private replacement request, not a definitive historical or rights judgment.",
+      "provenance_sha256": "f0190519018289e27b239922ed4457c4b7f32b0ed7bd274153892f7cd1688343",
+      "replacement_prompt": "Realistic traditional handmade paper drying workshop, medium view of two broad upright wooden drying boards leaning against a timber wall. Each board supports one single thin flat square ivory sheet of handmade paper, all four deckle edges distinct against exposed wood, no people or tools, soft daylight, single photograph.",
       "scene": 11,
       "work_key": "912e64baa528a7558e9a3c3f48cb98b5bc857a5bdcdd5924b174a30b220bf765"
     }
   ],
   "release_authorized": false,
   "review_method": "Independent locally executed calibrated visual-language and similarity models read the original PNG and two actual encoded content crops; disagreement or uncertainty requests only a new private candidate. No release approval.",
-  "reviewed_artwork_artifact_id": 16424612994,
+  "reviewed_artwork_artifact_id": 16606115339,
   "reviewed_artwork_name": "EP11_R3_PRIVATE_QA",
-  "reviewed_artwork_run_id": 48587136965,
-  "reviewed_candidate_sha256": "64d79010a49e8d3b90d6a7ebb2f81f3ad3d6d9b19d445c17744e416912f83ec0",
-  "reviewed_utc": "2026-12-10T17:01:26.228969+00:00",
+  "reviewed_artwork_run_id": 48948356014,
+  "reviewed_candidate_sha256": "6e93d3d77b60d9b490750a92c8e01eba281ab43f6678e85bd55f36c0012599e3",
+  "reviewed_utc": "2026-12-12T07:55:15.589125+00:00",
   "scope": "exact_generated_artwork_visual_review",
-  "screen_sha256": "27949159669c91aeb35048ed8074f51be909c1c7ee8f9ddabbd18bd24977b530",
+  "screen_sha256": "6a982da80967551b31c9cd0e6a66a4bf8f824a4a80532707e0839ab900cf01b2",
   "source_report_sha256": "4481ae3cad3515103b5ece79d0aa95381403658f6840ffced4bb98f0a0c1a6f6",
   "status": "rework_required"
 }

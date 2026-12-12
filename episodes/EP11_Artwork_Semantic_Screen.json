@@ -1,10 +1,10 @@
 {
   "calibration_manifest_sha256": "40119c03d97870ad429fe78978129455838a2646ffdcdcef45cd93fbec78e023",
-  "calibration_sha256": "6b23d9457b83ad0af24f74eb1c4867939e7d84c600313ede37b1f9a6e5abcc7e",
-  "candidate_artifact_id": 16424612994,
-  "candidate_run_id": 48587136965,
-  "candidate_sha256": "64d79010a49e8d3b90d6a7ebb2f81f3ad3d6d9b19d445c17744e416912f83ec0",
-  "checked_utc": "2026-12-10T17:01:26.227881+00:00",
+  "calibration_sha256": "b2a11c7c3753a026d0d672efc790c981324247d132d4bfed8a345f5d3bdf1900",
+  "candidate_artifact_id": 16606115339,
+  "candidate_run_id": 48948356014,
+  "candidate_sha256": "6e93d3d77b60d9b490750a92c8e01eba281ab43f6678e85bd55f36c0012599e3",
+  "checked_utc": "2026-12-12T07:55:15.588239+00:00",
   "episode": "EP11",
   "models": {
     "similarity": {
@@ -19,9 +19,9 @@
     }
   },
   "recipe": {
-    "draft_sha256": "67b1a00bda2b6ad65686cdba0133d7e36a756a61bb301bcd28795d0af5fafc51",
+    "draft_sha256": "ec6a707ce4aee64c824b942e6cda01fece17c05a9c88dc74e88a2240de4d54dc",
     "mechanism_sha256": "d8c364bdd479fcb1a9b8964e5b762e0c5dc986405ce9cbb4a945bc8ecab86496",
-    "renderer_sha256": "a2faad707dd0bbf49a6628edc644f6fb75b572101e6231cb64baaf2759ed37c8"
+    "renderer_sha256": "93721a048a5cc05a625eb9c7e73dc094ef293c0441aca64c9cb04ad9be324528"
   },
   "release_authorized": false,
   "rules_sha256": "6977f54acc9bd159e90c6ad55a1cde6df010bd3bfb0e510e6bf50b2a38396ea0",
@@ -59,30 +59,30 @@
               {
                 "description": "loose raw plant fibers collected in a rustic wooden basin",
                 "expected": true,
-                "logit": -0.0050601959228515625
+                "logit": -0.005064964294433594
               },
               {
                 "description": "a close view of tangled raw fibrous material in a container",
                 "expected": true,
-                "logit": -1.3791427612304688
+                "logit": -1.3791303634643555
               },
               {
                 "description": "laundry hanging beside a bathtub",
                 "expected": false,
-                "logit": -24.10704803466797
+                "logit": -24.107053756713867
               },
               {
                 "description": "a textile showroom with hanging curtains",
                 "expected": false,
-                "logit": -24.923294067382812
+                "logit": -24.92329978942871
               },
               {
                 "description": "an empty vessel without any raw fibers",
                 "expected": false,
-                "logit": -3.7591753005981445
+                "logit": -3.7591676712036133
               }
             ],
-            "similarity_margin": 3.754115104675293,
+            "similarity_margin": 3.7541027069091797,
             "verdict": "screen_pass"
           }
         },
@@ -114,12 +114,12 @@
               {
                 "description": "loose raw plant fibers collected in a rustic wooden basin",
                 "expected": true,
-                "logit": 0.11540412902832031
+                "logit": 0.1154022216796875
               },
               {
                 "description": "a close view of tangled raw fibrous material in a container",
                 "expected": true,
-                "logit": -1.0243587493896484
+                "logit": -1.0243415832519531
               },
               {
                 "description": "laundry hanging beside a bathtub",
@@ -129,15 +129,15 @@
               {
                 "description": "a textile showroom with hanging curtains",
                 "expected": false,
-                "logit": -24.56958770751953
+                "logit": -24.569583892822266
               },
               {
                 "description": "an empty vessel without any raw fibers",
                 "expected": false,
-                "logit": -3.6227235794067383
+                "logit": -3.6227188110351562
               }
             ],
-            "similarity_margin": 3.7381277084350586,
+            "similarity_margin": 3.7381210327148438,
             "verdict": "screen_pass"
           }
         }
@@ -167,17 +167,17 @@
           {
             "description": "loose raw plant fibers collected in a rustic wooden basin",
             "expected": true,
-            "logit": 1.960092544555664
+            "logit": 1.9600820541381836
           },
           {
             "description": "a close view of tangled raw fibrous material in a container",
             "expected": true,
-            "logit": -1.546586036682129
+            "logit": -1.5465736389160156
           },
           {
             "description": "laundry hanging beside a bathtub",
             "expected": false,
-            "logit": -24.564464569091797
+            "logit": -24.564476013183594
           },
           {
             "description": "a textile showroom with hanging curtains",
@@ -187,10 +187,10 @@
           {
             "description": "an empty vessel without any raw fibers",
             "expected": false,
-            "logit": -2.9876365661621094
+            "logit": -2.9876270294189453
           }
         ],
-        "similarity_margin": 4.947729110717773,
+        "similarity_margin": 4.947709083557129,
         "verdict": "screen_pass"
       },
       "provenance_sha256": "4b8ec987cf3f8f2ab793d5e34b07eddee0563a7e8b99078bef7566c113e148db",
@@ -200,27 +200,27 @@
       "work_key": "05c264ec13e71342d0711a1a10903b1f1e498122b0eeac2153f1130b59b9f661"
     },
     {
-      "asset_sha256": "a5324a75c13ccd973c319eedc65faf21a5119dac6d69a4b562aad129e306b68c",
+      "asset_sha256": "2b787e2ec8c2e034c54646fc4e936a1d544098064ea4dc304799f70f42891403",
       "contract_sha256": "c7fe4da679f65a2427370e441dbebb06e52bd54b77027dac917db6ca03c60fdf",
       "decision": "private_rework_candidate",
       "encoded": [
         {
-          "content_rgb_sha256": "c6d9b029e9483ea1eb53d3c7465f718ac8f04549d5fbc567af32a8aa262cb91d",
+          "content_rgb_sha256": "231835991090852623778a8a26cd4cd3d7e1e96af89ba11de7d4da342c59b95f",
           "fraction": 0.28,
-          "frame_sha256": "7dd3f39fdb68182a13c2db4954a8d04ff4e3408da41524cad47d9aa1a3b2aebf",
+          "frame_sha256": "012cd835d7e8c44f240b56358a19ba29b9d3d35a96ebe26d43c789051afcd1f2",
           "result": {
             "forbidden": [
               {
                 "answer": "unsure",
                 "question": "Is the picture mainly isolated rocks, dry loose straw, brushes, or an unrelated textile scene without visible pulp working?",
-                "raw": "Dry loose straw."
+                "raw": "Rocks."
               }
             ],
             "required": [
               {
-                "answer": "no",
+                "answer": "yes",
                 "question": "Can you clearly see a solid wooden beating tool such as a mallet or pestle?",
-                "raw": "No."
+                "raw": "Yes."
               },
               {
                 "answer": "no",
@@ -232,65 +232,65 @@
               {
                 "description": "a wooden mallet pressing into moist white paper pulp on a rustic workbench",
                 "expected": true,
-                "logit": -11.431281089782715
+                "logit": -7.736178398132324
               },
               {
                 "description": "a wooden pestle working wet fibrous paper pulp inside an open mortar",
                 "expected": true,
-                "logit": -11.732154846191406
+                "logit": -12.638893127441406
               },
               {
                 "description": "traditional papermaker using a heavy wooden tool to beat wet paper fibers",
                 "expected": true,
-                "logit": -10.660340309143066
+                "logit": -3.4374685287475586
               },
               {
                 "description": "a close-up of isolated round grey stones",
                 "expected": false,
-                "logit": -22.331567764282227
+                "logit": -18.16269874572754
               },
               {
                 "description": "a thin stick lying across dry straw and loose fibers",
                 "expected": false,
-                "logit": -13.698859214782715
+                "logit": -16.314884185791016
               },
               {
                 "description": "a group of bristle brushes resting on a table",
                 "expected": false,
-                "logit": -16.78297233581543
+                "logit": -11.465980529785156
               },
               {
                 "description": "a stone vessel with no visible wet pulp or beating action",
                 "expected": false,
-                "logit": -9.907174110412598
+                "logit": -11.477073669433594
               },
               {
                 "description": "an unrelated textile workshop",
                 "expected": false,
-                "logit": -16.404939651489258
+                "logit": -9.112534523010254
               }
             ],
-            "similarity_margin": -0.7531661987304688,
-            "verdict": "reject"
+            "similarity_margin": 5.675065994262695,
+            "verdict": "uncertain"
           }
         },
         {
-          "content_rgb_sha256": "b22bb7974df3e7382490745a5667d248b766689b8aaadeeea53cc52d28e713e0",
+          "content_rgb_sha256": "f412a690f3cd2b680493ce8b8f8bb8c761df67e0e5d52c0884cfdef75e96e774",
           "fraction": 0.72,
-          "frame_sha256": "cfe1cfc8434b836543465d4dbc0d9ab312d8123cb800bec0efe514aecd4900af",
+          "frame_sha256": "a7a8a8dc43c25d73bfe1789fdfd060fcf4c0990350332cd3a5da812cdcefb0a4",
           "result": {
             "forbidden": [
               {
                 "answer": "unsure",
                 "question": "Is the picture mainly isolated rocks, dry loose straw, brushes, or an unrelated textile scene without visible pulp working?",
-                "raw": "Dry loose straw."
+                "raw": "Rocks."
               }
             ],
             "required": [
               {
-                "answer": "no",
+                "answer": "yes",
                 "question": "Can you clearly see a solid wooden beating tool such as a mallet or pestle?",
-                "raw": "No."
+                "raw": "Yes."
               },
               {
                 "answer": "no",
@@ -302,46 +302,46 @@
               {
                 "description": "a wooden mallet pressing into moist white paper pulp on a rustic workbench",
                 "expected": true,
-                "logit": -11.432646751403809
+                "logit": -7.732017517089844
               },
               {
                 "description": "a wooden pestle working wet fibrous paper pulp inside an open mortar",
                 "expected": true,
-                "logit": -11.709157943725586
+                "logit": -12.636188507080078
               },
               {
                 "description": "traditional papermaker using a heavy wooden tool to beat wet paper fibers",
                 "expected": true,
-                "logit": -10.663177490234375
+                "logit": -3.4404373168945312
               },
               {
                 "description": "a close-up of isolated round grey stones",
                 "expected": false,
-                "logit": -22.320392608642578
+                "logit": -18.16126251220703
               },
               {
                 "description": "a thin stick lying across dry straw and loose fibers",
                 "expected": false,
-                "logit": -13.712247848510742
+                "logit": -16.314714431762695
               },
               {
                 "description": "a group of bristle brushes resting on a table",
                 "expected": false,
-                "logit": -16.783613204956055
+                "logit": -11.46725082397461
               },
               {
                 "description": "a stone vessel with no visible wet pulp or beating action",
                 "expected": false,
-                "logit": -9.854825973510742
+                "logit": -11.477879524230957
               },
               {
                 "description": "an unrelated textile workshop",
                 "expected": false,
-                "logit": -16.387746810913086
+                "logit": -9.113911628723145
               }
             ],
-            "similarity_margin": -0.8083515167236328,
-            "verdict": "reject"
+            "similarity_margin": 5.673474311828613,
+            "verdict": "uncertain"
           }
         }
       ],
@@ -356,82 +356,82 @@
         ],
         "required": [
           {
-            "answer": "no",
+            "answer": "yes",
             "question": "Can you clearly see a solid wooden beating tool such as a mallet or pestle?",
-            "raw": "No."
+            "raw": "Yes."
           },
           {
-            "answer": "no",
+            "answer": "yes",
             "question": "Can you clearly see moist fibrous pulp that the beating tool is in contact with?",
-            "raw": "NO."
+            "raw": "Yes."
           }
         ],
         "similarity": [
           {
             "description": "a wooden mallet pressing into moist white paper pulp on a rustic workbench",
             "expected": true,
-            "logit": -12.53746223449707
+            "logit": -8.860992431640625
           },
           {
             "description": "a wooden pestle working wet fibrous paper pulp inside an open mortar",
             "expected": true,
-            "logit": -11.57406234741211
+            "logit": -14.49351978302002
           },
           {
             "description": "traditional papermaker using a heavy wooden tool to beat wet paper fibers",
             "expected": true,
-            "logit": -10.024824142456055
+            "logit": -4.269782066345215
           },
           {
             "description": "a close-up of isolated round grey stones",
             "expected": false,
-            "logit": -23.61777687072754
+            "logit": -19.37294578552246
           },
           {
             "description": "a thin stick lying across dry straw and loose fibers",
             "expected": false,
-            "logit": -13.40915584564209
+            "logit": -17.887744903564453
           },
           {
             "description": "a group of bristle brushes resting on a table",
             "expected": false,
-            "logit": -19.261194229125977
+            "logit": -11.746814727783203
           },
           {
             "description": "a stone vessel with no visible wet pulp or beating action",
             "expected": false,
-            "logit": -9.192896842956543
+            "logit": -11.397749900817871
           },
           {
             "description": "an unrelated textile workshop",
             "expected": false,
-            "logit": -15.098082542419434
+            "logit": -8.397785186767578
           }
         ],
-        "similarity_margin": -0.8319272994995117,
-        "verdict": "reject"
+        "similarity_margin": 4.128003120422363,
+        "verdict": "uncertain"
       },
-      "provenance_sha256": "672cf4674474e0f18504e2c7333ea19deba144ecf75a87dc60e615f0acd422c5",
+      "provenance_sha256": "0f18016e344c6c1f1949084fbedaa83b6c98bd43d5f89cb685598177be656bf7",
       "role": "beating",
       "role_calibrated": true,
       "scene": 4,
       "work_key": "18d42cb9c12025362d57be75e2b68ba9d18f49c6bca63fc4213ddab6b22856f4"
     },
     {
-      "asset_sha256": "84e8ae180021593f04f5e228536d74e1d919b88f1509c67ec9696b8c384ac3af",
+      "asset_sha256": "5802c89187b9de670d1667579de922b1af16ef9cd46c61e7ac526a886dc3bd9b",
       "contract_sha256": "cf9c13d81727afa79ca198e4ac29b3af617f28b45d6a923b2bb76034fff6e71c",
       "decision": "private_rework_candidate",
       "encoded": [
         {
-          "content_rgb_sha256": "4a2a2c34023e51c1d8ce8c5c00f164046171e63840fb6d6ba4bc4da6ffd0d511",
+          "content_rgb_sha256": "e69bf305b2b7f64392a1904f47d6a49eda18144da0b56502d3c679f000d3da95",
           "fraction": 0.28,
-          "frame_sha256": "b181711e67399823fb5c6caf7d053987a99e1e76cfa396e10379239dab6652fb",
+          "frame_sha256": "444e91743db9fa78c1f237ffbf3106bb04faffc46d73bc9a982204892aa67cbd",
           "result": {
             "forbidden": [
               {
                 "answer": "unsure",
                 "question": "Is the main subject brushes, hanging woven cloth or clothing, thick rigid white slabs, or unrelated objects rather than paper sheets drying?",
-                "raw": "Brushes."
+                "raw": "Brushes, hanging woven cloth or clothing"
               }
             ],
             "required": [
@@ -450,53 +450,53 @@
               {
                 "description": "thin rectangular handmade paper sheets drying flat on bamboo mesh screens",
                 "expected": true,
-                "logit": -16.437593460083008
+                "logit": -4.993110656738281
               },
               {
                 "description": "a thin handmade paper sheet with visible deckled edges on a wooden drying board",
                 "expected": true,
-                "logit": -25.200149536132812
+                "logit": -20.184791564941406
               },
               {
                 "description": "separate thin rectangular paper sheets drying in a traditional workshop",
                 "expected": true,
-                "logit": -14.001890182495117
+                "logit": -9.746521949768066
               },
               {
                 "description": "several wooden-handled bristle brushes laid side by side",
                 "expected": false,
-                "logit": -14.168275833129883
+                "logit": -14.197815895080566
               },
               {
                 "description": "long hanging strips of woven cloth and curtains",
                 "expected": false,
-                "logit": -9.945706367492676
+                "logit": -8.271125793457031
               },
               {
                 "description": "thick rigid white foam boards stacked on a table",
                 "expected": false,
-                "logit": -18.19224739074707
+                "logit": -16.85784149169922
               },
               {
                 "description": "a close-up of unrelated wooden tools",
                 "expected": false,
-                "logit": -12.851802825927734
+                "logit": -14.12738037109375
               }
             ],
-            "similarity_margin": -4.056183815002441,
-            "verdict": "reject"
+            "similarity_margin": 3.27801513671875,
+            "verdict": "uncertain"
           }
         },
         {
-          "content_rgb_sha256": "dffbe1ce0142491143c9f3ede49aed5e8d3fc625450115e96772a4f68241f011",
+          "content_rgb_sha256": "00b2f2e2711ce152d39ac0ff7240790406caa4f5a57472dd3b8c87e06ccc9f4a",
           "fraction": 0.72,
-          "frame_sha256": "1404ef35c30539a9c15c71e766ec66440c9f9501f04fdb044718ec5d619a1673",
+          "frame_sha256": "476b5f4e61c3fe534f0dbddcac6ab9c9f023425a29c02ac9deeb10e6f3694767",
           "result": {
             "forbidden": [
               {
                 "answer": "unsure",
                 "question": "Is the main subject brushes, hanging woven cloth or clothing, thick rigid white slabs, or unrelated objects rather than paper sheets drying?",
-                "raw": "Brushes."
+                "raw": "Brushes, hanging woven cloth or clothing"
               }
             ],
             "required": [
@@ -515,41 +515,41 @@
               {
                 "description": "thin rectangular handmade paper sheets drying flat on bamboo mesh screens",
                 "expected": true,
-                "logit": -16.436031341552734
+                "logit": -5.042404651641846
               },
               {
                 "description": "a thin handmade paper sheet with visible deckled edges on a wooden drying board",
                 "expected": true,
-                "logit": -25.196537017822266
+                "logit": -20.235109329223633
               },
               {
                 "description": "separate thin rectangular paper sheets drying in a traditional workshop",
                 "expected": true,
-                "logit": -13.999049186706543
+                "logit": -9.79257869720459
               },
               {
                 "description": "several wooden-handled bristle brushes laid side by side",
                 "expected": false,
-                "logit": -14.166824340820312
+                "logit": -14.192951202392578
               },
               {
                 "description": "long hanging strips of woven cloth and curtains",
                 "expected": false,
-                "logit": -9.94477653503418
+                "logit": -8.309371948242188
               },
               {
                 "description": "thick rigid white foam boards stacked on a table",
                 "expected": false,
-                "logit": -18.19198226928711
+                "logit": -16.872146606445312
               },
               {
                 "description": "a close-up of unrelated wooden tools",
                 "expected": false,
-                "logit": -12.846796035766602
+                "logit": -14.143542289733887
               }
             ],
-            "similarity_margin": -4.054272651672363,
-            "verdict": "reject"
+            "similarity_margin": 3.266967296600342,
+            "verdict": "uncertain"
           }
         }
       ],
@@ -559,7 +559,7 @@
           {
             "answer": "unsure",
             "question": "Is the main subject brushes, hanging woven cloth or clothing, thick rigid white slabs, or unrelated objects rather than paper sheets drying?",
-            "raw": "Brushes."
+            "raw": "Brushes, hanging woven cloth or clothing"
           }
         ],
         "required": [
@@ -578,43 +578,43 @@
           {
             "description": "thin rectangular handmade paper sheets drying flat on bamboo mesh screens",
             "expected": true,
-            "logit": -17.471778869628906
+            "logit": -5.293488502502441
           },
           {
             "description": "a thin handmade paper sheet with visible deckled edges on a wooden drying board",
             "expected": true,
-            "logit": -25.95982551574707
+            "logit": -21.232980728149414
           },
           {
             "description": "separate thin rectangular paper sheets drying in a traditional workshop",
             "expected": true,
-            "logit": -14.854036331176758
+            "logit": -9.189094543457031
           },
           {
             "description": "several wooden-handled bristle brushes laid side by side",
             "expected": false,
-            "logit": -12.838720321655273
+            "logit": -15.118400573730469
           },
           {
             "description": "long hanging strips of woven cloth and curtains",
             "expected": false,
-            "logit": -11.42099380493164
+            "logit": -7.572073936462402
           },
           {
             "description": "thick rigid white foam boards stacked on a table",
             "expected": false,
-            "logit": -19.882293701171875
+            "logit": -16.860057830810547
           },
           {
             "description": "a close-up of unrelated wooden tools",
             "expected": false,
-            "logit": -12.325288772583008
+            "logit": -13.869311332702637
           }
         ],
-        "similarity_margin": -3.433042526245117,
-        "verdict": "reject"
+        "similarity_margin": 2.278585433959961,
+        "verdict": "uncertain"
       },
-      "provenance_sha256": "dc6dcbbb87ab4dbdaa4fd2c0247997b6ef9059fe60fcc35a5f11426d43bb38b4",
+      "provenance_sha256": "f0190519018289e27b239922ed4457c4b7f32b0ed7bd274153892f7cd1688343",
       "role": "drying",
       "role_calibrated": true,
       "scene": 11,
@@ -623,5 +623,5 @@
   ],
   "scope": "Original and actual encoded image visual relevance. Full independent editorial, factual, copyright, originality, disclosure and release QA remain mandatory.",
   "status": "rework_required",
-  "verifier_sha256": "03cb9a3ff7ea5e01b744f0800158b150a05b8f4de347cdcadc857a8baac69131"
+  "verifier_sha256": "a73b9a48df29fa0fa8e4c6b65eb281115dd73c1405b843991906ccf8e6c786bc"
 }
