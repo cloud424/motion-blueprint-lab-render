@@ -75,7 +75,7 @@ class StageTests(unittest.TestCase):
                       "stage_state":"private_exact_verified"}
 
     def drive(self, api):
-        return Drive(FOLDER,api,SECRETS)
+        return Drive(FOLDER,api,SECRETS,lambda fid, headers, size: hashlib.sha256(DATA).hexdigest())
 
     def test_new_then_exact_retry(self):
         api = API()
@@ -83,6 +83,17 @@ class StageTests(unittest.TestCase):
         for _ in range(2):
             self.assertEqual(d.stage(self.path,EP,DIGEST,SIZE), self.stage)
         self.assertEqual(api.writes,["POST","PUT"])
+
+    def test_authenticated_binary_checked_even_if_metadata_is_correct(self):
+        api = API(True)
+        calls = []
+        def wrong(fid, headers, size):
+            calls.append((fid, headers.get("Authorization"), size))
+            return "0"*64
+        with self.assertRaisesRegex(ValueError, "BINARY_HASH_MISMATCH"):
+            Drive(FOLDER,api,SECRETS,wrong).stage(self.path,EP,DIGEST,SIZE)
+        self.assertEqual(calls, [(FID,"Bearer fixture-token",SIZE)])
+        self.assertEqual(api.writes, [])
 
     def test_wrong_account_or_shared_folder(self):
         for account, shared in [("other@example.org",False),(ACCOUNT,True)]:
