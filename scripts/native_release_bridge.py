@@ -422,7 +422,9 @@ def main():
     for sid in (UPLOAD,7091723):
         info=api.call("GET",f"/scenarios/{sid}").get("scenario",{})
         policy_path=Path("editorial/Native_Dispatch_Policy.json")
-        migrated=policy_path.exists() and read(policy_path).get("enabled") is True
+        policy=read(policy_path) if policy_path.exists() else {}
+        make_owns=policy.get("release_owner","github") == "make"
+        migrated=policy.get("enabled") is True and not make_owns
         require(info.get("id")==sid and info.get("teamId")==TEAM and (info.get("isActive") is True if sid==UPLOAD or not migrated else info.get("isActive") is False),"MAKE_SCENARIO_STATE_OR_TEAM_MISMATCH")
     print("MAKE_READONLY_AUTH_OK")
     failures=[]
