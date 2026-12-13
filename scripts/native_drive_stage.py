@@ -45,13 +45,36 @@ def http(url, method, data, headers):
         raise ValueError("DRIVE_RESPONSE_UNAVAILABLE") from None
 
 
+def binary_sha256(file_id, headers, expected_size):
+    check(isinstance(file_id, str) and ID.fullmatch(file_id), "DRIVE_INVALID_FILE_ID")
+    req = urllib.request.Request(API + "/files/" + file_id + "?alt=media",
+                                 headers=headers, method="GET")
+    count = 0
+    sha = hashlib.sha256()
+    try:
+        with urllib.request.build_opener(NoRedirect()).open(req, timeout=180) as resp:
+            while True:
+                data = resp.read(min(1024 * 1024, expected_size - count + 1))
+                if not data:
+                    break
+                count += len(data)
+                check(count <= expected_size, "DRIVE_BINARY_SIZE_MISMATCH")
+                sha.update(data)
+    except urllib.error.HTTPError as exc:
+        raise ValueError(f"DRIVE_BINARY_HTTP_{exc.code}") from None
+    except OSError:
+        raise ValueError("DRIVE_BINARY_READ_UNAVAILABLE") from None
+    check(count == expected_size, "DRIVE_BINARY_SIZE_MISMATCH")
+    return sha.hexdigest()
+
+
 class Drive:
-    def __init__(self, folder, request=http, env=None):
+    def __init__(self, folder, request=http, env=None, binary_reader=binary_sha256):
         env = os.environ if env is None else env
         check(ID.fullmatch(folder or ""), "DRIVE_STAGE_FOLDER_MISSING_OR_INVALID")
         keys = ("MBL_DRIVE_CLIENT_ID", "MBL_DRIVE_CLIENT_SECRET", "MBL_DRIVE_REFRESH_TOKEN")
         check(all(env.get(k) for k in keys), "DRIVE_STAGE_OAUTH_MISSING")
-        self.folder, self.request = folder, request
+        self.folder, self.request, self.binary_reader = folder, request, binary_reader
         form = dict(zip(("client_id", "client_secret", "refresh_token"), (env[k] for k in keys)))
         form["grant_type"] = "refresh_token"
         _, result = request("https://oauth2.googleapis.com/token", "POST",
@@ -112,6 +135,8 @@ class Drive:
             _, created = self.request(location, "PUT", data,
                                       self.headers | {"Content-Type":"video/mp4","Content-Length":str(size)})
             file_id = created.get("id")
+        verify(self.read(file_id), file_id, self.folder, ep, digest, size, False)
+        check(self.binary_reader(file_id, self.headers, size) == digest, "DRIVE_BINARY_HASH_MISMATCH")
         verify(self.read(file_id), file_id, self.folder, ep, digest, size, False)
         return {"schema":PROFILE,"episode":ep,"source_sha256":digest,"bytes":size,
                 "stage_state":"private_exact_verified"}
