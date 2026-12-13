@@ -3,6 +3,6 @@
   "error_type": "ValueError",
   "last_good_stage": "cloudinary_exact_binary_verified",
   "publication_allowed": false,
-  "source_sha256": "731e8798ce6736149681297c3c30f86320c8bd807ebf9fc1edac1752344556dc",
+  "source_sha256": "05ee558b27d65100e3a6dcc00969142a2ae6c1b79d7575ae9f3093621e0bc858",
   "status": "blocked_retry_pending"
 }
