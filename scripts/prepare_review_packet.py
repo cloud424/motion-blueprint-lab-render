@@ -182,6 +182,15 @@ def build(ep,s,c,a,p,m,out):
             result.update(media_profile=profile,scene_counts=counts)
         (out/f"{ep}_Semantic_Review_Packet.json").write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 
+def semantic_artifact_key(ep,c,speech,pixel_sha,motion_sha,worker_sha):
+    # The release compiler compares the entire independent speech object, not
+    # just its candidate hash. A new verifier run on identical media therefore
+    # invalidates a prior packet, even if the visual proof bytes stayed fixed.
+    proof_binding=json.dumps({"speech":speech,"pixel_sha256":pixel_sha,
+                              "motion_sha256":motion_sha},sort_keys=True,
+                             separators=(",",":"),ensure_ascii=False).encode("utf-8")
+    return f"{ep}_SEMANTIC_REVIEW_{c['sha256'][:16]}_{worker_sha[:10]}_{hashlib.sha256(proof_binding).hexdigest()[:16]}"
+
 def main():
     output={"needed":"false"};evidence=[]
     for path in sorted(ROOT.glob("EP*_Recovery_State.json")):
@@ -206,9 +215,8 @@ def main():
                                      "release_approval":"pending","publication_allowed":False})
                     continue
             c,a,p,m=technical(s,ep)
-            key=f"{ep}_SEMANTIC_REVIEW_{c['sha256'][:16]}_{sha(Path(__file__))[:10]}"
-            # Only reuse exact current script/candidate/independent-proof bundle.
-            key+=("_"+hashlib.sha256((sha(ROOT/f"{ep}_Caption_Pixel_QA.json")+sha(ROOT/f"{ep}_Motion_Signal_QA.json")).encode()).hexdigest()[:8])
+            key=semantic_artifact_key(ep,c,a,sha(ROOT/f"{ep}_Caption_Pixel_QA.json"),
+                                      sha(ROOT/f"{ep}_Motion_Signal_QA.json"),sha(Path(__file__)))
             existing=False
             for run in selector.runs(WORKFLOW):
                 if run.get("status")=="completed" and run.get("conclusion")=="success" and key in selector.artifacts(run["databaseId"]):
@@ -239,6 +247,15 @@ def selftest():
     assert not exact_proof(dict(d,candidate_run_id=3),c,"EP99")
     assert not exact_proof(dict(d,release_approval="approved"),c,"EP99")
     assert not current_release_record({"episode":"EP99","latest_candidate":c},{"episode":"EP99","source_sha256":"b"*64})
+    a={"status":"pass","run_id":100,"artifact_id":200,"full_decode_pass":True}
+    k=semantic_artifact_key("EP99",c,a,"b"*64,"c"*64,"d"*64)
+    assert k==semantic_artifact_key("EP99",c,dict(reversed(list(a.items()))),"b"*64,"c"*64,"d"*64)
+    assert k!=semantic_artifact_key("EP99",c,dict(a,run_id=101),"b"*64,"c"*64,"d"*64)
+    assert k!=semantic_artifact_key("EP99",c,dict(a,artifact_id=201),"b"*64,"c"*64,"d"*64)
+    assert k!=semantic_artifact_key("EP99",c,dict(a,full_decode_pass=False),"b"*64,"c"*64,"d"*64)
+    assert k!=semantic_artifact_key("EP99",c,a,"e"*64,"c"*64,"d"*64)
+    assert k!=semantic_artifact_key("EP99",c,a,"b"*64,"e"*64,"d"*64)
+    print("SEMANTIC_PACKET_EXACT_SPEECH_CACHE_REGRESSION_PASS")
     print("SEMANTIC_REVIEW_PACKET_SELF_TEST_PASS")
 if __name__=="__main__":
     ap=argparse.ArgumentParser();ap.add_argument("--self-test",action="store_true")
