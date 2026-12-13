@@ -63,9 +63,12 @@ jobs:
                   return
               if drive is None:
                   drive = Drive(os.environ.get('MBL_DRIVE_STAGE_FOLDER_ID'))
-              save_stage(ep,drive.stage(video,ep,digest,size))
-              print(ep,'PRIVATE_DRIVE_EXACT_BINARY_VERIFIED')
-          direct = os.environ.get('MBL_DIRECT_CLOUDINARY') == 'true'
+              proof = drive.stage(video,ep,digest,size)
+              require(proof.get('source_sha256')==digest and proof.get('bytes')==size
+                      and proof.get('stage_state')=='private_exact_verified','private Drive receipt mismatch')
+              save_stage(ep,proof)
+              return proof
+          direct = os.environ.get('MBL_DIRECT_CLOUDINARY') == 'true' and not drive_enabled
           REPO = 'cloud424/motion-blueprint-lab-render'
           def read(p): return json.loads(P(p).read_text())
           def sha(p): return hashlib.sha256(P(p).read_bytes()).hexdigest()
@@ -175,7 +178,8 @@ jobs:
                   require(isinstance(name,str) and re.fullmatch(ep+r'_[A-Za-z0-9_-]+',name),'artifact not episode scoped')
                   record={'episode':ep,'source_sha256':digest,'render_run_id':run,'artifact_id':aid,'caption_pixel_proof_sha256':sha(P('episodes')/f'{ep}_Caption_Pixel_QA.json'),'motion_signal_proof_sha256':sha(motionpath),'publication_allowed':False}
                   cloud=P('episodes')/f'{ep}_Cloudinary_Staging.json'
-                  c=read(cloud) if cloud.exists() else None
+                  # Private Drive mode never reads stale CDN state or contacts the CDN.
+                  c=read(cloud) if not drive_enabled and cloud.exists() else None
                   use_existing_cloud=cloud_record_matches(c,ep,digest,direct)
                   if c is not None and not use_existing_cloud:
                       print(ep,'SUPERSEDED_CLOUDINARY_RECORD_PRESERVED',c['expected_sha256'],digest)
@@ -194,7 +198,7 @@ jobs:
                           record.update(status='cloudinary_exact_binary_verified',cloudinary_url=url,bytes=v.stat().st_size)
                           save(ep,record)
                       continue
-                  require(direct or (mixed is None and not drive_enabled),'mixed candidate requires authorized Cloudinary staging, not a public GitHub release')
+                  require(drive_enabled or direct or mixed is None,'mixed candidate requires authorized Cloudinary staging, not a public GitHub release')
                   require(gh('run','view',run,'--repo',REPO,'--json','conclusion','--jq','.conclusion')=='success','render not successful')
                   a=json.loads(gh('api',f'repos/{REPO}/actions/runs/{run}/artifacts?per_page=100'))['artifacts']
                   require(any(x['id']==aid and x['name']==name and not x['expired'] for x in a),'exact artifact missing or expired')
@@ -208,7 +212,13 @@ jobs:
                       subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(),'-v','error','-xerror','-i',str(v),'-f','null','-'],check=True,timeout=300)
                       size=q['actual_media']['bytes']
                       require(type(size) is int and v.stat().st_size==size,'approved byte count differs from artifact')
-                      stage_private_drive(v,ep,digest,size)
+                      if drive_enabled:
+                          stage_private_drive(v,ep,digest,size)
+                          record.update(status='private_drive_exact_binary_verified',bytes=size,
+                                        staging_transport='authenticated_google_drive')
+                          save(ep,record)
+                          print(ep,'PRIVATE_DRIVE_EXACT_BINARY_VERIFIED',digest,size)
+                          continue
                       if direct:
                           url=direct_cloudinary_stage(v,ep,digest,size)
                           record.update(status='cloudinary_exact_binary_verified',cloudinary_url=url,bytes=size,staging_transport='github_actions_direct_cloudinary')
