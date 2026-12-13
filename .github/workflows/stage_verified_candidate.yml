@@ -111,6 +111,15 @@ jobs:
               text=json.dumps(record,indent=2,sort_keys=True)+'\n'
               if not p.exists() or p.read_text()!=text:
                   p.write_text(text)
+          def superseded_review(s, digest):
+              latest=s.get('latest_candidate',{}).get('sha256','')
+              return bool(re.fullmatch(r'[a-f0-9]{64}',latest) and latest!=digest)
+          accepted='a'*64
+          assert superseded_review({'latest_candidate':{'sha256':'b'*64}},accepted)
+          assert not superseded_review({'latest_candidate':{'sha256':accepted}},accepted)
+          assert not superseded_review({'latest_candidate':{'sha256':'invalid'}},accepted)
+          assert not superseded_review({},accepted)
+          print('CURRENT_REVIEW_SHA_SELFTEST_PASS 4 fixtures')
           gates=('final_real_pixel_caption_review','real_scene_visual_review','rights_and_creator_review','history_and_science_review','complete_audio_video_review','originality_review')
           rotation=read('editorial/Motion_Blueprint_Lab_Rotation.json')
           allowed={x['episode'] for x in rotation['fixed_examples'] if re.fullmatch(r'EP[0-9]{2,}',x['episode'])}
@@ -129,6 +138,11 @@ jobs:
                   require(q.get('episode')==ep and q.get('release_authorized') is True and q.get('published') is False,'release QA not authorized')
                   require(all(q.get(k)=='passed' for k in gates) and q.get('native_dedup_preflight')=='verified','QA or dedup evidence incomplete')
                   require(re.fullmatch(r'[a-f0-9]{64}',digest),'invalid source signature')
+                  if superseded_review(s,digest):
+                      # Wait for same-version evidence, without retrying the old artifact
+                      # or rewriting a historical staging record/approval.
+                      print(ep,'WAIT_CURRENT_EXACT_RELEASE_EVIDENCE',s['latest_candidate']['sha256'])
+                      continue
                   real_count=release_source_count(q)
                   mixed=q.get('documentary_composition')
                   require(165<=float(q['duration_seconds'])<=175 and q['on_screen_cue_count']>=30,'duration/caption gate')
