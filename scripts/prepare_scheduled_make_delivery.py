@@ -118,6 +118,7 @@ def prepare(root, make, drive_factory, read_channels, clock, *,
         require(due() and latest == first, "QUEUE_CHANGED_DURING_RECONCILIATION")
         return build_receipt(p, delivery, qa, latest, rows, used, checked.isoformat(), clock())
     delivery = open_delivery(drive, p, due, verify_binary)
+    persist_started = False
     try:
         fields.update(outputUrl=delivery.url, outputName=f"{ep}_{sha[:20]}_DELIVERY.mp4")
         require(due() and make.queue_record(state, ep, key) == first, "QUEUE_CHANGED_BEFORE_HANDOFF")
@@ -128,13 +129,23 @@ def prepare(root, make, drive_factory, read_channels, clock, *,
         ticket = base | {"delivery_url_sha256": hashlib.sha256(delivery.url.encode()).hexdigest()}
         # A durable, verified ticket must exist before the first queue mutation.
         # The runtime must use create-if-absent persistence with serialized preparation for this episode.
+        persist_started = True
         persist_intent(ep, ticket)
         require(load_intent(ep) == ticket and due(), "DURABLE_HANDOFF_INTENT_NOT_CONFIRMED")
         require(make.queue_record(state, ep, key) == first, "QUEUE_CHANGED_BEFORE_PATCH")
         used = clear(make, ep, key)
         require(due(), "DELIVERY_WINDOW_CLOSED")
-    except Exception:
-        # Our copy was never handed to Make. Close only this proven copy's permission.
+    except Exception as cause:
+        # The Git push may have committed the immutable ticket before its
+        # response was lost. Never revoke simply because this runner did not PATCH.
+        if persist_started:
+            raise Blocked("DRIVE_INTENT_OR_QUEUE_RECONCILE_ONLY") from cause
+        try:
+            require(load_intent(ep) is None and make.queue_record(state, ep, key) == first,
+                    "ROLLBACK_SCOPE_NOT_PROVEN")
+            clear(make, ep, key)
+        except Exception:
+            raise Blocked("DRIVE_COPY_RECONCILE_BEFORE_REVOCATION") from cause
         close_delivery(drive, ep, sha, n, delivery.copy_id)
         raise
     # Never retry a PATCH with uncertain outcome. The next attempt must reconcile
@@ -145,4 +156,3 @@ def prepare(root, make, drive_factory, read_channels, clock, *,
             all(after["data"].get(k) == fields[k] for k in fields),
             "MAKE_QUEUE_WRITE_READBACK_MISMATCH")
     return build_receipt(p, delivery, qa, after, rows, used, checked.isoformat(), clock())
-
