@@ -1,0 +1,54 @@
+{
+  "delivery_transport": "google_drive",
+  "episode": "EP12",
+  "master_dispatch_proof": "Four exact dedup records and native public proofs; no replay.",
+  "platforms": {
+    "facebook": {
+      "evidence": "Read-only Make 7035502 execution 6b57bbb50bb849bbbdef4cee27e1d075",
+      "id": "990392003906245",
+      "page_id": "1440357612492904",
+      "status": "public_verified",
+      "url": "https://www.facebook.com/reel/990392003906245/",
+      "verification_method": "facebook_graph_api",
+      "verified_at": "2026-12-14T02:01:13.111397+00:00"
+    },
+    "instagram": {
+      "account_id": "17841422263657367",
+      "evidence": "Read-only Make 7223908 execution f1048fbc9a014dc298aa1a50412e67e4",
+      "id": "18118342439154069",
+      "status": "public_verified",
+      "url": "https://www.instagram.com/reel/Dg6TLRtTqgh/",
+      "verification_method": "instagram_graph_api",
+      "verified_at": "2026-12-14T02:00:37.535848+00:00"
+    },
+    "tiktok": {
+      "author": "motionblueprintlab",
+      "buffer_post_id": "6b1f4c475764005428b28cde",
+      "evidence": "Read-only Make 7179616 execution 6b4f89ca8eb841bbbd6d2cb0ca84f403",
+      "id": "7718972176149400839",
+      "private": false,
+      "status": "public_verified",
+      "url": "https://www.tiktok.com/@motionblueprintlab/video/7718972176149400839",
+      "verification_method": "tiktok_native_page",
+      "verified_at": "2026-12-14T02:01:42.313992+00:00"
+    },
+    "youtube": {
+      "channel_id": "UCJuf-bWezi0rsRGY1fIrsTw",
+      "evidence": "Read-only Make 7223908 execution f1048fbc9a014dc298aa1a50412e67e4",
+      "id": "U82WlIE3ipo",
+      "status": "public_verified",
+      "url": "https://www.youtube.com/shorts/U82WlIE3ipo",
+      "verification_method": "youtube_api",
+      "verified_at": "2026-12-14T02:00:37.535848+00:00"
+    }
+  },
+  "publication_state": "complete",
+  "published_on": "2026-12-14",
+  "qa_record": "episodes/EP12_R3_Release_QA.json",
+  "revision": "R3",
+  "source_key": "motionblueprintlab:EP12:material-extrusion-3d-printing-r3",
+  "source_sha256": "05ee558b27d65100e3a6dcc00969142a2ae6c1b79d7575ae9f3093621e0bc858",
+  "staging_proof": "episodes/EP12_Drive_Dispatch.json",
+  "title": "EP12 | How 3D Printers Build Objects Layer by Layer",
+  "verified_at": "2026-12-14T02:01:42.321950+00:00"
+}
