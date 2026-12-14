@@ -16,7 +16,7 @@ function driveReady(input) {
   const previous = "EP" + String(+ep.slice(2) - 1).padStart(2, "0");
   const [owner, before, stage, handoff, qa, live, queue] =
     ["owner","predecessor","driveStage","handoff","qa","liveState","queue"].map(k => doc(input[k]));
-  if (!owner || owner.project !== "Motion Blueprint Lab" || owner.release_owner !== "make"
+  if (!owner || owner.enabled !== true || owner.project !== "Motion Blueprint Lab" || owner.release_owner !== "make"
       || owner.publisher !== 7091723 || owner.master !== 7035615 || owner.queue !== 201478
       || owner.provider !== "google_drive") return stop("NO_EXPLICIT_SINGLE_MAKE_OWNER");
   const sites = ["youtube","facebook","instagram","tiktok"];
@@ -56,12 +56,32 @@ function driveReady(input) {
       || !["licenseVerified","qualityVerified","uniqueVerified","originalityVerified"].every(k=>queue[k]==="verified")
       || input.sameEpisodeLockExists!==false || input.anySiteAttemptExists!==false ||
       input.accountGuardVerified!==true) return stop("DUPLICATE_OR_CHANNEL_GUARD_UNPROVEN");
-  let u;try { u=new URL(queue.outputUrl); } catch (_) { return stop("INVALID_DIRECT_DRIVE_URL"); }
-  if(u.origin!=="https://drive.usercontent.google.com" || u.pathname!=="/download" || u.hash || u.username || u.password
-      || Array.from(u.searchParams.keys()).some(k=>!["id","export","confirm","resourcekey"].includes(k)||u.searchParams.getAll(k).length!==1)
-      || !/^[a-zA-Z0-9_-]{12,160}$/.test(u.searchParams.get("id") ?? "") || u.searchParams.get("export")!=="download"
-      || u.searchParams.get("confirm")!=="t") return stop("INVALID_DIRECT_DRIVE_URL");
-  return {pass:"verified",episode:ep,sourceKey:key,claim_key:"master:"+key,claim_overwrite:false,
+  const direct=/^https:\/\/drive\.usercontent\.google\.com\/download\?([A-Za-z0-9_=&-]+)$/.exec(queue.outputUrl);
+  if(!direct)return stop("INVALID_DIRECT_DRIVE_URL");
+  const partsURL=Object.create(null);
+  for(const pair of direct[1].split("&")){
+    const m=/^(id|export|confirm|resourcekey)=([A-Za-z0-9_-]+)$/.exec(pair);
+    if(!m||Object.prototype.hasOwnProperty.call(partsURL,m[1]))return stop("INVALID_DIRECT_DRIVE_URL");
+    partsURL[m[1]]=m[2];
+  }
+  if(!/^[A-Za-z0-9_-]{12,160}$/.test(partsURL.id??"")||partsURL.export!=="download"||partsURL.confirm!=="t")return stop("INVALID_DIRECT_DRIVE_URL");
+  return {pass:"verified",episode:ep,sourceKey:key,claim_key:"master:motionblueprintlab:"+ep,claim_overwrite:false,
           pending_state:"dispatch_intent_pending",no_master_replay:true};
 }
-if (typeof module!=="undefined" && module.exports) module.exports=driveReady;
+function evaluatePreparedRelease(input, current = new Date()) {
+const docs=["owner","predecessor","driveStage","handoff","qa","liveState"];
+if(!docs.every(k=>Number(input[k+"Http"])===200))return {pass:"blocked",reason:"REQUIRED_TRUSTED_DOCUMENT_UNAVAILABLE"};
+function parse(v){for(let i=0;i<2&&typeof v==="string";i++){try{v=JSON.parse(v)}catch{return null}}return v&&typeof v==="object"?v:null}
+const handoff=parse(input.handoff), qa=parse(input.qa);
+const guard=handoff?.account_preflight;
+const dt=Date.parse(guard?.verified_at??"");
+const accountGuardVerified=guard?.verified===true && guard?.tiktok?.id==="6af702a562b70b94b019ed62" && guard.tiktok.handle==="motionblueprintlab" && guard.tiktok.paused===false && dt<=+current && +current-dt<=20*60000;
+const queue=Object.fromEntries(["slug","outputUrl","status","approval","licenseVerified","qualityVerified","uniqueVerified","originalityVerified"].map(k=>[k,String(input[k]??"")]));
+// Site dedup is verified separately by downstream filters; the atomic master claim is required even when those lookups are clear.
+const result=driveReady({...input,queue,checkedAt:current.toISOString(),accountGuardVerified,sameEpisodeLockExists:false,anySiteAttemptExists:handoff?.site_attempts_clear!==true});
+if(result.pass!=="verified")return result;
+const c=qa?.publication_copy;
+if(!(/^[a-f0-9]{64}$/.test(c?.sha256??"")) || c.sha256!==handoff?.publication_copy_sha256 || typeof c.description!=="string" || !c.description.trim() || typeof c.title!=="string" || !c.title.startsWith(input.episode+" | ") || !/^https:\/\//.test(c.sourceUrl??"") || typeof c.sourceKey!=="string")return {pass:"blocked",reason:"EXACT_PUBLICATION_COPY_MISSING"};
+return {...result,description:c.description,title:c.title,sourceUrl:c.sourceUrl};
+}
+if (typeof module !== "undefined" && module.exports) module.exports = evaluatePreparedRelease;
