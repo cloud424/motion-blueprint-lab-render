@@ -8,6 +8,7 @@ from native_dispatch import load_receipt, next_slot, select_head
 from native_release_bridge import Blocked, read, require
 from drive_release_contract import next_drive_release
 from native_drive_stage import identity
+from build_make_drive_handoff import release_window_contains
 
 def window(earliest, now):
     """Choose the current legitimate Make window for an overdue head, never a stale ticket."""
@@ -17,7 +18,7 @@ def window(earliest, now):
     for offset in range(7):
         tick = (now - timedelta(days=offset)).replace(hour=2, minute=0, second=0, microsecond=0)
         if tick.weekday() in (0, 2, 4) and tick <= now:
-            if tick >= earliest and now - tick <= timedelta(minutes=20):
+            if tick >= earliest and release_window_contains(now, tick):
                 return tick, tick
             break
     return None, max(earliest, next_slot(now))
@@ -54,3 +55,4 @@ def plan(root, now, receipt_loader=load_receipt):
 
 if __name__=="__main__":
     print(json.dumps(plan(Path("."),datetime.now(ZoneInfo("Asia/Taipei"))),ensure_ascii=False,indent=2))
+
