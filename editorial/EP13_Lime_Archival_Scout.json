@@ -1,0 +1,129 @@
+{
+  "project": "Motion Blueprint Lab",
+  "episode": "EP13",
+  "topic_state": "retain_cement_binders_topic",
+  "status": "scout_only_not_live_manifest_or_release_approval",
+  "source_rows": [
+    {
+      "candidate": {
+        "id": "commons:95351734",
+        "slug": "lvr_gransdorf_lime_part_1",
+        "file_name": "Bäuerliche Kalkbrennerei. Teil 1 Setzen des Feuerungsgewölbes und Füllen des Ofens.webm",
+        "url": "https://commons.wikimedia.org/wiki/File:B%C3%A4uerliche_Kalkbrennerei._Teil_1_Setzen_des_Feuerungsgew%C3%B6lbes_und_F%C3%BCllen_des_Ofens.webm",
+        "stage": "raw_material",
+        "author": "Gabriel Simons / LVR-Institut für Landeskunde und Regionalgeschichte",
+        "source_type": "wikimedia_commons",
+        "license": "https://creativecommons.org/licenses/by/3.0/",
+        "orientation": "landscape_pillarboxed_archive",
+        "page_verified": true,
+        "reviewed_large_original": {
+          "bytes": 794452195,
+          "sha1": "be07bb85d9a7897884046259bb498cd7faaa2c11",
+          "page_id": 95351734
+        },
+        "source_window": {
+          "start_seconds": 416,
+          "duration_seconds": 24,
+          "basis": "1979 Gransdorf workers move and seat visible limestone at the rural kiln. Vertical review follows hands and visible stone."
+        },
+        "provider_metadata": {
+          "page_id": 95351734,
+          "file_sha1": "be07bb85d9a7897884046259bb498cd7faaa2c11",
+          "original_bytes": 794452195,
+          "license_short_name": "CC BY 3.0"
+        }
+      },
+      "original_sha256": "03ce65491b1ec1f6256e7a919a95ead360af5d53a8e665aa071a2a5f149039e2",
+      "original_media_url": "https://upload.wikimedia.org/wikipedia/commons/2/23/B%C3%A4uerliche_Kalkbrennerei._Teil_1_Setzen_des_Feuerungsgew%C3%B6lbes_und_F%C3%BCllen_des_Ofens.webm",
+      "clip_review": {
+        "sha256": "a5f49b5ec75cb89a596d5b9e443cfbda18997b46335b742b410eeadb73bba310",
+        "byte_count": 6899731,
+        "full_decode_pass": true,
+        "dimensions": [
+          720,
+          1280
+        ],
+        "source_audio_removed": true,
+        "crop_filter": "crop=608:1080:656:0",
+        "status": "candidate_window_visible_not_release_approved"
+      },
+      "attribution": "Alltagskulturen im Rheinland / LVR-Institut für Landeskunde und Regionalgeschichte; footage Gabriel Simons and Konrad Grunsky-Peper; editing/commentary Berthold Heizmann. Rural lime burning, Gransdorf, Germany (1979). CC BY 3.0. Excerpted, cropped and muted. No endorsement.",
+      "rights_provenance": {
+        "creator_page": "https://www.youtube.com/watch?v=lcf79jWNGf4",
+        "rightsholder_catalog": "https://rheinische-landeskunde.lvr.de/media/ilr/alltagskulturen_medien/alltagskultur_filme/2018_08_21_DVD-Gesamtkatalog.pdf#page=20",
+        "license_review": "Commons records the original upload released as CC BY 3.0; YouTubeReviewBot confirmed 2020-11-14; retain human clip-specific final attribution and third-party review.",
+        "historical_context": "Modern archival documentation in 1979 Germany; not film from ancient Rome. Both parts are one production family; distinct files are not independent provenance."
+      }
+    },
+    {
+      "candidate": {
+        "id": "commons:95351798",
+        "slug": "lvr_gransdorf_lime_part_2",
+        "file_name": "Bäuerliche Kalkbrennerei. Teil 2 Brennen des Kalks und Austragen des Ofens.webm",
+        "url": "https://commons.wikimedia.org/wiki/File:B%C3%A4uerliche_Kalkbrennerei._Teil_2_Brennen_des_Kalks_und_Austragen_des_Ofens.webm",
+        "stage": "kiln",
+        "author": "Gabriel Simons, Konrad Grunsky-Peper / LVR-Institut für Landeskunde und Regionalgeschichte",
+        "source_type": "wikimedia_commons",
+        "license": "https://creativecommons.org/licenses/by/3.0/",
+        "orientation": "landscape_pillarboxed_archive",
+        "page_verified": true,
+        "reviewed_large_original": {
+          "bytes": 521605146,
+          "sha1": "85e33fd727eb34b486aaf244ffb689d06c9bfca7",
+          "page_id": 95351798
+        },
+        "source_window": {
+          "start_seconds": 1234,
+          "duration_seconds": 20,
+          "basis": "1979 Gransdorf live kiln glow and workers handling fuel near kiln opening. Vertical review retains opening glow."
+        },
+        "provider_metadata": {
+          "page_id": 95351798,
+          "file_sha1": "85e33fd727eb34b486aaf244ffb689d06c9bfca7",
+          "original_bytes": 521605146,
+          "license_short_name": "CC BY 3.0"
+        }
+      },
+      "original_sha256": "d63d194581db87b97370863522cf54feeecbac76124bf743cd61082d215fe438",
+      "original_media_url": "https://upload.wikimedia.org/wikipedia/commons/b/bd/B%C3%A4uerliche_Kalkbrennerei._Teil_2_Brennen_des_Kalks_und_Austragen_des_Ofens.webm",
+      "clip_review": {
+        "sha256": "660ffe8af1204907e2f3bf69599781af108270af74f851cb274d68f605ba19ae",
+        "byte_count": 2396591,
+        "full_decode_pass": true,
+        "dimensions": [
+          720,
+          1280
+        ],
+        "source_audio_removed": true,
+        "crop_filter": "crop=608:1080:776:0",
+        "status": "candidate_window_visible_not_release_approved"
+      },
+      "attribution": "Alltagskulturen im Rheinland / LVR-Institut für Landeskunde und Regionalgeschichte; footage Gabriel Simons and Konrad Grunsky-Peper; editing/commentary Berthold Heizmann. Rural lime burning, Gransdorf, Germany (1979). CC BY 3.0. Excerpted, cropped and muted. No endorsement.",
+      "rights_provenance": {
+        "creator_page": "https://www.youtube.com/watch?v=9mHJ1IlmUGA",
+        "rightsholder_catalog": "https://rheinische-landeskunde.lvr.de/media/ilr/alltagskulturen_medien/alltagskultur_filme/2018_08_21_DVD-Gesamtkatalog.pdf#page=20",
+        "license_review": "Commons records the original upload released as CC BY 3.0; YouTubeReviewBot confirmed 2020-11-14; retain human clip-specific final attribution and third-party review.",
+        "historical_context": "Modern archival documentation in 1979 Germany; not film from ancient Rome. Both parts are one production family; distinct files are not independent provenance."
+      }
+    }
+  ],
+  "held_candidates": [
+    {
+      "source": "https://www.nps.gov/media/video/view.htm?id=243E04E3-81B5-415E-9191-AD56FB0D96AF",
+      "possible_role": "modern lime mortar mixing",
+      "sha256": "8e9b86f8c188f9de46c45bde4104daa8a7da5036d338cb046643aa5b7f3d7386",
+      "hold": "NPS page warns not to presume public domain. Publisher is Historic Preservation Training Center; exact rights and third-party footage approval not established; only marked as a potential modern comparator."
+    },
+    {
+      "source": "https://www.nps.gov/havo/learn/historyculture/mortar.htm",
+      "possible_role": "modern conservation context, Hawaiʻi lime mortar",
+      "sha256": "873830becf58311f3517e4d79993a779a7f88d7f6102e6ee16e64d39e02c351a",
+      "hold": "Contains historical photos, participant ID and NPS branding. No automatic public-domain classification or footage use."
+    }
+  ],
+  "scope_limitations": [
+    "Two distinct original files from one archive series, two discrete candidate scene roles, not nine clips or blanket approval.",
+    "No evidence in this scout of Roman practice filmed live, and no completed full QA.",
+    "Obtain independent commercially usable key material for lime slaking/mixing and corroborate technical claims. Archive lead success is not topic failure. Do not activate publishing."
+  ]
+}
