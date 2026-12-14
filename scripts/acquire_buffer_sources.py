@@ -10,6 +10,7 @@ import imageio_ffmpeg
 from source_provider_policy import AGENT, CC_LICENSES, DVIDS_TERMS, canonical_commons_asset, retry_seconds, sha1_matches
 from public_archive_sources import archive_asset, figshare_asset, identity_matches
 from bounded_archival_download import DEFAULT_CAP as MAX, media_cap, validate_batch
+from reviewed_source_overlay import load_sources
 
 EP=sys.argv[1]
 assert re.fullmatch(r"EP[0-9]{2,}",EP)
@@ -17,7 +18,7 @@ ROOT=Path(f"out_{EP}_sources")
 ROOT.mkdir(exist_ok=True)
 MAN=Path(f"episodes/{EP}_Source_Candidates.json")
 REPORT=ROOT/f"{EP}_Source_Acquisition_Report.json"
-D=json.loads(MAN.read_text(encoding="utf-8"))
+D, manifest_proof, archival_review_only = load_sources(MAN)
 assert D["episode"]==EP
 FF=imageio_ffmpeg.get_ffmpeg_exe()
 MIN=14.5
@@ -129,12 +130,13 @@ def acquire(item):
         return dict(result,result="excluded_by_review",reason=item["skip_reason"])
     if item.get("duration_hint_seconds",1000)<MIN: return dict(result,result="known_too_short")
     c=old.get(slug)
-    if c and target.is_file() and c.get("page")==source and str(c.get("pexels_id"))==vid and c.get("license")==item.get("license") and c.get("contributor")==item.get("author") and c.get("source_type")==provider and c.get("source_window")==item.get("source_window"):
+    if c and target.is_file() and c.get("page")==source and str(c.get("pexels_id"))==vid and c.get("license")==item.get("license") and c.get("contributor")==item.get("author") and c.get("source_type")==provider and c.get("source_window")==item.get("source_window") and (not item.get("expected_original_sha256") or c.get("original_sha256")==item["expected_original_sha256"]):
         try:
             if sha(target)==c["sha256"] and probe(target)["duration"]>=MIN:
                 run(["-v","error","-xerror","-i",str(target),"-an","-f","null","-"],180)
                 # Reclassification does not replace actual media or rights evidence.
                 cached=dict(c,role=item["stage"],rights_qa="pending actual content and third-party rights review",process_visual_qa="pending")
+                if item.get("archival_attribution"):cached["archival_attribution"]=item["archival_attribution"]
                 if item.get("government_rights_evidence"):cached["government_rights_evidence"]=item["government_rights_evidence"]
                 return {"result":"downloaded_valid_media_not_release_approved","meta":cached}
         except (OSError,ValueError,KeyError,subprocess.TimeoutExpired): pass
@@ -161,6 +163,8 @@ def acquire(item):
         original=probe(incoming)
         if original["duration"]<MIN: return dict(result,result="unavailable_or_short",actual_duration=original["duration"],error="real source shorter than scene")
         original_sha=sha(incoming)
+        if item.get("expected_original_sha256") and original_sha!=item["expected_original_sha256"]:
+            raise ValueError("Reviewed original SHA-256 mismatch")
         original_bytes=incoming.stat().st_size
         tmp=ROOT/(slug+".proxy.mp4")
         offset,length=source_window(item,original["duration"])
@@ -172,6 +176,7 @@ def acquire(item):
         m=dict(slug=slug,pexels_id=vid,page=source,contributor=item["author"],role=item["stage"],license=item["license"],source_type=provider,asset_url=url,sha256=sha(target),bytes=target.stat().st_size,original_sha256=original_sha,original_bytes=original_bytes,original_duration=original["duration"],source_window=item.get("source_window"),source_time_offset_seconds=offset,normalized_edit_proxy=True,rights_qa="pending actual content and third-party rights review",process_visual_qa="pending",audio="source audio removed",**info)
         if official_meta:m["provider_identity"]=official_meta
         if item.get("government_rights_evidence"):m["government_rights_evidence"]=item["government_rights_evidence"]
+        if item.get("archival_attribution"):m["archival_attribution"]=item["archival_attribution"]
         return {"result":"downloaded_valid_media_not_release_approved","meta":m}
     except urllib.error.HTTPError as e:
         return dict(result,result="provider_rejected_or_limited",http_status=e.code,error=str(e),retry_after=e.headers.get("Retry-After"))
@@ -191,8 +196,8 @@ def main():
     good=[x["meta"] for x in results if x["result"]=="downloaded_valid_media_not_release_approved"]
     unique={x["original_sha256"]:x for x in good}
     roles={x["role"] for x in unique.values() if not x["role"].startswith("illustrative")}
-    stage_ready=len(unique)>=9 and len(roles)>=7
-    report=dict(episode=EP,status="private_source_qa_only",provider_cooldowns={"wikimedia_commons":{"retry_not_before_epoch":COMMONS_COOLDOWN_UNTIL}},candidate_manifest_sha256=sha(MAN),acquisition_code_sha256=sha(Path(__file__)),unique_original_hashes=len(unique),unique_downloaded_video_files=len(unique),roles=sorted(roles),ready_to_render=False,QA_APPROVED=False,stage_ready=stage_ready,outputs=results)
+    stage_ready=not archival_review_only and len(unique)>=9 and len(roles)>=7
+    report=dict(episode=EP,status="private_source_qa_only",provider_cooldowns={"wikimedia_commons":{"retry_not_before_epoch":COMMONS_COOLDOWN_UNTIL}},**manifest_proof,archival_review_only=archival_review_only,acquisition_code_sha256=sha(Path(__file__)),unique_original_hashes=len(unique),unique_downloaded_video_files=len(unique),roles=sorted(roles),ready_to_render=False,QA_APPROVED=False,stage_ready=stage_ready,outputs=results)
     REPORT.write_text(json.dumps(report,indent=2,ensure_ascii=False),encoding="utf-8")
     if good:
         sheet=Image.new("RGB",(960,210*len(good)),(13,24,37)); draw=ImageDraw.Draw(sheet)
@@ -211,3 +216,4 @@ def main():
     if not stage_ready: raise SystemExit("SOURCE_STAGE_PENDING: keep actual bytes, research alternate licensed clips; no approval or publication.")
 
 if __name__=="__main__": main()
+
