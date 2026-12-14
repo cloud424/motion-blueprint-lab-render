@@ -1,81 +1,25 @@
-name: Motion Blueprint Lab | Single native dispatch controller
+name: Motion Blueprint Lab | Retired GitHub publishing controller
+# GitHub produces and verifies media. Only Make may trigger public publishing.
+# Keep this manual diagnostic to validate legacy guards without credentials or writes.
 on:
   workflow_dispatch:
-    inputs:
-      dry_run:
-        type: boolean
-        default: true
-        description: "Read-only verification without publishing"
-  workflow_run:
-    workflows: ["Motion Blueprint Lab | Native release bridge"]
-    types: [completed]
-  schedule:
-    - cron: '0,30 * * * *'
-  push:
-    paths:
-      - 'scripts/native_dispatch.py'
-      - 'scripts/native_child_recovery.py'
-      - 'scripts/publication_copy.py'
-      - 'editorial/Native_Dispatch_Policy.json'
 permissions:
   contents: read
-concurrency:
-  group: mbl-single-native-dispatch
-  cancel-in-progress: false
 jobs:
-  dispatch:
-    if: vars.MBL_DRIVE_STAGE_ENABLED != 'true' && github.repository == 'cloud424/motion-blueprint-lab-render' && github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.path == '.github/workflows/native_release_bridge.yml' && github.event.workflow_run.event != 'pull_request' && github.event.workflow_run.event != 'pull_request_target'))
+  legacy_guard_tests:
+    if: github.repository == 'cloud424/motion-blueprint-lab-render'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      contents: write
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
-          fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Verify native timing, sequencing and fail-closed receipt guards
+      - name: Verify historical controller guards without posting
         run: |
           python -m py_compile scripts/native_dispatch.py scripts/native_child_recovery.py scripts/publication_copy.py
-          python scripts/publication_copy.py
           python scripts/native_dispatch.py --self-test
           python scripts/native_child_recovery.py --self-test
-      - name: Read actual production state and preflight
-        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.dry_run)
-        env:
-          MBL_MAKE_API_TOKEN: ${{ secrets.MBL_MAKE_API_TOKEN || secrets.MOTIONBLUEPRINTLAB }}
-        run: python scripts/native_dispatch.py --dry-run
-      - name: Read-only live recovery log regression (no posts)
-        if: github.event_name == 'push'
-        continue-on-error: true
-        env:
-          MBL_MAKE_API_TOKEN: ${{ secrets.MBL_MAKE_API_TOKEN || secrets.MOTIONBLUEPRINTLAB }}
-        run: python scripts/native_child_recovery.py --probe
-      - name: Check whether the single-owner migration is still needed
-        id: cutover
-        if: github.event_name == 'push'
-        run: |
-          python - <<'PY'
-          import os,json
-          d=json.load(open('editorial/Native_Dispatch_Policy.json'))
-          with open(os.environ['GITHUB_OUTPUT'],'a') as f:f.write('needed='+str(not d.get('enabled',False)).lower()+'\n')
-          PY
-      - name: Activate single owner only after successful preflight (never publish here)
-        if: github.event_name == 'push' && steps.cutover.outputs.needed == 'true'
-        env:
-          MBL_MAKE_API_TOKEN: ${{ secrets.MBL_MAKE_API_TOKEN || secrets.MOTIONBLUEPRINTLAB }}
-        run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          python scripts/native_dispatch.py --cutover-only
-      - name: Dispatch earliest overdue fully verified head only
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_run' || (github.event_name == 'workflow_dispatch' && !inputs.dry_run)
-        env:
-          MBL_MAKE_API_TOKEN: ${{ secrets.MBL_MAKE_API_TOKEN || secrets.MOTIONBLUEPRINTLAB }}
-        run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          python scripts/native_dispatch.py --activate-if-ready
+          echo "GITHUB_PUBLISHING_RETIRED_MAKE_IS_SOLE_OWNER"
