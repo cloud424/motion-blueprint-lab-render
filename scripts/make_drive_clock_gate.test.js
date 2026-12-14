@@ -549,3 +549,12 @@ const tests = [
 ];
 for (const [input, expected] of tests) {const r=driveReady(input); assert.equal(r.reason??r.pass, expected); if(r.pass==='verified'){assert.equal(r.claim_key,'master:motionblueprintlab:EP13');assert.equal(r.claim_overwrite,false);}}
 console.log('MAKE_RECOVERY_SLOT_NO_POST: 5 cases passed');
+
+const approved = tests[0][0];
+const fenced = driveReady(approved);
+assert.equal(fenced.ticket_fence_key, `drive-ticket:motionblueprintlab:EP13:1797530400:${"a".repeat(64)}`);
+assert.equal(fenced.ticket_fence_kind, "dispatch");
+assert.equal(fenced.ticket_fence_overwrite, false);
+assert.equal(fenced.ticket_fence_protocol, "mbl-drive-ticket-fence-v1");
+assert.equal(driveReady({...approved,checkedAt:"2026-12-18T02:20:00+08:00"}).reason, "NOT_WITHIN_APPROVED_SLOT");
+assert.equal(driveReady({...approved,handoff:{...approved.handoff,scheduled_slot:"2026-12-18T02:00:00"}}).reason, "RELEASE_SLOT_TIMEZONE_MISSING");
