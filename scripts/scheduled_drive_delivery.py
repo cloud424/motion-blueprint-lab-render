@@ -59,6 +59,32 @@ def revoke(d,ep,sha,size,cid):
     require(permission(d,cid) is None and prove_copy(d,cid,ep,sha,size).get("shared") is False,
             "TEMP_ACCESS_REVOCATION_UNCONFIRMED")
 
+def exact_url(cid, m):
+    query = {"id": cid, "export": "download", "confirm": "t"}
+    key = m.get("resourceKey")
+    if key is not None:
+        require(isinstance(key,str) and re.fullmatch(r"[A-Za-z0-9_-]{1,160}",key),"INVALID_RESOURCE_KEY")
+        query["resourcekey"] = key
+    return "https://drive.usercontent.google.com/download?" + urllib.parse.urlencode(query)
+
+
+def resume_exact_delivery(d, p, intent, queue_url, verify_binary):
+    """Recover a proven committed Make row without changing any Drive state."""
+    ep,sha,size=(p[k] for k in ("episode","approved_sha256","bytes"))
+    src=d.find(identity(ep,sha)[0])
+    verify(d.read(src),src,d.folder,ep,sha,size,False)
+    cid=d.find(copy_spec(ep,sha)[0])
+    require(cid is not None and cid!=src,"EXACT_DELIVERY_COPY_NOT_FOUND")
+    current=prove_copy(d,cid,ep,sha,size)
+    url=exact_url(cid,current)
+    require(current.get("shared") is True and permission(d,cid) is not None
+            and url==queue_url and hashlib.sha256(url.encode()).hexdigest()==intent["delivery_url_sha256"],
+            "RECOVERY_SCOPED_URL_MISMATCH")
+    require(verify_binary(url,sha,size) is True,"ANONYMOUS_COPY_DIFFERS_FROM_APPROVED_BYTES")
+    verify(d.read(src),src,d.folder,ep,sha,size,False)
+    return Delivery(ep,sha,size,src,cid,url)
+
+
 def open_for_due_release(d,plan,valid_window,verify_binary):
     ep,sha,size=(plan.get(k) for k in ("episode","approved_sha256","bytes"))
     require(isinstance(ep,str) and EP.fullmatch(ep) and isinstance(sha,str) and SHA.fullmatch(sha)
@@ -80,12 +106,7 @@ def open_for_due_release(d,plan,valid_window,verify_binary):
                {"type":"anyone","role":"reader","allowFileDiscovery":False})
         m=prove_copy(d,cid,ep,sha,size)
         require(m.get("shared") is True and permission(d,cid),"TEMP_ACCESS_NOT_VERIFIED")
-        query={"id":cid,"export":"download","confirm":"t"}
-        key=m.get("resourceKey")
-        if key is not None:
-            require(isinstance(key,str) and re.fullmatch(r"[A-Za-z0-9_-]{1,160}",key),"INVALID_RESOURCE_KEY")
-            query["resourcekey"]=key
-        url="https://drive.usercontent.google.com/download?"+urllib.parse.urlencode(query)
+        url=exact_url(cid,m)
         require(verify_binary(url,sha,size) is True,"ANONYMOUS_COPY_DIFFERS_FROM_APPROVED_BYTES")
         verify(d.read(src),src,d.folder,ep,sha,size,False)
         return Delivery(ep,sha,size,src,cid,url)
