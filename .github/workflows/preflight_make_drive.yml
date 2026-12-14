@@ -12,6 +12,8 @@ on:
       - 'scripts/make_drive_clock_gate.js'
       - 'scripts/make_drive_clock_gate.test.js'
   workflow_dispatch:
+  schedule:
+    - cron: '20,50 * * * *' # Read-only progress check, never a publishing clock.
 permissions:
   contents: read
 jobs:
@@ -57,5 +59,22 @@ jobs:
           x = json.load(open('handoff-preflight.json'))
           assert x.get('write_performed') is False and x.get('status') != 'BLOCKED', x
           assert int(x.get('episode', 'EP0')[2:]) >= 13, 'Wrong release generation: EP12 is closed'
-          print(json.dumps(x, sort_keys=True))
+          from pathlib import Path
+          ep = x['episode']
+          state_path = Path('episodes') / f'{ep}_Recovery_State.json'
+          state = json.loads(state_path.read_text()) if state_path.is_file() else {}
+          progress = {
+              'episode': ep,
+              'production_stage': state.get('stage', 'not_provisioned'),
+              'verified_footage_count': state.get('acquired_source_count'),
+              'formal_qa_record_present': (Path('episodes') / f'{ep}_R3_Release_QA.json').is_file(),
+              'drive_receipt_present': (Path('episodes') / f'{ep}_Drive_Staging.json').is_file(),
+              'publication_receipt_present': (Path('published') / f'{ep}.json').is_file(),
+              'release_preflight': x['status'],
+              'publication_attempted': False,
+          }
+          print(json.dumps(progress, sort_keys=True))
+          import os
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as f:
+              f.write('### Read-only episode progress (not publication approval)\n\n```json\n' + json.dumps(progress, indent=2) + '\n```\n')
           PY
