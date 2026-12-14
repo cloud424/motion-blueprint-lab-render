@@ -20,6 +20,9 @@ on:
       - 'scripts/test_retire_expired_drive_ticket.py'
       - '.github/workflows/prepare_scheduled_make_delivery.yml'
       - 'scripts/source_topic_fallback.py'
+      - 'scripts/source_discovery_observation.py'
+      - 'scripts/test_source_discovery_observation.py'
+      - 'research/EP13_Lime_Provider_Audit_20261215T0700.json'
       - 'scripts/bounded_archival_download.py'
       - 'scripts/source_provider_policy.py'
       - 'editorial/EP13_Lime_Archival_Scout.json'
@@ -58,6 +61,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 -m py_compile contract/scripts/preflight_make_drive.py contract/scripts/plan_next_drive_make_release.py contract/scripts/build_make_drive_handoff.py contract/scripts/verify_make_drive_release_evidence.py
+          (cd contract && PYTHONPATH=scripts python3 -m unittest -v test_source_discovery_observation)
           PYTHONPATH=contract/scripts python3 -m unittest -v test_prepare_scheduled_make_delivery test_source_topic_fallback test_run_scheduled_drive_handoff test_retire_expired_drive_ticket test_verify_make_ticket_fence test_bounded_archival_download test_verified_provider_artifact
           python3 contract/scripts/source_provider_policy.py
           PYTHONPATH=contract/scripts python3 -m unittest -v test_reviewed_source_overlay
