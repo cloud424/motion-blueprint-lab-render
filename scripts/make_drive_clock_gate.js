@@ -1,0 +1,67 @@
+/* Make Code module: evaluate Drive handoff before the master attempt lock.
+ * The caller must supply SHA-256 of the exact (private queue) download URL.
+ * This contract never publishes. Wire a datastore AddRecord overwrite=false
+ * master claim after this gate, followed by per-site guard and the approved master.
+ */
+function driveReady(input) {
+  const stop = reason => ({pass:"blocked",reason});
+  const doc = v => {
+    for (let i = 0; i < 2 && typeof v === "string"; i++) {
+      try { v = JSON.parse(v); } catch (_) { return null; }
+    }
+    return v && typeof v === "object" && !Array.isArray(v) ? v : null;
+  };
+  const ep = String(input.episode ?? "");
+  if (!/^EP\d{2,}$/.test(ep) || +ep.slice(2) < 13) return stop("NOT_FUTURE_EPISODE");
+  const previous = "EP" + String(+ep.slice(2) - 1).padStart(2, "0");
+  const [owner, before, stage, handoff, qa, live, queue] =
+    ["owner","predecessor","driveStage","handoff","qa","liveState","queue"].map(k => doc(input[k]));
+  if (!owner || owner.project !== "Motion Blueprint Lab" || owner.release_owner !== "make"
+      || owner.publisher !== 7091723 || owner.master !== 7035615 || owner.queue !== 201478
+      || owner.provider !== "google_drive") return stop("NO_EXPLICIT_SINGLE_MAKE_OWNER");
+  const sites = ["youtube","facebook","instagram","tiktok"];
+  if (!before || before.episode !== previous || before.publication_state !== "complete"
+      || !sites.every(s => before.platforms?.[s]?.status === "public_verified"
+           && before.platforms[s].id && /^https:\/\//.test(before.platforms[s].url)
+           && before.platforms[s].verified_at)) return stop("PREDECESSOR_NOT_COMPLETE");
+  const now = new Date(String(input.checkedAt ?? ""));
+  const release = new Date(String(handoff?.scheduled_slot ?? ""));
+  if (!Number.isFinite(+now) || !Number.isFinite(+release) || +now < +release
+      || +now - +release > 20*60_000) return stop("NOT_WITHIN_APPROVED_SLOT");
+  const parts = new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Taipei",weekday:"short",hourCycle:"h23",hour:"numeric",minute:"numeric"})
+    .formatToParts(release).reduce((a,x)=>(a[x.type]=x.value,a),{});
+  if (!["Mon","Wed","Fri"].includes(parts.weekday)||+parts.hour!==2||+parts.minute!==0)
+    return stop("WRONG_RELEASE_CADENCE");
+  const sha = String(qa?.source_sha256 ?? "");
+  const key = String(qa?.publication_copy?.sourceKey ?? "");
+  const bytes = qa?.actual_media?.bytes;
+  if (!/^[a-f0-9]{64}$/.test(sha)||!(Number.isInteger(bytes)&&bytes>100000&&bytes<60000000)
+      || qa?.episode!==ep || qa?.release_authorized!==true || qa?.published!==false
+      || live?.episode!==ep || live?.latest_candidate?.sha256!==sha || live?.four_site_public_verified!==false
+      || !key.startsWith("motionblueprintlab:"+ep+":") || key!=="motionblueprintlab:"+ep+":"+queue?.slug
+      || !["final_real_pixel_caption_review","real_scene_visual_review","rights_and_creator_review","history_and_science_review",
+            "complete_audio_video_review","originality_review"].every(k=>qa[k]==="passed"))
+    return stop("EXACT_QA_OR_QUEUE_IDENTITY_MISMATCH");
+  if (stage?.schema!=="motion-blueprint-lab-stage-v1"||stage?.episode!==ep
+      || stage?.stage_state!=="private_exact_verified"||stage?.bytes!==bytes||stage?.source_sha256!==sha
+      || handoff?.status!=="make_queue_ready_with_verified_download"||handoff?.provider!=="google_drive"
+      || handoff?.episode!==ep||handoff?.source_sha256!==sha||handoff?.bytes!==bytes
+      || handoff?.source_key!==key||!input.queueKey
+      || String(handoff?.queue_key)!==String(input.queueKey)
+      || String(live?.make_queue?.key)!==String(input.queueKey)
+      || !/^[a-f0-9]{64}$/.test(handoff?.delivery_url_sha256 ?? "")
+      || input.deliveryUrlSha256!==handoff.delivery_url_sha256)
+    return stop("DRIVE_LINK_OR_SOURCE_MATCH_FAILED");
+  if (queue?.status!=="ready_for_autopublish"||queue?.approval!=="approved"
+      || !["licenseVerified","qualityVerified","uniqueVerified","originalityVerified"].every(k=>queue[k]==="verified")
+      || input.sameEpisodeLockExists!==false || input.anySiteAttemptExists!==false ||
+      input.accountGuardVerified!==true) return stop("DUPLICATE_OR_CHANNEL_GUARD_UNPROVEN");
+  let u;try { u=new URL(queue.outputUrl); } catch (_) { return stop("INVALID_DIRECT_DRIVE_URL"); }
+  if(u.origin!=="https://drive.usercontent.google.com" || u.pathname!=="/download" || u.hash || u.username || u.password
+      || Array.from(u.searchParams.keys()).some(k=>!["id","export","confirm","resourcekey"].includes(k)||u.searchParams.getAll(k).length!==1)
+      || !/^[a-zA-Z0-9_-]{12,160}$/.test(u.searchParams.get("id") ?? "") || u.searchParams.get("export")!=="download"
+      || u.searchParams.get("confirm")!=="t") return stop("INVALID_DIRECT_DRIVE_URL");
+  return {pass:"verified",episode:ep,sourceKey:key,claim_key:"master:"+key,claim_overwrite:false,
+          pending_state:"dispatch_intent_pending",no_master_replay:true};
+}
+if (typeof module!=="undefined" && module.exports) module.exports=driveReady;
