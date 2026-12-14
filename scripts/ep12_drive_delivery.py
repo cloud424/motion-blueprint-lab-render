@@ -58,7 +58,23 @@ def signed_adapter(url, authorization, data=None, content_type=None, *, absent_o
             msg=""
         categories=(("ACCOUNT_DISABLED",("disabled","suspended")),("LIMIT_OR_QUOTA",("quota","limit","credit","allowance")),("UPLOAD_NOT_ALLOWED",("not allowed","not enabled","denied","permission","forbidden")),("CREDENTIAL_OR_SIGNATURE",("signature","api key","credential","authentication")),("UPLOAD_PRESET",("preset",)),("INVALID_FOLDER",("folder",)))
         category=next((label for label,words in categories if any(w in msg for w in words)),"UNCLASSIFIED")
-        raise ValueError(f"CLOUDINARY_SIGNED_UPLOAD_HTTP_{exc.code}_{category}_NO_BLIND_RETRY") from None
+        flags={
+            "video": ("video upload","upload video","uploading videos","video files"),
+            "media_policy": ("file type","resource type","extension","format","mime"),
+            "account": ("this account","your account","product environment","cloud name"),
+            "free_plan": ("free plan","plan does not","your plan"),
+            "proxy": ("ip address","origin","security policy","firewall"),
+            "asset_path": ("public id","public_id","asset folder","asset_folder"),
+            "delivery": ("delivery type","upload type","authenticated"),
+            "button": ("settings","setting","console","dashboard"),
+            "unsigned": ("unsigned","signed upload"),
+            "upload_disabled": ("uploads are disabled","uploading is disabled","upload is not allowed","uploads not allowed"),
+            "not_activated": ("not activated","not verified","email verification","email address"),
+            "inactive": ("inactive","enabled by","enable video"),
+            "api_limit": ("upload limit","access denied","invalid request"),
+        }
+        detail=",".join(k for k,words in flags.items() if any(w in msg for w in words)) or "none"
+        raise ValueError(f"CLOUDINARY_SIGNED_UPLOAD_HTTP_{exc.code}_{category} DETAIL_FLAGS={detail} NO_BLIND_RETRY") from None
     except OSError:
         raise ValueError("CLOUDINARY_SIGNED_UPLOAD_UNKNOWN_RECHECK_BEFORE_RETRY") from None
 
