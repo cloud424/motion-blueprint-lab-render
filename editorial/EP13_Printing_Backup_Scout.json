@@ -1,0 +1,44 @@
+{
+  "schema": "mbl-topic-scouting-v1",
+  "episode": "EP13",
+  "lane": "traditional_manufacturing",
+  "current_topic": "cement",
+  "backup_topic": "printing",
+  "status": "private_scout_only_not_eligible",
+  "switch_authorized": false,
+  "reason": [
+    "current topic does not yet have two independently completed defining-shot search rounds",
+    "backup does not yet have independent reviewed footage for every defining role"
+  ],
+  "proposed_backup_scope": "Traditional hand-set relief type and handpress; modern museum demonstrations identified as such, not period film.",
+  "required_roles": [
+    "typesetting",
+    "inking",
+    "handpress_impression",
+    "printed_result"
+  ],
+  "historical_references": [
+    "https://history.rcp.ac.uk/exhibitions/body-knowledge/making-of-books",
+    "https://www.library.upenn.edu/news/sustainable-common-press"
+  ],
+  "leads": [
+    {
+      "source_page": "https://commons.wikimedia.org/wiki/File:Demonstration_of_printing_press.webm",
+      "author": "Alexander Krassotkin (Krassotkin)",
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "host_sha1": "38227c148a84f271e59e1775e2d2ff530ab59233",
+      "download_sha256": "f43bc0b928e6d5674738e6a08fa38c7dcba8a0e4efda4bdc7c30b21882d29e21",
+      "bytes": 108685130,
+      "seconds": 67.34,
+      "decoded_video": "1920×1080; full FFmpeg decode passed",
+      "scene_review": "Real modern museum handpress demonstration, candidate for one impression scene; visual sample shows cover/loading then press lever. Museum surroundings and crop need exact-cut review; mute original speech.",
+      "accepted_as_final_motion": false
+    },
+    {
+      "source_page": "https://commons.wikimedia.org/wiki/File:Printing_in_a_letterpress.webm",
+      "excluded": "CC BY-SA 4.0 is outside this project's allowed license set; do not substitute as a qualified source."
+    }
+  ],
+  "changed_live_topic": false,
+  "publication_allowed": false
+}
