@@ -44,8 +44,12 @@ def drive_id(url):
 def build_receipt(plan, delivery, qa, queue, channels, site_attempts, checked_at, now):
     ep, digest, size, key = (plan[k] for k in ("episode", "approved_sha256", "bytes", "source_key"))
     slot = at(plan["scheduled_slot"])
+    earliest = at(plan["earliest_slot"])
     taipei = slot.astimezone(ZoneInfo("Asia/Taipei"))
-    need(taipei.weekday() in {0, 2, 4} and (taipei.hour, taipei.minute, taipei.second) == (2, 0, 0)
+    start = earliest.astimezone(ZoneInfo("Asia/Taipei"))
+    tick = lambda x: x.weekday() in {0, 2, 4} and (x.hour, x.minute, x.second, x.microsecond) == (2, 0, 0, 0)
+    need(tick(start) and slot >= earliest, "RELEASE_BEFORE_EARLIEST_SLOT")
+    need(tick(taipei)
          and timedelta() <= now - slot <= timedelta(minutes=20), "NOT_CURRENT_RELEASE_WINDOW")
     need(re.fullmatch(r"EP[0-9]{2,}", ep) and int(ep[2:]) >= 13
          and re.fullmatch(r"[a-f0-9]{64}", digest) and type(size) is int and 100000 < size < 60000000
@@ -76,7 +80,7 @@ def build_receipt(plan, delivery, qa, queue, channels, site_attempts, checked_at
     need(timedelta() <= now - observed <= timedelta(minutes=20), "STALE_TIKTOK_READBACK")
     return {"status": "make_queue_ready_with_verified_download", "provider": "google_drive",
             "episode": ep, "source_sha256": digest, "bytes": size, "source_key": key,
-            "queue_key": queue["key"], "scheduled_slot": slot.isoformat(),
+            "queue_key": queue["key"], "earliest_slot": earliest.isoformat(), "scheduled_slot": slot.isoformat(),
             "delivery_url_sha256": hashlib.sha256(delivery.url.encode()).hexdigest(),
             "publication_copy_sha256": fingerprint, "site_attempts_clear": True,
             "account_preflight": {"verified": True, "verified_at": observed.astimezone(timezone.utc).isoformat(),
