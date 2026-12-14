@@ -51,7 +51,14 @@ def signed_adapter(url, authorization, data=None, content_type=None, *, absent_o
             return result
     except urllib.error.HTTPError as exc:
         # Never expose provider bodies that can echo secrets or upload signatures.
-        raise ValueError(f"CLOUDINARY_SIGNED_UPLOAD_HTTP_{exc.code}_RECHECK_BEFORE_RETRY") from None
+        # Classify provider text without logging bodies, values, URLs or tokens.
+        try:
+            msg=str(json.loads(exc.read(8192)).get("error",{}).get("message","")).lower()
+        except (ValueError,AttributeError,OSError):
+            msg=""
+        categories=(("ACCOUNT_DISABLED",("disabled","suspended")),("LIMIT_OR_QUOTA",("quota","limit","credit","allowance")),("UPLOAD_NOT_ALLOWED",("not allowed","not enabled","denied","permission","forbidden")),("CREDENTIAL_OR_SIGNATURE",("signature","api key","credential","authentication")),("UPLOAD_PRESET",("preset",)),("INVALID_FOLDER",("folder",)))
+        category=next((label for label,words in categories if any(w in msg for w in words)),"UNCLASSIFIED")
+        raise ValueError(f"CLOUDINARY_SIGNED_UPLOAD_HTTP_{exc.code}_{category}_NO_BLIND_RETRY") from None
     except OSError:
         raise ValueError("CLOUDINARY_SIGNED_UPLOAD_UNKNOWN_RECHECK_BEFORE_RETRY") from None
 
