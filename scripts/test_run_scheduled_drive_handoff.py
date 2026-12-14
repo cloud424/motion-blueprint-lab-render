@@ -1,5 +1,7 @@
 import copy
 from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
 import unittest
 
 from run_scheduled_drive_handoff import AUDIT, PUBLISHER, GitLedger, ExactPreparationMake, run, verify_audit_blueprint, verify_buffer_output
@@ -50,6 +52,35 @@ class RuntimeGuards(unittest.TestCase):
         for ep in ("EP12","../EP13"):
             with self.assertRaisesRegex(Blocked,"NOT_FUTURE"):GitLedger.name(ep)
         self.assertEqual(str(GitLedger.name("EP13")),"episodes/EP13_Make_Drive_Intent.json")
+
+    def test_ledger_absence_requires_current_remote_and_tracked_local_bytes(self):
+        with TemporaryDirectory() as zone:
+            path=Path(zone)
+            bare=path/"origin.git"
+            first=path/"first"
+            second=path/"second"
+            def git(cwd,*args):
+                return subprocess.run(["git","-c","user.email=fixture@example.org","-c","user.name=Fixture",
+                    *args],cwd=cwd,check=True,capture_output=True,text=True).stdout
+            git(path,"init","--bare","--initial-branch=main",str(bare))
+            git(path,"clone",str(bare),str(first))
+            (first/"episodes").mkdir()
+            (first/"README").write_text("fixture")
+            git(first,"add","README");git(first,"commit","-m","first")
+            git(first,"push","origin","HEAD:refs/heads/main")
+            git(path,"clone",str(bare),str(second))
+            recent, stale=GitLedger(first),GitLedger(second)
+            self.assertIsNone(stale.load_intent("EP13"))
+            doc={"episode":"EP13","provider":"google_drive","delivery_url_sha256":"f"*64}
+            git(first,"config","user.email","fixture@example.org")
+            git(first,"config","user.name","Fixture")
+            recent.persist_intent("EP13",doc)
+            self.assertEqual(recent.load_intent("EP13"),doc)
+            with self.assertRaisesRegex(Blocked,"MAIN_MOVED"):
+                stale.load_intent("EP13")
+            (first/recent.name("EP13")).unlink()
+            with self.assertRaisesRegex(Blocked,"TRACKED_PREPARE_INTENT"):
+                recent.load_intent("EP13")
 
 if __name__=="__main__":
     unittest.main()
