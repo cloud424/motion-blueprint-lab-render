@@ -32,6 +32,26 @@ jobs:
         run: |
           python3 scripts/native_cloudinary_stage.py --self-test
           python3 scripts/ep12_drive_delivery.py --self-test
+          python3 - <<'PY'
+          import os, sys, urllib.parse
+          sys.path.insert(0,'scripts')
+          import native_cloudinary_stage as cd
+          auth=cd.credentials(os.environ)
+          checks=[
+              ('CLOUDINARY_ENVIRONMENT_CONFIG',cd.API+'/config?settings=true'),
+              ('CLOUDINARY_EXACT_EP12_ASSET_LOOKUP',cd.API+'/resources/video/upload/'+urllib.parse.quote('motionblueprintlab/EP12_R3_05ee558b27d65100_FINAL',safe='')),
+          ]
+          failed=False
+          for label,url in checks:
+              try:
+                  result=cd.provider(url,auth,absent_ok=label.endswith('LOOKUP'))
+                  print(label,'EXISTS' if result is not None else 'NOT_PRESENT')
+              except ValueError as exc:
+                  print(label,str(exc))
+                  failed=True
+          if failed:
+              raise SystemExit('HOST_AUTHORIZATION_OR_ENDPOINT_REVIEW_REQUIRED_NO_UPLOAD')
+          PY
           python3 scripts/ep12_drive_delivery.py
       - name: Persist only EP12's relay proof for the existing publisher
         run: |
