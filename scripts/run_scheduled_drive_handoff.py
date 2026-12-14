@@ -14,6 +14,7 @@ from native_release_bridge import Blocked, MAKE, REPO, TEAM, make_json, read, re
 from plan_next_drive_make_release import plan
 from preflight_make_drive import ReadOnlyMake
 from prepare_scheduled_make_delivery import prepare
+from verify_make_ticket_fence import verify_ticket_fence
 
 AUDIT = 7438974
 AUDIT_NAME = "MBL | Exact Buffer TikTok account preflight (READ ONLY, NO PUBLISH)"
@@ -44,6 +45,12 @@ class ExactPreparationMake(ReadOnlyMake):
         except (OSError,ValueError):
             # The audit does not publish; never print API bodies, tokens or mapped URLs.
             raise Blocked("MAKE_READ_ONLY_AUDIT_UNAVAILABLE") from None
+
+    def verify_live_publishing_fence(self, source):
+        meta=self.api_read_or_audit("GET",PUBLISHER).get("scenario",{})
+        require(meta.get("id")==PUBLISHER and meta.get("teamId")==TEAM
+                and meta.get("isActive") is True,"MAKE_CLOCK_NOT_ARMED_FOR_REAL_HANDOFF")
+        return verify_ticket_fence(self.api_read_or_audit("GET",PUBLISHER,blueprint=True),source,armed=True)
 
     def read_channels(self):
         meta=self.api_read_or_audit("GET",AUDIT).get("scenario",{})
@@ -161,6 +168,7 @@ def run(root,env):
     ledger=GitLedger(root)
     ledger.aligned()
     api=ExactPreparationMake(env.get("MBL_MAKE_API_TOKEN","").strip())
+    api.verify_live_publishing_fence((root/"scripts/make_drive_clock_gate.js").read_text(encoding="utf-8"))
     result=prepare(root,api,lambda:Drive(env.get("MBL_DRIVE_STAGE_FOLDER_ID"),env=env),
                    api.read_channels,now,load_intent=ledger.load_intent,persist_intent=ledger.persist_intent)
     if result["status"]=="make_queue_ready_with_verified_download":
@@ -176,3 +184,4 @@ if __name__=="__main__":
         print(json.dumps({"status":"HANDOFF_BLOCKED","reason":str(exc) if isinstance(exc,Blocked)
                           else type(exc).__name__},sort_keys=True))
         raise SystemExit(2)
+
