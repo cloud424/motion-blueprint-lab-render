@@ -15,7 +15,7 @@ from native_child_recovery import guard_contract, lock_present
 from native_dispatch import CHILDREN, LEGACY, MASTER, QUEUE
 from native_release_bridge import Blocked, NoRedirect, ready_payload, read, require
 from plan_next_drive_make_release import plan
-from scheduled_drive_delivery import open_for_due_release, revoke
+from scheduled_drive_delivery import open_for_due_release, resume_exact_delivery, revoke
 from verify_make_drive_release_evidence import verify
 
 
@@ -49,7 +49,15 @@ def assert_clear(make, ep, key):
     return used
 
 
+def bound_intent(p, key):
+    return {"status": "exact_make_queue_patch_intent", "version": 1, "provider": "google_drive",
+            "episode": p["episode"], "source_sha256": p["approved_sha256"], "bytes": p["bytes"],
+            "source_key": p["source_key"], "queue_key": key,
+            "scheduled_slot": p["scheduled_slot"], "earliest_slot": p["earliest_slot"]}
+
+
 def prepare(root, make, drive_factory, read_channels, clock, *,
+            load_intent, persist_intent, resume_delivery=resume_exact_delivery,
             verify_binary=binary_matches, planner=plan, verify_evidence=verify,
             clear=assert_clear, open_delivery=open_for_due_release, close_delivery=revoke,
             payload=ready_payload):
@@ -73,9 +81,16 @@ def prepare(root, make, drive_factory, read_channels, clock, *,
     def due():
         return timedelta() <= clock() - slot <= timedelta(minutes=20)
     first = make.queue_record(state, ep, key)
-    require(first["data"].get("outputUrl") in (None, "")
-            and first["data"].get("status") != "ready_for_autopublish",
-            "QUEUE_ALREADY_PREPARED_RECONCILE_ONLY")
+    intent = load_intent(ep)
+    existing_url = first["data"].get("outputUrl")
+    base = bound_intent(p, first["key"])
+    if existing_url or intent is not None or first["data"].get("status") == "ready_for_autopublish":
+        require(isinstance(intent, dict) and set(intent) == set(base) | {"delivery_url_sha256"}
+                and all(intent.get(k) == v for k, v in base.items())
+                and isinstance(existing_url, str) and
+                hashlib.sha256(existing_url.encode()).hexdigest() == intent.get("delivery_url_sha256")
+                and first["data"].get("status") == "ready_for_autopublish",
+                "PREPARED_QUEUE_OR_INTENT_RECONCILE_ONLY")
     # Validate practical queue fields and the receiving channel before opening a copy.
     fields = payload(ep, qa, state, "https://placeholder.invalid/prepared.mp4", key, sha)
     rows, checked = read_channels()
@@ -89,6 +104,17 @@ def prepare(root, make, drive_factory, read_channels, clock, *,
             "TIKTOK_CONNECTION_NOT_VERIFIED")
     clear(make, ep, key)
     drive = drive_factory()
+    if intent is not None:
+        # Handles a lost response or interrupted proof write AFTER Make accepted the patch.
+        # No PATCH, permission change or replay is allowed in this branch.
+        delivery = resume_delivery(drive, p, intent, existing_url, verify_binary)
+        fields.update(outputUrl=delivery.url, outputName=f"{ep}_{sha[:20]}_DELIVERY.mp4")
+        latest = make.queue_record(state, ep, key)
+        require(all(latest["data"].get(k) == value for k, value in fields.items()),
+                "RECOVERY_QUEUE_PAYLOAD_MISMATCH")
+        used = clear(make, ep, key)
+        require(due() and latest == first, "QUEUE_CHANGED_DURING_RECONCILIATION")
+        return build_receipt(p, delivery, qa, latest, rows, used, checked.isoformat(), clock())
     delivery = open_delivery(drive, p, due, verify_binary)
     try:
         fields.update(outputUrl=delivery.url, outputName=f"{ep}_{sha[:20]}_DELIVERY.mp4")
@@ -97,6 +123,14 @@ def prepare(root, make, drive_factory, read_channels, clock, *,
         # Validate the expected shape before writing. Only actual readback can be returned.
         build_receipt(p, delivery, qa, {"key": first["key"], "data": first["data"] | fields},
                       rows, used, checked.isoformat(), clock())
+        ticket = base | {"delivery_url_sha256": hashlib.sha256(delivery.url.encode()).hexdigest()}
+        # A durable, verified ticket must exist before the first queue mutation.
+        # The runtime must use create-if-absent persistence with serialized preparation for this episode.
+        persist_intent(ep, ticket)
+        require(load_intent(ep) == ticket and due(), "DURABLE_HANDOFF_INTENT_NOT_CONFIRMED")
+        require(make.queue_record(state, ep, key) == first, "QUEUE_CHANGED_BEFORE_PATCH")
+        used = clear(make, ep, key)
+        require(due(), "DELIVERY_WINDOW_CLOSED")
     except Exception:
         # Our copy was never handed to Make. Close only this proven copy's permission.
         close_delivery(drive, ep, sha, n, delivery.copy_id)
