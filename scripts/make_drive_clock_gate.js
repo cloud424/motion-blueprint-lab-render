@@ -1,7 +1,7 @@
 /* Make Code module: evaluate Drive handoff before the master attempt lock.
  * The caller must supply SHA-256 of the exact (private queue) download URL.
  * This contract never publishes. Wire a datastore AddRecord overwrite=false
- * master claim after this gate, followed by per-site guard and the approved master.
+ * per-ticket claim after this gate, then episode-wide master claim and no replay.
  */
 function driveReady(input) {
   const stop = reason => ({pass:"blocked",reason});
@@ -12,7 +12,7 @@ function driveReady(input) {
     return v && typeof v === "object" && !Array.isArray(v) ? v : null;
   };
   const ep = String(input.episode ?? "");
-  if (!/^EP\d{2,}$/.test(ep) || +ep.slice(2) < 13) return stop("NOT_FUTURE_EPISODE");
+  if (!/^EP\d{2,}$/.test(ep) || !Number.isSafeInteger(+ep.slice(2)) || +ep.slice(2) < 13 || ep !== "EP" + String(+ep.slice(2)).padStart(2,"0")) return stop("NOT_FUTURE_EPISODE");
   const previous = "EP" + String(+ep.slice(2) - 1).padStart(2, "0");
   const [owner, before, stage, handoff, qa, live, queue] =
     ["owner","predecessor","driveStage","handoff","qa","liveState","queue"].map(k => doc(input[k]));
@@ -25,13 +25,15 @@ function driveReady(input) {
            && before.platforms[s].id && /^https:\/\//.test(before.platforms[s].url)
            && before.platforms[s].verified_at)) return stop("PREDECESSOR_NOT_COMPLETE");
   const now = new Date(String(input.checkedAt ?? ""));
-  const release = new Date(String(handoff?.scheduled_slot ?? ""));
+  const slotText = String(handoff?.scheduled_slot ?? "");
+  if (!/T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})$/.test(slotText)) return stop("RELEASE_SLOT_TIMEZONE_MISSING");
+  const release = new Date(slotText);
   const earliest = new Date(String(handoff?.earliest_slot ?? ""));
   const previousVerified = Date.parse(before.verified_at ?? "");
   if (!Number.isFinite(+earliest) || !Number.isFinite(previousVerified) || +earliest <= previousVerified || +release < +earliest)
     return stop("RELEASE_BEFORE_EARLIEST_SLOT");
   if (!Number.isFinite(+now) || !Number.isFinite(+release) || +now < +release
-      || +now - +release > 20*60_000) return stop("NOT_WITHIN_APPROVED_SLOT");
+      || +now - +release >= 20*60_000) return stop("NOT_WITHIN_APPROVED_SLOT");
   const tickParts = date => new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Taipei",weekday:"short",hourCycle:"h23",hour:"numeric",minute:"numeric"})
     .formatToParts(date).reduce((a,x)=>(a[x.type]=x.value,a),{});
   const validTick = date => { const parts = tickParts(date); return ["Mon","Wed","Fri"].includes(parts.weekday) && +parts.hour===2 && +parts.minute===0 && date.getUTCSeconds()===0 && date.getUTCMilliseconds()===0; };
@@ -70,7 +72,9 @@ function driveReady(input) {
     partsURL[m[1]]=m[2];
   }
   if(!/^[A-Za-z0-9_-]{12,160}$/.test(partsURL.id??"")||partsURL.export!=="download"||partsURL.confirm!=="t")return stop("INVALID_DIRECT_DRIVE_URL");
-  return {pass:"verified",episode:ep,sourceKey:key,claim_key:"master:motionblueprintlab:"+ep,claim_overwrite:false,
+  const ticketFenceKey = "drive-ticket:motionblueprintlab:" + ep + ":" + (+release / 1000) + ":" + handoff.delivery_url_sha256;
+  return {pass:"verified",episode:ep,sourceKey:key,ticket_fence_key:ticketFenceKey,ticket_fence_overwrite:false,
+          ticket_fence_protocol:"mbl-drive-ticket-fence-v1",ticket_fence_kind:"dispatch",claim_key:"master:motionblueprintlab:"+ep,claim_overwrite:false,
           pending_state:"dispatch_intent_pending",no_master_replay:true};
 }
 function evaluatePreparedRelease(input, current = new Date()) {
