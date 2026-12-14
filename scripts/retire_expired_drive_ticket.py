@@ -65,6 +65,11 @@ def no_submit(api, ep, key):
 def retire(ticket, api, drive, clock):
     ep, sha, size, key, qkey, fence = validate_ticket(ticket, clock)
     require(api.fence_protocol() == FENCE_PROTOCOL, "MAKE_RETIREMENT_FENCE_NOT_DEPLOYED")
+    # Do not even reserve an immutable retirement fence if the adapter cannot
+    # guarantee an atomic compare-and-retire on this exact queue. Make's blind
+    # UpdateRecord/PATCH cannot satisfy this contract by reading before writing.
+    atomic = getattr(api, "queue_retirement_is_atomic", None)
+    require(callable(atomic) and atomic(qkey) is True, "QUEUE_ATOMIC_RETIREMENT_UNPROVEN")
     no_submit(api, ep, key)
 
     # Only a durable retire claim can proceed; if a publisher won this key
@@ -105,6 +110,10 @@ def retire(ticket, api, drive, clock):
     mark = "expired_private:" + fingerprint(fence)
     if queue.get("status") == "ready_for_autopublish":
         require(own is None and queue.get("outputUrl") == url, "EXPIRED_QUEUE_LINK_CHANGED")
+        # Drive metadata reads can take long enough for unrelated recovery to
+        # appear. Recheck the fence and submission evidence at the write boundary.
+        require(api.read_fence(fence) == claim, "TICKET_RETIREMENT_FENCE_CHANGED")
+        no_submit(api, ep, key)
         api.retire_queue_if_unchanged(queue, mark)
     safe = api.read_exact_queue(qkey)
     require(safe.get("key") == qkey and safe.get("sourceKey") == key and safe.get("episode") == ep
