@@ -1,0 +1,21 @@
+{
+  "episode": "EP13",
+  "topic": "How Ancient Lime Binders Made Concrete Last",
+  "license": "Commercial adaptation pending per exact moving source; discard original audio and retain attribution",
+  "status": "metadata_discovery_pending",
+  "science_references": [
+    "https://dspace.mit.edu/entities/publication/d114c164-bdc9-4faf-8cd2-bb5075acfc0e",
+    "https://pubs.geoscienceworld.org/msa/ammin/article/102/7/1435/353606"
+  ],
+  "source_candidates": [],
+  "source_gaps": [
+    "historical",
+    "raw_material",
+    "kiln",
+    "mixing",
+    "setting",
+    "grinding",
+    "site_context"
+  ],
+  "note": "Traditional lime binders, not a generic modern cement-plant montage. Modern process footage, if used with explicit source-context labels, is not evidence of ancient operations. Raw materials, lime kilns, mixing, aggregate and comparative modern grinding footage require independent source and scene-level validation. Metadata is not approval."
+}

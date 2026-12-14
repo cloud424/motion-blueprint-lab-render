@@ -1,0 +1,150 @@
+name: EP13 R3 | Private Historical Lime Binder Source Acquisition and QA
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '25 2,8,14,20 * * *'
+  push:
+    paths:
+      - 'episodes/EP13_Source_Candidates.json'
+      - '.github/workflows/acquire_EP13_R3.yml'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mbl-shared-commons-source-acquisition
+  cancel-in-progress: false
+jobs:
+  acquire:
+    if: github.repository == 'cloud424/motion-blueprint-lab-render' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+      actions: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify unique editorial slot and private production checkpoint
+        id: pending
+        run: |
+          python -m py_compile scripts/acquire_buffer_sources.py scripts/persist_source_checkpoint.py scripts/source_provider_policy.py scripts/public_archive_sources.py
+          python scripts/source_provider_policy.py
+          python scripts/public_archive_sources.py
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          ep='EP13'
+          x=json.load(open(f'episodes/{ep}_Recovery_State.json'))
+          d=json.load(open(f'episodes/{ep}_Source_Candidates.json'))
+          assert x['episode']==d['episode']==ep
+          assert x.get('approval') in ('pending','approved')  # Private acquisition does not require a publication queue.
+          rotation=json.load(open('editorial/Motion_Blueprint_Lab_Rotation.json'))
+          assert any(z['episode']==ep for z in rotation['fixed_examples'])
+          receipt=Path(f'published/{ep}.json')
+          done=False
+          if receipt.exists():
+              p=json.loads(receipt.read_text())
+              assert p['episode']==ep and p['publication_state']=='complete'
+              assert all(p['platforms'][s]['status']=='public_verified' for s in ('youtube','facebook','instagram','tiktok'))
+              done=True
+          stage=x.get('stage','')
+          from scripts.persist_source_checkpoint import is_missing_source_recovery
+          fresh=not done and is_missing_source_recovery(x,ep)
+          needed=not done and (fresh or stage not in ('render_pending','render_qa','cloudinary_staging','drive_staging','release_ready','publication_verification','published'))
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              f.write('needed='+str(needed).lower()+'\n')
+              f.write('fresh='+str(fresh).lower()+'\n')
+          print('Private source work may run before predecessor publishes:',needed)
+          PY
+      - name: Recover latest exact-hash source cache
+        if: steps.pending.outputs.needed == 'true' && steps.pending.outputs.fresh != 'true'
+        id: cache
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CURRENT: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          mkdir -p out_EP13_sources
+          echo 'reuse=false' >> "$GITHUB_OUTPUT"
+          for RUN in $(gh run list --workflow acquire_EP13_R3.yml --limit 15 --json databaseId,status --jq '.[]|select(.status=="completed")|.databaseId'); do
+            [ "$RUN" != "$CURRENT" ] || continue
+            if gh run download "$RUN" --name EP13_R3_REAL_ENGINEERING_SOURCES_PRIVATE --dir out_EP13_sources 2>/dev/null; then
+              if python - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          try:
+              r=json.load(open('out_EP13_sources/EP13_Source_Acquisition_Report.json'))
+              assert r['episode']=='EP13' and r['stage_ready'] is True and r['QA_APPROVED'] is False
+              assert r['candidate_manifest_sha256']==hashlib.sha256(Path('episodes/EP13_Source_Candidates.json').read_bytes()).hexdigest()
+              assert r['acquisition_code_sha256']==hashlib.sha256(Path('scripts/acquire_buffer_sources.py').read_bytes()).hexdigest()
+          except (OSError,KeyError,AssertionError,ValueError):
+              raise SystemExit(1)
+          PY
+              then
+                echo 'reuse=true' >> "$GITHUB_OUTPUT"
+                echo "Reusing prior complete private source artifact $RUN (not release approved)." >> "$GITHUB_STEP_SUMMARY"
+              fi
+              break
+            fi
+          done
+      - name: Install open tools
+        if: steps.pending.outputs.needed == 'true' && steps.cache.outputs.reuse != 'true'
+        run: python -m pip install --retries 3 -q --disable-pip-version-check imageio-ffmpeg Pillow
+      - name: Acquire actual curated footage and preserve per-source evidence
+        if: steps.pending.outputs.needed == 'true' && steps.cache.outputs.reuse != 'true'
+        env:
+          MBL_COMMONS_COOLDOWN_FILE: ${{ runner.temp }}/mbl_commons_cooldown.json
+        run: |
+          # Reuse both episodes' latest persisted provider cooldown, not a fresh
+          # download burst after the previous job received HTTP 429.
+          python - <<'PY'
+          import os,json,time
+          from pathlib import Path
+          until=0
+          for ep in ('EP11','EP12','EP13'):
+              p=Path('episodes',ep+'_Recovery_State.json')
+              if p.exists():
+                  state=json.loads(p.read_text())
+                  until=max(until,float(state.get('provider_cooldowns',{}).get('wikimedia_commons',{}).get('retry_not_before_epoch',0)))
+          Path(os.environ['MBL_COMMONS_COOLDOWN_FILE']).write_text(json.dumps({'retry_not_before_epoch':until}))
+          if until>time.time(): print('SHARED_COMMONS_COOLDOWN_ACTIVE',round(until-time.time()),'seconds; use cache/independent providers only')
+          PY
+          python scripts/acquire_buffer_sources.py EP13
+      - name: Preserve actual private source bytes and review evidence
+        id: source_artifact
+        if: always() && steps.pending.outputs.needed == 'true' && steps.cache.outputs.reuse != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: EP13_R3_REAL_ENGINEERING_SOURCES_PRIVATE
+          path: |
+            out_EP13_sources/EP13_Source_Acquisition_Report.json
+            out_EP13_sources/EP13_Source_RealFrames.jpg
+            out_EP13_sources/*.mp4
+          retention-days: 7
+          if-no-files-found: warn
+      - name: Record next action without approval or publication
+        if: always() && steps.pending.outputs.needed == 'true' && steps.cache.outputs.reuse != 'true'
+        run: |
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          f=Path('out_EP13_sources/EP13_Source_Acquisition_Report.json')
+          if not f.exists(): raise SystemExit('SOURCE_STAGE_PENDING: no report; preserve checkpoint and retry.')
+          r=json.loads(f.read_text())
+          assert r['QA_APPROVED'] is False
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as out:
+              out.write(f"Source candidates: {r['unique_downloaded_video_files']}; acquisition ready: {r['stage_ready']}; independent visual and rights QA remains pending. NO PUBLISH.\n")
+          PY
+      - name: Persist actual native acquisition checkpoint, even when source count is insufficient
+        if: always() && !cancelled() && steps.source_artifact.outputs.artifact-id != ''
+        env:
+          ARTIFACT: ${{ steps.source_artifact.outputs.artifact-id }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python scripts/persist_source_checkpoint.py --episode EP13 --run "$GITHUB_RUN_ID" --artifact "$ARTIFACT"

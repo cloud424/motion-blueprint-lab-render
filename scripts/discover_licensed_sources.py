@@ -30,7 +30,7 @@ def topic_match(topic,title,description):
     terms={
         "paper":r"(\b(papermaking|paper[ -]making|handmade paper|hand[ -]made paper|paper pulp|washi|paper mould|paper mold|paper maker|paper mill|papierherstellung|papiermacherei|papierschöpfen|papier schöpfen|geschept papier|fabrication du papier|fabrication papier)\b|手漉き和紙|紙漉き|手工造紙|手工造纸)",
         "material_extrusion_3d_printing":r"\b(3d[ -]print(?:er|ing|ed)?|3d[ -]druck(?:er)?|fused deposition|material extrusion|fused filament fabrication|fdm printer|fff printer)\b",
-        "cement":r"\b(cement (?:kiln|manufactur|mill|plant|grind|production)|lime kiln|lime mortar|lime burning|limestone kiln|clinker)\w*\b",
+        "cement":r"\b(cement (?:rotary kiln|kiln|manufactur|mill|plant|grind|production)|lime kiln|lime mortar|lime burning|limestone kiln|clinker|limestone quarry|roman (?:concrete|harbou?r|port)|ancient concrete)\w*\b",
     }
     return topic in terms and bool(re.search(terms[topic],text))
 
@@ -75,6 +75,15 @@ CATEGORIES={
     "material_extrusion_3d_printing":["Videos of 3D printing","Fused deposition modeling"],
 }
 ROLE_TERMS={
+    "cement":[
+        ("historical",r"\b(traditional lime kiln|historic lime kiln|historic limestone kiln|traditional lime burning|archaeological kiln)\b"),
+        ("site_context",r"\b(roman (?:concrete|harbor|harbour|port)|ancient concrete|historic lime mortar structure)\b"),
+        ("raw_material",r"\b(limestone quarry|limestone extraction|limestone raw material|volcanic ash deposit|pumice deposits?)\b"),
+        ("kiln",r"\b(cement kiln|rotary kiln|lime kiln|lime burning|limestone kiln|clinker furnace)\b"),
+        ("grinding",r"\b(cement grind|clinker grind|cement mill|grinding mill)\w*\b"),
+        ("mixing",r"\b(lime mortar mixing|mixing lime mortar|mixing (?:the )?lime and sand|mixing cement|mortar mix(?:er|ing))\b"),
+        ("setting",r"\b(lime mortar (?:application|construction)|pointing lime mortar|mortar curing|curing lime mortar|laying lime mortar)\b"),
+    ],
     "paper":[("fiber_prep",r"\b(bark|rag sorting|raw fiber|raw fibre|kozo|lumpen)\b"),("beating",r"\b(beating|stampfen|pulping|stamper)\b"),("vat",r"\b(vat|pulp mixing|bütte)\b"),("couching",r"\b(couching|gautschen|wet sheet transfer)\b"),("pressing",r"\b(screw press|pressing|papier pressen)\b"),("drying",r"\b(drying|trocknen|drying board)\b"),("finished_sheet",r"\b(finished sheet|finished paper)\b"),("sheet_forming",r"\b(mould|mold|screen|schöpfsieb|schöpfen|nagashizuki)\b"),("craft",r"\b(handmade paper|hand papermaking|hand-made paper|traditional papermaking|washi)\b")],
     "material_extrusion_3d_printing":[("filament",r"\b(filament spool|filament feed|feeding filament)\b"),("bed",r"\b(first layer|build plate adhesion|raft|brim)\b"),("infill",r"\b(infill|internal lattice)\b"),("removal",r"\b(remov(?:ing|al)|detaching|support removal)\b"),("part",r"\b(finished part|completed print|finished object)\b"),("extrusion",r"\b(nozzle|extruder|extruding|extrusion)\b"),("layers",r"\b(layer deposition|layer by layer)\b"),("build",r"\b(filament|fdm|fff|fused deposition|replicator|reprap|hangprinter)\b"),("context",r"\b(3d printer|3d printing|3d print)\b")]
 }

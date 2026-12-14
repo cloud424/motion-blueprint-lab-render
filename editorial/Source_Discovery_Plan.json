@@ -130,7 +130,8 @@
       "grinding": "cement grinding mill",
       "mixing": "lime mortar mixing",
       "historical": "traditional lime kiln",
-      "setting": "lime mortar construction"
+      "setting": "lime mortar construction",
+      "site_context": "Roman concrete ancient harbor ruins documented construction"
     }
   }
 }
