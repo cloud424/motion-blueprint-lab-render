@@ -6,10 +6,13 @@ import os
 from pathlib import Path
 import sys
 import tempfile
+import time
+import re
+import urllib.error
 import urllib.request
 from native_release_bridge import exact_qa, native_stage, read
 from native_drive_stage import Drive, API, NoRedirect, identity, verify, ID
-from native_cloudinary_stage import stage, credentials
+from native_cloudinary_stage import stage, credentials, API as CD_API, OPENER as CD_OPENER, provider as cd_provider
 
 EP = "EP12"
 SHA = "05ee558b27d65100e3a6dcc00969142a2ae6c1b79d7575ae9f3093621e0bc858"
@@ -18,6 +21,39 @@ SIZE = 20_509_229
 def insist(ok, code):
     if not ok:
         raise ValueError(code)
+
+def sign_fields(fields, secret):
+    canonical="&".join(f"{k}={v}" for k,v in sorted(fields.items()))
+    return hashlib.sha256((canonical+secret).encode()).hexdigest()
+
+def signed_adapter(url, authorization, data=None, content_type=None, *, absent_ok=False):
+    if data is None:
+        return cd_provider(url,authorization,absent_ok=absent_ok)
+    insist(url==CD_API+"/video/upload" and isinstance(data,bytes),"RELAY_UPLOAD_SCOPE_MISMATCH")
+    parsed=re.fullmatch(r"multipart/form-data; boundary=([a-f0-9]{48})",content_type or "")
+    insist(parsed is not None,"RELAY_UPLOAD_BAD_BOUNDARY")
+    boundary=parsed[1]
+    marker=f"--{boundary}\r\n".encode()
+    lead=data.split(b'name="file"; filename="candidate.mp4"',1)[0]
+    fields=dict((k.decode(),v.decode()) for k,v in re.findall(rb'name="([a-z_]+)"\r\n\r\n([^\r\n]+)',lead))
+    expected={"public_id":"motionblueprintlab/EP12_R3_05ee558b27d65100_FINAL","overwrite":"false","type":"upload"}
+    dynamic=expected|{"asset_folder":"motionblueprintlab","use_asset_folder_as_public_id_prefix":"false"}
+    insist(fields in (expected,dynamic),"RELAY_UPLOAD_SIGNING_FIELDS_MISMATCH")
+    signed=fields|{"timestamp":str(int(time.time()))}
+    signature=sign_fields(signed,os.environ["MBL_CLOUDINARY_API_SECRET"].strip())
+    extra={"timestamp":signed["timestamp"],"api_key":os.environ["MBL_CLOUDINARY_API_KEY"].strip(),"signature":signature}
+    added=b"".join(marker+f'Content-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode() for k,v in extra.items())
+    req=urllib.request.Request(url,data=added+data,headers={"Content-Type":content_type,"Accept":"application/json"})
+    try:
+        with CD_OPENER.open(req,timeout=90) as resp:
+            result=json.loads(resp.read(1024*1024+1))
+            insist(isinstance(result,dict) and "error" not in result,"CLOUDINARY_SIGNED_UPLOAD_BAD_RECEIPT")
+            return result
+    except urllib.error.HTTPError as exc:
+        # Never expose provider bodies that can echo secrets or upload signatures.
+        raise ValueError(f"CLOUDINARY_SIGNED_UPLOAD_HTTP_{exc.code}_RECHECK_BEFORE_RETRY") from None
+    except OSError:
+        raise ValueError("CLOUDINARY_SIGNED_UPLOAD_UNKNOWN_RECHECK_BEFORE_RETRY") from None
 
 def pin(digest, size, receipt):
     insist(digest == SHA and type(size) is int and size == SIZE, "AUTHORIZED_EP12_IDENTITY_CHANGED")
@@ -65,7 +101,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="mbl-ep12-exact-") as t:
         path=Path(t)/"approved.mp4"
         copy_exact(Drive(os.environ.get("MBL_DRIVE_STAGE_FOLDER_ID")),path)
-        url=stage(path,EP,SHA,SIZE)
+        url=stage(path,EP,SHA,SIZE,api=signed_adapter)
     proof={"episode":EP,"source_sha256":SHA,"bytes":SIZE,
            "render_run_id":prod["final_render_run_id"],"artifact_id":prod["final_artifact_id"],
            "publication_allowed":False,"status":"cloudinary_exact_binary_verified",
@@ -83,7 +119,8 @@ def test():
         try: pin(digest,size,receipt)
         except ValueError: continue
         raise AssertionError("non-authorized route accepted")
-    print("EP12_DELIVERY_PIN_TEST_PASS")
+    assert sign_fields({"b":"2","a":"1"},"s")==hashlib.sha256(b"a=1&b=2s").hexdigest()
+    print("EP12_DELIVERY_PIN_AND_SIGNATURE_TEST_PASS")
 
 if __name__=="__main__":
     try:
