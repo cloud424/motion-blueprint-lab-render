@@ -56,12 +56,14 @@ def source_failures(rounds, ep, topic, exact_manifest_sha, required_roles):
     want(len(roles) >= 2 and all(isinstance(k, str) and SLUG.fullmatch(k) for k in roles),
          "MISSING_CORE_PROCESS_COVERAGE_DEFINITION")
     qualifying = []
+    verified = set()
+    seen_runs = {}
     for r in rounds:
         if not isinstance(r, dict) or r.get("episode") != ep or r.get("topic") != topic:
             continue
         if r.get("candidate_manifest_sha256") != exact_manifest_sha or r.get("family") not in SEARCH_FAMILIES:
             continue
-        if r.get("status") != "complete_no_commercial_core_footage" or type(r.get("pending_review")) is not int or r["pending_review"] != 0:
+        if r.get("status") not in {"complete_no_commercial_core_footage", "complete_commercial_core_footage_available"} or type(r.get("pending_review")) is not int or r["pending_review"] != 0:
             continue
         if r.get("provider_errors") != [] or not is_hash(r.get("raw_evidence_sha256")):
             continue
@@ -70,7 +72,7 @@ def source_failures(rounds, ep, topic, exact_manifest_sha, required_roles):
         outcome = r.get("role_results")
         if not isinstance(outcome, dict) or not roles.issubset(outcome):
             continue
-        absent = set()
+        absent, present = set(), set()
         for k in roles:
             v = outcome[k]
             if not isinstance(v, dict) or v.get("status") not in {"none_viable", "verified_motion_available"}:
@@ -79,15 +81,24 @@ def source_failures(rounds, ep, topic, exact_manifest_sha, required_roles):
                 break
             if v["status"] == "none_viable":
                 absent.add(k)
+            else:
+                present.add(k)
         else:
-            if absent:
+            # Count results only for the same exact manifest. Any valid positive
+            # must win over an earlier negative for that same role.
+            signature = sha(r)
+            prior = seen_runs.setdefault(r["run_id"], signature)
+            want(prior == signature, "CONFLICTING_SOURCE_SEARCH_RUN_EVIDENCE")
+            verified.update(present)
+            if absent and r["status"] == "complete_no_commercial_core_footage":
                 qualifying.append((r, absent))
     for i,(a,absent_a) in enumerate(qualifying):
         for b,absent_b in qualifying[i+1:]:
+            missing = (absent_a & absent_b) - verified
             if (a["family"] != b["family"] and a["run_id"] != b["run_id"]
-                    and a["raw_evidence_sha256"] != b["raw_evidence_sha256"] and absent_a & absent_b):
+                    and a["raw_evidence_sha256"] != b["raw_evidence_sha256"] and missing):
                 return {"rounds":[a["raw_evidence_sha256"], b["raw_evidence_sha256"]],
-                        "still_missing_roles":sorted(absent_a & absent_b)}
+                        "still_missing_roles":sorted(missing)}
     raise Blocked("TWO_INDEPENDENT_COMPLETED_SEARCHES_REQUIRED")
 
 
@@ -145,7 +156,9 @@ def plan_replacement(rotation, state, exact_manifest_sha, core_roles, search_rou
          and receiving_readback.get("master_lock_exists") is False
          and receiving_readback.get("production_running") is False
          and receiving_readback.get("publication_result_uncertain") is False
-         and receiving_readback.get("site_attempts") == dict.fromkeys(SITES,False)
+         and isinstance(receiving_readback.get("site_attempts"),dict)
+         and set(receiving_readback["site_attempts"]) == SITES
+         and all(value is False for value in receiving_readback["site_attempts"].values())
          and isinstance(receiving_readback.get("completed_topic_keys"),list)
          and isinstance(receiving_readback.get("retired_topic_keys"),list)
          and is_hash(receiving_readback.get("readback_sha256")),
@@ -177,3 +190,4 @@ def plan_replacement(rotation, state, exact_manifest_sha, core_roles, search_rou
                 "state":"replacement_private_provisioning_pending"},
             "new_state":replacement,"reviewed_core_assets":clips,
             "old_queue_reused":False,"publication_allowed":False}
+
