@@ -1,7 +1,7 @@
 {
   "acquired_source_count": 9,
   "acquisition_script": "scripts/acquire_buffer_sources.py",
-  "approval": "pending",
+  "approval": "approved",
   "buffer": true,
   "draft": "episodes/EP12_SourceLed_R3_Draft.json",
   "episode": "EP12",
@@ -11,21 +11,21 @@
     "former_report_sha256": "010087fbf729cc5481c70dcaea4c8dcb8a85045e47c35d5001e2ee271029485c",
     "stale_release_sha256": "731e8798ce6736149681297c3c30f86320c8bd807ebf9fc1edac1752344556dc"
   },
-  "four_site_public_verified": false,
+  "four_site_public_verified": true,
   "independent_speech_review": {
-    "status": "pass",
-    "candidate_sha256": "05ee558b27d65100e3a6dcc00969142a2ae6c1b79d7575ae9f3093621e0bc858",
-    "candidate_run_id": 48919415856,
     "aligned_word_fraction": 0.9834983498349835,
-    "extra_word_fraction": 0.019801980198019802,
-    "caption_word_timing_p90_seconds": 0.0,
+    "artifact_id": 16690498070,
+    "candidate_run_id": 48919415856,
+    "candidate_sha256": "05ee558b27d65100e3a6dcc00969142a2ae6c1b79d7575ae9f3093621e0bc858",
     "caption_events": 36,
     "caption_word_coverage_exact": true,
+    "caption_word_timing_p90_seconds": 0.0,
+    "extra_word_fraction": 0.019801980198019802,
     "full_decode_pass": true,
     "run_id": 49148281989,
-    "artifact_id": 16690498070
+    "status": "pass"
   },
-  "last_checked_utc": "2026-12-13T22:54:24.806315+00:00",
+  "last_checked_utc": "2026-12-14T02:01:46.808765+00:00",
   "last_error": null,
   "last_source_result": {
     "artifact_id": 16504879560,
@@ -48,29 +48,29 @@
     "verified_proxy_hashes": 9
   },
   "latest_candidate": {
-    "run_id": 48919415856,
+    "acquisition_report_sha256": "bf0cd02e74144cb817431768e354f281c2eaedc20c3c582d6e9caa982a03be59",
     "artifact_id": 16591679072,
-    "qa_artifact_id": 16591629190,
     "artifact_name": "EP12_R3_PRIVATE_QA",
-    "sha256": "05ee558b27d65100e3a6dcc00969142a2ae6c1b79d7575ae9f3093621e0bc858",
     "duration_seconds": 173.54,
     "head_sha": "c75740587a2a63f8b0c4b1db09a61a72b48f2752",
+    "media_profile": "all_footage_legacy",
+    "qa_artifact_id": 16591629190,
+    "real_source_count": 9,
     "recipe": {
       "draft_sha256": "c9e727d69beaf157d302372a77376655d226f3473827a7e96a6722ac19656e9b",
-      "renderer_sha256": "805923b7b78e567f38f6cdc635f6a24431a19de0a3ebe2fa16e81864716c57e6",
-      "mechanism_sha256": "d8c364bdd479fcb1a9b8964e5b762e0c5dc986405ce9cbb4a945bc8ecab86496"
+      "mechanism_sha256": "d8c364bdd479fcb1a9b8964e5b762e0c5dc986405ce9cbb4a945bc8ecab86496",
+      "renderer_sha256": "805923b7b78e567f38f6cdc635f6a24431a19de0a3ebe2fa16e81864716c57e6"
     },
-    "acquisition_report_sha256": "bf0cd02e74144cb817431768e354f281c2eaedc20c3c582d6e9caa982a03be59",
-    "status": "technical_candidate_only",
-    "media_profile": "all_footage_legacy",
-    "real_source_count": 9
+    "run_id": 48919415856,
+    "sha256": "05ee558b27d65100e3a6dcc00969142a2ae6c1b79d7575ae9f3093621e0bc858",
+    "status": "technical_candidate_only"
   },
   "make_queue": {
     "data_store": 201478,
     "key": "bf10e3c7de56",
-    "status": "buffer_source_research_pending"
+    "status": "published_four_native_public_verified_2026-12-14"
   },
-  "next_action": "Inspect exact final MP4 full motion, real-pixel caption safe zone, factual accuracy and rights for each source; no release until every gate passes.",
+  "next_action": "Do not republish; verify scheduled episode-only artifact cleanup.",
   "policy": "editorial/Autonomous_Recovery_Policy.json",
   "predecessor_publication_required_for_private_production": false,
   "predecessor_publication_required_for_public_release": true,
@@ -103,7 +103,8 @@
       "retry_not_before_epoch": 0.0
     }
   },
-  "qa_status": "speech_pass_visual_rights_pending",
+  "publication_receipt": "published/EP12.json",
+  "qa_status": "full_release_QA_pass",
   "render_artifact": "EP12_R3_PRIVATE_QA",
   "render_provisioning": "private_source_led_draft_ready",
   "render_qa_artifact": "EP12_R3_QA_EVIDENCE",
@@ -147,7 +148,7 @@
   "source_workflow": ".github/workflows/acquire_EP12_R3.yml",
   "source_workflow_run_id": 48754412921,
   "source_workflow_run_status": "complete_private_source_candidate_artifact",
-  "stage": "render_qa",
-  "status": "render_qa_pending_visual_rights_review",
+  "stage": "published",
+  "status": "published_four_native_public_verified",
   "topic": "How 3D Printers Build Objects Layer by Layer"
 }
