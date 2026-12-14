@@ -1,7 +1,7 @@
 name: Motion Blueprint Lab | Native public verification
 on:
   workflow_run:
-    workflows: ["Motion Blueprint Lab | Single native dispatch controller", "Motion Blueprint Lab | EP12 Drive to Make publication"]
+    workflows: ["Motion Blueprint Lab | Single native dispatch controller", "Motion Blueprint Lab | EP12 Drive to Make publication", "Motion Blueprint Lab | EP12 Google Drive TikTok-only makeup"]
     types: [completed]
   workflow_dispatch:
     inputs:
