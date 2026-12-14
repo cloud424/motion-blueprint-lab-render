@@ -1,8 +1,5 @@
 name: Motion Blueprint Lab | Native public verification
 on:
-  workflow_run:
-    workflows: ["Motion Blueprint Lab | Single native dispatch controller", "Motion Blueprint Lab | EP12 Drive to Make publication"]
-    types: [completed]
   workflow_dispatch:
     inputs:
       regression:
@@ -14,6 +11,7 @@ on:
   push:
     paths:
       - 'scripts/reconcile_native_publication.py'
+      - 'scripts/cleanup_make_drive_delivery.py'
       - '.github/workflows/reconcile_native_publication.yml'
 permissions:
   contents: read
@@ -22,7 +20,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   verify:
-    if: github.repository == 'cloud424/motion-blueprint-lab-render' && github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || (github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.event != 'pull_request'))
+    if: github.repository == 'cloud424/motion-blueprint-lab-render' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     permissions:
@@ -36,24 +34,25 @@ jobs:
         run: |
           python -m py_compile scripts/reconcile_native_publication.py
           python scripts/reconcile_native_publication.py --self-test
+          python scripts/cleanup_make_drive_delivery.py --self-test
       - name: Verify latest published episode on deployment only, no mutation
         if: github.event_name == 'workflow_dispatch' && inputs.regression
         env:
           MBL_MAKE_API_TOKEN: ${{ secrets.MBL_MAKE_API_TOKEN || secrets.MOTIONBLUEPRINTLAB }}
         run: python scripts/reconcile_native_publication.py --regression
       - name: Reconcile actual dispatched episode only, no social publication
-        if: github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_run' || (github.event_name == 'workflow_dispatch' && !inputs.regression)
+        if: github.event_name == 'push' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.regression)
         env:
           MBL_MAKE_API_TOKEN: ${{ secrets.MBL_MAKE_API_TOKEN || secrets.MOTIONBLUEPRINTLAB }}
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           python scripts/reconcile_native_publication.py
-      - name: Close EP12 temporary Drive transfer only after all four native public proofs
+      - name: Close only exact temporary Make Drive transfers after native verification and queue closure
         if: success() && !(github.event_name == 'workflow_dispatch' && inputs.regression)
         env:
           MBL_DRIVE_STAGE_FOLDER_ID: ${{ vars.MBL_DRIVE_STAGE_FOLDER_ID }}
           MBL_DRIVE_CLIENT_ID: ${{ secrets.MBL_DRIVE_CLIENT_ID }}
           MBL_DRIVE_CLIENT_SECRET: ${{ secrets.MBL_DRIVE_CLIENT_SECRET }}
           MBL_DRIVE_REFRESH_TOKEN: ${{ secrets.MBL_DRIVE_REFRESH_TOKEN }}
-        run: python3 scripts/ep12_drive_to_make.py --cleanup
+        run: python3 scripts/cleanup_make_drive_delivery.py
