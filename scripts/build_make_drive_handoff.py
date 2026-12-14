@@ -26,6 +26,13 @@ def at(value):
     return result
 
 
+def release_window_contains(now, slot):
+    # Match the sole Make clock: [02:00:00, 02:20:00), not inclusive at end.
+    if not all(isinstance(v, datetime) and v.utcoffset() is not None for v in (now, slot)):
+        return False
+    return timedelta() <= now - slot < timedelta(minutes=20)
+
+
 def drive_id(url):
     split = urlsplit(url)
     params = parse_qsl(split.query, keep_blank_values=True, strict_parsing=True)
@@ -50,7 +57,7 @@ def build_receipt(plan, delivery, qa, queue, channels, site_attempts, checked_at
     tick = lambda x: x.weekday() in {0, 2, 4} and (x.hour, x.minute, x.second, x.microsecond) == (2, 0, 0, 0)
     need(tick(start) and slot >= earliest, "RELEASE_BEFORE_EARLIEST_SLOT")
     need(tick(taipei)
-         and timedelta() <= now - slot <= timedelta(minutes=20), "NOT_CURRENT_RELEASE_WINDOW")
+         and release_window_contains(now, slot), "NOT_CURRENT_RELEASE_WINDOW")
     need(re.fullmatch(r"EP[0-9]{2,}", ep) and int(ep[2:]) >= 13
          and re.fullmatch(r"[a-f0-9]{64}", digest) and type(size) is int and 100000 < size < 60000000
          and plan.get("source_provider") == "google_drive"
