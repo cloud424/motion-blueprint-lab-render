@@ -19,17 +19,25 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          path: contract
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/heads/main
+          path: live
           persist-credentials: false
       - name: Validate code and read the first blocked release stage without credentials
         shell: bash
         run: |
           set -euo pipefail
-          python3 -m py_compile scripts/preflight_make_drive.py scripts/plan_next_drive_make_release.py scripts/build_make_drive_handoff.py
-          node --check scripts/make_drive_clock_gate.js
-          python3 scripts/preflight_make_drive.py > handoff-preflight.json
+          python3 -m py_compile contract/scripts/preflight_make_drive.py contract/scripts/plan_next_drive_make_release.py contract/scripts/build_make_drive_handoff.py
+          node --check contract/scripts/make_drive_clock_gate.js
+          cd live
+          python3 ../contract/scripts/preflight_make_drive.py > handoff-preflight.json
           python3 - <<'PY'
           import json
           x = json.load(open('handoff-preflight.json'))
           assert x.get('write_performed') is False and x.get('status') != 'BLOCKED', x
+          assert int(x.get('episode', 'EP0')[2:]) >= 13, 'Wrong release generation: EP12 is closed'
           print(json.dumps(x, sort_keys=True))
           PY
