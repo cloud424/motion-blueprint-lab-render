@@ -7,6 +7,8 @@ on:
       - 'scripts/preflight_make_drive.py'
       - 'scripts/plan_next_drive_make_release.py'
       - 'scripts/build_make_drive_handoff.py'
+      - 'scripts/verify_make_drive_release_evidence.py'
+      - '.github/workflows/stage_verified_candidate.yml'
       - 'scripts/make_drive_clock_gate.js'
   workflow_dispatch:
 permissions:
@@ -30,8 +32,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 -m py_compile contract/scripts/preflight_make_drive.py contract/scripts/plan_next_drive_make_release.py contract/scripts/build_make_drive_handoff.py
+          python3 -m py_compile contract/scripts/preflight_make_drive.py contract/scripts/plan_next_drive_make_release.py contract/scripts/build_make_drive_handoff.py contract/scripts/verify_make_drive_release_evidence.py
           node --check contract/scripts/make_drive_clock_gate.js
+          if grep -qi cloudinary contract/.github/workflows/stage_verified_candidate.yml; then
+            echo 'Legacy provider found in the active staging workflow template.'
+            exit 1
+          fi
           cd live
           python3 ../contract/scripts/preflight_make_drive.py > handoff-preflight.json
           python3 - <<'PY'
