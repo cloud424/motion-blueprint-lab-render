@@ -1,19 +1,33 @@
 #!/usr/bin/env python3
 """Generic Google Drive release planning; no posting or permission changes."""
-from datetime import datetime
+from datetime import datetime, timedelta
 import json
 from pathlib import Path
 from zoneinfo import ZoneInfo
-from native_dispatch import load_receipt, select_head
+from native_dispatch import load_receipt, next_slot, select_head
 from native_release_bridge import Blocked, read, require
 from drive_release_contract import next_drive_release
 from native_drive_stage import identity
+
+def window(earliest, now):
+    """Choose the current legitimate Make window for an overdue head, never a stale ticket."""
+    require(isinstance(now, datetime) and now.utcoffset() is not None, "NEED_REAL_TIMEZONE")
+    tz = ZoneInfo("Asia/Taipei")
+    now, earliest = now.astimezone(tz), earliest.astimezone(tz)
+    for offset in range(7):
+        tick = (now - timedelta(days=offset)).replace(hour=2, minute=0, second=0, microsecond=0)
+        if tick.weekday() in (0, 2, 4) and tick <= now:
+            if tick >= earliest and now - tick <= timedelta(minutes=20):
+                return tick, tick
+            break
+    return None, max(earliest, next_slot(now))
 
 def plan(root, now, receipt_loader=load_receipt):
     policy=read(root/"editorial/Native_Dispatch_Policy.json")
     rotation=read(root/"editorial/Motion_Blueprint_Lab_Rotation.json")
     episode,slot=select_head(policy,rotation,receipt_loader)
-    base={"episode":episode,"scheduled_slot":slot.isoformat(),
+    delivery_slot, next_eligible = window(slot, now)
+    base={"episode":episode,"earliest_slot":slot.isoformat(),"scheduled_slot":next_eligible.isoformat(),
           "source_provider":"google_drive","publisher":"make",
           "shared_folder":False,"write_performed":False}
     if receipt_loader(episode) is not None:
@@ -22,7 +36,7 @@ def plan(root, now, receipt_loader=load_receipt):
     absent=[suffix for path,suffix in zip(paths,("production_state","approved_media","private_drive_receipt")) if not path.is_file()]
     if absent:
         return base|{"status":"WAIT_EPISODE_EVIDENCE","missing":absent}
-    if now<slot:
+    if delivery_slot is None:
         return base|{"status":"WAIT_SCHEDULE"}
     try:
         r=next_drive_release(policy,rotation,receipt_loader,lambda e:tuple(read(p) for p in paths),now)
