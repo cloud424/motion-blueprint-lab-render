@@ -4,12 +4,13 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase, main
+from unittest.mock import patch
 
 from build_make_drive_handoff import FLAGS, SITES, TIKTOK_BUFFER_ID, release_window_contains
 from native_dispatch import LEGACY, MASTER, QUEUE
 from native_release_bridge import Blocked
-from prepare_scheduled_make_delivery import prepare
-from plan_next_drive_make_release import window
+from prepare_scheduled_make_delivery import bound_intent, prepare
+from plan_next_drive_make_release import plan, unresolved_ticket, window
 from scheduled_drive_delivery import Delivery, copy_spec, resume_exact_delivery
 from native_drive_stage import identity
 
@@ -225,6 +226,46 @@ class Preparation(TestCase):
             self.run_prepare(clear=slow_read)
         self.assertEqual(self.events, [])
         self.assertEqual(self.intents, {})
+
+    def test_pinned_ticket_routes_stale_future_and_invalid_without_write(self):
+        t=bound_intent(self.plan,"row13")|{"delivery_url_sha256":"2"*64}
+        start=datetime.fromisoformat(self.slot)
+        later=datetime.fromisoformat("2026-12-18T02:00:00+08:00")
+        def read_slot(slot):
+            return unresolved_ticket(self.root,"EP13",slot,self.digest,self.key,self.size,start)
+        self.assertIsNone(read_slot(later))
+        self.save("episodes/EP13_Make_Drive_Intent",t)
+        self.assertIsNone(read_slot(start))
+        self.assertEqual(read_slot(later),"WAIT_STALE_DRIVE_TICKET_RETIREMENT")
+        self.save("episodes/EP13_Make_Drive_Intent",t|{"scheduled_slot":later.isoformat()})
+        self.assertEqual(read_slot(start),"WAIT_FUTURE_DRIVE_TICKET_RECONCILIATION")
+        for bad in ({"source_sha256":"1"*64},{"provider":"cloudinary"},{"queue_key":"https://invalid.example/secret"},
+                    {"earliest_slot":"2026-12-14T02:00:00+08:00"},{"version":True},
+                    {"scheduled_slot":"2026-12-16T02:02:00+08:00"},{"delivery_url_sha256":"unsafe"},
+                    {"password":"do not echo"}):
+            with self.subTest(bad=bad):
+                self.save("episodes/EP13_Make_Drive_Intent",t|bad)
+                self.assertEqual(read_slot(later),"WAIT_INVALID_DRIVE_TICKET_RECONCILIATION")
+        (self.root/"episodes"/"EP13_Make_Drive_Intent.json").write_text("{")
+        self.assertEqual(read_slot(later),"WAIT_INVALID_DRIVE_TICKET_RECONCILIATION")
+        self.assertEqual(self.events,[])
+
+    def test_planner_holds_overdue_intent_before_any_new_delivery(self):
+        self.save("editorial/Native_Dispatch_Policy", {})
+        self.save("editorial/Motion_Blueprint_Lab_Rotation", {})
+        self.save("episodes/EP13_Make_Drive_Intent",
+            bound_intent(self.plan,"row13")|{"delivery_url_sha256":"2"*64})
+        earliest=datetime.fromisoformat(self.slot)
+        now=datetime.fromisoformat("2026-12-18T02:05:00+08:00")
+        with patch("plan_next_drive_make_release.select_head",return_value=("EP13",earliest)), \
+             patch("plan_next_drive_make_release.next_drive_release",return_value={
+                 "sha256":self.digest,"bytes":self.size,"sourceKey":self.key}):
+            r=plan(self.root,now,lambda ep:None)
+        self.assertEqual(r["status"],"WAIT_STALE_DRIVE_TICKET_RETIREMENT")
+        self.assertFalse(r["write_performed"])
+        self.assertFalse(r["new_delivery_allowed"])
+        self.assertFalse(r["queue_or_platform_attempt_absence_proven"])
+        self.assertNotIn("copy_name",r)
 
     def test_outside_window_is_no_write(self):
         self.plan["status"] = "WAIT_SCHEDULE"
