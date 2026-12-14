@@ -9,6 +9,7 @@ from PIL import Image, ImageDraw, ImageFont
 import imageio_ffmpeg
 from source_provider_policy import AGENT, CC_LICENSES, DVIDS_TERMS, canonical_commons_asset, retry_seconds, sha1_matches
 from public_archive_sources import archive_asset, figshare_asset, identity_matches
+from bounded_archival_download import DEFAULT_CAP as MAX, media_cap, validate_batch
 
 EP=sys.argv[1]
 assert re.fullmatch(r"EP[0-9]{2,}",EP)
@@ -20,7 +21,7 @@ D=json.loads(MAN.read_text(encoding="utf-8"))
 assert D["episode"]==EP
 FF=imageio_ffmpeg.get_ffmpeg_exe()
 MIN=14.5
-MAX=380_000_000
+validate_batch(D["source_candidates"])
 COMMONS_LOCK=threading.Lock()
 COMMONS_BLOCKED=False
 COMMONS_COOLDOWN_UNTIL=0
@@ -36,16 +37,25 @@ def open_cooldown(error):
     COMMONS_COOLDOWN_UNTIL=max(COMMONS_COOLDOWN_UNTIL,time.time()+retry_seconds(error.headers))
     COMMONS_COOLDOWN_FILE.write_text(json.dumps({'provider':'wikimedia_commons','http_status':error.code,'retry_not_before_epoch':COMMONS_COOLDOWN_UNTIL},indent=2))
 
-def download_official(req, incoming, is_commons):
+def download_official(req, incoming, is_commons, cap=MAX):
     global COMMONS_BLOCKED
     def once():
         with urllib.request.urlopen(req,timeout=35) as response,incoming.open('wb') as out:
+            if cap>MAX:
+                final=urllib.parse.urlsplit(response.geturl())
+                if final.scheme!="https" or final.netloc!="upload.wikimedia.org" or not final.path.startswith("/wikipedia/commons/"):
+                    raise ValueError('archival source redirected off the official Commons asset host')
+                expected=response.headers.get('Content-Length')
+                if expected is not None and int(expected)!=cap:
+                    raise ValueError('archival transfer declared a different byte count')
             total=0
+            deadline=time.monotonic()+210
             while True:
+                if time.monotonic()>deadline: raise ValueError('source transfer exceeded wall time budget')
                 b=response.read(524288)
                 if not b: break
                 total+=len(b)
-                if total>MAX: raise ValueError('bounded download exceeds limit')
+                if total>cap: raise ValueError('bounded download exceeds limit')
                 out.write(b)
     if not is_commons:
         return once()
@@ -143,7 +153,8 @@ def acquire(item):
         if archive_allowed:url,official_meta=archive_asset(item)
         if figshare_allowed:url,official_meta=figshare_asset(item)
         req=urllib.request.Request(url,headers={"User-Agent":AGENT,"Accept":"video/*,application/octet-stream"})
-        download_official(req, incoming, commons_allowed)
+        cap=media_cap(item,official_meta)
+        download_official(req, incoming, commons_allowed, cap)
         if official_meta:
             same=(incoming.stat().st_size==int(official_meta["bytes"]) and sha1_matches(incoming,official_meta["sha1"])) if commons_allowed else identity_matches(incoming,official_meta)
             if not same:raise ValueError("Official original media size/checksum mismatch")
