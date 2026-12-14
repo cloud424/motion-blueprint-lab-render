@@ -59,7 +59,9 @@ jobs:
           for sid in (b.UPLOAD,7091723):
               info=api.call("GET",f"/scenarios/{sid}").get("scenario",{})
               policy=b.Path("editorial/Native_Dispatch_Policy.json")
-              migrated=policy.exists() and b.read(policy).get("enabled") is True
+              config=b.read(policy) if policy.exists() else {}
+              make_owns=config.get("release_owner","github") == "make"
+              migrated=config.get("enabled") is True and not make_owns
               b.require(info.get("id")==sid and info.get("teamId")==b.TEAM and (info.get("isActive") is True if sid==b.UPLOAD or not migrated else info.get("isActive") is False),"SCENARIO_ACCESS_OR_TEAM_MISMATCH")
               print("MAKE_SCENARIO_READ_OK",sid)
           for store in (b.QUEUE,b.YT_DEDUP,b.OTHER_DEDUP):

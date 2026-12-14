@@ -133,6 +133,10 @@ def preflight(ep,state,q,stage,bridge,row,caption,motion):
 def main(dry=False,cutover=False,cutover_only=False):
     policy=read(POLICY)
     require(policy["project"]=="Motion Blueprint Lab" and policy["legacy_scheduler"]==LEGACY and policy["master"]==MASTER and policy["children"]==CHILDREN and policy["queue"]==QUEUE and policy["dedup"]==[YT_DEDUP,OTHER_DEDUP],"POLICY_SCOPE_MISMATCH")
+    owner=policy.get("release_owner","github")
+    require(owner in {"github","make"},"UNKNOWN_RELEASE_OWNER")
+    if owner == "make":
+        print("MAKE_OWNS_RELEASE_NO_GITHUB_DISPATCH");return
     api=DispatchApi(os.environ.get("MBL_MAKE_API_TOKEN","").strip())
     info=api.check()
     ep,slot=select_head(policy,read("editorial/Motion_Blueprint_Lab_Rotation.json"),load_receipt)
