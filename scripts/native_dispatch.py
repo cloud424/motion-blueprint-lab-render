@@ -143,6 +143,9 @@ def main(dry=False,cutover=False,cutover_only=False):
     require(len(rows)==1,"QUEUE_NOT_UNIQUE")
     row=rows[0];d=row["data"];key=f"motionblueprintlab:{ep}:{d['slug']}"
     status=str(d.get("status",""))
+    if not dry and int(ep[2:])>=12:
+        print("LEGACY_PUBLICATION_TRANSPORT_DISABLED_DRIVE_ONLY",ep)
+        return
     presence=api.dedup_presence(key)
     print("QUEUE",status,"PLATFORM_DEDUP_PRESENCE",json.dumps(presence))
     if dry:

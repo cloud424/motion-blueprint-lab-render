@@ -55,7 +55,7 @@ jobs:
           from documentary_mix import release_source_count, motion_pass
           from native_cloudinary_stage import stage as direct_cloudinary_stage
           from native_drive_stage import Drive, save_stage
-          drive_enabled = os.environ.get('MBL_DRIVE_STAGE_ENABLED') == 'true'
+          drive_enabled = True  # All future approved media stages privately in Google Drive.
           drive = None
           def stage_private_drive(video, ep, digest, size):
               global drive

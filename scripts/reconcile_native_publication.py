@@ -149,6 +149,29 @@ def self_test():
     assert not same_receipt(ep,{"episode":ep,"publication_state":"complete","platforms":{"youtube":p["youtube"]}},p)
     print("NATIVE_PUBLIC_AUDIT_SELF_TEST_PASS")
 
+def drive_release_proof(ep,row,state,q):
+    import hashlib
+    from urllib.parse import urlsplit,parse_qs
+    intent=read(Path("episodes",ep+"_Drive_Dispatch.json"))
+    url=row["data"].get("outputUrl","")
+    u=urlsplit(url)
+    args=parse_qs(u.query,strict_parsing=True)
+    require(ep=="EP12" and u.scheme=="https" and u.netloc=="drive.usercontent.google.com"
+            and u.path=="/download" and not u.fragment and set(args)<={"id","export","confirm","resourcekey"}
+            and len(args.get("id",[]))==1 and re.fullmatch(r"[A-Za-z0-9_-]{12,160}",args["id"][0])
+            and args.get("export")==["download"] and args.get("confirm")==["t"],"INVALID_DRIVE_DELIVERY_URL")
+    digest,size,expected_key=exact_qa(ep,state,q)
+    require(intent.get("episode")==ep and intent.get("queue_key")==row["key"]
+            and intent.get("source_sha256")==digest and intent.get("bytes")==size
+            and intent.get("sourceKey")==expected_key
+            and intent.get("delivery_url_sha256")==hashlib.sha256(url.encode()).hexdigest()
+            and intent.get("transport")=="private_drive_unlisted_exact_copy"
+            and intent.get("status") in {"dispatch_attempt_started_no_replay","dispatch_attempt_recorded_native_verification_pending"},"DRIVE_RELEASE_PROOF_MISMATCH")
+    drive=read(Path("episodes",ep+"_Drive_Staging.json"))
+    require(drive.get("episode")==ep and drive.get("source_sha256")==digest and drive.get("bytes")==size
+            and drive.get("stage_state")=="private_exact_verified","DRIVE_STAGE_PROOF_MISMATCH")
+    return digest,size,expected_key
+
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--self-test",action="store_true")
@@ -183,7 +206,8 @@ def main():
     state=read(state_path)
     require(state.get("make_queue",{}).get("key")==row["key"],"STATE_QUEUE_KEY_MISMATCH")
     q=read(Path("episodes",ep+"_R3_Release_QA.json"))
-    stage=read(Path("episodes",ep+"_Native_Staging.json"))
+    drive_intent=Path("episodes",ep+"_Drive_Dispatch.json").is_file()
+    stage={} if drive_intent else read(Path("episodes",ep+"_Native_Staging.json"))
     if receipt_path.exists():
         receipt=read(receipt_path)
         require(same_receipt(ep,receipt,proof),"EXISTING_RECEIPT_MISMATCH")
@@ -191,18 +215,23 @@ def main():
         require(state.get("stage") not in {"published"} and state.get("four_site_public_verified") is False,"STATE_ALREADY_CLOSED")
         # Validate the pre-release evidence even if state has advanced to verification.
         st=dict(state,stage="render_qa") if state.get("stage")=="publication_verification" else state
-        digest,size,expected_key=exact_qa(ep,st,q)
-        native_stage(ep,q,stage,digest,size)
-        require(expected_key==key and stage.get("status")=="cloudinary_exact_binary_verified"
-                and data.get("outputUrl")==stage.get("cloudinary_url"),"RELEASE_STAGE_MISMATCH")
+        if drive_intent:
+            digest,size,expected_key=drive_release_proof(ep,row,st,q)
+            require(expected_key==key,"DRIVE_SOURCE_KEY_MISMATCH")
+            delivery={"delivery_transport":"google_drive","staging_proof":f"episodes/{ep}_Drive_Dispatch.json"}
+        else:
+            digest,size,expected_key=exact_qa(ep,st,q)
+            native_stage(ep,q,stage,digest,size)
+            require(expected_key==key and stage.get("status")=="cloudinary_exact_binary_verified"
+                    and data.get("outputUrl")==stage.get("cloudinary_url"),"RELEASE_STAGE_MISMATCH")
+            delivery={"cloudinary_url":stage["cloudinary_url"],"staging_proof":f"episodes/{ep}_Native_Staging.json"}
         prev="EP"+str(int(ep[2:])-1).zfill(2)
         pr=read(Path("published",prev+".json"))
         require(pr.get("episode")==prev and pr.get("publication_state")=="complete" and all(pr.get("platforms",{}).get(s,{}).get("status")=="public_verified" for s in SITES),"PREDECESSOR_INCOMPLETE")
         receipt={"episode":ep,"revision":q.get("revision","R3"),"publication_state":"complete",
                  "published_on":datetime.now(ZoneInfo("Asia/Taipei")).date().isoformat(),"verified_at":now(),
-                 "title":title,"source_sha256":digest,"cloudinary_url":stage["cloudinary_url"],
+                 "title":title,"source_sha256":digest,**delivery,
                  "source_key":key,"qa_record":f"episodes/{ep}_R3_Release_QA.json",
-                 "staging_proof":f"episodes/{ep}_Native_Staging.json",
                  "master_dispatch_proof":"Four exact dedup records and native public proofs; no replay.",
                  "platforms":proof}
         # git push is non-force; a conflicting concurrent writer stops the job.
