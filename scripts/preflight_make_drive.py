@@ -1,0 +1,94 @@
+"""Read-only production-to-Make prerequisite check. Never posts or enables a clock."""
+import argparse
+import urllib.request
+from datetime import datetime
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+from native_dispatch import DispatchApi, CHILDREN, MASTER, LEGACY, QUEUE
+from native_child_recovery import guard_contract, lock_present
+from native_release_bridge import Blocked, require, read, make_json, MAKE, TEAM
+from plan_next_drive_make_release import plan
+
+TZ = ZoneInfo("Asia/Taipei")
+SITES = ("youtube", "facebook", "instagram", "tiktok")
+OTHER_OLD_CLOCK = 7090801
+
+
+def preflight(root, make, now):
+    p = plan(root, now)
+    ep = p["episode"]
+    need = p["status"]
+    if need != "ELIGIBLE_DRY_RUN_ONLY":
+        return {"episode": ep, "status": need, "write_performed": False}
+    o = read(root / "editorial/Make_Drive_Release_Policy.json")
+    require(o.get("project") == "Motion Blueprint Lab" and o.get("release_owner") == "make"
+            and o.get("provider") == "google_drive" and o.get("publisher") == LEGACY
+            and o.get("master") == MASTER and o.get("queue") == QUEUE
+            and o.get("enabled") is True, "MAKE_DRIVE_OWNER_POLICY_NOT_LIVE")
+    clocks = make.check()
+    alternate = make.read_alternate()
+    require(alternate is False and clocks.get(LEGACY) is True
+            and all(clocks.get(i) is True for i in (MASTER, *CHILDREN.values())),
+            "MAKE_CLOCK_OWNERSHIP_NOT_PROVEN")
+    state = read(root / "episodes" / f"{ep}_Recovery_State.json")
+    row = make.queue_record(state, ep, p["source_key"])
+    guard_contract(make)
+    used = make.dedup_presence(p["source_key"])
+    require(set(used) == set(SITES) and all(v is False for v in used.values()),
+            "DO_NOT_REPLAY_EXISTING_PUBLICATION")
+    require(not any(lock_present(make, site, p["source_key"]) for site in SITES),
+            "PLATFORM_ATTEMPT_EXISTS")
+    locks = make.records(218326)
+    require(not any(x.get("key") == "master:motionblueprintlab:" + ep for x in locks),
+            "EPISODE_ALREADY_CLAIMED")
+    require(row["data"].get("outputUrl") in (None, ""), "QUEUE_HAS_EXISTING_DELIVERY")
+    return {"episode": ep, "status": "PREREQUISITES_VERIFIED_READ_ONLY",
+            "scheduled_slot": p["scheduled_slot"], "write_performed": False}
+
+
+class ReadOnlyMake(DispatchApi):
+    def call(self, method, path, data=None):
+        require(method == "GET" and data is None, "READ_ONLY_ONLY")
+        return super().call(method, path)
+
+    def scenario(self, sid, inputs=None):
+        require(inputs is None, "READ_ONLY_ONLY")
+        return super().scenario(sid, inputs)
+
+    def retire_legacy(self):
+        raise Blocked("READ_ONLY_ONLY")
+
+    def read_alternate(self):
+        request = urllib.request.Request(
+            MAKE + f"/scenarios/{OTHER_OLD_CLOCK}", method="GET",
+            headers={"Authorization": "Token " + self._token, "Accept": "application/json",
+                     "User-Agent": "MotionBlueprintLab-drive-readonly-preflight"})
+        try:
+            row = make_json(self._opener, request).get("scenario", {})
+        except (OSError, ValueError, TypeError) as exc:
+            raise Blocked("ALTERNATE_MAKE_CLOCK_READBACK_UNAVAILABLE") from exc
+        require(row.get("id") == OTHER_OLD_CLOCK and row.get("teamId") == TEAM
+                and type(row.get("isActive")) is bool, "ALTERNATE_CLOCK_IDENTITY_UNKNOWN")
+        return row["isActive"]
+
+
+if __name__ == "__main__":
+    import json
+    import os
+
+    a = argparse.ArgumentParser()
+    a.add_argument("--live-make-readback", action="store_true")
+    opt = a.parse_args()
+    root = Path(".")
+    now = datetime.now(TZ)
+    try:
+        if opt.live_make_readback:
+            result = preflight(root, ReadOnlyMake(os.environ.get("MBL_MAKE_API_TOKEN", "").strip()), now)
+        else:
+            p = plan(root, now)
+            result = {"episode":p["episode"], "status":p["status"], "write_performed":False}
+    except (Blocked, KeyError, ValueError, OSError, TypeError) as exc:
+        result = {"status":"BLOCKED", "reason":str(exc) if isinstance(exc, Blocked) else type(exc).__name__,
+                  "write_performed":False}
+    print(json.dumps(result, sort_keys=True))
