@@ -5,6 +5,8 @@ import argparse, json, os, re, subprocess, urllib.error, urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
+from build_make_drive_handoff import drive_id
+from native_drive_stage import PROFILE
 from native_release_bridge import make_json, MakeApi, Blocked, require, read, save, exact_qa, native_stage, REPO, MAKE, TEAM, QUEUE, YT_DEDUP, OTHER_DEDUP, EP, FLAGS
 
 AUDITS = {
@@ -121,7 +123,7 @@ def same_receipt(ep,receipt,proof):
                     str(receipt["platforms"][s].get("id"))==str(proof[s]["id"]) for s in SITES))
 
 def self_test():
-    ep="EP99"; title=ep+" | Example"
+    ep="EP13"; title=ep+" | Example"
     ids={"youtube":"Abcdefgh123","instagram":"12345678901234","facebook":"123456789012345","tiktok":"bufferPost123456"}
     vid="7714502907437108532";eid="example-readonly-execution"
     y={"id":ids["youtube"],"snippet":{"channelId":YT_CHANNEL,"title":title},"status":{"privacyStatus":"public","uploadStatus":"processed"}}
@@ -147,19 +149,44 @@ def self_test():
     rejects(tiktok,ids,title,vid,{"video":dict(t,video=dict(t["video"],privateItem=True))},eid)
     rejects(tiktok,ids,title,vid,{"video":dict(t,video=dict(t["video"],author="wrong"))},eid)
     assert not same_receipt(ep,{"episode":ep,"publication_state":"complete","platforms":{"youtube":p["youtube"]}},p)
+    class FixtureAudit:
+        def __init__(self, private): self.private=private
+        def audit(self,sid,inputs):
+            if sid==7223908: return out,eid
+            if sid==7035502: return f,eid
+            assert sid==7179616
+            return {"video":dict(t,video=dict(t["video"],privateItem=self.private))},eid
+    rejects(audit_four,FixtureAudit(True),ep,ids,title)  # three public is insufficient
+    assert set(audit_four(FixtureAudit(False),ep,ids,title))==set(SITES)
+    closed="published_four_native_public_verified_2026-12-16"
+    row={"key":"row1","data":{"episode":ep,"status":closed,"slug":"sample",
+         "outputUrl":"https://drive.usercontent.google.com/download?id=abcdefgh12345678&export=download&confirm=t"}}
+    prior={"episode":ep,"platforms":p}
+    before=lambda _:{"stage":"publication_verification","make_queue":{"key":"row1"}}
+    assert pending_rows([row],{ep},lambda _:prior,before)==[row]
+    after=lambda _:{"stage":"published","four_site_public_verified":True,
+         "publication_receipt":"published/EP13.json","make_queue":{"key":"row1","status":closed}}
+    assert pending_rows([row],{ep},lambda _:prior,after)==[]
+    assert pending_rows([row],{"EP12"},lambda _:None,before)==[]
+    import hashlib
+    sha="a"*64; cp="c"*64; key="motionblueprintlab:EP13:sample"; size=123456
+    stage={"schema":PROFILE,"source_sha256":sha,"episode":ep,"bytes":size,"stage_state":"private_exact_verified"}
+    handoff={"episode":ep,"source_sha256":sha,"bytes":size,"source_key":key,"queue_key":"row1",
+             "provider":"google_drive","status":"make_queue_ready_with_verified_download",
+             "publication_copy_sha256":cp,"delivery_url_sha256":hashlib.sha256(row["data"]["outputUrl"].encode()).hexdigest()}
+    assert make_handoff_proof(ep,row,(sha,size,key),stage,handoff,cp)["delivery_transport"]=="google_drive"
+    rejects(make_handoff_proof,ep,row,(sha,size,key),stage,dict(handoff,source_sha256="b"*64),cp)
+    rejects(make_handoff_proof,ep,row,(sha,size,key),stage,dict(handoff,delivery_url_sha256="b"*64),cp)
+    rejects(make_handoff_proof,ep,row,(sha,size,key),stage,dict(handoff,queue_key="row2"),cp)
+    rejects(make_handoff_proof,ep,row,(sha,size,key),stage,handoff,"d"*64)
+    rejects(make_handoff_proof,ep,row,(sha,size,key),stage,dict(handoff,provider="cloudinary"),cp)
     print("NATIVE_PUBLIC_AUDIT_SELF_TEST_PASS")
 
 def drive_release_proof(ep,row,state,q):
     import hashlib
-    from urllib.parse import urlsplit,parse_qs
     intent=read(Path("episodes",ep+"_Drive_Dispatch.json"))
     url=row["data"].get("outputUrl","")
-    u=urlsplit(url)
-    args=parse_qs(u.query,strict_parsing=True)
-    require(ep=="EP12" and u.scheme=="https" and u.netloc=="drive.usercontent.google.com"
-            and u.path=="/download" and not u.fragment and set(args)<={"id","export","confirm","resourcekey"}
-            and len(args.get("id",[]))==1 and re.fullmatch(r"[A-Za-z0-9_-]{12,160}",args["id"][0])
-            and args.get("export")==["download"] and args.get("confirm")==["t"],"INVALID_DRIVE_DELIVERY_URL")
+    require(drive_id(url),"INVALID_DRIVE_DELIVERY_URL")
     digest,size,expected_key=exact_qa(ep,state,q)
     require(intent.get("episode")==ep and intent.get("queue_key")==row["key"]
             and intent.get("source_sha256")==digest and intent.get("bytes")==size
@@ -172,6 +199,62 @@ def drive_release_proof(ep,row,state,q):
             and drive.get("stage_state")=="private_exact_verified","DRIVE_STAGE_PROOF_MISMATCH")
     return digest,size,expected_key
 
+
+def make_handoff_path(ep):
+    require(isinstance(ep,str) and EP.fullmatch(ep)
+            and ep=="EP"+str(int(ep[2:])).zfill(2) and int(ep[2:])>=13,"INVALID_MAKE_DRIVE_EPISODE")
+    return Path("episodes",ep+"_Make_Drive_Handoff.json")
+
+
+def make_handoff_proof(ep,row,identity,stage,handoff,expected_copy_sha):
+    import hashlib
+    digest,size,key=identity
+    data=row["data"]
+    require(handoff.get("status")=="make_queue_ready_with_verified_download"
+            and handoff.get("provider")=="google_drive"
+            and (handoff.get("episode"),handoff.get("source_sha256"),handoff.get("bytes"),
+                 handoff.get("source_key"),handoff.get("queue_key"))==(ep,digest,size,key,row["key"])
+            and re.fullmatch(r"[a-f0-9]{64}",expected_copy_sha or "")
+            and handoff.get("publication_copy_sha256")==expected_copy_sha
+            and data.get("episode")==ep and key==f"motionblueprintlab:{ep}:{data.get('slug')}"
+            and (data.get("status") in DISPATCHED or is_closed(data.get("status"))),
+            "MAKE_DRIVE_HANDOFF_MISMATCH")
+    url=data.get("outputUrl","")
+    require(drive_id(url) and handoff.get("delivery_url_sha256")==hashlib.sha256(url.encode()).hexdigest(),
+            "MAKE_DRIVE_DOWNLOAD_EVIDENCE_MISMATCH")
+    require(stage=={"schema":PROFILE,"episode":ep,"source_sha256":digest,"bytes":size,
+                    "stage_state":"private_exact_verified"}, "DRIVE_STAGE_PROOF_MISMATCH")
+    return {"delivery_transport":"google_drive","staging_proof":str(make_handoff_path(ep)),
+            "delivery_url_sha256":handoff["delivery_url_sha256"]}
+
+
+def is_closed(status):
+    return isinstance(status,str) and re.fullmatch(r"published_four_native_public_verified_\d{4}-\d{2}-\d{2}",status) is not None
+
+
+def pending_rows(rows,allowed,receipt_for,state_for):
+    result=[]
+    for row in rows:
+        d=row.get("data",{}); ep=d.get("episode"); status=d.get("status")
+        if ep not in allowed:
+            continue
+        if status in DISPATCHED:
+            result.append(row)
+        elif is_closed(status) and int(ep[2:])>=13:
+            receipt=receipt_for(ep)
+            state=state_for(ep)
+            if not (receipt and state and state.get("stage")=="published"
+                    and state.get("four_site_public_verified") is True
+                    and state.get("publication_receipt")==str(Path("published",ep+".json"))
+                    and state.get("make_queue",{}).get("key")==row.get("key")
+                    and state.get("make_queue",{}).get("status")==status):
+                result.append(row)
+    return result
+
+
+def optional_json(path):
+    return read(path) if path.is_file() else None
+
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--self-test",action="store_true")
@@ -183,7 +266,8 @@ def main():
     api=AuditApi(token)
     allowed={x["episode"] for x in read("editorial/Motion_Blueprint_Lab_Rotation.json")["fixed_examples"] if EP.fullmatch(x.get("episode",""))}
     rows=api.records(QUEUE)
-    pending=[r for r in rows if r.get("data",{}).get("episode") in allowed and r["data"].get("status") in DISPATCHED]
+    pending=pending_rows(rows,allowed,lambda ep:optional_json(Path("published",ep+".json")),
+                         lambda ep:optional_json(Path("episodes",ep+"_Recovery_State.json")))
     if args.regression:
         candidates=[r for r in rows if r.get("data",{}).get("episode") in allowed and r["data"].get("status","").startswith("published_four_native_public_verified") and Path("published",r["data"]["episode"]+".json").is_file()]
         require(candidates,"NO_PUBLISHED_REGRESSION_EPISODE")
@@ -207,19 +291,29 @@ def main():
     require(state.get("make_queue",{}).get("key")==row["key"],"STATE_QUEUE_KEY_MISMATCH")
     q=read(Path("episodes",ep+"_R3_Release_QA.json"))
     drive_intent=Path("episodes",ep+"_Drive_Dispatch.json").is_file()
-    stage={} if drive_intent else read(Path("episodes",ep+"_Native_Staging.json"))
+    new_drive=int(ep[2:])>=13
     if receipt_path.exists():
         receipt=read(receipt_path)
         require(same_receipt(ep,receipt,proof),"EXISTING_RECEIPT_MISMATCH")
+        if new_drive:
+            require(receipt.get("delivery_transport")=="google_drive" and receipt.get("source_key")==key
+                    and receipt.get("source_sha256")==q.get("source_sha256")
+                    and receipt.get("staging_proof")==str(make_handoff_path(ep)),"EXISTING_DRIVE_IDENTITY_MISMATCH")
     else:
         require(state.get("stage") not in {"published"} and state.get("four_site_public_verified") is False,"STATE_ALREADY_CLOSED")
         # Validate the pre-release evidence even if state has advanced to verification.
         st=dict(state,stage="render_qa") if state.get("stage")=="publication_verification" else state
-        if drive_intent:
+        if new_drive:
+            digest,size,expected_key=exact_qa(ep,st,q)
+            require(expected_key==key,"DRIVE_SOURCE_KEY_MISMATCH")
+            delivery=make_handoff_proof(ep,row,(digest,size,key),read(Path("episodes",ep+"_Drive_Staging.json")),
+                                        read(make_handoff_path(ep)),q["publication_copy"].get("sha256"))
+        elif drive_intent:
             digest,size,expected_key=drive_release_proof(ep,row,st,q)
             require(expected_key==key,"DRIVE_SOURCE_KEY_MISMATCH")
             delivery={"delivery_transport":"google_drive","staging_proof":f"episodes/{ep}_Drive_Dispatch.json"}
         else:
+            stage=read(Path("episodes",ep+"_Native_Staging.json"))
             digest,size,expected_key=exact_qa(ep,st,q)
             native_stage(ep,q,stage,digest,size)
             require(expected_key==key and stage.get("status")=="cloudinary_exact_binary_verified"
@@ -239,7 +333,11 @@ def main():
     fresh=[r for r in api.records(QUEUE) if r.get("data",{}).get("episode")==ep]
     require(len(fresh)==1 and fresh[0]["key"]==row["key"],"QUEUE_CHANGED")
     status=fresh[0]["data"].get("status","")
-    if not status.startswith("published_four_native_public_verified"):
+    fresh_data=fresh[0]["data"]
+    require(fresh_data.get("slug")==data.get("slug") and fresh_data.get("approval")=="approved"
+            and all(fresh_data.get(k)=="verified" for k in FLAGS),"QUEUE_IDENTITY_OR_QA_CHANGED")
+    if not is_closed(status):
+        require(fresh_data.get("outputUrl")==data.get("outputUrl"),"QUEUE_DELIVERY_CHANGED")
         require(status in DISPATCHED and fresh[0]["data"].get("approval")=="approved" and all(fresh[0]["data"].get(k)=="verified" for k in FLAGS),"QUEUE_STATUS_CHANGED")
         patch={"status":"published_four_native_public_verified_"+datetime.now(ZoneInfo("Asia/Taipei")).date().isoformat(),"lastUpdated":datetime.now(ZoneInfo("Asia/Taipei")).date().isoformat()}
         api.call("PATCH",f"/data-stores/{QUEUE}/data/"+row["key"],patch)
