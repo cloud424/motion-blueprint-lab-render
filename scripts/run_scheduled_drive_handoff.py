@@ -116,11 +116,17 @@ class GitLedger:
     def load_intent(self,ep):
         p=self.name(ep)
         path=self.root/p
-        if not path.is_file():
+        # A missing file in a stale clone is not authoritative absence.
+        head=self.aligned()
+        tracked=self.git("ls-tree",head,"--",p.as_posix())
+        if not tracked:
+            require(not path.exists() and not path.is_symlink(),"UNCOMMITTED_PREPARE_INTENT")
+            require(self.aligned()==head,"MAIN_MOVED_REPLAN_NO_WRITE")
             return None
-        tracked=self.git("show","HEAD:"+p.as_posix())
+        require(path.is_file() and not path.is_symlink(),"TRACKED_PREPARE_INTENT_NOT_AVAILABLE")
         value=read(path)
-        require(json.loads(tracked)==value,"UNCOMMITTED_PREPARE_INTENT")
+        require(json.loads(self.git("show",head+":"+p.as_posix()))==value,"UNCOMMITTED_PREPARE_INTENT")
+        require(self.aligned()==head,"MAIN_MOVED_REPLAN_NO_WRITE")
         return value
     def write(self,ep,value,proof=False):
         p=self.name(ep,proof)
@@ -184,4 +190,3 @@ if __name__=="__main__":
         print(json.dumps({"status":"HANDOFF_BLOCKED","reason":str(exc) if isinstance(exc,Blocked)
                           else type(exc).__name__},sort_keys=True))
         raise SystemExit(2)
-
