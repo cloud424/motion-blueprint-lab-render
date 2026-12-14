@@ -58,6 +58,7 @@ jobs:
           python3 -m py_compile contract/scripts/preflight_make_drive.py contract/scripts/plan_next_drive_make_release.py contract/scripts/build_make_drive_handoff.py contract/scripts/verify_make_drive_release_evidence.py
           PYTHONPATH=contract/scripts python3 -m unittest -v test_prepare_scheduled_make_delivery test_source_topic_fallback test_run_scheduled_drive_handoff test_retire_expired_drive_ticket test_verify_make_ticket_fence test_bounded_archival_download
           python3 contract/scripts/source_provider_policy.py
+          PYTHONPATH=contract/scripts python3 -m unittest -v test_reviewed_source_overlay
           node contract/scripts/make_drive_clock_gate.test.js
           python3 contract/scripts/reconcile_native_publication.py --self-test
           python3 contract/scripts/cleanup_make_drive_delivery.py --self-test
