@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from html.parser import HTMLParser
 from pathlib import Path
+from bounded_archival_download import media_cap
 
 COMMONS_API="https://commons.wikimedia.org/w/api.php"
 AGENT="MotionBlueprintLab/1.0 (https://github.com/cloud424/motion-blueprint-lab-render; licensed documentary footage research)"
@@ -80,7 +81,7 @@ def canonical_commons_asset(item):
     if len(info)!=1:raise ValueError("Commons original missing")
     i=info[0];e=i.get("extmetadata",{})
     if not commons_video_mime(i.get("mime",""),pages[0]["title"]):raise ValueError("Commons non-video original")
-    if not 0<int(i.get("size",0))<=380000000:raise ValueError("Commons original exceeds bounded size")
+    if not 0<int(i.get("size",0)):raise ValueError("Commons original byte count unavailable")
     if field(e,"Restrictions").lower() not in ("","none","no restrictions"):raise ValueError("Commons restrictions require separate review")
     if not field(e,"Artist"):raise ValueError("Commons author missing")
     if item.get("license")==DVIDS_TERMS:
@@ -96,7 +97,9 @@ def canonical_commons_asset(item):
     if u.scheme!="https" or u.netloc!="upload.wikimedia.org" or not u.path.startswith("/wikipedia/commons/"):raise ValueError("Commons original URL outside official media")
     raw=i.get("sha1","")
     if not re.fullmatch(r"[0-9a-z]{20,40}",raw):raise ValueError("Commons original hash missing")
-    return url,{"provider":"wikimedia_commons","page_id":pages[0].get("pageid"),"sha1":raw,"bytes":i["size"],"author_metadata":field(e,"Artist"),"license_metadata":field(e,"LicenseShortName")}
+    proof={"provider":"wikimedia_commons","page_id":pages[0].get("pageid"),"sha1":raw,"bytes":i["size"],"author_metadata":field(e,"Artist"),"license_metadata":field(e,"LicenseShortName")}
+    if i["size"]>media_cap(item,proof):raise ValueError("Commons original exceeds verified bounded size")
+    return url,proof
 
 def sha1_matches(path,expected):
     h=hashlib.sha1()
