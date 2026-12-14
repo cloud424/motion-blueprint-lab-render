@@ -10,7 +10,7 @@ import urllib.request
 from datetime import timedelta
 from pathlib import Path
 
-from build_make_drive_handoff import at, build_receipt, drive_id
+from build_make_drive_handoff import at, build_receipt, drive_id, release_window_contains
 from native_child_recovery import guard_contract, lock_present
 from native_dispatch import CHILDREN, LEGACY, MASTER, QUEUE
 from native_release_bridge import Blocked, NoRedirect, ready_payload, read, require
@@ -79,7 +79,7 @@ def prepare(root, make, drive_factory, read_channels, clock, *,
             "EXACT_RELEASE_EVIDENCE_CHANGED")
     slot = at(p["scheduled_slot"])
     def due():
-        return timedelta() <= clock() - slot <= timedelta(minutes=20)
+        return release_window_contains(clock(), slot)
     first = make.queue_record(state, ep, key)
     intent = load_intent(ep)
     existing_url = first["data"].get("outputUrl")
@@ -91,6 +91,7 @@ def prepare(root, make, drive_factory, read_channels, clock, *,
                 hashlib.sha256(existing_url.encode()).hexdigest() == intent.get("delivery_url_sha256")
                 and first["data"].get("status") == "ready_for_autopublish",
                 "PREPARED_QUEUE_OR_INTENT_RECONCILE_ONLY")
+    require(due(), "DELIVERY_WINDOW_CLOSED")
     # Validate practical queue fields and the receiving channel before opening a copy.
     fields = payload(ep, qa, state, "https://placeholder.invalid/prepared.mp4", key, sha)
     rows, checked = read_channels()
@@ -103,6 +104,7 @@ def prepare(root, make, drive_factory, read_channels, clock, *,
             and timedelta() <= clock() - checked <= timedelta(minutes=20),
             "TIKTOK_CONNECTION_NOT_VERIFIED")
     clear(make, ep, key)
+    require(due(), "DELIVERY_WINDOW_CLOSED")
     drive = drive_factory()
     if intent is not None:
         # Handles a lost response or interrupted proof write AFTER Make accepted the patch.
@@ -143,3 +145,4 @@ def prepare(root, make, drive_factory, read_channels, clock, *,
             all(after["data"].get(k) == fields[k] for k in fields),
             "MAKE_QUEUE_WRITE_READBACK_MISMATCH")
     return build_receipt(p, delivery, qa, after, rows, used, checked.isoformat(), clock())
+
