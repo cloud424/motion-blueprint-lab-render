@@ -1,14 +1,15 @@
 import hashlib
 import json
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase, main
 
-from build_make_drive_handoff import FLAGS, SITES, TIKTOK_BUFFER_ID
+from build_make_drive_handoff import FLAGS, SITES, TIKTOK_BUFFER_ID, release_window_contains
 from native_dispatch import LEGACY, MASTER, QUEUE
 from native_release_bridge import Blocked
 from prepare_scheduled_make_delivery import prepare
+from plan_next_drive_make_release import window
 from scheduled_drive_delivery import Delivery, copy_spec, resume_exact_delivery
 from native_drive_stage import identity
 
@@ -197,6 +198,34 @@ class Preparation(TestCase):
         with self.assertRaisesRegex(Blocked, "ANONYMOUS_COPY_DIFFERS"):
             resume_exact_delivery(drive, self.plan, proof, self.url, lambda *_: False)
 
+    def test_same_half_open_window_in_plan_and_mutation(self):
+        start = datetime.fromisoformat(self.slot)
+        cutoff = start + timedelta(minutes=20)
+        just_before = cutoff - timedelta(microseconds=1)
+        self.assertTrue(release_window_contains(start, start))
+        self.assertTrue(release_window_contains(just_before.astimezone(timezone.utc), start))
+        self.assertFalse(release_window_contains(cutoff, start))
+        self.assertFalse(release_window_contains(start - timedelta(microseconds=1), start))
+        self.assertFalse(release_window_contains(start.replace(tzinfo=None), start))
+        self.assertEqual(window(start, just_before), (start, start))
+        actual, next_at = window(start, cutoff)
+        self.assertIsNone(actual)
+        self.assertEqual(next_at.isoformat(), "2026-12-18T02:00:00+08:00")
+        self.now = cutoff
+        with self.assertRaisesRegex(Blocked, "DELIVERY_WINDOW_CLOSED"):
+            self.run_prepare()
+        self.assertEqual(self.events, [])
+        self.assertEqual(self.intents, {})
+
+    def test_close_during_read_only_preflight_never_opens_copy(self):
+        def slow_read(*unused):
+            self.now = datetime.fromisoformat("2026-12-16T02:20:00+08:00")
+            return dict.fromkeys(SITES, False)
+        with self.assertRaisesRegex(Blocked, "DELIVERY_WINDOW_CLOSED"):
+            self.run_prepare(clear=slow_read)
+        self.assertEqual(self.events, [])
+        self.assertEqual(self.intents, {})
+
     def test_outside_window_is_no_write(self):
         self.plan["status"] = "WAIT_SCHEDULE"
         self.assertIs(self.run_prepare()["write_performed"], False)
@@ -205,3 +234,4 @@ class Preparation(TestCase):
 
 if __name__ == "__main__":
     main()
+
