@@ -25,10 +25,14 @@ class Store:
         self.master = False
         self.sites = dict.fromkeys(SITES,False)
         self.protocol = FENCE_PROTOCOL
+        self.atomic = True
         self.on_claim = None
         self.on_update = None
         self.events = []
     def fence_protocol(self): return self.protocol
+    def queue_retirement_is_atomic(self,k):
+        assert k == T["queue_key"]
+        return self.atomic
     def submission_evidence(self, ep, key):
         assert ep == EP and key == T["source_key"]
         return dict(authoritative=True,master=self.master,sites=self.sites)
@@ -102,6 +106,23 @@ class ExpiredTicketTests(unittest.TestCase):
         self.s.protocol=None
         self.blocked("FENCE_NOT_DEPLOYED")
         self.assertFalse(self.s.events)
+    def test_no_atomic_queue_halts_before_irreversible_fence(self):
+        for value in (False, None, "verified", 1):
+            self.s.atomic = value
+            self.blocked("QUEUE_ATOMIC_RETIREMENT_UNPROVEN")
+            self.assertFalse(self.s.events)
+            self.assertEqual(self.s.q["status"], "ready_for_autopublish")
+    def test_submission_starts_during_metadata_reads(self):
+        read = self.d.read
+        def call(f):
+            if f == COPY:
+                self.s.sites["facebook"] = True
+            return read(f)
+        self.d.read = call
+        self.blocked("SUBMISSION_NOT_EXCLUDED")
+        self.assertNotIn("retire", self.s.events)
+        self.assertEqual(self.s.q["outputUrl"], URL)
+
     def test_still_open_or_drain_period(self):
         self.blocked("WINDOW_NOT_EXPIRED",now=NOW-timedelta(minutes=4))
     def test_pending_or_unknown_site(self):
