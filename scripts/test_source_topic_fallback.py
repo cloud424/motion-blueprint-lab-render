@@ -1,5 +1,7 @@
 from datetime import datetime, timedelta, timezone
 import copy
+import hashlib
+import json
 import unittest
 from source_topic_fallback import Blocked, plan_replacement, SITES
 
@@ -36,8 +38,62 @@ class Fallback(unittest.TestCase):
                      "url":"https://example.org/"+role,"license":"https://creativecommons.org/licenses/by/4.0/",
                      "independent_review_sha256":"5"*64})
 
+    def seal(self, rounds=None, *, override_origins=None):
+        receipts = {}
+        for r in self.rounds if rounds is None else rounds:
+            body={k:v for k,v in r.items() if k!="raw_evidence_sha256"}
+            names=(override_origins or {}).get(r["run_id"], ["origin_"+r["family"]])
+            raw=json.dumps(body|{"schema":"mbl.provider_search_receipt.v1",
+                                 "original_collections":names},sort_keys=True).encode()
+            digest=hashlib.sha256(raw).hexdigest()
+            r["raw_evidence_sha256"]=digest
+            receipts[(r["run_id"],digest)]=raw
+        return lambda run,digest: receipts.get((run,digest))
+
+    def actual(self, reader, verify=lambda _:True):
+        return plan_replacement(self.rotation,self.state,self.old,self.cores,self.rounds,
+                                self.backup,self.check,self.now,verify_asset=verify,load_verified_search=reader)
+
     def plan(self,verify=lambda _:True):
-        return plan_replacement(self.rotation,self.state,self.old,self.cores,self.rounds,self.backup,self.check,self.now,verify_asset=verify)
+        return self.actual(self.seal(),verify)
+
+    def test_provider_mirrors_are_not_independent_collections(self):
+        reader=self.seal(override_origins={1:["archive_lvr"],2:["archive_lvr","archive_second"]})
+        with self.assertRaisesRegex(Blocked,"TWO_INDEPENDENT"): self.actual(reader)
+        reader=self.seal(override_origins={1:["archive_lvr"],2:["archive_second"]})
+        self.assertEqual(self.actual(reader)["new_state"]["episode"],"EP13")
+
+    def test_synthetic_summary_without_actual_reader_or_receipt_stops(self):
+        self.seal()
+        with self.assertRaisesRegex(Blocked,"TRUSTED_SOURCE_SEARCH_READER_REQUIRED"): self.actual(None)
+        with self.assertRaisesRegex(Blocked,"SOURCE_SEARCH_RECEIPT_NOT_VERIFIED"): self.actual(lambda *_: None)
+
+    def test_manifest_and_role_edits_do_not_reuse_valid_receipt(self):
+        reader=self.seal()
+        self.rounds[1]["role_results"]["mixing"]["completed_query_count"] += 1
+        with self.assertRaisesRegex(Blocked,"SOURCE_SEARCH_RECEIPT_NOT_VERIFIED"): self.actual(reader)
+
+    def test_wrong_returned_bytes_or_malformed_origins_block(self):
+        reader=self.seal()
+        with self.assertRaisesRegex(Blocked,"SOURCE_SEARCH_RECEIPT_NOT_VERIFIED"):
+            self.actual(lambda *args: reader(*args)+b" ")
+        for bad in (["same","same"], ["https://mirror.org"], [], [1]):
+            reader=self.seal(override_origins={2:bad})
+            with self.assertRaisesRegex(Blocked,"SOURCE_SEARCH_RECEIPT_NOT_VERIFIED"): self.actual(reader)
+
+    def test_double_json_key_in_pinned_blob_is_rejected(self):
+        reader=self.seal()
+        r=self.rounds[0]
+        raw=reader(r["run_id"],r["raw_evidence_sha256"])
+        raw=b'{"run_id":1,'+raw[1:]
+        r["raw_evidence_sha256"]=hashlib.sha256(raw).hexdigest()
+        digest=r["raw_evidence_sha256"]
+        with self.assertRaisesRegex(Blocked,"SOURCE_SEARCH_RECEIPT_NOT_VERIFIED"):
+            self.actual(lambda i,h: raw if h==digest else reader(i,h))
+
+    def test_positive_summary_cannot_contain_only_negative_roles(self):
+        self.rounds[0]["status"]="complete_commercial_core_footage_available"
+        with self.assertRaisesRegex(Blocked,"SOURCE_SEARCH_STATUS_CONTRADICTS_ROLE_OUTCOMES"): self.plan()
 
     def test_preserves_episode_and_archives_without_inheriting_artifacts(self):
         p=self.plan()
