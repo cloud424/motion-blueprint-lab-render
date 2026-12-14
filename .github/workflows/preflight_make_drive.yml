@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/preflight_make_drive.yml'
       - '.github/workflows/native_dispatch.yml'
+      - 'scripts/reconcile_native_publication.py'
       - 'scripts/preflight_make_drive.py'
       - 'scripts/plan_next_drive_make_release.py'
       - 'scripts/build_make_drive_handoff.py'
@@ -38,6 +39,7 @@ jobs:
           set -euo pipefail
           python3 -m py_compile contract/scripts/preflight_make_drive.py contract/scripts/plan_next_drive_make_release.py contract/scripts/build_make_drive_handoff.py contract/scripts/verify_make_drive_release_evidence.py
           node contract/scripts/make_drive_clock_gate.test.js
+          python3 contract/scripts/reconcile_native_publication.py --self-test
           python3 - <<'PY'
           from pathlib import Path
           wf = Path('contract/.github/workflows/native_dispatch.yml').read_text()
