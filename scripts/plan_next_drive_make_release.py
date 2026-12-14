@@ -2,13 +2,14 @@
 """Generic Google Drive release planning; no posting or permission changes."""
 from datetime import datetime, timedelta
 import json
+import re
 from pathlib import Path
 from zoneinfo import ZoneInfo
 from native_dispatch import load_receipt, next_slot, select_head
 from native_release_bridge import Blocked, read, require
 from drive_release_contract import next_drive_release
 from native_drive_stage import identity
-from build_make_drive_handoff import release_window_contains
+from build_make_drive_handoff import at, release_window_contains
 
 def window(earliest, now):
     """Choose the current legitimate Make window for an overdue head, never a stale ticket."""
@@ -22,6 +23,37 @@ def window(earliest, now):
                 return tick, tick
             break
     return None, max(earliest, next_slot(now))
+
+def unresolved_ticket(root, episode, planned_slot, sha256, source_key, size, earliest):
+    """Read local durable evidence only. Never replace or assume absence of attempts.
+
+    A different or malformed ticket forces reconciliation before the workflow
+    can contact a queue provider or create any new scoped Drive object.
+    """
+    file = root/"episodes"/(episode+"_Make_Drive_Intent.json")
+    if not file.exists():
+        return None
+    try:
+        t = read(file)
+        required = {"status", "version", "provider", "episode", "source_sha256", "bytes",
+                    "source_key", "queue_key", "scheduled_slot", "earliest_slot", "delivery_url_sha256"}
+        if set(t) != required or t["status"] != "exact_make_queue_patch_intent" or type(t["version"]) is not int or t["version"] != 1:
+            raise ValueError("ticket shape")
+        if (t["episode"] != episode or t["provider"] != "google_drive" or
+            type(t["bytes"]) is not int or t["bytes"] != size or t["source_key"] != source_key or
+            t["source_sha256"] != sha256 or not re.fullmatch(r"[A-Za-z0-9._:-]+", t["queue_key"]) or
+            not re.fullmatch(r"[a-f0-9]{64}",t["delivery_url_sha256"])):
+            raise ValueError("ticket source")
+        old = at(t["scheduled_slot"])
+        prior = at(t["earliest_slot"])
+        local=old.astimezone(ZoneInfo("Asia/Taipei"))
+        if prior != earliest or old < prior or local.weekday() not in (0,2,4) or (local.hour,local.minute,local.second,local.microsecond)!=(2,0,0,0):
+            raise ValueError("ticket slot")
+        if old == planned_slot:
+            return None
+        return "WAIT_STALE_DRIVE_TICKET_RETIREMENT" if old < planned_slot else "WAIT_FUTURE_DRIVE_TICKET_RECONCILIATION"
+    except (Blocked, KeyError, OSError, ValueError, TypeError):
+        return "WAIT_INVALID_DRIVE_TICKET_RECONCILIATION"
 
 def plan(root, now, receipt_loader=load_receipt):
     policy=read(root/"editorial/Native_Dispatch_Policy.json")
@@ -43,6 +75,10 @@ def plan(root, now, receipt_loader=load_receipt):
         r=next_drive_release(policy,rotation,receipt_loader,lambda e:tuple(read(p) for p in paths),now)
     except (Blocked,KeyError,ValueError,TypeError) as exc:
         return base|{"status":"WAIT_EXACT_RELEASE_GATE","blocker":str(exc) if isinstance(exc,Blocked) else type(exc).__name__}
+    orphan=unresolved_ticket(root,episode,delivery_slot,r["sha256"],r["sourceKey"],r["bytes"],slot)
+    if orphan:
+        return base|{"status":orphan,"new_delivery_allowed":False,
+                     "queue_or_platform_attempt_absence_proven":False}
     name,props=identity(episode,r["sha256"])
     # This specifies the copied identity, but intentionally does not make a
     # public object or assume a media URL can be parsed as proof.
