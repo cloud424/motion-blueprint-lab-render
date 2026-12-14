@@ -1,0 +1,62 @@
+{
+  "scope": "private alternative-topic feasibility only; not two independent search rounds, not a topic switch and not a release package",
+  "episode_research": "EP13 same-lane unused backup",
+  "topic_key": "weaving",
+  "suggested_title": "How Traditional Looms Worked",
+  "historical_scope": "1978–79 LVR archival documentation of a reconstruction of rural linen weaving in Dickenschied, Germany; not ancient live footage",
+  "source_ledger_sha256": "5498e338d8175d17c751bafa573d6103a06195bda312f142762d8847c0821f7a",
+  "source_family_count": 1,
+  "assets": [
+    {
+      "role": "warp_preparation",
+      "source_title": "File:Bäuerliche Leinenweberei - 1. Schären der Kette.webm",
+      "original_collection": "lvr_rural_linen_weaving_dickenschied",
+      "commons_page_id": 95960677,
+      "source_page": "https://commons.wikimedia.org/wiki/File:B%C3%A4uerliche_Leinenweberei_-_1._Sch%C3%A4ren_der_Kette.webm",
+      "creator": "Gabriel Simons / LVR-Institut für Landeskunde und Regionalgeschichte",
+      "license": "https://creativecommons.org/licenses/by/3.0",
+      "sha1": "2887df88ed19fd4e26ff04b0b07cbb0b10f94456",
+      "sha256": "6e0f3ab58d0ff9e6410cc27cc05513a7601470d1c65cf543f66f442cde7dc87b",
+      "bytes": 76107062,
+      "original_full_decode": true,
+      "preview_window_seconds": [
+        424,
+        440
+      ],
+      "preview_sha256": "f088e5a57d5fc687a9e4282e0a90a147e0248fe9d66df35b06742320fb817983",
+      "preview_full_decode": true,
+      "lightest_floor_min_luminance": 102.534,
+      "motion_change_pairs": 47,
+      "physical_content": "Threads travel onto a rotating warping mill; hand and moving wooden frame remain visible."
+    },
+    {
+      "role": "handloom_weaving",
+      "source_title": "File:Bäuerliche Leinenweberei - 4. Die Herstellung von Leinwand.webm",
+      "original_collection": "lvr_rural_linen_weaving_dickenschied",
+      "commons_page_id": 96069424,
+      "source_page": "https://commons.wikimedia.org/wiki/File:B%C3%A4uerliche_Leinenweberei_-_4._Die_Herstellung_von_Leinwand.webm",
+      "creator": "Gabriel Simons / LVR-Institut für Landeskunde und Regionalgeschichte",
+      "license": "https://creativecommons.org/licenses/by/3.0",
+      "sha1": "6116cc58ef34210e3084dd21c8f82c06b99ac71b",
+      "sha256": "75652c0d26f81d902f5bfcd361e282e1ea33678dd8a4f726c36e9be930225293",
+      "bytes": 137768119,
+      "original_full_decode": true,
+      "preview_window_seconds": [
+        258,
+        274
+      ],
+      "preview_sha256": "d75a82e0bbb0e8275edff2ffdca1684dea24810567a3b2728d6a285e8dfcd511",
+      "preview_full_decode": true,
+      "lightest_floor_min_luminance": 115.233,
+      "motion_change_pairs": 47,
+      "physical_content": "The weaver alternates a shuttle/hand movement across the warp with movement of the loom beater; continuous side-angle framing."
+    }
+  ],
+  "references_for_mechanism": [
+    "https://americanhistory.si.edu/collections/object/nmah_640517",
+    "https://africa.si.edu/collection/object/nmafa_63-1-7"
+  ],
+  "reuse_notes": "Each bounded proxy keeps the full image with padding and removes source audio. Credit Gabriel Simons / LVR and CC BY 3.0 with links and edit disclosure on any future cut. Two distinct films in one original series; do not count them as independent providers or use the rejected fade-to-black slice.",
+  "owner_or_pipeline_approval": false,
+  "backup_formal_gate": "PENDING additional distinct visuals, locked factual narrative, exact source review and trusted core-negative search receipts on original topic; no Make queue, no Drive permission, no release."
+}
