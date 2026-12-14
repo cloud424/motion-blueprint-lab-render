@@ -103,14 +103,14 @@ class Preparation(TestCase):
             self.run_prepare()
         self.assertEqual(self.events, [])
 
-    def test_duplicate_after_copy_closes_before_patch(self):
+    def test_observed_attempt_after_copy_does_not_revoke(self):
         def clear(*unused):
             if self.events:
                 raise Blocked("EXISTING_ATTEMPT")
             return dict.fromkeys(SITES, False)
-        with self.assertRaisesRegex(Blocked, "EXISTING_ATTEMPT"):
+        with self.assertRaisesRegex(Blocked, "COPY_RECONCILE"):
             self.run_prepare(clear=clear)
-        self.assertEqual(self.events, ["open", "close"])
+        self.assertEqual(self.events, ["open"])
 
     def test_ambiguous_patch_never_revokes_or_retries(self):
         def patch(key, fields):
@@ -155,9 +155,38 @@ class Preparation(TestCase):
         self.assertEqual(self.events, ["open", "persist", "patch"])
 
     def test_no_persist_never_writes_queue(self):
-        with self.assertRaisesRegex(Blocked, "DURABLE_HANDOFF"):
+        with self.assertRaisesRegex(Blocked, "INTENT_OR_QUEUE_RECONCILE"):
             self.run_prepare(persist_intent=lambda *unused: None)
-        self.assertEqual(self.events, ["open", "close"])
+        self.assertEqual(self.events, ["open"])
+
+    def test_git_push_commits_but_response_is_lost_no_revoke(self):
+        def uncertain(ep, doc):
+            self.persist(ep,doc)
+            raise OSError("HTTP acknowledgment disappeared")
+        with self.assertRaisesRegex(Blocked,"INTENT_OR_QUEUE_RECONCILE"):
+            self.run_prepare(persist_intent=uncertain)
+        self.assertIn("EP13",self.intents)
+        self.assertEqual(self.events,["open","persist"])
+        with self.assertRaisesRegex(Blocked,"RECONCILE_ONLY"):
+            self.run_prepare()
+        self.assertEqual(self.events,["open","persist"])
+
+    def test_queue_changes_after_durable_intent_no_revoke_or_patch(self):
+        def changed(ep, doc):
+            self.persist(ep,doc)
+            self.data["status"]="uncertain_manual_attempt"
+        with self.assertRaisesRegex(Blocked,"INTENT_OR_QUEUE_RECONCILE"):
+            self.run_prepare(persist_intent=changed)
+        self.assertEqual(self.events,["open","persist"])
+
+    def test_pre_ticket_known_empty_can_close_after_open(self):
+        def late(*args):
+            result=self.open(*args)
+            self.now+=timedelta(minutes=25)
+            return result
+        with self.assertRaisesRegex(Blocked,"QUEUE_CHANGED_BEFORE_HANDOFF"):
+            self.run_prepare(open_delivery=late)
+        self.assertEqual(self.events,["open","close"])
 
     def test_drive_resume_reads_scope_and_anonymous_bytes_only(self):
         class FakeDrive:
@@ -275,4 +304,3 @@ class Preparation(TestCase):
 
 if __name__ == "__main__":
     main()
-
