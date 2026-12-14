@@ -1,0 +1,35 @@
+name: Motion Blueprint Lab | Drive-to-Make handoff preflight (read only)
+on:
+  push:
+    branches: [repair/reusable-drive-release-contract]
+    paths:
+      - '.github/workflows/preflight_make_drive.yml'
+      - 'scripts/preflight_make_drive.py'
+      - 'scripts/plan_next_drive_make_release.py'
+      - 'scripts/build_make_drive_handoff.py'
+      - 'scripts/make_drive_clock_gate.js'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  read_only:
+    if: github.repository == 'cloud424/motion-blueprint-lab-render'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate code and read the first blocked release stage without credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/preflight_make_drive.py scripts/plan_next_drive_make_release.py scripts/build_make_drive_handoff.py
+          node --check scripts/make_drive_clock_gate.js
+          python3 scripts/preflight_make_drive.py > handoff-preflight.json
+          python3 - <<'PY'
+          import json
+          x = json.load(open('handoff-preflight.json'))
+          assert x.get('write_performed') is False and x.get('status') != 'BLOCKED', x
+          print(json.dumps(x, sort_keys=True))
+          PY
