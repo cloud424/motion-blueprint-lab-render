@@ -1,0 +1,192 @@
+name: Motion Blueprint Lab | Stage one approved episode privately
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/stage_one_private_drive_episode.yml']
+  workflow_dispatch:
+    inputs:
+      private_drive_episode:
+        description: 'Exact approved episode, for example EP12'
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mbl-native-approved-staging
+  cancel-in-progress: false
+jobs:
+  stage:
+    if: github.repository == 'cloud424/motion-blueprint-lab-render' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      MBL_PRIVATE_DRIVE_EPISODE: ${{ github.event_name == 'push' && 'EP12' || inputs.private_drive_episode }}
+      MBL_INITIAL_DRIVE_SHA: ${{ github.event_name == 'push' && '05ee558b27d65100e3a6dcc00969142a2ae6c1b79d7575ae9f3093621e0bc858' || '' }}
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Install free bundled FFmpeg for exact decode
+        run: python -m pip install --disable-pip-version-check --retries 2 -q imageio-ffmpeg
+      - name: Verify, stage and record only the exact fully approved candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MBL_DRIVE_STAGE_FOLDER_ID: ${{ vars.MBL_DRIVE_STAGE_FOLDER_ID }}
+          MBL_DRIVE_CLIENT_ID: ${{ secrets.MBL_DRIVE_CLIENT_ID }}
+          MBL_DRIVE_CLIENT_SECRET: ${{ secrets.MBL_DRIVE_CLIENT_SECRET }}
+          MBL_DRIVE_REFRESH_TOKEN: ${{ secrets.MBL_DRIVE_REFRESH_TOKEN }}
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, pathlib, re, subprocess, tempfile, urllib.parse, urllib.request, imageio_ffmpeg
+          P = pathlib.Path
+          import sys
+          sys.path.insert(0, 'scripts')
+          from documentary_mix import release_source_count, motion_pass
+          from native_drive_stage import Drive, save_stage
+          private_episode = os.environ.get('MBL_PRIVATE_DRIVE_EPISODE','')
+          if not re.fullmatch(r'EP[0-9]{2,}',private_episode):
+              raise SystemExit('INVALID_PRIVATE_DRIVE_EPISODE')
+          drive = None
+          def stage_private_drive(video, ep, digest, size):
+              global drive
+              if drive is None:
+                  drive = Drive(os.environ.get('MBL_DRIVE_STAGE_FOLDER_ID'))
+              proof = drive.stage(video,ep,digest,size)
+              require(proof.get('source_sha256')==digest and proof.get('bytes')==size
+                      and proof.get('stage_state')=='private_exact_verified','private Drive receipt mismatch')
+              save_stage(ep,proof)
+              return proof
+          REPO = 'cloud424/motion-blueprint-lab-render'
+          def read(p): return json.loads(P(p).read_text())
+          def sha(p): return hashlib.sha256(P(p).read_bytes()).hexdigest()
+          def gh(*args):
+              return subprocess.check_output(['gh', *map(str,args)], text=True, timeout=240).strip()
+          def require(ok, message):
+              if not ok: raise ValueError(message)
+          def superseded_review(s, digest):
+              latest=s.get('latest_candidate',{}).get('sha256','')
+              return bool(re.fullmatch(r'[a-f0-9]{64}',latest) and latest!=digest)
+          accepted='a'*64
+          assert superseded_review({'latest_candidate':{'sha256':'b'*64}},accepted)
+          assert not superseded_review({'latest_candidate':{'sha256':accepted}},accepted)
+          assert not superseded_review({'latest_candidate':{'sha256':'invalid'}},accepted)
+          assert not superseded_review({},accepted)
+          print('CURRENT_REVIEW_SHA_SELFTEST_PASS 4 fixtures')
+          gates=('final_real_pixel_caption_review','real_scene_visual_review','rights_and_creator_review','history_and_science_review','complete_audio_video_review','originality_review')
+          rotation=read('editorial/Motion_Blueprint_Lab_Rotation.json')
+          allowed={x['episode'] for x in rotation['fixed_examples'] if re.fullmatch(r'EP[0-9]{2,}',x['episode'])}
+          states=sorted(P('episodes').glob('EP*_Recovery_State.json'), key=lambda p:int(p.name.split('_')[0][2:]))
+          if private_episode and (private_episode not in allowed or not (P('episodes')/f'{private_episode}_Recovery_State.json').is_file()):
+              raise SystemExit('UNKNOWN_PRIVATE_DRIVE_EPISODE')
+          failed=[]
+          scoped_verified=False
+          for p in states:
+              s=read(p); ep=s.get('episode','')
+              if private_episode and ep!=private_episode: continue
+              if ep not in allowed or p.name!=f'{ep}_Recovery_State.json': continue
+              if (P('published')/f'{ep}.json').exists(): continue
+              qpath=P('episodes')/f'{ep}_R3_Release_QA.json'
+              if not qpath.is_file():
+                  print(ep,'BLOCKED: full release QA not recorded; no staging')
+                  continue
+              q=read(qpath); digest=q.get('source_sha256','')
+              try:
+                  initial_sha=os.environ.get('MBL_INITIAL_DRIVE_SHA','')
+                  require(not initial_sha or digest==initial_sha,'initial deployment exact SHA changed')
+                  require(q.get('episode')==ep and q.get('release_authorized') is True and q.get('published') is False,'release QA not authorized')
+                  require(all(q.get(k)=='passed' for k in gates) and q.get('native_dedup_preflight')=='verified','QA or dedup evidence incomplete')
+                  require(re.fullmatch(r'[a-f0-9]{64}',digest),'invalid source signature')
+                  if superseded_review(s,digest):
+                      # Wait for same-version evidence, without retrying the old artifact
+                      # or rewriting a historical staging record/approval.
+                      print(ep,'WAIT_CURRENT_EXACT_RELEASE_EVIDENCE',s['latest_candidate']['sha256'])
+                      continue
+                  real_count=release_source_count(q)
+                  mixed=q.get('documentary_composition')
+                  require(165<=float(q['duration_seconds'])<=175 and q['on_screen_cue_count']>=30,'duration/caption gate')
+                  if s.get('renderer')=='scripts/render_buffer_R3.py':
+                      review=P('episodes')/f'{ep}_Editorial_Review.json'
+                      evidence=q.get('editorial_evidence',{})
+                      require(review.is_file() and evidence.get('review_sha256')==sha(review),'exact editorial review evidence missing or changed')
+                      require(read(review).get('candidate_sha256')==digest,'editorial review candidate changed')
+                  prod=q['production']; run=int(prod['final_render_run_id']); aid=int(prod['final_artifact_id'])
+                  pixel=read(P('episodes')/f'{ep}_Caption_Pixel_QA.json')
+                  require(pixel.get('episode')==ep and pixel.get('candidate_sha256')==digest and pixel.get('candidate_run_id')==run and pixel.get('candidate_artifact_id')==aid,'independent pixel proof candidate mismatch')
+                  require(pixel.get('verifier_sha256')==sha(P('scripts/verify_candidate_pixels.py')) and pixel.get('caption_pixel_gate')=='pass' and pixel.get('release_approval')=='pending','independent pixel proof missing or stale')
+                  require(pixel.get('cue_count')==pixel.get('cue_pass_count')==q['on_screen_cue_count'] and len(pixel.get('samples',[]))==q['on_screen_cue_count'] and all(x.get('pass') is True for x in pixel['samples']),'independent caption pixel gate incomplete')
+                  latest=s.get('latest_candidate',{})
+                  require(latest.get('sha256')==digest and latest.get('run_id')==run and latest.get('artifact_id')==aid,'current checkpoint candidate mismatch')
+                  motionpath=P('episodes')/f'{ep}_Motion_Signal_QA.json'
+                  motion=read(motionpath)
+                  require(motion.get('episode')==ep and motion.get('candidate_sha256')==digest and motion.get('candidate_run_id')==run and motion.get('candidate_artifact_id')==aid,'independent motion proof candidate mismatch')
+                  legacy_motion=P('scripts/verify_candidate_motion.py')
+                  motion_verifier=P('scripts/verify_candidate_mixed_motion.py') if mixed is not None else legacy_motion
+                  if mixed is not None:
+                      require(motion.get('legacy_measure_verifier_sha256')==sha(legacy_motion),'legacy motion measurement changed')
+                  require(motion.get('verifier_sha256')==sha(motion_verifier) and motion.get('motion_signal_gate')=='pass' and motion.get('release_approval')=='pending','independent motion proof missing or stale')
+                  require(motion_pass(motion,mixed),'independent motion/still evidence incomplete')
+                  recipe=latest.get('recipe',{})
+                  require(recipe.get('draft_sha256')==sha(P(s['draft'])) and recipe.get('renderer_sha256')==sha(P(s['renderer'])),'current recipe changed')
+                  if P(s['renderer']).name=='render_buffer_R3.py':
+                      require(recipe.get('mechanism_sha256')==sha(P('scripts/buffer_mechanisms.py')),'mechanism recipe changed')
+                  name=s.get('render_artifact') or s.get('recovery',{}).get('render_artifact')
+                  require(isinstance(name,str) and re.fullmatch(ep+r'_[A-Za-z0-9_-]+',name),'artifact not episode scoped')
+                  record={'episode':ep,'source_sha256':digest,'render_run_id':run,'artifact_id':aid,'caption_pixel_proof_sha256':sha(P('episodes')/f'{ep}_Caption_Pixel_QA.json'),'motion_signal_proof_sha256':sha(motionpath),'publication_allowed':False}
+                  require(gh('run','view',run,'--repo',REPO,'--json','conclusion','--jq','.conclusion')=='success','render not successful')
+                  a=json.loads(gh('api',f'repos/{REPO}/actions/runs/{run}/artifacts?per_page=100'))['artifacts']
+                  require(any(x['id']==aid and x['name']==name and not x['expired'] for x in a),'exact artifact missing or expired')
+                  with tempfile.TemporaryDirectory() as tmp:
+                      tmp=P(tmp); gh('run','download',run,'--repo',REPO,'--name',name,'--dir',str(tmp))
+                      videos=list(tmp.rglob('*.mp4')); require(len(videos)==1,'expected exactly one MP4')
+                      v=videos[0]; require(v.name.startswith(ep+'_') and sha(v)==digest,'artifact bytes differ from QA SHA')
+                      reports=list(tmp.rglob(f'{ep}_R3_Technical_Source_QA.json')); require(len(reports)==1,'missing technical report')
+                      t=read(reports[0]); require(t.get('episode')==ep and t.get('sha256')==digest and t.get('published') is False,'technical report mismatch')
+                      require(t.get('unique_source_ids')==real_count and t.get('distinct_original_mechanisms')==3 and t.get('on_screen_caption_events',0)>=30,'technical gate mismatch')
+                      subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(),'-v','error','-xerror','-i',str(v),'-f','null','-'],check=True,timeout=300)
+                      size=q['actual_media']['bytes']
+                      require(type(size) is int and v.stat().st_size==size,'approved byte count differs from artifact')
+                      stage_private_drive(v,ep,digest,size)
+                      scoped_verified=True
+                      print(ep,'PRIVATE_DRIVE_EXACT_BINARY_VERIFIED',digest,size)
+              except (ValueError,KeyError,TypeError,OSError,subprocess.SubprocessError) as e:
+                  print(ep,'BLOCKED:',type(e).__name__,str(e)[:250])
+                  failed.append(ep)
+          if private_episode and not scoped_verified and private_episode not in failed:
+              failed.append(private_episode)
+          P('native_stage_failure.txt').write_text(' '.join(failed))
+          PY
+      - name: Persist native staging evidence only, never approval or publication receipts
+        if: success()
+        run: |
+          test ! -s native_stage_failure.txt || exit 1
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "episodes/${MBL_PRIVATE_DRIVE_EPISODE}_Drive_Staging.json"
+          if git diff --cached --quiet; then
+            echo 'No new native staging evidence; no commit.'
+          else
+            git commit -m 'Record exact private Drive staging evidence'
+            # A competing job may have written unrelated evidence. Never force push.
+            for attempt in 1 2 3; do
+              if git push origin HEAD:main; then exit 0; fi
+              git fetch origin main
+              if ! git rebase origin/main; then
+                git rebase --abort
+                echo 'Concurrent same-file evidence conflict: re-evaluate on next scheduled run.'
+                exit 1
+              fi
+              sleep $((attempt * 2))
+            done
+            exit 1
+          fi
+      - name: Mark real staging errors as failed after persisting evidence
+        run: |
+          if test -s native_stage_failure.txt; then
+            echo "Pending staging failures: $(cat native_stage_failure.txt)"
+            exit 1
+          fi
