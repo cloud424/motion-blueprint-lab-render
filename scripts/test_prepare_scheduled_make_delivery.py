@@ -9,7 +9,8 @@ from build_make_drive_handoff import FLAGS, SITES, TIKTOK_BUFFER_ID
 from native_dispatch import LEGACY, MASTER, QUEUE
 from native_release_bridge import Blocked
 from prepare_scheduled_make_delivery import prepare
-from scheduled_drive_delivery import Delivery
+from scheduled_drive_delivery import Delivery, copy_spec, resume_exact_delivery
+from native_drive_stage import identity
 
 
 class Preparation(TestCase):
@@ -20,6 +21,7 @@ class Preparation(TestCase):
         for d in ("episodes", "editorial"):
             (self.root / d).mkdir()
         self.events = []
+        self.intents = {}
         self.now = datetime.fromisoformat("2026-12-16T02:07:00+08:00")
         self.slot = "2026-12-16T02:00:00+08:00"
         self.digest, self.size = "f" * 64, 12345678
@@ -58,11 +60,22 @@ class Preparation(TestCase):
         self.assertTrue(due())
         return Delivery("EP13", self.digest, self.size, "sourceID123456", "copyID1234567890", self.url)
 
+    def persist(self, ep, doc):
+        if ep in self.intents:
+            raise Blocked("EXISTING_INTENT")
+        self.intents[ep] = doc
+        self.events.append("persist")
+
+    def resume(self, drive, plan, intent, url, reader):
+        self.events.append("resume_read_only")
+        return Delivery("EP13", self.digest, self.size, "sourceID123456", "copyID1234567890", url)
+
     def run_prepare(self, **kwargs):
         return prepare(self.root, self, object, lambda: ([self.channel], self.now.isoformat()),
                        lambda: self.now, **({"planner": lambda *_: self.plan,
                        "verify_evidence": lambda *_: {"source_sha256": self.digest, "bytes": self.size, "source_key": self.key},
-                       "open_delivery": self.open, "close_delivery": lambda *_: self.events.append("close"),
+                       "load_intent": self.intents.get, "persist_intent": self.persist,
+                       "resume_delivery": self.resume, "open_delivery": self.open, "close_delivery": lambda *_: self.events.append("close"),
                        "clear": lambda *_: dict.fromkeys(SITES, False),
                        "payload": lambda *_: {"status": "ready_for_autopublish", "approval": "approved",
                                                 **dict.fromkeys(FLAGS, "verified")}} | kwargs))
@@ -71,9 +84,10 @@ class Preparation(TestCase):
         proof = self.run_prepare()
         self.assertEqual(proof["delivery_url_sha256"], hashlib.sha256(self.url.encode()).hexdigest())
         self.assertNotIn(self.url, json.dumps(proof))
-        self.assertEqual(self.events, ["open", "patch"])
-        with self.assertRaisesRegex(Blocked, "QUEUE_ALREADY_PREPARED"):
-            self.run_prepare()
+        self.assertEqual(self.events, ["open", "persist", "patch"])
+        self.assertEqual(self.run_prepare(), proof)
+        self.assertEqual(self.events, ["open", "persist", "patch", "resume_read_only"])
+        self.assertNotIn(self.url, json.dumps(self.intents))
 
     def test_disabled_inactive(self):
         self.save("editorial/Make_Drive_Release_Policy", self.owner | {"enabled": False})
@@ -104,9 +118,84 @@ class Preparation(TestCase):
         self.patch = patch
         with self.assertRaisesRegex(Blocked, "PATCH_UNCERTAIN"):
             self.run_prepare()
-        with self.assertRaisesRegex(Blocked, "QUEUE_ALREADY_PREPARED"):
+        proof = self.run_prepare()
+        self.assertEqual(proof["source_sha256"], self.digest)
+        self.assertEqual(self.events, ["open", "persist", "uncertain", "resume_read_only"])
+
+    def test_uncommitted_or_already_claimed_not_replayed(self):
+        def lost_before(key, fields):
+            raise Blocked("PATCH_UNCERTAIN")
+        self.patch = lost_before
+        with self.assertRaisesRegex(Blocked, "PATCH_UNCERTAIN"):
             self.run_prepare()
-        self.assertEqual(self.events, ["open", "uncertain"])
+        with self.assertRaisesRegex(Blocked, "RECONCILE_ONLY"):
+            self.run_prepare()
+        self.assertEqual(self.events, ["open", "persist"])
+
+    def test_stale_slot_and_wrong_payload_cannot_recover(self):
+        self.run_prepare()
+        old = self.plan["scheduled_slot"]
+        self.plan["scheduled_slot"] = "2026-12-18T02:00:00+08:00"
+        with self.assertRaisesRegex(Blocked, "RECONCILE_ONLY"):
+            self.run_prepare()
+        self.plan["scheduled_slot"] = old
+        self.data["outputName"] = "altered.mp4"
+        with self.assertRaisesRegex(Blocked, "RECOVERY_QUEUE_PAYLOAD_MISMATCH"):
+            self.run_prepare()
+        self.assertEqual(self.events.count("patch"), 1)
+
+    def test_active_attempt_blocks_recovery(self):
+        self.run_prepare()
+        def claimed(*unused):
+            raise Blocked("EXISTING_ATTEMPT")
+        with self.assertRaisesRegex(Blocked, "EXISTING_ATTEMPT"):
+            self.run_prepare(clear=claimed)
+        self.assertEqual(self.events, ["open", "persist", "patch"])
+
+    def test_no_persist_never_writes_queue(self):
+        with self.assertRaisesRegex(Blocked, "DURABLE_HANDOFF"):
+            self.run_prepare(persist_intent=lambda *unused: None)
+        self.assertEqual(self.events, ["open", "close"])
+
+    def test_drive_resume_reads_scope_and_anonymous_bytes_only(self):
+        class FakeDrive:
+            folder = "folder123456789"
+            def __init__(self, fixture):
+                self.ep, self.sha, self.size = "EP13", fixture.digest, fixture.size
+                self.calls = []
+            def find(self, name):
+                if name == identity(self.ep, self.sha)[0]:
+                    return "sourceID123456"
+                if name == copy_spec(self.ep, self.sha)[0]:
+                    return "copyID1234567890"
+                raise AssertionError(name)
+            def source(self, op):
+                name, props = op(self.ep, self.sha)
+                shared = op is copy_spec
+                return {"name": name, "appProperties": props, "parents": [self.folder], "size": str(self.size),
+                        "id": "copyID1234567890" if shared else "sourceID123456", "shared": shared,
+                        "sha256Checksum": self.sha, "mimeType": "video/mp4", "ownedByMe": True, "trashed": False}
+            def read(self, fid):
+                assert fid == "sourceID123456"
+                return self.source(identity)
+            def call(self, path, method="GET", query=None):
+                assert method == "GET"
+                self.calls.append(path)
+                if path.endswith("/permissions"):
+                    return {}, {"permissions": [{"type":"user","role":"owner"},{"type":"anyone","role":"reader",
+                                  "allowFileDiscovery":False,"id":"permission123"}]}
+                assert path == "/files/copyID1234567890"
+                return {}, self.source(copy_spec)
+        drive = FakeDrive(self)
+        proof = {"delivery_url_sha256": hashlib.sha256(self.url.encode()).hexdigest()}
+        delivery = resume_exact_delivery(drive, self.plan, proof, self.url,
+                        lambda url, sha, size: (url,sha,size) == (self.url,self.digest,self.size))
+        self.assertEqual(delivery.copy_id, "copyID1234567890")
+        self.assertEqual(len(drive.calls), 2)
+        with self.assertRaisesRegex(Blocked, "RECOVERY_SCOPED_URL"):
+            resume_exact_delivery(drive, self.plan, proof, self.url+"&resourcekey=wrong", lambda *_: True)
+        with self.assertRaisesRegex(Blocked, "ANONYMOUS_COPY_DIFFERS"):
+            resume_exact_delivery(drive, self.plan, proof, self.url, lambda *_: False)
 
     def test_outside_window_is_no_write(self):
         self.plan["status"] = "WAIT_SCHEDULE"
