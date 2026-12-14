@@ -9,7 +9,7 @@ on:
   push:
     paths:
       - 'episodes/EP*_R3_Release_QA.json'
-      - 'episodes/EP*_Cloudinary_Staging.json'
+      - 'episodes/EP*_Recovery_State.json'
       - 'episodes/EP*_Caption_Pixel_QA.json'
       - 'episodes/EP*_Motion_Signal_QA.json'
 permissions:
@@ -33,34 +33,24 @@ jobs:
           fetch-depth: 0
       - name: Install free bundled FFmpeg for exact decode
         run: python -m pip install --disable-pip-version-check --retries 2 -q imageio-ffmpeg
-      - name: Self-test direct staging without keys or network
-        run: python3 scripts/native_cloudinary_stage.py --self-test
       - name: Verify, stage and record only the exact fully approved candidate
         env:
           GH_TOKEN: ${{ github.token }}
-          MBL_DRIVE_STAGE_ENABLED: ${{ vars.MBL_DRIVE_STAGE_ENABLED }}
           MBL_DRIVE_STAGE_FOLDER_ID: ${{ vars.MBL_DRIVE_STAGE_FOLDER_ID }}
           MBL_DRIVE_CLIENT_ID: ${{ secrets.MBL_DRIVE_CLIENT_ID }}
           MBL_DRIVE_CLIENT_SECRET: ${{ secrets.MBL_DRIVE_CLIENT_SECRET }}
           MBL_DRIVE_REFRESH_TOKEN: ${{ secrets.MBL_DRIVE_REFRESH_TOKEN }}
-          MBL_DIRECT_CLOUDINARY: ${{ vars.MBL_DIRECT_CLOUDINARY }}
-          MBL_CLOUDINARY_API_KEY: ${{ secrets.MBL_CLOUDINARY_API_KEY }}
-          MBL_CLOUDINARY_API_SECRET: ${{ secrets.MBL_CLOUDINARY_API_SECRET }}
         run: |
           python - <<'PY'
-          import hashlib, json, os, pathlib, re, subprocess, tempfile, urllib.parse, urllib.request, imageio_ffmpeg
+          import hashlib, json, os, pathlib, re, subprocess, tempfile, imageio_ffmpeg
           P = pathlib.Path
           import sys
           sys.path.insert(0, 'scripts')
           from documentary_mix import release_source_count, motion_pass
-          from native_cloudinary_stage import stage as direct_cloudinary_stage
           from native_drive_stage import Drive, save_stage
-          drive_enabled = True  # All future approved media stages privately in Google Drive.
           drive = None
           def stage_private_drive(video, ep, digest, size):
               global drive
-              if not drive_enabled:
-                  return
               if drive is None:
                   drive = Drive(os.environ.get('MBL_DRIVE_STAGE_FOLDER_ID'))
               proof = drive.stage(video,ep,digest,size)
@@ -68,7 +58,6 @@ jobs:
                       and proof.get('stage_state')=='private_exact_verified','private Drive receipt mismatch')
               save_stage(ep,proof)
               return proof
-          direct = os.environ.get('MBL_DIRECT_CLOUDINARY') == 'true' and not drive_enabled
           REPO = 'cloud424/motion-blueprint-lab-render'
           def read(p): return json.loads(P(p).read_text())
           def sha(p): return hashlib.sha256(P(p).read_bytes()).hexdigest()
@@ -76,39 +65,6 @@ jobs:
               return subprocess.check_output(['gh', *map(str,args)], text=True, timeout=240).strip()
           def require(ok, message):
               if not ok: raise ValueError(message)
-          def cloud_record_matches(c, ep, digest, direct):
-              # A superseded version's delivery record is historical evidence, not
-              # a candidate for the current release. Only the exact, independently
-              # approved new artifact may use the idempotent direct staging route.
-              if c is None:
-                  return False
-              old=c.get('expected_sha256','')
-              require(c.get('episode')==ep and re.fullmatch(r'[a-f0-9]{64}',old),'invalid Cloudinary record identity')
-              if old==digest:
-                  return True
-              require(direct,'superseded Cloudinary record requires direct exact-SHA staging')
-              pid=f'motionblueprintlab/{ep}_R3_{old[:16]}_FINAL'
-              u=urllib.parse.urlsplit(c.get('url',''))
-              require(c.get('public_id')==pid and type(c.get('expected_bytes')) is int and c['expected_bytes']>0,'invalid superseded Cloudinary record')
-              require(u.scheme=='https' and u.netloc=='res.cloudinary.com' and not u.query and not u.fragment and re.fullmatch(r'/juhsntij/video/upload/(?:v[0-9]+/)?'+re.escape(pid)+r'\.mp4',u.path),'invalid superseded Cloudinary namespace')
-              require(old[:16]!=digest[:16],'Cloudinary short digest collision')
-              return False
-          # Offline fixture checks run before any staging or upload.
-          def cloud_record_selftest():
-              ep='EP99'; old='a'*64; new='b'*64
-              pid=f'motionblueprintlab/{ep}_R3_{old[:16]}_FINAL'
-              c={'episode':ep,'expected_sha256':old,'expected_bytes':123456,'public_id':pid,'url':'https://res.cloudinary.com/juhsntij/video/upload/'+pid+'.mp4'}
-              assert not cloud_record_matches(None,ep,new,True)
-              assert cloud_record_matches(c,ep,old,False)
-              assert not cloud_record_matches(c,ep,new,True)
-              for record,digest,enabled in [(c,new,False),(dict(c,episode='EP98'),new,True),(dict(c,url='https://wrong.example/video.mp4'),new,True),(dict(c,public_id='wrong'),new,True),(c,old[:16]+'b'*48,True)]:
-                  try:
-                      cloud_record_matches(record,ep,digest,enabled)
-                  except ValueError:
-                      continue
-                  raise AssertionError('superseded Cloudinary negative control accepted')
-              print('CLOUDINARY_SUPERSESSION_SELFTEST_PASS 8 fixtures')
-          cloud_record_selftest()
           def save(ep, record):
               p=P('episodes')/f'{ep}_Native_Staging.json'
               text=json.dumps(record,indent=2,sort_keys=True)+'\n'
@@ -177,28 +133,6 @@ jobs:
                   name=s.get('render_artifact') or s.get('recovery',{}).get('render_artifact')
                   require(isinstance(name,str) and re.fullmatch(ep+r'_[A-Za-z0-9_-]+',name),'artifact not episode scoped')
                   record={'episode':ep,'source_sha256':digest,'render_run_id':run,'artifact_id':aid,'caption_pixel_proof_sha256':sha(P('episodes')/f'{ep}_Caption_Pixel_QA.json'),'motion_signal_proof_sha256':sha(motionpath),'publication_allowed':False}
-                  cloud=P('episodes')/f'{ep}_Cloudinary_Staging.json'
-                  # Private Drive mode never reads stale CDN state or contacts the CDN.
-                  c=read(cloud) if not drive_enabled and cloud.exists() else None
-                  use_existing_cloud=cloud_record_matches(c,ep,digest,direct)
-                  if c is not None and not use_existing_cloud:
-                      print(ep,'SUPERSEDED_CLOUDINARY_RECORD_PRESERVED',c['expected_sha256'],digest)
-                  if use_existing_cloud:
-                      url=c['url']; u=urllib.parse.urlsplit(url)
-                      require(c.get('episode')==ep and c.get('expected_sha256')==digest,'Cloudinary QA SHA mismatch')
-                      expected_public_id=f'motionblueprintlab/{ep}_R3_{digest[:16]}_FINAL'
-                      require(c.get('public_id')==expected_public_id and int(c['expected_bytes'])==int(q['actual_media']['bytes']),'Cloudinary exact approved identity or size mismatch')
-                      require(u.scheme=='https' and u.netloc=='res.cloudinary.com' and not u.query and not u.fragment and re.fullmatch(r'/juhsntij/video/upload/(?:v[0-9]+/)?'+re.escape(expected_public_id)+r'\.mp4',u.path),'Cloudinary exact namespace mismatch')
-                      with tempfile.TemporaryDirectory() as tmp:
-                          v=P(tmp)/'readback.mp4'
-                          subprocess.run(['curl','--fail','--location','--proto','=https','--proto-redir','=https','--max-time','180','--retry','2',url,'-o',str(v)],check=True,timeout=220)
-                          require(sha(v)==digest and v.stat().st_size==int(c['expected_bytes']),'Cloudinary exact byte readback mismatch')
-                          stage_private_drive(v,ep,digest,v.stat().st_size)
-                          print(ep,'CLOUDINARY_EXACT_BINARY_VERIFIED',digest,v.stat().st_size)
-                          record.update(status='cloudinary_exact_binary_verified',cloudinary_url=url,bytes=v.stat().st_size)
-                          save(ep,record)
-                      continue
-                  require(drive_enabled or direct or mixed is None,'mixed candidate requires authorized Cloudinary staging, not a public GitHub release')
                   require(gh('run','view',run,'--repo',REPO,'--json','conclusion','--jq','.conclusion')=='success','render not successful')
                   a=json.loads(gh('api',f'repos/{REPO}/actions/runs/{run}/artifacts?per_page=100'))['artifacts']
                   require(any(x['id']==aid and x['name']==name and not x['expired'] for x in a),'exact artifact missing or expired')
@@ -212,33 +146,11 @@ jobs:
                       subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(),'-v','error','-xerror','-i',str(v),'-f','null','-'],check=True,timeout=300)
                       size=q['actual_media']['bytes']
                       require(type(size) is int and v.stat().st_size==size,'approved byte count differs from artifact')
-                      if drive_enabled:
-                          stage_private_drive(v,ep,digest,size)
-                          record.update(status='private_drive_exact_binary_verified',bytes=size,
-                                        staging_transport='authenticated_google_drive')
-                          save(ep,record)
-                          print(ep,'PRIVATE_DRIVE_EXACT_BINARY_VERIFIED',digest,size)
-                          continue
-                      if direct:
-                          url=direct_cloudinary_stage(v,ep,digest,size)
-                          record.update(status='cloudinary_exact_binary_verified',cloudinary_url=url,bytes=size,staging_transport='github_actions_direct_cloudinary')
-                          save(ep,record)
-                          print(ep,'DIRECT_CLOUDINARY_EXACT_BINARY_VERIFIED',digest,size)
-                          continue
-                      tag=f'mbl-{ep.lower()}-r3-qa-{digest[:16]}'
-                      asset=f'{ep}_R3_{digest[:16]}_QA.mp4'; target=tmp/asset; v.rename(target)
-                      try:
-                          release=json.loads(gh('release','view',tag,'--repo',REPO,'--json','assets'))
-                      except subprocess.CalledProcessError:
-                          gh('release','create',tag,str(target),'--repo',REPO,'--title',f'{ep} approved QA staging (not platform published)','--notes','Exact fully reviewed media for existing Motion Blueprint Lab Cloudinary staging. Not a four-platform publication receipt.','--latest=false')
-                          release=json.loads(gh('release','view',tag,'--repo',REPO,'--json','assets'))
-                      matches=[x for x in release['assets'] if x['name']==asset]
-                      require(len(matches)==1,'existing release incomplete; inspect before retrying upload')
-                      verify=tmp/'readback'; verify.mkdir()
-                      gh('release','download',tag,'--repo',REPO,'--pattern',asset,'--dir',str(verify))
-                      require(sha(verify/asset)==digest,'staging asset readback mismatch')
-                      record.update(status='exact_qa_asset_staged',release_tag=tag,asset_url=matches[0]['url'],bytes=target.stat().st_size)
+                      stage_private_drive(v,ep,digest,size)
+                      record.update(status='private_drive_exact_binary_verified',bytes=size,
+                                    staging_transport='authenticated_google_drive')
                       save(ep,record)
+                      print(ep,'PRIVATE_DRIVE_EXACT_BINARY_VERIFIED',digest,size)
               except (ValueError,KeyError,TypeError,OSError,subprocess.SubprocessError) as e:
                   print(ep,'BLOCKED:',type(e).__name__,str(e)[:250])
                   failed.append(ep)
