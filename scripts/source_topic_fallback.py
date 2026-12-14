@@ -1,7 +1,8 @@
 """Fail-closed private editorial fallback for the MBL release head.
 
 This planner performs no Git, Make or Drive writes. Its caller must provide
-fresh authoritative readbacks and the exact verified backup asset bundle.
+fresh authoritative readbacks, immutable independently verified search
+receipts, and the exact verified backup asset bundle.
 Publish, replace or archive nothing solely because this planner emits a plan.
 """
 from datetime import timedelta
@@ -49,7 +50,47 @@ def https(value):
     return u.scheme == "https" and bool(u.hostname) and not u.username and not u.password
 
 
-def source_failures(rounds, ep, topic, exact_manifest_sha, required_roles):
+def verified_search_origins(summary, load_verified_search):
+    """Require actual trusted receipt bytes, not just a summary digest-shaped value.
+
+    The caller supplies a reader scoped to verified, immutable provider audit
+    receipts. A receipt lists original collection identities (not mirror hosts
+    or search interfaces) and authentic provider outcomes. It cannot be
+    generated from a proposed editorial summary or a workflow exit code.
+    """
+    raw = load_verified_search(summary["run_id"], summary["raw_evidence_sha256"])
+    if type(raw) is not bytes or not 1 <= len(raw) <= 262144:
+        return None
+    if hashlib.sha256(raw).hexdigest() != summary["raw_evidence_sha256"]:
+        return None
+
+    def no_duplicate_object_keys(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("duplicate receipt key")
+            result[key] = value
+        return result
+
+    try:
+        receipt = json.loads(raw.decode("utf-8"), object_pairs_hook=no_duplicate_object_keys)
+    except (ValueError, RecursionError):
+        return None
+    fields = ("episode", "topic", "candidate_manifest_sha256", "family", "run_id",
+              "status", "pending_review", "provider_errors", "role_results")
+    if not isinstance(receipt, dict) or receipt.get("schema") != "mbl.provider_search_receipt.v1":
+        return None
+    if any(k not in receipt for k in fields) or sha({k: receipt[k] for k in fields}) != sha({k: summary[k] for k in fields}):
+        return None
+    names = receipt.get("original_collections")
+    if not isinstance(names, list) or not 1 <= len(names) <= 24:
+        return None
+    if not all(isinstance(n, str) and SLUG.fullmatch(n) for n in names) or len(names) != len(set(names)):
+        return None
+    return frozenset(names)
+
+
+def source_failures(rounds, ep, topic, exact_manifest_sha, required_roles, load_verified_search):
     """Accept only distinct completed searches, not empty jobs or pending leads."""
     want(is_hash(exact_manifest_sha), "SOURCE_MANIFEST_IDENTITY_MISSING")
     roles = set(required_roles)
@@ -89,13 +130,19 @@ def source_failures(rounds, ep, topic, exact_manifest_sha, required_roles):
             signature = sha(r)
             prior = seen_runs.setdefault(r["run_id"], signature)
             want(prior == signature, "CONFLICTING_SOURCE_SEARCH_RUN_EVIDENCE")
+            origins = verified_search_origins(r, load_verified_search)
+            want(origins is not None, "SOURCE_SEARCH_RECEIPT_NOT_VERIFIED")
+            status_matches = (r["status"] == "complete_no_commercial_core_footage" and bool(absent)
+                              or r["status"] == "complete_commercial_core_footage_available" and bool(present))
+            want(status_matches, "SOURCE_SEARCH_STATUS_CONTRADICTS_ROLE_OUTCOMES")
             verified.update(present)
             if absent and r["status"] == "complete_no_commercial_core_footage":
-                qualifying.append((r, absent))
-    for i,(a,absent_a) in enumerate(qualifying):
-        for b,absent_b in qualifying[i+1:]:
+                qualifying.append((r, absent, origins))
+    for i,(a,absent_a,origins_a) in enumerate(qualifying):
+        for b,absent_b,origins_b in qualifying[i+1:]:
             missing = (absent_a & absent_b) - verified
-            if (a["family"] != b["family"] and a["run_id"] != b["run_id"]
+            if (a["family"] != b["family"] and origins_a.isdisjoint(origins_b)
+                    and a["run_id"] != b["run_id"]
                     and a["raw_evidence_sha256"] != b["raw_evidence_sha256"] and missing):
                 return {"rounds":[a["raw_evidence_sha256"], b["raw_evidence_sha256"]],
                         "still_missing_roles":sorted(missing)}
@@ -130,7 +177,7 @@ def backup_exact(b, permitted_topics, unavailable, reject_digests, verify_asset)
 
 
 def plan_replacement(rotation, state, exact_manifest_sha, core_roles, search_rounds,
-                     backup, receiving_readback, now, *, verify_asset):
+                     backup, receiving_readback, now, *, verify_asset, load_verified_search=None):
     ep=state.get("episode")
     want(isinstance(ep,str) and EP.fullmatch(ep) and int(ep[2:])>=13
          and state.get("stage")=="source_acquisition" and state.get("approval")=="pending"
@@ -166,7 +213,8 @@ def plan_replacement(rotation, state, exact_manifest_sha, core_roles, search_rou
     want(now.utcoffset() is not None and receiving_readback["checked_at"].utcoffset() is not None
          and timedelta() <= now-receiving_readback["checked_at"] <= timedelta(minutes=5),
          "STALE_SWITCH_SAFETY_READBACK")
-    failed=source_failures(search_rounds,ep,topic,exact_manifest_sha,core_roles)
+    want(callable(load_verified_search), "TRUSTED_SOURCE_SEARCH_READER_REQUIRED")
+    failed=source_failures(search_rounds,ep,topic,exact_manifest_sha,core_roles,load_verified_search)
     unavailable={r["topic"] for r in rows}|set(receiving_readback["completed_topic_keys"])|set(receiving_readback["retired_topic_keys"])
     reuse=receiving_readback.get("excluded_media_sha256")
     want(isinstance(reuse,list) and all(is_hash(x) for x in reuse),"OLD_MEDIA_REUSE_READBACK_MISSING")
