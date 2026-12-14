@@ -11,6 +11,8 @@ on:
       - 'scripts/preflight_make_drive.py'
       - 'scripts/plan_next_drive_make_release.py'
       - 'scripts/build_make_drive_handoff.py'
+      - 'scripts/prepare_scheduled_make_delivery.py'
+      - 'scripts/test_prepare_scheduled_make_delivery.py'
       - 'scripts/verify_make_drive_release_evidence.py'
       - '.github/workflows/stage_verified_candidate.yml'
       - 'scripts/make_drive_clock_gate.js'
@@ -40,6 +42,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 -m py_compile contract/scripts/preflight_make_drive.py contract/scripts/plan_next_drive_make_release.py contract/scripts/build_make_drive_handoff.py contract/scripts/verify_make_drive_release_evidence.py
+          PYTHONPATH=contract/scripts python3 -m unittest -v test_prepare_scheduled_make_delivery
           node contract/scripts/make_drive_clock_gate.test.js
           python3 contract/scripts/reconcile_native_publication.py --self-test
           python3 contract/scripts/cleanup_make_drive_delivery.py --self-test
