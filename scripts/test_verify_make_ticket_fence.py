@@ -2,7 +2,10 @@ import copy
 import unittest
 
 from native_release_bridge import Blocked
-from verify_make_ticket_fence import ATTEMPTS, IDS, STORE, exact_live_code, verify_ticket_fence
+from verify_make_ticket_fence import (
+    ATTEMPTS, IDS, STORE, GATE_INPUTS, MASTER_PARAMS, MASTER_MAPPER, QUEUE_PARAMS, QUEUE_MAPPER,
+    QUEUE_STATUS_MAPPER, QUEUE_READ_MAPPER, exact_live_code, verify_ticket_fence
+)
 
 FIX = 'function evaluatePreparedRelease(input) {return {ticket_fence_protocol:"mbl-drive-ticket-fence-v1"}}\nif (typeof module !== "undefined" && module.exports) module.exports = Object.assign(evaluatePreparedRelease, { driveReady });'
 def fixture(disabled=True):
@@ -16,8 +19,12 @@ def fixture(disabled=True):
     f += [{"a":"{{13.result.pass}}","b":"verified","o":"text:equal"},
           {"a":"{{13.result.ticket_fence_protocol}}","b":"mbl-drive-ticket-fence-v1","o":"text:equal"}]
     m[20]["filter"]={"conditions":[f]}
-    m[13].update(module="code:ExecuteCode",mapper={"codeEditorJavascript":exact_live_code(FIX)})
-    m[4].update(module="scenario-service:CallSubscenario",parameters={"scenario":"SCN_7035615"},disabled=disabled)
+    m[13].update(module="code:ExecuteCode",mapper={"codeEditorJavascript":exact_live_code(FIX),
+          "inputFormat":"editor", "language":"javascript", "input":[{"name":k,"value":v} for k,v in GATE_INPUTS.items()]})
+    m[2].update(module="datastore:SearchRecord",parameters=copy.deepcopy(QUEUE_PARAMS),mapper=copy.deepcopy(QUEUE_MAPPER))
+    for i,mod,bound in ((5,"datastore:UpdateRecord",QUEUE_STATUS_MAPPER),(6,"datastore:GetRecord",QUEUE_READ_MAPPER)):
+        m[i].update(module=mod,parameters={"datastore":201478},mapper=copy.deepcopy(bound))
+    m[4].update(module="scenario-service:CallSubscenario",parameters=copy.deepcopy(MASTER_PARAMS),mapper=copy.deepcopy(MASTER_MAPPER),disabled=disabled)
     return {"response":{"blueprint":{"flow":list(m.values())}}},m
 
 class FenceEvidence(unittest.TestCase):
@@ -56,6 +63,37 @@ class FenceEvidence(unittest.TestCase):
             verify_ticket_fence(doc,FIX,armed=False)
         doc,m=fixture();m[4]["parameters"]["scenario"]="SCN_0000000"
         with self.assertRaisesRegex(Blocked,"MASTER"):
+            verify_ticket_fence(doc,FIX,armed=False)
+
+    def test_exact_bytes_and_identity_remain_bound_at_master(self):
+        for k,v in [("videoUrl","{{3.data.staleUrl}}"),("sourceKey","{{2.data.slug}}"),
+                    ("episode","EP12"),("licenseVerified","YES")]:
+            doc,m=fixture()
+            m[4]["mapper"]["data"][k]=v
+            with self.assertRaisesRegex(Blocked,"MASTER_RELEASE_BINDING"):
+                verify_ticket_fence(doc,FIX,armed=False)
+        doc,m=fixture();m[4]["mapper"]["data"]["unexpected"]="value"
+        with self.assertRaisesRegex(Blocked,"MASTER_RELEASE_BINDING"):
+            verify_ticket_fence(doc,FIX,armed=False)
+    def test_gate_cannot_swap_input_or_duplicate_a_binding(self):
+        for name in ("outputUrl","deliveryUrlSha256","handoff","qaHttp","queueKey"):
+            doc,m=fixture()
+            next(x for x in m[13]["mapper"]["input"] if x["name"]==name)["value"]="{{999.data}}"
+            with self.assertRaisesRegex(Blocked,"GATE_INPUT_BINDING"):
+                verify_ticket_fence(doc,FIX,armed=False)
+        doc,m=fixture();m[13]["mapper"]["input"][1]=m[13]["mapper"]["input"][0].copy()
+        with self.assertRaisesRegex(Blocked,"GATE_INPUT_BINDING"):
+            verify_ticket_fence(doc,FIX,armed=False)
+    def test_only_this_head_is_read_and_only_its_status_acknowledged(self):
+        doc,m=fixture();m[2]["parameters"]["limit"]=2
+        with self.assertRaisesRegex(Blocked,"QUEUE_READ_BINDING"):
+            verify_ticket_fence(doc,FIX,armed=False)
+        for i,k,v in ((5,"key","EP12"),(5,"upsert",True),(6,"key","{{3.key}}")):
+            doc,m=fixture();m[i]["mapper"][k]=v
+            with self.assertRaisesRegex(Blocked,"ACKNOWLEDGEMENT_BINDING"):
+                verify_ticket_fence(doc,FIX,armed=False)
+        doc,m=fixture();m[5]["mapper"]["data"]["status"]="published"
+        with self.assertRaisesRegex(Blocked,"ACKNOWLEDGEMENT_BINDING"):
             verify_ticket_fence(doc,FIX,armed=False)
 
 if __name__=="__main__":unittest.main()
