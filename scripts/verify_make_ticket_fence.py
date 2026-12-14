@@ -11,6 +11,54 @@ STORE = 218326
 PROTOCOL = "mbl-drive-ticket-fence-v1"
 
 
+# Known release bindings observed on the disconnected Motion Blueprint Lab clock.
+QUEUE_PARAMS = {'limit': 1, 'datastore': 201478, 'continueWhenNoRes': True}
+QUEUE_MAPPER = {'sort': [{'key': 'episode', 'order': 1}],
+ 'filter': [[{'a': 'status', 'b': 'ready_for_autopublish', 'o': 'text:equal'},
+             {'a': 'approval', 'b': 'approved', 'o': 'text:equal'}]]}
+GATE_INPUTS = {'episode': '{{3.result.episode}}',
+ 'queueKey': '{{2.key}}',
+ 'deliveryUrlSha256': '{{sha256(2.data.outputUrl)}}',
+ 'slug': '{{2.data.slug}}',
+ 'outputUrl': '{{2.data.outputUrl}}',
+ 'status': '{{2.data.status}}',
+ 'approval': '{{2.data.approval}}',
+ 'licenseVerified': '{{2.data.licenseVerified}}',
+ 'qualityVerified': '{{2.data.qualityVerified}}',
+ 'uniqueVerified': '{{2.data.uniqueVerified}}',
+ 'originalityVerified': '{{2.data.originalityVerified}}',
+ 'owner': '{{14.data}}',
+ 'ownerHttp': '{{14.statusCode}}',
+ 'predecessor': '{{12.data}}',
+ 'predecessorHttp': '{{12.statusCode}}',
+ 'driveStage': '{{16.data}}',
+ 'driveStageHttp': '{{16.statusCode}}',
+ 'handoff': '{{15.data}}',
+ 'handoffHttp': '{{15.statusCode}}',
+ 'qa': '{{17.data}}',
+ 'qaHttp': '{{17.statusCode}}',
+ 'liveState': '{{18.data}}',
+ 'liveStateHttp': '{{18.statusCode}}'}
+MASTER_PARAMS = {'scenario': 'SCN_7035615', 'shouldWaitForExecutionEnd': False}
+MASTER_MAPPER = {'data': {'episode': '{{13.result.episode}}',
+          'approval': '{{2.data.approval}}',
+          'videoUrl': '{{2.data.outputUrl}}',
+          'sourceKey': '{{13.result.sourceKey}}',
+          'sourceUrl': '{{13.result.sourceUrl}}',
+          'videoTitle': '{{13.result.title}}',
+          'uniqueVerified': '{{2.data.uniqueVerified}}',
+          'licenseVerified': '{{2.data.licenseVerified}}',
+          'qualityVerified': '{{2.data.qualityVerified}}',
+          'videoDescription': '{{13.result.description}}',
+          'originalityVerified': '{{2.data.originalityVerified}}'}}
+QUEUE_STATUS_MAPPER = {'key': '{{2.key}}',
+ 'data': {'status': 'dispatched_pending_public_verification',
+          'lastUpdated': '{{formatDate(now; "YYYY-MM-DD"; "Asia/Taipei")}}'},
+ 'upsert': False,
+ 'overwriteArrays': False}
+QUEUE_READ_MAPPER = {'key': '{{2.key}}', 'returnWrapped': True}
+
+
 def exact_live_code(source):
     """Only replace the CommonJS export shim with the inline Make return."""
     marker = '\nif (typeof module !== "undefined" && module.exports) module.exports = Object.assign(evaluatePreparedRelease, { driveReady });'
@@ -49,8 +97,33 @@ def verify_ticket_fence(raw, expected_source, *, armed):
     require(gate.get("module")=="code:ExecuteCode" and not gate.get("disabled")
             and gate.get("mapper",{}).get("codeEditorJavascript")==exact_live_code(expected_source),
             "MAKE_CODE_DOES_NOT_MATCH_CHECKED_IN_CONTRACT")
+    # Exact code alone is insufficient: Make can bind different input values or
+    # pass a different file to the child without modifying the JS source.
+    gate_map=gate.get("mapper",{})
+    inputs=gate_map.get("input")
+    require(gate_map.get("language")=="javascript" and gate_map.get("inputFormat")=="editor"
+            and isinstance(inputs,list) and len(inputs)==len(GATE_INPUTS)
+            and all(isinstance(x,dict) and set(x)=={"name","value"} and isinstance(x["name"],str)
+                    and isinstance(x["value"],str) for x in inputs)
+            and len({x["name"] for x in inputs})==len(inputs)
+            and {x["name"]: x["value"] for x in inputs}==GATE_INPUTS, "GATE_INPUT_BINDING_CHANGED")
+    queue=by_id[2]
+    opts=queue.get("parameters",{})
+    require(queue.get("module")=="datastore:SearchRecord" and not queue.get("disabled")
+            and opts==QUEUE_PARAMS and type(opts.get("limit")) is int and opts.get("continueWhenNoRes") is True
+            and queue.get("mapper")==QUEUE_MAPPER, "AUTHORIZED_QUEUE_READ_BINDING_CHANGED")
+    for i,kind,mapper in ((5,"datastore:UpdateRecord",QUEUE_STATUS_MAPPER),
+                          (6,"datastore:GetRecord",QUEUE_READ_MAPPER)):
+        m=by_id[i]
+        require(m.get("module")==kind and not m.get("disabled")
+                and m.get("parameters")=={"datastore":QUEUE_PARAMS["datastore"]}
+                and m.get("mapper")==mapper and (i!=5 or
+                 (m["mapper"].get("upsert") is False and m["mapper"].get("overwriteArrays") is False)),
+                "QUEUE_ACKNOWLEDGEMENT_BINDING_CHANGED")
     pub=by_id[4]
     require(pub.get("module")=="scenario-service:CallSubscenario"
-            and pub.get("parameters",{}).get("scenario")=="SCN_7035615"
+            and pub.get("parameters")==MASTER_PARAMS
+            and pub.get("parameters",{}).get("shouldWaitForExecutionEnd") is False
             and bool(pub.get("disabled",False)) is not armed,"MASTER_OR_ARMED_STATE_CHANGED")
+    require(pub.get("mapper")==MASTER_MAPPER,"MASTER_RELEASE_BINDING_CHANGED")
     return True
