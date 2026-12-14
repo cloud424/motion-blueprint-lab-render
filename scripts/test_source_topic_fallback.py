@@ -94,6 +94,28 @@ class Fallback(unittest.TestCase):
         self.backup["clips"][0]["license"]="https://creativecommons.org/licenses/by-nc/4.0/"
         with self.assertRaisesRegex(Blocked,"MOTION_OR_RIGHTS"):self.plan()
 
+    def test_verified_positive_evidence_overrules_two_negatives_for_same_role(self):
+        positive=copy.deepcopy(self.rounds[0])
+        positive.update(family="authentic_demonstration",run_id=3,raw_evidence_sha256="8"*64,
+                        status="complete_commercial_core_footage_available")
+        positive["role_results"]["burning"]["status"]="verified_motion_available"
+        self.rounds.append(positive)
+        self.assertEqual(self.plan()["reason"]["still_missing_roles"],["mixing"])
+        positive["role_results"]["mixing"]["status"]="verified_motion_available"
+        with self.assertRaisesRegex(Blocked,"TWO_INDEPENDENT"):self.plan()
+        positive["candidate_manifest_sha256"]="9"*64
+        self.assertEqual(self.plan()["reason"]["still_missing_roles"],["burning","mixing"])
+
+    def test_same_run_id_with_conflicting_outcomes_blocks_switch(self):
+        a=copy.deepcopy(self.rounds[0])
+        a["role_results"]["mixing"]["status"]="verified_motion_available"
+        self.rounds.append(a)
+        with self.assertRaisesRegex(Blocked,"CONFLICTING_SOURCE_SEARCH"):self.plan()
+
+    def test_integer_zero_does_not_prove_no_platform_attempt(self):
+        self.check["site_attempts"]["facebook"]=0
+        with self.assertRaisesRegex(Blocked,"NOT_CLEAR"):self.plan()
+
     def test_stale_readback(self):
         self.check["checked_at"]=self.now-timedelta(minutes=6)
         with self.assertRaisesRegex(Blocked,"STALE_SWITCH"):self.plan()
@@ -101,3 +123,4 @@ class Fallback(unittest.TestCase):
 
 if __name__=="__main__":
     unittest.main()
+
