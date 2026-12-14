@@ -4,6 +4,7 @@ on:
     branches: [repair/reusable-drive-release-contract]
     paths:
       - '.github/workflows/preflight_make_drive.yml'
+      - '.github/workflows/native_dispatch.yml'
       - 'scripts/preflight_make_drive.py'
       - 'scripts/plan_next_drive_make_release.py'
       - 'scripts/build_make_drive_handoff.py'
@@ -37,6 +38,16 @@ jobs:
           set -euo pipefail
           python3 -m py_compile contract/scripts/preflight_make_drive.py contract/scripts/plan_next_drive_make_release.py contract/scripts/build_make_drive_handoff.py contract/scripts/verify_make_drive_release_evidence.py
           node contract/scripts/make_drive_clock_gate.test.js
+          python3 - <<'PY'
+          from pathlib import Path
+          wf = Path('contract/.github/workflows/native_dispatch.yml').read_text()
+          assert '\non:\n  workflow_dispatch:\npermissions:\n  contents: read\n' in wf
+          for token in ('secrets.', 'contents: write', 'workflow_run:', 'cron:',
+                        '--activate-if-ready', '--cutover-only', 'native_child_recovery.py --probe'):
+              assert token not in wf, token
+          assert 'persist-credentials: false' in wf
+          print('LEGACY_GITHUB_PUBLISHING_DISABLED')
+          PY
           PYTHONPATH=contract/scripts python3 - <<'PY'
           from datetime import datetime
           from plan_next_drive_make_release import window
