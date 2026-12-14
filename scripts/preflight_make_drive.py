@@ -16,6 +16,16 @@ SITES = ("youtube", "facebook", "instagram", "tiktok")
 OTHER_OLD_CLOCK = 7090801
 
 
+def inactive_acceptance(make):
+    """Inspect a disconnected publication timer. Never write a queue or activate Make."""
+    clocks = make.check()
+    require(clocks.get(LEGACY) is False and make.read_alternate() is False
+            and all(clocks.get(i) is True for i in (MASTER, *CHILDREN.values())),
+            "INACTIVE_MAKE_ACCEPTANCE_CLOCK_CONFLICT")
+    return {"status": "INACTIVE_CLOCKS_VERIFIED_NO_POST", "write_performed": False,
+            "publishing_enabled": False, "requires_separate_live_acceptance": True}
+
+
 def preflight(root, make, now):
     p = plan(root, now)
     ep = p["episode"]
@@ -84,12 +94,16 @@ if __name__ == "__main__":
     import os
 
     a = argparse.ArgumentParser()
-    a.add_argument("--live-make-readback", action="store_true")
+    mode = a.add_mutually_exclusive_group()
+    mode.add_argument("--live-make-readback", action="store_true")
+    mode.add_argument("--inactive-make-acceptance", action="store_true")
     opt = a.parse_args()
     root = Path(".")
     now = datetime.now(TZ)
     try:
-        if opt.live_make_readback:
+        if opt.inactive_make_acceptance:
+            result = inactive_acceptance(ReadOnlyMake(os.environ.get("MBL_MAKE_API_TOKEN", "").strip()))
+        elif opt.live_make_readback:
             result = preflight(root, ReadOnlyMake(os.environ.get("MBL_MAKE_API_TOKEN", "").strip()), now)
         else:
             p = plan(root, now)
