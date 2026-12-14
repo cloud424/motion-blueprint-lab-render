@@ -9,6 +9,7 @@ from native_dispatch import DispatchApi, CHILDREN, MASTER, LEGACY, QUEUE
 from native_child_recovery import guard_contract, lock_present
 from native_release_bridge import Blocked, require, read, make_json, MAKE, TEAM
 from plan_next_drive_make_release import plan
+from verify_make_drive_release_evidence import verify as verify_release_evidence
 
 TZ = ZoneInfo("Asia/Taipei")
 SITES = ("youtube", "facebook", "instagram", "tiktok")
@@ -21,6 +22,12 @@ def preflight(root, make, now):
     need = p["status"]
     if need != "ELIGIBLE_DRY_RUN_ONLY":
         return {"episode": ep, "status": need, "write_performed": False}
+    state = read(root / "episodes" / f"{ep}_Recovery_State.json")
+    qa = read(root / "episodes" / f"{ep}_R3_Release_QA.json")
+    drive = read(root / "episodes" / f"{ep}_Drive_Staging.json")
+    evidence = verify_release_evidence(root, ep, state, qa, drive)
+    require((evidence["source_sha256"], evidence["bytes"], evidence["source_key"]) ==
+            (p["approved_sha256"], p["bytes"], p["source_key"]), "HANDOFF_RECHECK_MISMATCH")
     o = read(root / "editorial/Make_Drive_Release_Policy.json")
     require(o.get("project") == "Motion Blueprint Lab" and o.get("release_owner") == "make"
             and o.get("provider") == "google_drive" and o.get("publisher") == LEGACY
@@ -31,7 +38,6 @@ def preflight(root, make, now):
     require(alternate is False and clocks.get(LEGACY) is True
             and all(clocks.get(i) is True for i in (MASTER, *CHILDREN.values())),
             "MAKE_CLOCK_OWNERSHIP_NOT_PROVEN")
-    state = read(root / "episodes" / f"{ep}_Recovery_State.json")
     row = make.queue_record(state, ep, p["source_key"])
     guard_contract(make)
     used = make.dedup_presence(p["source_key"])
