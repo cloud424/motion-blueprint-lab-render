@@ -1,0 +1,42 @@
+{
+  "episode": "EP13",
+  "locked_topic": "cement",
+  "status": "REVIEW_ONLY_RIGHTS_AND_LINEAGE_HOLD",
+  "date_taipei": "2026-12-15",
+  "source": {
+    "displayed_title": "La Chaux — Pathé Baby Scolaire",
+    "repository_record_title": "L'Extraction de la chaux (1909)",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/0/04/L%27Extraction_de_la_chaux_%281909%29.webm",
+    "metadata_revision": "https://commons.wikimedia.org/w/index.php?title=File:L%27Extraction_de_la_chaux_%281909%29.webm&oldid=938105462",
+    "last_recorded_source": "https://www.youtube.com/watch?v=6hwHPMhZSuQ",
+    "claimed_dedication": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "archive_context": "https://www.fondation-jeromeseydoux-pathe.com/event/309",
+    "duration_seconds": 220.88,
+    "byte_count": 44483343,
+    "sha1": "a44499256630724a1a4155cb5a5ff8c01effb936",
+    "sha256": "b3e363379f44351ba11296517f77437011dfb158da2df61681a65c1a716b60d0"
+  },
+  "observations": [
+    {
+      "role": "slaking",
+      "visible_moving_event": "Period reenactment or documentary (not ancient archaeology footage); water is visibly added to prepared lime. French intertitle and dated edition separate from source footage.",
+      "private_proxy_sha256": "2f142cbea66e56cfd5345efd6675b90d92b56ee0fe1f9a9e6f6922faa4c812a9"
+    },
+    {
+      "role": "mortar_use",
+      "visible_moving_event": "Workers operating at a masonry platform, following a mortar intertitle; this alone does not securely identify every mixing ingredient or independent verified mixing role.",
+      "private_proxy_sha256": "bbddd9178e039a506510bf774761b5cc26bad96729caf19d51c0d43ef7836355"
+    }
+  ],
+  "hold_reasons": [
+    "The repository states 1909, categorizes the same file under 1908, and cites a YouTube reupload. The actual source title card says Pathé Baby Scolaire, whose branded format began in 1922. This could be a later reissue of earlier footage but principal authorship, edition provenance and any translation/restoration rights were not corroborated against a primary accession record.",
+    "This is one reel. Its two events are not independent sources. No older quarrying material from the reel is included in the role clips.",
+    "The Princeton university demonstration is a science reference only: https://gwsgroup.princeton.edu/courses/cee-105-lab-in-conservation/cee-105-labs/making-mortar.html . The video page has a copyright notice and no confirmed commercial editing grant."
+  ],
+  "claimed_date_verified": false,
+  "commercial_use_verified": false,
+  "qualifying_unique_moving_sources_added": 0,
+  "proven_role_shortage_gate_triggered": false,
+  "rotation_change": false,
+  "publish": false
+}
