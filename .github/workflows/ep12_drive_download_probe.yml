@@ -1,0 +1,27 @@
+name: Motion Blueprint Lab | EP12 Drive-only transfer test
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/ep12_drive_download_probe.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mbl-ep12-drive-download-probe
+  cancel-in-progress: false
+jobs:
+  test:
+    if: github.repository == 'cloud424/motion-blueprint-lab-render' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test revocable direct MP4 from a Drive copy only
+        env:
+          MBL_DRIVE_STAGE_FOLDER_ID: ${{ vars.MBL_DRIVE_STAGE_FOLDER_ID }}
+          MBL_DRIVE_CLIENT_ID: ${{ secrets.MBL_DRIVE_CLIENT_ID }}
+          MBL_DRIVE_CLIENT_SECRET: ${{ secrets.MBL_DRIVE_CLIENT_SECRET }}
+          MBL_DRIVE_REFRESH_TOKEN: ${{ secrets.MBL_DRIVE_REFRESH_TOKEN }}
+        run: |
+          python3 scripts/ep12_drive_download_probe.py --self-test
+          python3 scripts/ep12_drive_download_probe.py
