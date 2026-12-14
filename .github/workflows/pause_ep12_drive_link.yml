@@ -1,0 +1,28 @@
+name: Motion Blueprint Lab | Close idle EP12 Drive link without deletion
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/pause_ep12_drive_link.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mbl-single-native-dispatch
+  cancel-in-progress: false
+jobs:
+  close-idle-link:
+    if: github.repository == 'cloud424/motion-blueprint-lab-render' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+      - name: Revoke only EP12 unlisted file permission after three verified public posts and no TikTok attempt
+        env:
+          MBL_MAKE_API_TOKEN: ${{ secrets.MBL_MAKE_API_TOKEN || secrets.MOTIONBLUEPRINTLAB }}
+          MBL_DRIVE_STAGE_FOLDER_ID: ${{ vars.MBL_DRIVE_STAGE_FOLDER_ID }}
+          MBL_DRIVE_CLIENT_ID: ${{ secrets.MBL_DRIVE_CLIENT_ID }}
+          MBL_DRIVE_CLIENT_SECRET: ${{ secrets.MBL_DRIVE_CLIENT_SECRET }}
+          MBL_DRIVE_REFRESH_TOKEN: ${{ secrets.MBL_DRIVE_REFRESH_TOKEN }}
+        run: |
+          python3 -m py_compile scripts/pause_ep12_drive_link.py
+          python3 scripts/pause_ep12_drive_link.py
