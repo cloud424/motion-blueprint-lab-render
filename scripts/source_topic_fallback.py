@@ -82,6 +82,12 @@ def verified_search_origins(summary, load_verified_search):
         return None
     if any(k not in receipt for k in fields) or sha({k: receipt[k] for k in fields}) != sha({k: summary[k] for k in fields}):
         return None
+    if summary.get("status")=="partial_review_verified_positive":
+        refs=receipt.get("independent_review_sha256")
+        if (receipt.get("can_supply_negative") is not False or not isinstance(refs,list) or
+                not 1<=len(refs)<=24 or not all(is_hash(x) for x in refs) or len(refs)!=len(set(refs))
+                or refs!=summary.get("independent_review_sha256")):
+            return None
     names = receipt.get("original_collections")
     if not isinstance(names, list) or not 1 <= len(names) <= 24:
         return None
@@ -103,6 +109,38 @@ def source_failures(rounds, ep, topic, exact_manifest_sha, required_roles, load_
         if not isinstance(r, dict) or r.get("episode") != ep or r.get("topic") != topic:
             continue
         if r.get("candidate_manifest_sha256") != exact_manifest_sha or r.get("family") not in SEARCH_FAMILIES:
+            continue
+        # A well-authenticated positive from an incomplete search vetoes a
+        # replacement of that exact role without being counted as a round.
+        # An HTTP 200, permissive license label or unchecked clip cannot do so.
+        if r.get("status") == "partial_review_verified_positive":
+            if (type(r.get("pending_review")) is not int or r["pending_review"]<0
+                    or not isinstance(r.get("provider_errors"),list)
+                    or not is_hash(r.get("raw_evidence_sha256"))
+                    or type(r.get("run_id")) is not int or r["run_id"]<=0
+                    or r.get("can_supply_negative") is not False):
+                continue
+            outcome=r.get("role_results")
+            if (not isinstance(outcome,dict) or set(outcome)!=roles
+                    or any(not isinstance(v,dict) for v in outcome.values())
+                    or sum(v.get("status")=="review_incomplete" for v in outcome.values())!=r["pending_review"]):
+                continue
+            partial=set()
+            for role,v in outcome.items():
+                n=v.get("completed_query_count")
+                if type(n) is not int or (v.get("status"),n) not in {("review_incomplete",0)} and not (
+                        v.get("status")=="verified_motion_available" and n>0):
+                    break
+                if v["status"]=="verified_motion_available":
+                    partial.add(role)
+            else:
+                if not partial:
+                    continue
+                digest=sha(r)
+                prior=seen_runs.setdefault(r["run_id"],digest)
+                want(prior==digest,"CONFLICTING_SOURCE_SEARCH_RUN_EVIDENCE")
+                want(verified_search_origins(r,load_verified_search) is not None,"PARTIAL_POSITIVE_RECEIPT_NOT_VERIFIED")
+                verified.update(partial)
             continue
         if r.get("status") not in {"complete_no_commercial_core_footage", "complete_commercial_core_footage_available"} or type(r.get("pending_review")) is not int or r["pending_review"] != 0:
             continue
