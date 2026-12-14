@@ -1,0 +1,63 @@
+{
+  "scope": "EP13 same-lane weaving fallback feasibility; NOT an editorial switch or release gate",
+  "which_collection": "2016 Natun Phulia, Nadia, West Bengal. Authentic present-day documentation distinct from the 1978–79 LVR archival reenactment in Germany.",
+  "historiography": "Treat Bengal Tant saree and German rural linen as distinct textile traditions. Cross-compare only shared principles; never cross-edit as if one workshop or textile.",
+  "primary_references": [
+    "https://nadia.gov.in/district-produce/shantipur-taant-saree/",
+    "https://indiahandloombrand.gov.in/pages/downloadFile/shantipuri-cotton-saree.pdf",
+    "https://americanhistory.si.edu/collections/object/nmah_640517"
+  ],
+  "source_metadata_sha256": "c59a1df822412a802a6668e86773f8b8b7450f92c2cd3b19c88f1c0d7173746f",
+  "actual_media": [
+    {
+      "title": "File:Weaving Tant Saree by Handloom - 2 Natun Phulia - Nadia 2016-11-12 1811.webm",
+      "wp_page_id": 54145254,
+      "source_page": "https://commons.wikimedia.org/wiki/File:Weaving_Tant_Saree_by_Handloom_-_2_Natun_Phulia_-_Nadia_2016-11-12_1811.webm",
+      "source_creator": "Biswarup Ganguly",
+      "source_license": "https://creativecommons.org/licenses/by/3.0",
+      "source_collection": "ganguly_natun_phulia_2016_documentation",
+      "bytes": 28365798,
+      "sha1": "949a53945a48ddf6e34ab99db3c0b82542f66979",
+      "sha256": "196fea59757fee878ab99fdb07e83ea96e66bc5e181c32a0975f6a634e9ba416",
+      "original_full_decode": true,
+      "motion_role": "handloom_weaving",
+      "preview_seconds": [
+        7,
+        23
+      ],
+      "preview_sha256": "9dda0ead4572e0625c0303037b15118e2972e7e651282004f963c5ec5a04f2ee",
+      "preview_full_decode": true,
+      "motion_change_pairs": 47,
+      "notes": "The cloth take-up area and repeated parallel lines are visible while the artisan works the mechanism. Keep the full original frame."
+    },
+    {
+      "title": "File:Pinki Das Rewinds Thread for Weaving Tant Saree - 2 Natun Phulia - Nadia 2016-11-12 1945.webm",
+      "wp_page_id": 54147019,
+      "source_page": "https://commons.wikimedia.org/wiki/File:Pinki_Das_Rewinds_Thread_for_Weaving_Tant_Saree_-_2_Natun_Phulia_-_Nadia_2016-11-12_1945.webm",
+      "source_creator": "Biswarup Ganguly",
+      "source_license": "https://creativecommons.org/licenses/by/3.0",
+      "source_collection": "ganguly_natun_phulia_2016_documentation",
+      "bytes": 20204368,
+      "sha1": "bb4b1fed657df66ef98f4572a7c8e9d0f0184c80",
+      "sha256": "7366e46ea3e5e3ab508a41ccdeb7709e0c9320c6220469517302cc003cfd633e",
+      "original_full_decode": true,
+      "motion_role": "weft_thread_preparation",
+      "preview_seconds": [
+        5.5,
+        21.5
+      ],
+      "preview_sha256": "39e2d76e388e41556d80c13bfa371753d1e9ac9df250ae3d5826302cab8dd285",
+      "preview_full_decode": true,
+      "motion_change_pairs": 47,
+      "notes": "Pinki Das operates a visible winding wheel with thread, a separate preparation stage; do not call this linen spinning or loom warping."
+    }
+  ],
+  "counting": "2 separate shots in this collection, one provider/origin. Together with prior LVR: 4 distinct files in 2 independent original collections. No claim of full footage coverage.",
+  "forward_candidate_editorial_shape": [
+    "warp tension and spacing",
+    "weft spool preparation",
+    "shuttle passage and beat-up",
+    "cloth growth"
+  ],
+  "current_gate": "EP13 lime still locked until verified negative evidence for core and all protections met. This research does not count as a negative on lime. No manuscript, voice, source lease, queue, approvals or publisher touched."
+}
