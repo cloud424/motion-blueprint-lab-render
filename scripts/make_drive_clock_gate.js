@@ -26,11 +26,16 @@ function driveReady(input) {
            && before.platforms[s].verified_at)) return stop("PREDECESSOR_NOT_COMPLETE");
   const now = new Date(String(input.checkedAt ?? ""));
   const release = new Date(String(handoff?.scheduled_slot ?? ""));
+  const earliest = new Date(String(handoff?.earliest_slot ?? ""));
+  const previousVerified = Date.parse(before.verified_at ?? "");
+  if (!Number.isFinite(+earliest) || !Number.isFinite(previousVerified) || +earliest <= previousVerified || +release < +earliest)
+    return stop("RELEASE_BEFORE_EARLIEST_SLOT");
   if (!Number.isFinite(+now) || !Number.isFinite(+release) || +now < +release
       || +now - +release > 20*60_000) return stop("NOT_WITHIN_APPROVED_SLOT");
-  const parts = new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Taipei",weekday:"short",hourCycle:"h23",hour:"numeric",minute:"numeric"})
-    .formatToParts(release).reduce((a,x)=>(a[x.type]=x.value,a),{});
-  if (!["Mon","Wed","Fri"].includes(parts.weekday)||+parts.hour!==2||+parts.minute!==0)
+  const tickParts = date => new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Taipei",weekday:"short",hourCycle:"h23",hour:"numeric",minute:"numeric"})
+    .formatToParts(date).reduce((a,x)=>(a[x.type]=x.value,a),{});
+  const validTick = date => { const parts = tickParts(date); return ["Mon","Wed","Fri"].includes(parts.weekday) && +parts.hour===2 && +parts.minute===0 && date.getUTCSeconds()===0 && date.getUTCMilliseconds()===0; };
+  if (!validTick(release) || !validTick(earliest))
     return stop("WRONG_RELEASE_CADENCE");
   const sha = String(qa?.source_sha256 ?? "");
   const key = String(qa?.publication_copy?.sourceKey ?? "");
@@ -84,4 +89,4 @@ const c=qa?.publication_copy;
 if(!(/^[a-f0-9]{64}$/.test(c?.sha256??"")) || c.sha256!==handoff?.publication_copy_sha256 || typeof c.description!=="string" || !c.description.trim() || typeof c.title!=="string" || !c.title.startsWith(input.episode+" | ") || !/^https:\/\//.test(c.sourceUrl??"") || typeof c.sourceKey!=="string")return {pass:"blocked",reason:"EXACT_PUBLICATION_COPY_MISSING"};
 return {...result,description:c.description,title:c.title,sourceUrl:c.sourceUrl};
 }
-if (typeof module !== "undefined" && module.exports) module.exports = evaluatePreparedRelease;
+if (typeof module !== "undefined" && module.exports) module.exports = Object.assign(evaluatePreparedRelease, { driveReady });
