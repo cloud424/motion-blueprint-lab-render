@@ -1,0 +1,50 @@
+{
+  "episode": "EP11",
+  "publication_state": "complete",
+  "title": "EP11 | How Paper Was Made by Hand",
+  "verified_at": "2026-12-13T07:51:51Z",
+  "published_on": "2026-12-13",
+  "source_key": "motionblueprintlab:EP11:traditional-papermaking-r3",
+  "platforms": {
+    "youtube": {
+      "status": "public_verified",
+      "id": "2Het6RIRVhw",
+      "url": "https://www.youtube.com/shorts/2Het6RIRVhw",
+      "verification_method": "youtube_studio_public_and_native_page",
+      "verified_at": "2026-12-11T07:40:54Z",
+      "channel_id": "UCJuf-bWezi0rsRGY1fIrsTw",
+      "evidence": "Public setting verified in YouTube Studio and exact branded Shorts page verified on 2026-12-11."
+    },
+    "facebook": {
+      "status": "public_verified",
+      "id": "1855703299028158",
+      "url": "https://www.facebook.com/reel/1855703299028158/",
+      "verification_method": "facebook_graph_api",
+      "verified_at": "2026-12-13T07:51:51Z",
+      "page_id": "1440357612492904",
+      "source_sha256": "a2ea4565da1f4716f0929c7f42e1217a3dc62663dfe3636c530e0aaed6f1c56f",
+      "evidence": "Exact Reel in published Page list; official Page readback 1eddeb510312448590bf267cdb1f8c88 independently returned published=true."
+    },
+    "instagram": {
+      "status": "public_verified",
+      "id": "DgzXIk5yJFx",
+      "id_type": "native_shortcode",
+      "url": "https://www.instagram.com/p/DgzXIk5yJFx/",
+      "verification_method": "instagram_native_channel_listing",
+      "verified_at": "2026-12-11T09:04:28Z",
+      "account_id": "17841422263657367",
+      "evidence": "Opened the exact post on the brand channel on 2026-12-11, and the matching episode appeared in the native published Business Suite listing on 2026-12-13."
+    },
+    "tiktok": {
+      "status": "public_verified",
+      "id": "7717971783130860818",
+      "url": "https://www.tiktok.com/@motionblueprintlab/video/7717971783130860818",
+      "verification_method": "tiktok_native_page",
+      "verified_at": "2026-12-11T09:14:36Z",
+      "author": "motionblueprintlab",
+      "private": false,
+      "evidence": "Native post verified at release and again in read-only run afcf8ed3cfbd45e7a699cea436260ebf; current title EP11, exact ID, brand author, and privateItem=false."
+    }
+  },
+  "note": "Reconciliation of four already-public posts, not a new release or proof that they share one binary. No cleanup authorized by this historical record. Do not replay."
+}
