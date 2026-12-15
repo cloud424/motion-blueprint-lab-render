@@ -1,0 +1,44 @@
+{
+  "episode": "EP13",
+  "manifest_sha256": "e7c83d7ad44fda1a1a79cb1a5c9edb48a4d0f4e1d193ab9f2614f24d9f34fd9c",
+  "notes": "Inspected original modern study photos. The derivative stills have explicit labeled study scope and citations. Optional support only when required motion remains sound; do not count as motion, primary role coverage, topic-switch evidence, or publication clearance. No live roster change.",
+  "rows": [
+    {
+      "scene_role": "mixing",
+      "source": "https://www.nature.com/articles/s40494-026-02876-y",
+      "figure": "1A",
+      "kind": "modern_research_still",
+      "rights": "CC BY 4.0; Fang, Hu, Kong, Zhang, Chen, Xie, Zhang and Wu (2026); preserve authors and license; cropped one original figure panel",
+      "rights_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source_media_url": "https://media.springernature.com/lw685/springer-static/image/art%3A10.1038%2Fs40494-026-02876-y/MediaObjects/40494_2026_2876_Fig1_HTML.png",
+      "source_document_sha256": "6537ad373cab2af5d7df2693195fec5b8438d9e8ca3a7de27ec51768c1f11dbd",
+      "exact_figure_sha256": "a9677fda4ee0e3a9cdd7b6ba8801a0ab9d8b8446267f7da3aab9598363f95b1f",
+      "source_crop": [
+        2,
+        3,
+        304,
+        229
+      ],
+      "card_sha256": "4e13322a38c796192f36618a0e9df0fd6add6fc94459c4e5a0955c92b9e3516d",
+      "eligible_as_real_motion": false,
+      "approved_for_release": false,
+      "real_ancient_material_claim": false
+    },
+    {
+      "scene_role": "setting",
+      "source": "https://eprints.whiterose.ac.uk/id/eprint/203928/",
+      "figure": "12",
+      "kind": "modern_research_still",
+      "rights": "CC BY 4.0; C. Pesce, M. C. Godina, A. Henry, G. Pesce (2021); resizing only plus label outside image",
+      "rights_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source_media_url": "https://eprints.whiterose.ac.uk/203928/1/s40494-021-00546-9.pdf",
+      "source_document_sha256": "7f9772a72eab016516c5e74cd737a11f57534761b32f37e3ecf11f5b5b108379",
+      "exact_figure_sha256": "b578d6be07831e4c8a56497b827f3baef511f79899706ec1a7840ed57d63bc1e",
+      "figure_pdf_page": 14,
+      "card_sha256": "28990f3f4928f903718f9cabd745e36922fa0a9128ca800e53951e49f3757276",
+      "eligible_as_real_motion": false,
+      "approved_for_release": false,
+      "real_ancient_material_claim": false
+    }
+  ]
+}
