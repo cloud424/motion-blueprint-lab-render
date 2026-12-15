@@ -4,7 +4,7 @@ import math
 from PIL import ImageDraw, ImageFont
 
 CYAN="#51e0e5"; GOLD="#f7c36c"; INK="#eaf6f7"; MUTE="#acc6d1"; PANEL="#102d43"; HOT="#e77b3d"
-SUPPORTED={"glass_batch_melt","glass_blowpipe","glass_annealing","robot_kinematics","robot_encoder_feedback","robot_gripper_contact","paper_fiber_dispersion","paper_screen_drainage","paper_press_dewater","fff_hotend_flow","fff_slice_deposition","fff_layer_bond"}
+SUPPORTED={"loom_shed","loom_shuttle","loom_reed","glass_batch_melt","glass_blowpipe","glass_annealing","robot_kinematics","robot_encoder_feedback","robot_gripper_contact","paper_fiber_dispersion","paper_screen_drainage","paper_press_dewater","fff_hotend_flow","fff_slice_deposition","fff_layer_bond"}
 def f(px,b=True): return ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans"+("-Bold" if b else "")+".ttf",px)
 def txt(d,x,y,s,size=20,fill=INK,anchor=None):d.text((int(x),int(y)),s,font=f(size),fill=fill,anchor=anchor)
 def line(d,pts,color,width=5):d.line([(int(x),int(y)) for x,y in pts],fill=color,width=width,joint="curve")
@@ -15,7 +15,64 @@ def arrow(d,a,b,color=CYAN,w=6):
     d.polygon([(bx,by),(bx-head*math.cos(theta-.48),by-head*math.sin(theta-.48)),(bx-head*math.cos(theta+.48),by-head*math.sin(theta+.48))],fill=color)
 def box(d,coords,fill=PANEL,outline=CYAN,r=12,w=3):d.rounded_rectangle(coords,radius=r,fill=fill,outline=outline,width=w)
 
+def _loom_smooth(x):
+    x=max(0.0,min(1.0,x))
+    return x*x*(3-2*x)
+
+def _loom_motion(d,kind,t,duration):
+    t=max(0.0,min(float(t),float(duration)))
+    box(d,(56,370,664,725),"#18394c","#74a0ad",18,3)
+    if kind=="loom_shed":
+        txt(d,360,315,"HEDDLES OPEN A PATH",26,anchor="ma")
+        wave=(t/6.8)%1.0
+        gap=64*_loom_smooth(wave/.23)*(1-_loom_smooth((wave-.73)/.27))
+        txt(d,360,395,"SIDE VIEW: TWO GROUPS OF WARP",18,MUTE,anchor="ma")
+        for n,x in enumerate(range(128,593,24)):
+            if n in (0,19):d.rounded_rectangle((x-12,465,x+12,660),radius=5,fill="#a86c49")
+        for j in range(6):
+            c=CYAN if j%2==0 else GOLD
+            y=553+j*4
+            gy=y+(-gap if j%2==0 else gap)
+            line(d,[(133,563),(340+j*7,gy),(586,563)],c,5)
+            d.rectangle((335+j*7,gy-11,345+j*7,gy+11),outline=INK,width=1)
+        if gap>26:txt(d,445,565,"SHED",21,INK,anchor="mm")
+        txt(d,360,747,"Alternate warp groups separate",20,INK,anchor="ma")
+    elif kind=="loom_shuttle":
+        txt(d,360,315,"SHUTTLE CARRIES THE WEFT",25,anchor="ma")
+        txt(d,360,395,"TOP VIEW ACROSS THE OPEN SHED",18,MUTE,anchor="ma")
+        phase=(t/7.0)%1.0; x=146+428*_loom_smooth((phase-.1)/.74)
+        for j in range(13):
+            q=123+j*39;c=CYAN if j%2==0 else GOLD
+            line(d,[(q,445),(q,523-12*(j%2))],c,5)
+            line(d,[(q,624+12*(j%2)),(q,677)],c,5)
+        orange="#f09575"
+        line(d,[(113,574),(x,574)],orange,7)
+        d.polygon([(x-39,574),(x-16,554),(x+35,574),(x-16,594)],fill=GOLD,outline="#945e38",width=3)
+        d.ellipse((x-20,568,x+4,580),fill=orange)
+        txt(d,360,747,"The shuttle leaves a crossing thread",20,INK,anchor="ma")
+    else:
+        txt(d,360,315,"REED PACKS EACH NEW ROW",25,anchor="ma")
+        txt(d,360,395,"TOP VIEW: REED AND FABRIC EDGE",18,MUTE,anchor="ma")
+        v=t/2.8;k=min(4,int(v));phase=v%1.0
+        progress=_loom_smooth((phase-.15)/.34)*(1-_loom_smooth((phase-.57)/.40))
+        edge=629-k*18
+        for j in range(12):
+            x=113+j*45
+            line(d,[(x,461),(x,696)],CYAN,4)
+        d.rectangle((112,edge,608,701),fill="#a56b55")
+        for y in range(edge+6,701,9):
+            for j in range(12):
+                x=113+j*44
+                line(d,[(x,y),(min(607,x+24),y)],GOLD if (j+(y-edge)//9)%2 else "#f8cba4",3)
+        y=int(475+(edge-492)*progress)
+        box(d,(87,y-10,629,y+9),"#517c88",INK,5,2)
+        line(d,[(111,edge-8),(607,edge-8)],"#f09575",5)
+        txt(d,360,747,"Repeated rows build the woven cloth",20,INK,anchor="ma")
+    txt(d,360,781,"ORIGINAL CONCEPTUAL DIAGRAM",15,MUTE,anchor="ma")
+
 def draw(d,kind,t,duration):
+    if kind in {"loom_shed","loom_shuttle","loom_reed"}:
+        _loom_motion(d,kind,t,duration);return
     u=max(0,min(1,t/duration))
     if kind=="glass_batch_melt":
         txt(d,360,312,"BATCH TO MOLTEN GLASS",24,anchor="ma")

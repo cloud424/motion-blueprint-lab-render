@@ -35,6 +35,11 @@ def reviewed_window(m,item):
     return {"start_seconds":start,"end_seconds":end,"roles":roles,"source_note":note,"basis":"exact_proxy_visual_review"}
 
 def role_match(scene,m,item):
+    allowed=scene.get("allowed_source_slugs")
+    if allowed is not None:
+        req(isinstance(allowed,list) and 0<len(allowed)<=12 and all(isinstance(v,str) and re.fullmatch(r"[a-z0-9_]+",v) for v in allowed) and len(set(allowed))==len(allowed), "invalid explicit source slot")
+        if m.get("slug") not in allowed:
+            return False
     v=reviewed_window(m,item)
     return v is not None and any(role in scene["aliases"] or role.startswith("discovery_") and role[10:] in scene["aliases"] for role in v["roles"])
 
@@ -331,7 +336,7 @@ def process(plan):
                      selected_source_run_id=run,selected_source_artifact_id=aid,source_role_selection_only=True)
         scenes=[]
         for x in plan["scenes"]:
-            s={k:v for k,v in x.items() if k not in ("role","aliases")}
+            s={k:v for k,v in x.items() if k not in ("role","aliases","allowed_source_slugs")}
             if x["type"]=="real":
                 m=selected[x["n"]];item=items[m["slug"]]
                 v=reviewed_window(m,item);req(v is not None,"reviewed interval changed")

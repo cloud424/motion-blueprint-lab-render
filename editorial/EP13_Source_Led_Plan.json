@@ -1,0 +1,174 @@
+{
+  "episode": "EP13",
+  "revision": "R3",
+  "title": "How Traditional Looms Worked",
+  "topic": "weaving",
+  "science_scope": "The recurring plain-weave mechanism, illustrated through explicitly credited modern, reconstructed and museum footage. Not every weave or loom uses the same threading.",
+  "sources": [
+    "https://commons.wikimedia.org/wiki/TimedText:B%C3%A4uerliche_Leinenweberei_-_4._Die_Herstellung_von_Leinwand.webm.en.srt",
+    "https://digital.sciencehistory.org/works/2gd1qvk",
+    "https://commons.wikimedia.org/wiki/File:Narrow_shuttle_loom.webm",
+    "https://commons.wikimedia.org/wiki/File:Weaving_sounds_and_movement_2.webm"
+  ],
+  "scenes": [
+    {
+      "n": 1,
+      "type": "real",
+      "role": "warp_alignment",
+      "aliases": [
+        "discovery_warp_tension_at_loom"
+      ],
+      "title": "THREADS UNDER TENSION",
+      "subtitle": "Look past the moving hands",
+      "narration": "A woven sheet begins as parallel strands. These long threads are the warp. In this close view, each thread stays in a lane, while the loom holds the group tight enough to work.",
+      "layout": "context",
+      "allowed_source_slugs": [
+        "k_pexels_taut_warp_detail"
+      ]
+    },
+    {
+      "n": 2,
+      "type": "real",
+      "role": "rotating_winder",
+      "aliases": [
+        "discovery_rotating_weft_winder"
+      ],
+      "title": "WINDING THE CROSSING YARN",
+      "subtitle": "A modern winding comparison",
+      "narration": "The thread that crosses the warp is called the weft. Here yarn collects on a rotating carrier. A controlled feed builds a compact package instead of loose loops that would snag.",
+      "layout": "context",
+      "allowed_source_slugs": [
+        "dr_vivasayam_rotating_weft_winder"
+      ]
+    },
+    {
+      "n": 3,
+      "type": "real",
+      "role": "small_pirn",
+      "aliases": [
+        "discovery_weft_preparation"
+      ],
+      "title": "A PIRN FOR THE SHUTTLE",
+      "subtitle": "Hand winding on a small carrier",
+      "narration": "A hand weaver can wind a smaller package on a pirn. It fits inside the shuttle, and yarn pays out while the shuttle moves. The carrier holds the supply for many crossings.",
+      "layout": "context",
+      "allowed_source_slugs": [
+        "kaboompics_pexels_weft_pirn"
+      ]
+    },
+    {
+      "n": 4,
+      "type": "animation",
+      "mechanism": "loom_shed",
+      "title": "SPLITTING THE WARP",
+      "subtitle": "A gap between alternating strands",
+      "narration": "Lift one group of long threads while the others stay low. The gap between them is the shed. See how opening the shed gives the crossing thread a path without having to pick up every strand."
+    },
+    {
+      "n": 5,
+      "type": "real",
+      "role": "shed_at_work",
+      "aliases": [
+        "discovery_weaving_motion"
+      ],
+      "title": "WATCH THE WARP SEPARATE",
+      "subtitle": "Looking through a moving handloom",
+      "narration": "On this loom, changing which threads are lifted also changes the narrow opening between them. The yarn passes through that opening. The warp looks like a single sheet until the layers move apart.",
+      "layout": "context",
+      "allowed_source_slugs": [
+        "magdaehlers_alpaca_handloom"
+      ]
+    },
+    {
+      "n": 6,
+      "type": "animation",
+      "mechanism": "loom_shuttle",
+      "title": "A THREAD ENTERS THE SHED",
+      "subtitle": "The warp stays lengthwise",
+      "narration": "Now look down through the gap. The shuttle carries its yarn from one side to the other. As it moves across, yarn feeds out behind it and becomes a single strand of weft."
+    },
+    {
+      "n": 7,
+      "type": "real",
+      "role": "shuttle_at_cloth",
+      "aliases": [
+        "discovery_shuttle_weft_insertion"
+      ],
+      "title": "SHUTTLE AT THE CLOTH EDGE",
+      "subtitle": "A working wooden loom",
+      "narration": "The pointed wooden shuttle carries a small supply across the loom. At the edge it is caught and repositioned. A weaver repeats that movement while keeping the threads running lengthwise in order.",
+      "layout": "context",
+      "allowed_source_slugs": [
+        "ammad_rasool_outdoor_shuttle"
+      ]
+    },
+    {
+      "n": 8,
+      "type": "real",
+      "role": "reed_movement",
+      "aliases": [
+        "discovery_reed_operation"
+      ],
+      "title": "THE REED IN MOTION",
+      "subtitle": "The comb keeps the warp spaced",
+      "narration": "Look at the comb held in the swinging wooden frame. The warp passes through its fine openings. When the frame comes forward, the reed presses the newly inserted weft toward the cloth edge.",
+      "layout": "context",
+      "allowed_source_slugs": [
+        "khanhhoangminh_reed_in_motion"
+      ]
+    },
+    {
+      "n": 9,
+      "type": "animation",
+      "mechanism": "loom_reed",
+      "title": "HOW ROWS BECOME CLOTH",
+      "subtitle": "Open, cross, pack, repeat",
+      "narration": "The reed packs the row we just added. Next, the groups of warp threads change places, locking the crossing into the weave. Repeat the same sequence and the edge advances a little at a time."
+    },
+    {
+      "n": 10,
+      "type": "real",
+      "role": "working_narrow_loom",
+      "aliases": [
+        "discovery_weaving_motion"
+      ],
+      "title": "A LIVING HANDLOOM TRADITION",
+      "subtitle": "An Ewe Kente demonstration",
+      "narration": "This contemporary narrow loom uses a different layout. But watch the repeated cycle: keep the warp separate, add a crossing thread, and bring the new row up to the cloth already in place.",
+      "layout": "context",
+      "allowed_source_slugs": [
+        "mwintirew_ewe_kente_handloom"
+      ]
+    },
+    {
+      "n": 11,
+      "type": "real",
+      "role": "removing_woven_linen",
+      "aliases": [
+        "discovery_cloth_removal"
+      ],
+      "title": "OFF THE CLOTH BEAM",
+      "subtitle": "Rural linen reconstruction",
+      "narration": "The long strip is already woven. In this reconstruction it comes off the beam and gathers in folds beneath the loom. The cloth is the record of all those small crossings, packed close together.",
+      "layout": "context",
+      "allowed_source_slugs": [
+        "lvr_handloom_linen"
+      ]
+    },
+    {
+      "n": 12,
+      "type": "real",
+      "role": "later_power_loom",
+      "aliases": [
+        "discovery_comparative_power_loom"
+      ],
+      "title": "THE SAME CYCLE AT SPEED",
+      "subtitle": "A later power loom in Łódź",
+      "narration": "A later power loom drives the repeated motions mechanically. It is a different machine, not the origin of hand weaving. The same idea remains: open a gap, cross the weft, and pack the row.",
+      "layout": "context",
+      "allowed_source_slugs": [
+        "lodz_power_loom_compare"
+      ]
+    }
+  ]
+}
