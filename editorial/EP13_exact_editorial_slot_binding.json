@@ -1,0 +1,15 @@
+{
+  "scope": "private_target_intent_unpublished",
+  "slot_source_slugs": {
+    "1": "k_pexels_taut_warp_detail",
+    "2": "dr_vivasayam_rotating_weft_winder",
+    "3": "kaboompics_pexels_weft_pirn",
+    "5": "magdaehlers_alpaca_handloom",
+    "7": "ammad_rasool_outdoor_shuttle",
+    "8": "khanhhoangminh_reed_in_motion",
+    "10": "mwintirew_ewe_kente_handloom",
+    "11": "lvr_handloom_linen",
+    "12": "lodz_power_loom_compare"
+  },
+  "reason": "the two weaving_motion labels distinguish an opening on an alpaca handloom from a contemporary Ewe narrow-loom illustration; metadata-only interchangeable footage is not accepted"
+}

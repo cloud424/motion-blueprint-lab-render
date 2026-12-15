@@ -1,0 +1,97 @@
+name: EP13 | No-network render verification (repair branch only)
+on:
+  push:
+    branches: [repair/ep13-loom-source-led-private]
+    paths:
+      - '.github/workflows/validate_ep13_isolated_branch.yml'
+      - 'scripts/isolated_media_exec.py'
+      - 'scripts/prepare_ep13_isolated_private.py'
+      - 'scripts/render_ep13_isolated_private.py'
+      - 'scripts/requirements-ep13-offline.lock'
+      - 'scripts/buffer_mechanisms.py'
+      - 'editorial/EP13_*.json'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: ep13-isolated-repair-verifier
+  cancel-in-progress: false
+jobs:
+  verify_without_retaining_media:
+    if: github.repository == 'cloud424/motion-blueprint-lab-render' && github.ref == 'refs/heads/repair/ep13-loom-source-led-private'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - name: Fail before opening inputs unless no-network execution is proven
+        run: |
+          command -v ffmpeg; command -v ffprobe; ldconfig -p | grep libseccomp
+          ffmpeg -hide_banner -filters > "$RUNNER_TEMP/ffmpeg-filters.txt"
+          grep ' subtitles ' "$RUNNER_TEMP/ffmpeg-filters.txt"
+          test -r /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf
+          unshare --user --map-root-user --net -- /usr/bin/python3 scripts/isolated_media_exec.py
+      - name: Download only reviewed and hash-pinned public source inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/ep13-isolated"/{models,wheels}
+          d="$RUNNER_TEMP/ep13-isolated"
+          gh api 'repos/cloud424/motion-blueprint-lab-render/actions/runs/49541727483/artifacts?per_page=100' |
+            jq -e '[.artifacts[] | select(.id==16880348084 and .expired==false and .name=="EP13_R3_REAL_ENGINEERING_SOURCES_PRIVATE")] | length==1' >/dev/null
+          gh api 'repos/cloud424/motion-blueprint-lab-render/actions/artifacts/16880348084/zip' > "$d/source.zip"
+          printf '%s  %s\n' c5b9699ce46d5f42d75ae6caf4a46a1f544aeb16118524ca689e57ca48eb4f32 "$d/source.zip" | sha256sum --check --status
+          curl --fail --silent --show-error --location --max-time 120 --proto '=https' --proto-redir '=https' \
+            https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/kokoro-v1.0.onnx -o "$d/models/kokoro.onnx"
+          curl --fail --silent --show-error --location --max-time 120 --proto '=https' --proto-redir '=https' \
+            https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/voices-v1.0.bin -o "$d/models/voices.bin"
+          (cd "$d/models"; printf '%s\n' \
+            'beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a  kokoro.onnx' \
+            'bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d  voices.bin' | sha256sum --check --status)
+      - name: Download pinned wheels then install them with network disabled
+        run: |
+          d="$RUNNER_TEMP/ep13-isolated"
+          python -m pip --isolated download --disable-pip-version-check --only-binary=:all: --require-hashes \
+            -r scripts/requirements-ep13-offline.lock --dest "$d/wheels"
+          python -m venv "$d/venv"
+          unshare --user --map-root-user --net -- /usr/bin/python3 scripts/isolated_media_exec.py "$d/venv/bin/python" \
+            -m pip --isolated install --disable-pip-version-check --no-index --require-hashes --only-binary=:all: \
+            --find-links "$d/wheels" -r scripts/requirements-ep13-offline.lock
+      - name: Independently restore, animate, voice, encode and decode offline
+        run: |
+          d="$RUNNER_TEMP/ep13-isolated"
+          s="$GITHUB_WORKSPACE/scripts"
+          v="$d/venv/bin/python"
+          offline() { unshare --user --map-root-user --net -- /usr/bin/python3 "$s/isolated_media_exec.py" "$v" "$@"; }
+          offline "$s/prepare_ep13_isolated_private.py" --archive "$d/source.zip" --out "$d/work" \
+            --manifest "$GITHUB_WORKSPACE/episodes/EP13_Source_Candidates.json" \
+            --plan "$GITHUB_WORKSPACE/editorial/EP13_Source_Led_Plan.json" \
+            --slots "$GITHUB_WORKSPACE/editorial/EP13_exact_editorial_slot_binding.json"
+          offline "$s/prepare_ep13_isolated_private.py" --diagrams --out "$d/work"
+          cd "$d/work"
+          offline "$s/render_ep13_isolated_private.py" "$d/models"
+          offline - <<'PY'
+          import hashlib,json,pathlib,subprocess
+          m=json.loads(pathlib.Path('native_render_manifest.json').read_text())
+          p=pathlib.Path(m['file'])
+          with p.open('rb') as f: assert hashlib.file_digest(f,'sha256').hexdigest()==m['sha256']
+          assert p.stat().st_size==m['bytes'] and m['private_workprint'] is True and m['ready_to_publish'] is False
+          a=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-show_format','-of','json',str(p)]))
+          v,s=[next(x for x in a['streams'] if x['codec_type']==k) for k in ('video','audio')]
+          assert (v['codec_name'],v['width'],v['height'],int(v['nb_frames']),s['codec_name'])==('h264',720,1280,4164,'aac')
+          assert m['unique_source_groups']==9 and m['diagram_count']==3 and len(m['rows'])==12
+          assert 165<=float(a['format']['duration'])<=175 and sum(len(x['narration_cues']) for x in m['rows'])>=35
+          print('BRANCH_RENDER_BYTES_CHECKED_WITH_NO_NETWORK; no film retained; no staging or publication allowed.')
+          PY
+      - name: Dispose of ephemeral render files, do not upload artifacts
+        if: always()
+        run: |
+          t="$RUNNER_TEMP/ep13-isolated"
+          if [ -d "$t" ] && [ ! -L "$t" ]; then rm -rf -- "$t"; fi
