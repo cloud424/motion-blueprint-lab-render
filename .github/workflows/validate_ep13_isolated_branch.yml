@@ -23,7 +23,7 @@ concurrency:
 jobs:
   verify_without_retaining_media:
     if: github.repository == 'cloud424/motion-blueprint-lab-render' && github.ref == 'refs/heads/repair/ep13-loom-source-led-private'
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     defaults:
       run:
@@ -46,6 +46,9 @@ jobs:
           command -v ffmpeg; command -v ffprobe; ldconfig -p | grep libseccomp
           ffmpeg -hide_banner -filters > "$RUNNER_TEMP/ffmpeg-filters.txt"
           grep ' subtitles ' "$RUNNER_TEMP/ffmpeg-filters.txt"
+          ffmpeg -hide_banner -h full > "$RUNNER_TEMP/ffmpeg-options.txt"
+          grep -F -- '-fps_mode' "$RUNNER_TEMP/ffmpeg-options.txt"
+          grep -F -- '-reinit_filter' "$RUNNER_TEMP/ffmpeg-options.txt"
           test -r /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf
           unshare --user --map-root-user --net -- /usr/bin/python3 scripts/isolated_media_exec.py
       - name: Download only reviewed and hash-pinned public source inputs
