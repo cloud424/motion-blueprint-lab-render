@@ -168,7 +168,31 @@ def self_test():
          "publication_receipt":"published/EP13.json","make_queue":{"key":"row1","status":closed}}
     assert pending_rows([row],{ep},lambda _:prior,after)==[]
     assert pending_rows([row],{"EP12"},lambda _:None,before)==[]
-    import hashlib
+    # These fixtures contain no real queue IDs, media links, or credentials.
+    link=row["data"]["outputUrl"]
+    binding={"delivery_transport":"google_drive","staging_proof":str(make_handoff_path(ep)),
+             "delivery_url_sha256":hashlib.sha256(link.encode()).hexdigest()}
+    receipt={"episode":ep,"source_key":f"motionblueprintlab:{ep}:sample",**binding}
+    original={"key":"synthetic-row","data":dict(row["data"],status="dispatched_pending_public_verification",
+              approval="approved",**{k:"verified" for k in FLAGS})}
+    pd=closure_patch_for_date(date(2026,12,16))
+    done={"key":original["key"],"data":dict(original["data"],**pd)}
+    assert exact_drive_closure_row([original],original,receipt,binding)==original
+    assert exact_drive_closure_row([done],original,receipt,binding,pd)==done
+    assert exact_drive_closure_row([done],original,receipt,binding)==done
+    def drift(**values):
+        return [dict(done,data=dict(done["data"],**values))]
+    rejects(exact_drive_closure_row,drift(lastUpdated="2026-12-17"),original,receipt,binding)
+    no_date=dict(done["data"]);no_date.pop("lastUpdated")
+    rejects(exact_drive_closure_row,[dict(done,data=no_date)],original,receipt,binding)
+    rejects(exact_drive_closure_row,drift(outputUrl=link.replace("abcdefgh","87654321")),original,receipt,binding)
+    rejects(exact_drive_closure_row,drift(approval="pending"),original,receipt,binding)
+    rejects(exact_drive_closure_row,[done,dict(done,key="synthetic-copy")],original,receipt,binding)
+    rejects(exact_drive_closure_row,drift(status="published_four_native_public_verified_2026-02-30"),original,receipt,binding)
+    rejects(exact_drive_closure_row,drift(lastUpdated="2026-12-17",status="published_four_native_public_verified_2026-12-17"),original,receipt,binding,pd)
+    assert closure_patch_for_date(date(2026,12,31))["lastUpdated"]=="2026-12-31"
+    assert closure_patch_for_date(date(2027,1,1))["status"].endswith("_2027-01-01")
+    print("DRIVE_QUEUE_CLOSURE_EVIDENCE_REGRESSION_PASS")
     sha="a"*64; cp="c"*64; key="motionblueprintlab:EP13:sample"; size=123456
     stage={"schema":PROFILE,"source_sha256":sha,"episode":ep,"bytes":size,"stage_state":"private_exact_verified"}
     handoff={"episode":ep,"source_sha256":sha,"bytes":size,"source_key":key,"queue_key":"row1",
@@ -232,6 +256,11 @@ def is_closed(status):
     return isinstance(status,str) and re.fullmatch(r"published_four_native_public_verified_\d{4}-\d{2}-\d{2}",status) is not None
 
 
+def closure_patch_for_date(closed_on):
+    stamp=closed_on.isoformat()
+    return {"status":"published_four_native_public_verified_"+stamp,"lastUpdated":stamp}
+
+
 def exact_drive_closure_row(rows, initial, receipt, stage_proof, expected_patch=None):
     """Bind fresh queue and final readback to the verified Drive delivery.
 
@@ -261,8 +290,11 @@ def exact_drive_closure_row(rows, initial, receipt, stage_proof, expected_patch=
             hashlib.sha256(link.encode()).hexdigest()==digest,"DRIVE_CLOSE_DELIVERY_CHANGED")
     status=data.get("status")
     if is_closed(status):
-        try: date.fromisoformat(status.rsplit("_",1)[-1])
+        stamp=status.rsplit("_",1)[-1]
+        try: date.fromisoformat(stamp)
         except ValueError: raise Blocked("DRIVE_CLOSE_DATE_INVALID") from None
+        if expected_patch is None:
+            require(data.get("lastUpdated")==stamp,"DRIVE_CLOSE_DATE_READBACK_MISMATCH")
     else:
         require(isinstance(status,str) and status in DISPATCHED,"DRIVE_CLOSE_STATUS_CHANGED")
     if expected_patch is not None:
@@ -390,7 +422,7 @@ def main():
     if not is_closed(status):
         require(fresh_data.get("outputUrl")==data.get("outputUrl"),"QUEUE_DELIVERY_CHANGED")
         require(status in DISPATCHED and fresh[0]["data"].get("approval")=="approved" and all(fresh[0]["data"].get(k)=="verified" for k in FLAGS),"QUEUE_STATUS_CHANGED")
-        patch={"status":"published_four_native_public_verified_"+datetime.now(ZoneInfo("Asia/Taipei")).date().isoformat(),"lastUpdated":datetime.now(ZoneInfo("Asia/Taipei")).date().isoformat()}
+        patch=closure_patch_for_date(datetime.now(ZoneInfo("Asia/Taipei")).date())
         api.call("PATCH",f"/data-stores/{QUEUE}/data/"+row["key"],patch)
         back_rows=api.records(QUEUE)
         if new_drive:
