@@ -12,6 +12,8 @@ on:
       - 'scripts/candidate_frame_fence.py'
       - 'scripts/test_candidate_frame_fence.py'
       - 'scripts/requirements-ep13-offline.lock'
+      - 'scripts/requirements-ep13-asr-offline.lock'
+      - 'scripts/local_asr_model_pin.py'
       - 'scripts/buffer_mechanisms.py'
       - 'editorial/EP13_*.json'
 permissions:
@@ -77,6 +79,32 @@ jobs:
           unshare --user --map-root-user --net -- /usr/bin/python3 scripts/isolated_media_exec.py "$d/venv/bin/python" \
             -m pip --isolated install --disable-pip-version-check --no-index --require-hashes --only-binary=:all: \
             --find-links "$d/wheels" -r scripts/requirements-ep13-offline.lock
+      - name: Fetch only public pinned speech weights and dependency wheels
+        run: |
+          set -euo pipefail
+          umask 077
+          d="$RUNNER_TEMP/ep13-isolated"
+          rev=3d3d5dee26484f91867d81cb899cfcf72b96be6c
+          origin=https://huggingface.co/Systran/faster-whisper-base.en
+          mkdir "$d/base-en" "$d/vendor-git" "$d/asr-wheels"
+          git init --bare -q "$d/vendor-git"
+          timeout 100s env GIT_TERMINAL_PROMPT=0 GIT_LFS_SKIP_SMUDGE=1 \
+            git -C "$d/vendor-git" -c credential.helper= -c http.followRedirects=false fetch --no-tags --depth=1 "$origin" "$rev"
+          test "$(git -C "$d/vendor-git" rev-parse FETCH_HEAD)" = "$rev"
+          for n in config.json tokenizer.json vocabulary.txt; do
+            git -C "$d/vendor-git" show "$rev:$n" > "$d/base-en/$n"
+          done
+          curl --fail --silent --show-error --location --connect-timeout 12 --max-time 180 \
+            --max-redirs 4 --max-filesize 150000000 --proto '=https' --proto-redir '=https' \
+            "$origin/resolve/$rev/model.bin" -o "$d/base-en/model.bin"
+          unshare --user --map-root-user --net -- /usr/bin/python3 scripts/isolated_media_exec.py \
+            /usr/bin/python3 scripts/local_asr_model_pin.py --vendor-git "$d/vendor-git" --model-dir "$d/base-en"
+          python -m pip --isolated download --index-url https://pypi.org/simple --no-cache-dir --disable-pip-version-check \
+            --only-binary=:all: --require-hashes -r scripts/requirements-ep13-asr-offline.lock --dest "$d/asr-wheels"
+          python -m venv "$d/asr-venv"
+          unshare --user --map-root-user --net -- /usr/bin/python3 scripts/isolated_media_exec.py "$d/asr-venv/bin/python" \
+            -m pip --isolated install --disable-pip-version-check --no-index --require-hashes --only-binary=:all: \
+            --find-links "$d/asr-wheels" -r scripts/requirements-ep13-asr-offline.lock
       - name: Independently restore, animate, voice, encode and decode offline
         run: |
           d="$RUNNER_TEMP/ep13-isolated"
@@ -111,6 +139,25 @@ jobs:
           assert caps['release_approval']=='pending'
           print('FULL_FRAME_FENCE_AND_ALL_CAPTION_PIXELS_VERIFIED')
           print('BRANCH_RENDER_BYTES_CHECKED_WITH_NO_NETWORK; no film retained; no staging or publication allowed.')
+          PY
+      - name: Verify independent base.en speech against the exact ephemeral candidate
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/ep13-isolated"
+          s="$GITHUB_WORKSPACE/scripts"
+          cd "$d/work"
+          offline() { unshare --user --map-root-user --net -- /usr/bin/python3 "$s/isolated_media_exec.py" "$d/asr-venv/bin/python" "$@"; }
+          offline -c 'import json,os,pathlib; p=pathlib.Path; m=json.loads(p("native_render_manifest.json").read_text()); p("speech_checkpoint.json").write_text(json.dumps({"episode":"EP13","stage":"render_qa","latest_candidate":{"run_id":int(os.environ["GITHUB_RUN_ID"]),"sha256":m["sha256"]},"draft":os.environ["GITHUB_WORKSPACE"]+"/editorial/EP13_Source_Led_Plan.json"}))'
+          offline "$s/review_render_candidate.py" --episode EP13 --checkpoint speech_checkpoint.json \
+            --artifact-dir . --output speech-private-qa.json --offline-model-dir "$d/base-en" --offline-vendor-git "$d/vendor-git"
+          offline - <<'PY'
+          import json,pathlib
+          p=pathlib.Path
+          m=json.loads(p("native_render_manifest.json").read_text())
+          r=json.loads(p("speech-private-qa.json").read_text())
+          assert r["candidate_sha256"]==m["sha256"] and r["speech_machine_gate"]=="pass" and r["release_approval"]=="pending"
+          assert r["verified_offline_model"]["verified"] is True and r["verified_offline_model"]["publication_allowed"] is False
+          print("EXACT_EP13_BASE_EN_OFFLINE_SCOPE_VALIDATED; no media or transcript retained.")
           PY
       - name: Dispose of ephemeral render files, do not upload artifacts
         if: always()
