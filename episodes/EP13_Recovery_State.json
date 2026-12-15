@@ -1,22 +1,25 @@
 {
-  "acquired_source_count": 0,
+  "acquired_source_count": 2,
   "acquisition_script": "scripts/acquire_buffer_sources.py",
   "approval": "pending",
   "buffer": true,
   "episode": "EP13",
   "four_site_public_verified": false,
-  "last_checked_utc": "2026-12-15T09:28:56.088315+00:00",
+  "last_checked_utc": "2026-12-15T09:31:56.475633+00:00",
   "last_error": "Source acquisition incomplete or candidate manifest changed; retain valid bytes and continue native discovery.",
   "last_source_result": {
-    "artifact_id": 16862297833,
-    "artifact_raw_unique_downloaded_video_files": 0,
+    "artifact_id": 16863217233,
+    "artifact_raw_unique_downloaded_video_files": 2,
     "candidate_manifest_current": true,
-    "report_sha256": "4ce2e7ac8448a3d714b19d0bac3485738b338afc0ef6b042e450a851639091c8",
-    "roles": [],
-    "run_id": 49507986346,
+    "report_sha256": "c4eced86346f4735cf6494147980553ac5dcba86143f61741f3e5ef1276bc78a",
+    "roles": [
+      "discovery_warp_preparation",
+      "discovery_weaving_motion"
+    ],
+    "run_id": 49508548748,
     "stage_ready": false,
-    "unique_downloaded_video_files": 0,
-    "verified_proxy_hashes": 0
+    "unique_downloaded_video_files": 2,
+    "verified_proxy_hashes": 2
   },
   "next_action": "Automatically discover alternatives and rerun source acquisition using verified partial bytes. No release approval.",
   "policy": "editorial/Autonomous_Recovery_Policy.json",
@@ -31,41 +34,25 @@
   "qa_status": "pending_all_media_checks",
   "revision": "R3",
   "source_artifact": "EP13_R3_REAL_ENGINEERING_SOURCES_PRIVATE",
-  "source_artifact_id": 16862297833,
+  "source_artifact_id": 16863217233,
   "source_candidate_count": 4,
   "source_candidates_document": "episodes/EP13_Source_Candidates.json",
   "source_failure_evidence": [
     {
-      "error": "long source needs a documented candidate interval",
-      "id": "commons:B\u00e4uerliche_Leinenweberei_-_1._Sch\u00e4ren_der_Kette.webm",
-      "result": "unavailable_or_short",
-      "slug": "lvr_warping_mill",
-      "stage": "discovery_warp_preparation"
-    },
-    {
-      "error": "long source needs a documented candidate interval",
-      "id": "commons:B\u00e4uerliche_Leinenweberei_-_4._Die_Herstellung_von_Leinwand.webm",
-      "result": "unavailable_or_short",
-      "slug": "lvr_handloom_linen",
-      "stage": "discovery_weaving_motion"
-    },
-    {
-      "error": "Commons restrictions require separate review",
       "id": "commons:Weaving_Tant_Saree_by_Handloom_-_2_Natun_Phulia_-_Nadia_2016-11-12_1811.webm",
-      "result": "unavailable_or_short",
+      "result": "excluded_by_review",
       "slug": "ganguly_tant_handloom",
       "stage": "discovery_weaving_motion"
     },
     {
-      "error": "Commons restrictions require separate review",
       "id": "commons:Pinki_Das_Rewinds_Thread_for_Weaving_Tant_Saree_-_2_Natun_Phulia_-_Nadia_2016-11-12_1945.webm",
-      "result": "unavailable_or_short",
+      "result": "excluded_by_review",
       "slug": "ganguly_tant_winding",
       "stage": "discovery_weft_preparation"
     }
   ],
   "source_workflow": ".github/workflows/acquire_EP13_R3.yml",
-  "source_workflow_run_id": 49507986346,
+  "source_workflow_run_id": 49508548748,
   "source_workflow_run_status": "source_stage_pending_partial_artifact_preserved",
   "stage": "source_acquisition",
   "status": "planned_candidate_discovery",
