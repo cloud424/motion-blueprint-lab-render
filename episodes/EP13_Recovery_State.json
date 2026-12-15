@@ -1,31 +1,32 @@
 {
-  "acquired_source_count": 10,
+  "acquired_source_count": 11,
   "acquisition_script": "scripts/acquire_buffer_sources.py",
   "approval": "pending",
   "buffer": true,
   "episode": "EP13",
   "four_site_public_verified": false,
-  "last_checked_utc": "2026-12-15T12:03:59.655421+00:00",
+  "last_checked_utc": "2026-12-15T12:06:54.101872+00:00",
   "last_error": null,
   "last_source_result": {
-    "artifact_id": 16877707917,
-    "artifact_raw_unique_downloaded_video_files": 10,
+    "artifact_id": 16876764582,
+    "artifact_raw_unique_downloaded_video_files": 11,
     "candidate_manifest_current": true,
-    "report_sha256": "52deb8779607867ad34b92dc2f2a4c750e931665d62b5aa242510066618e4c2b",
+    "report_sha256": "bd09377a97814ee881dd96266eb05452311c456442d5081fa98cceb81ed60375",
     "roles": [
       "discovery_comparative_power_loom",
       "discovery_loom_frame",
       "discovery_loom_threading",
       "discovery_reed_operation",
       "discovery_rotating_weft_winder",
+      "discovery_shuttle_weft_insertion",
       "discovery_warp_preparation",
       "discovery_weaving_motion",
       "discovery_weft_preparation"
     ],
-    "run_id": 49535596639,
+    "run_id": 49536114371,
     "stage_ready": true,
-    "unique_downloaded_video_files": 10,
-    "verified_proxy_hashes": 10
+    "unique_downloaded_video_files": 11,
+    "verified_proxy_hashes": 11
   },
   "next_action": "Independent real-motion, source semantic and third-party review before selecting nine distinct sources and rendering.",
   "policy": "editorial/Autonomous_Recovery_Policy.json",
@@ -40,7 +41,7 @@
   "qa_status": "pending_all_media_checks",
   "revision": "R3",
   "source_artifact": "EP13_R3_REAL_ENGINEERING_SOURCES_PRIVATE",
-  "source_artifact_id": 16877707917,
+  "source_artifact_id": 16876764582,
   "source_candidate_count": 13,
   "source_candidates_document": "episodes/EP13_Source_Candidates.json",
   "source_failure_evidence": [
@@ -55,17 +56,10 @@
       "result": "excluded_by_review",
       "slug": "ganguly_tant_winding",
       "stage": "discovery_weft_preparation"
-    },
-    {
-      "error": "candidate interval outside original source",
-      "id": "20168288",
-      "result": "unavailable_or_short",
-      "slug": "ammad_rasool_outdoor_shuttle",
-      "stage": "discovery_shuttle_weft_insertion"
     }
   ],
   "source_workflow": ".github/workflows/acquire_EP13_R3.yml",
-  "source_workflow_run_id": 49535596639,
+  "source_workflow_run_id": 49536114371,
   "source_workflow_run_status": "complete_private_source_candidate_artifact",
   "stage": "source_acquisition",
   "status": "planned_candidate_discovery",
