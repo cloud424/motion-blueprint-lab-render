@@ -229,6 +229,25 @@
         "duration_seconds": 18,
         "basis": "Continuous observed red yarn buildup on spinning bobbin under hand guidance."
       }
+    },
+    {
+      "slug": "ammad_rasool_outdoor_shuttle",
+      "id": "20168288",
+      "url": "https://www.pexels.com/video/abandoned-old-age-handloom-machine-20168288/",
+      "author": "Ammad Rasool",
+      "stage": "discovery_shuttle_weft_insertion",
+      "orientation": "landscape",
+      "source_type": "pexels",
+      "source_group": "ammad_rasool_outdoor_weaving_2024",
+      "page_verified": true,
+      "license": "https://www.pexels.com/license/",
+      "expected_original_sha256": "e675b36b7cde095ca69cca70a10eaa45ac139d81efe29ae3df124547abcb1e1d",
+      "rights_review": "Official Pexels Free page, 15,794,779 bytes 1920x1080 22.12s; handloom is active, contrary to the stock title. Reviewed source frames show only hands and torso during the proposed window, with no visible brand. Credit the directly named contributor and mute source audio. Contemporary illustration, not historical footage. No additional independent role is granted for another cut of this same clip.",
+      "source_window": {
+        "start_seconds": 3,
+        "duration_seconds": 14,
+        "basis": "Distinct close view of wooden shuttle handling at the edge of a working loom, with transverse weft movement and repeated reed return. Use this source for weft insertion, not as evidence of warping or cloth removal."
+      }
     }
   ],
   "source_gaps": [
