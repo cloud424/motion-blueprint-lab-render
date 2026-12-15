@@ -1,0 +1,41 @@
+{
+  "episode": "EP13",
+  "locked_topic": "cement",
+  "date_taipei": "2026-12-15",
+  "review_state": "REAL_MOTION_RETRIEVED_NO_COMMERCIAL_GRANT_CONFIRMED",
+  "official_nps_policy": "https://www.nps.gov/aboutus/disclaimer.htm",
+  "candidates": [
+    {
+      "role": "present_day_mortar_mixing",
+      "item": "Mixing Mortar Video 1",
+      "source": "https://www.nps.gov/media/video/view.htm?id=243E04E3-81B5-415E-9191-AD56FB0D96AF",
+      "retrieved": "https://www.nps.gov/nps-audiovideo/audiovideo/c418f0bd-29dc-4e40-9939-45b7345e49aa480p.mp4",
+      "bytes": 28174863,
+      "seconds": 268.142875,
+      "sha256": "87c112fdf121c6c19898f4ad12be2caa32aa094d595364695738e06f5e971121",
+      "visual_result": "Close moving hands and mortar mixing in wheelbarrow. Current-day preservation training, not a lime slaking lab or ancient archive; no soundtrack or insignia intended if later approved.",
+      "private_decoded_review_sha256": "7c0eda2c8dcde04c015598a48fca0cc4e934697c75a48d9c6511301990f5f0a8",
+      "credit_on_actual_video": "Historic Preservation Training Center title card, with Emma Forthofer identified as videographer, editor and producer. NPS resource page gives no positive per-item public-domain or third-party adaptation grant.",
+      "creator_primary_context": "https://www.nps.gov/articles/000/emma-forthofer-build-up-internship.htm",
+      "rights_status": "HOLD_EXACT_ITEM_PERMISSION_OR_GOVERNMENT_CREATION_EVIDENCE_NEEDED"
+    },
+    {
+      "role": "scientific_context_not_key_manufacturing",
+      "item": "Lime-mortar Masonry",
+      "source": "https://www.nps.gov/havo/learn/historyculture/mortar.htm",
+      "retrieved": "https://www.nps.gov/nps-audiovideo/audiovideo/d2cc8462-06ab-40ce-a6de-6e44bf5fa1bf720p.mp4",
+      "bytes": 52772913,
+      "seconds": 137.203733,
+      "sha256": "0e0d5e9b0ec044f32672f3ac0c4bd29188044515bfc2893b1406d68779e9e952",
+      "visual_result": "Actual historic Hawaiian mortar sites and present-day analysis; not original manufacturing or lime slaking. Exact edition includes a named individual creator and third-party State Archives photos in the credits. No assumption about separately reusable shots.",
+      "rights_status": "HOLD_THIRD_PARTY_AND_EXACT_CLIP_RIGHTS_UNVERIFIED"
+    }
+  ],
+  "full_decode_verified": true,
+  "rights_approved": false,
+  "eligible_sources_added": 0,
+  "actual_nps_role_search_completed": true,
+  "negative_independent_core_search_count_added": 0,
+  "reason": "Positive relevant footage exists but rights remain pending; not availability failure or substitute authorization.",
+  "publish": false
+}

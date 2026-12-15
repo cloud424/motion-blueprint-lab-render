@@ -1,0 +1,112 @@
+{
+  "scope": "PRIVATE THREE-SCENE EDITORIAL EXCERPT ONLY",
+  "episode": "EP13",
+  "duration_seconds": 22,
+  "asset_sha256": "c9d2e6b4806d8f240c8273ff7f2eff498d3e1ee84d901d4b7326b2b82d0131d6",
+  "asset_bytes": 6000262,
+  "frame_count": 528,
+  "full_decode": true,
+  "by_scene": [
+    {
+      "role": "forum",
+      "input_sha256": "9ab544fc315bd81922b9164e21e9ddacbc0082be2c2625c1b2a125b10565f816",
+      "src_start": 1.0,
+      "duration": 6,
+      "timeline_start": 0,
+      "narration": "How did builders turn stone into a binder?",
+      "cue_start": 0.6,
+      "cue_end": 3.10975,
+      "label": "Roman Forum | present-day view",
+      "credit": "Schlurcher / Wikimedia Commons / CC BY 4.0",
+      "asr": "How did builders turn stone into a binder?",
+      "asr_exact": true,
+      "actual_disclosure_pixels": 1806,
+      "actual_subtitle_pixels": 2681,
+      "footage_motion_pairs": 10
+    },
+    {
+      "role": "limestone",
+      "input_sha256": "a5f49b5ec75cb89a596d5b9e443cfbda18997b46335b742b410eeadb73bba310",
+      "src_start": 1.5,
+      "duration": 8,
+      "timeline_start": 6,
+      "narration": "Limestone is rich in calcium carbonate.",
+      "cue_start": 6.6,
+      "cue_end": 9.196645833333333,
+      "label": "Limestone | Gransdorf, Germany, 1979",
+      "credit": "Gabriel Simons / Konrad Grunsky-Peper / LVR / CC BY 3.0",
+      "asr": "Limestone is rich in calcium carbonate.",
+      "asr_exact": true,
+      "actual_disclosure_pixels": 4719,
+      "actual_subtitle_pixels": 6848,
+      "footage_motion_pairs": 14
+    },
+    {
+      "role": "kiln",
+      "input_sha256": "660ffe8af1204907e2f3bf69599781af108270af74f851cb274d68f605ba19ae",
+      "src_start": 0.4,
+      "duration": 8,
+      "timeline_start": 14,
+      "narration": "Heating the stone changes it into quicklime.",
+      "cue_start": 14.6,
+      "cue_end": 17.13458333333333,
+      "label": "Working kiln | Gransdorf, Germany, 1979",
+      "credit": "Gabriel Simons / Konrad Grunsky-Peper / LVR / CC BY 3.0",
+      "asr": "Heating the stone changes it into quick lime.",
+      "asr_exact": true,
+      "actual_disclosure_pixels": 2410,
+      "actual_subtitle_pixels": 2982,
+      "footage_motion_pairs": 14
+    }
+  ],
+  "rights_limits": "Film is modern context and labeled regional archiving; not ancient Roman moving footage. Still cards do not appear in this excerpt.",
+  "not_formal_qa_or_release": true,
+  "no_publication_attempted": true,
+  "remaining_motion_roles": [
+    "historical",
+    "mixing",
+    "setting",
+    "grinding"
+  ],
+  "pinned_main_source_manifest_sha256": "e7c83d7ad44fda1a1a79cb1a5c9edb48a4d0f4e1d193ab9f2614f24d9f34fd9c",
+  "credits_and_original_rights": [
+    {
+      "type": "primary_process_motion",
+      "role": "raw_material",
+      "source": "https://commons.wikimedia.org/wiki/File:B%C3%A4uerliche_Kalkbrennerei._Teil_1_Setzen_des_Feuerungsgew%C3%B6lbes_und_F%C3%BCllen_des_Ofens.webm",
+      "collection": "lvr-gransdorf-1979",
+      "credit": "Alltagskulturen im Rheinland / LVR-Institut für Landeskunde und Regionalgeschichte; footage Gabriel Simons and Konrad Grunsky-Peper; editing/commentary Berthold Heizmann. Rural lime burning, Gransdorf, Germany (1979). CC BY 3.0. Excerpted, cropped and muted. No endorsement.",
+      "license": "https://creativecommons.org/licenses/by/3.0/",
+      "sha256": "a5f49b5ec75cb89a596d5b9e443cfbda18997b46335b742b410eeadb73bba310",
+      "original_sha256": "03ce65491b1ec1f6256e7a919a95ead360af5d53a8e665aa071a2a5f149039e2",
+      "research_blob_sha256": "6dd5f8e8e44fce976d5b5b368429908bd4e8262f2a4c05a50b52c09a28837fda",
+      "filename": "limestone.mp4"
+    },
+    {
+      "type": "primary_process_motion",
+      "role": "kiln",
+      "source": "https://commons.wikimedia.org/wiki/File:B%C3%A4uerliche_Kalkbrennerei._Teil_2_Brennen_des_Kalks_und_Austragen_des_Ofens.webm",
+      "collection": "lvr-gransdorf-1979",
+      "credit": "Alltagskulturen im Rheinland / LVR-Institut für Landeskunde und Regionalgeschichte; footage Gabriel Simons and Konrad Grunsky-Peper; editing/commentary Berthold Heizmann. Rural lime burning, Gransdorf, Germany (1979). CC BY 3.0. Excerpted, cropped and muted. No endorsement.",
+      "license": "https://creativecommons.org/licenses/by/3.0/",
+      "sha256": "660ffe8af1204907e2f3bf69599781af108270af74f851cb274d68f605ba19ae",
+      "original_sha256": "d63d194581db87b97370863522cf54feeecbac76124bf743cd61082d215fe438",
+      "research_blob_sha256": "6dd5f8e8e44fce976d5b5b368429908bd4e8262f2a4c05a50b52c09a28837fda",
+      "filename": "kiln.mp4"
+    },
+    {
+      "type": "site_context_motion",
+      "role": "site_context",
+      "source": "https://commons.wikimedia.org/wiki/File:Forum_Romanum.ogv",
+      "collection": "schlurcher-roman-forum",
+      "credit": "Schlurcher, Forum Romanum, CC BY 4.0; excerpt padded and muted",
+      "license": "https://creativecommons.org/licenses/by/4.0",
+      "sha256": "9ab544fc315bd81922b9164e21e9ddacbc0082be2c2625c1b2a125b10565f816",
+      "original_sha256": "1c8ff92d38997d116f19c25b6d97b5b72de321bd66833feed3e25a1429e4af1b",
+      "research_blob_sha256": "061ecfb28d8d79c1dcd72b28f1ed01f62530e16fbc066bd954fb2adb7c08aaa5",
+      "filename": "forum.mp4"
+    }
+  ],
+  "public_file_gate": "HOLD. This artifact only tests three optically distinct approved-for-scout sources and cannot replace the rest of the planned episode.",
+  "claim_scope_note": "1979 archive is a regional comparator; footage does not depict ancient Rome or a proven recipe. No heat settings, materials sourcing directions, or procedures. Original-source audio removed."
+}

@@ -1,0 +1,26 @@
+{
+  "project": "Motion Blueprint Lab",
+  "release_owner": "make",
+  "provider": "google_drive",
+  "publisher": 7091723,
+  "master": 7035615,
+  "queue": 201478,
+  "enabled": false,
+  "activation_requires": [
+    "production-entry-point-wired",
+    "single-Make-clock-readback",
+    "exact-Drive-to-Make-no-post-acceptance",
+    "per-site-account-and-dedup-readback",
+    "no-legacy-fallback"
+  ],
+  "release_window": {
+    "timezone": "Asia/Taipei",
+    "weekdays": [
+      "Monday",
+      "Wednesday",
+      "Friday"
+    ],
+    "start": "02:00",
+    "minutes": 20
+  }
+}

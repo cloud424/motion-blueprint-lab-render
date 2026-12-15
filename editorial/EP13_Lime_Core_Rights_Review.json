@@ -1,0 +1,48 @@
+{
+  "episode": "EP13",
+  "topic": "historical lime binders",
+  "gate": "No core footage qualification; no automatic topic swap or render approval",
+  "searched_at_taipei": "2026-12-15T01:30:00+08:00",
+  "verified_existing_roles": [
+    "raw_material",
+    "kiln"
+  ],
+  "source_coverage": [
+    {
+      "role": "slaking",
+      "origin": "Wikiexperiments 2016 / Shared Knowledge, Petrovskyz (independent of LVR archival production)",
+      "reference": "https://commons.wikimedia.org/wiki/File:09._%D0%93%D0%B0%D1%81%D0%B5%D1%9A%D0%B5_%D0%B2%D0%B0%D1%80_%D0%BA%D0%B0%D0%BA%D0%BE_%D1%81%D0%B8%D0%BB%D0%BD%D0%BE_%D0%B5%D0%B3%D0%B7%D0%BE%D1%82%D0%B5%D1%80%D0%BC%D0%B5%D0%BD_%D0%BF%D1%80%D0%BE%D1%86%D0%B5%D1%81.webm",
+      "page_id": 52338853,
+      "mime": "video/webm",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0",
+      "bytes": 66649268,
+      "official_original_sha1": "cbc758c31901408fc70f55253dbae7b37b8df408",
+      "result": "RESEARCH_ONLY_LICENSE_OUTSIDE_APPROVED_ALLOWLIST",
+      "can_bind": false
+    },
+    {
+      "role": "slaking and mixing",
+      "origin": "NPS Timucuan Ecological & Historic Preserve, demonstration by Volunteer Eddie",
+      "reference": "https://www.nps.gov/media/video/view.htm?id=6D652FAA-7928-432A-A394-5141244FD468",
+      "result": "ASSET_SPECIFIC_COMMERCIAL_RIGHTS_UNPROVEN",
+      "evidence": "Item says credit NPS but expressly says multimedia should not be presumed public domain; cannot infer authorship or country-wide commercial rights. Tabby comparative example, not Roman footage.",
+      "can_bind": false
+    },
+    {
+      "role": "ordinary mixing imagery",
+      "origin": "Akum20, Abuja, 2024",
+      "reference": "https://commons.wikimedia.org/wiki/File:Mixing_of_mortar_for_foundation_laying.jpg",
+      "license": "CC0",
+      "result": "STILL_WRONG_MATERIAL_NOT_PROVEN_LIME",
+      "can_bind": false
+    },
+    {
+      "role": "mixing evidence only",
+      "origin": "Historic England mortar conservation webinar",
+      "reference": "https://historicengland.org.uk/education/training-skills/training/webinars/recordings/webinar-on-mortars-for-conservation-part-1-history-and-materials/",
+      "result": "HISTORICAL_PROCESS_REFERENCE_NO_CLEARED_ASSET",
+      "can_bind": false
+    }
+  ],
+  "decision": "Research may inform original labeled reconstruction for discrete gaps, but none of these records can replace moving evidence for the missing core under the verified rules. Candidate list remains intact."
+}

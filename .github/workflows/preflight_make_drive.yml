@@ -1,0 +1,124 @@
+name: Motion Blueprint Lab | Drive-to-Make handoff preflight (read only)
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/preflight_make_drive.yml'
+      - 'scripts/verify_make_ticket_fence.py'
+      - 'scripts/test_verify_make_ticket_fence.py'
+      - 'scripts/source_stage_summary.py'
+      - 'scripts/review_typed_private_sources.py'
+  push:
+    branches: [repair/reusable-drive-release-contract]
+    paths:
+      - '.github/workflows/preflight_make_drive.yml'
+      - '.github/workflows/native_dispatch.yml'
+      - 'scripts/reconcile_native_publication.py'
+      - 'scripts/cleanup_make_drive_delivery.py'
+      - '.github/workflows/reconcile_native_publication.yml'
+      - 'scripts/preflight_make_drive.py'
+      - 'scripts/plan_next_drive_make_release.py'
+      - 'scripts/build_make_drive_handoff.py'
+      - 'scripts/prepare_scheduled_make_delivery.py'
+      - 'scripts/run_scheduled_drive_handoff.py'
+      - 'scripts/test_run_scheduled_drive_handoff.py'
+      - 'scripts/retire_expired_drive_ticket.py'
+      - 'scripts/verify_make_ticket_fence.py'
+      - 'scripts/test_verify_make_ticket_fence.py'
+      - 'scripts/test_retire_expired_drive_ticket.py'
+      - '.github/workflows/prepare_scheduled_make_delivery.yml'
+      - 'scripts/source_topic_fallback.py'
+      - 'scripts/source_discovery_observation.py'
+      - 'scripts/source_stage_summary.py'
+      - 'scripts/review_typed_private_sources.py'
+      - 'scripts/test_source_discovery_observation.py'
+      - 'research/EP13_Lime_Provider_Audit_20261215T0700.json'
+      - 'scripts/bounded_archival_download.py'
+      - 'scripts/source_provider_policy.py'
+      - 'editorial/EP13_Lime_Archival_Scout.json'
+      - 'scripts/test_bounded_archival_download.py'
+      - 'scripts/acquire_buffer_sources.py'
+      - 'scripts/test_source_topic_fallback.py'
+      - 'scripts/verified_provider_artifact.py'
+      - 'scripts/test_verified_provider_artifact.py'
+      - 'scripts/test_prepare_scheduled_make_delivery.py'
+      - 'scripts/verify_make_drive_release_evidence.py'
+      - '.github/workflows/stage_verified_candidate.yml'
+      - 'scripts/make_drive_clock_gate.js'
+      - 'scripts/make_drive_clock_gate.test.js'
+  workflow_dispatch:
+  schedule:
+    - cron: '20,50 * * * *' # Read-only progress check, never a publishing clock.
+permissions:
+  contents: read
+jobs:
+  read_only:
+    if: github.repository == 'cloud424/motion-blueprint-lab-render' && (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'repair/reusable-drive-release-contract'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: contract
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/heads/main
+          path: live
+          persist-credentials: false
+      - name: Reject drift in all six Make-to-GitHub evidence bindings
+        shell: bash
+        run: PYTHONPATH=contract/scripts python3 -m unittest -v test_verify_make_ticket_fence
+      - name: Validate code and read the first blocked release stage without credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile contract/scripts/preflight_make_drive.py contract/scripts/plan_next_drive_make_release.py contract/scripts/build_make_drive_handoff.py contract/scripts/verify_make_drive_release_evidence.py
+          python3 contract/scripts/source_stage_summary.py --self-test
+          python3 contract/scripts/review_typed_private_sources.py --self-test
+          (cd contract && PYTHONPATH=scripts python3 -m unittest -v test_source_discovery_observation)
+          PYTHONPATH=contract/scripts python3 -m unittest -v test_prepare_scheduled_make_delivery test_source_topic_fallback test_run_scheduled_drive_handoff test_retire_expired_drive_ticket test_bounded_archival_download test_verified_provider_artifact
+          python3 contract/scripts/source_provider_policy.py
+          PYTHONPATH=contract/scripts python3 -m unittest -v test_reviewed_source_overlay
+          node contract/scripts/make_drive_clock_gate.test.js
+          python3 contract/scripts/reconcile_native_publication.py --self-test
+          python3 contract/scripts/cleanup_make_drive_delivery.py --self-test
+          python3 - <<'PY'
+          from pathlib import Path
+          wf = Path('contract/.github/workflows/native_dispatch.yml').read_text()
+          assert '\non:\n  workflow_dispatch:\npermissions:\n  contents: read\n' in wf
+          for token in ('secrets.', 'contents: write', 'workflow_run:', 'cron:',
+                        '--activate-if-ready', '--cutover-only', 'native_child_recovery.py --probe'):
+              assert token not in wf, token
+          assert 'persist-credentials: false' in wf
+          print('LEGACY_GITHUB_PUBLISHING_DISABLED')
+          PY
+          PYTHONPATH=contract/scripts python3 - <<'PY'
+          from datetime import datetime
+          from plan_next_drive_make_release import window
+          w = datetime.fromisoformat('2026-12-16T02:00:00+08:00')
+          f = datetime.fromisoformat('2026-12-18T02:03:00+08:00')
+          fri = window(w, f)[0]
+          assert fri and fri.isoformat() == '2026-12-18T02:00:00+08:00'
+          assert window(w, w.replace(minute=21)) == (None, fri)
+          assert window(w, w.replace(hour=1)) == (None, w)
+          print('OVERDUE_HEAD_NEXT_LEGITIMATE_SLOT_PASS')
+          PY
+          if grep -qi cloudinary contract/.github/workflows/stage_verified_candidate.yml; then
+            echo 'Legacy provider found in the active staging workflow template.'
+            exit 1
+          fi
+          cd live
+          python3 ../contract/scripts/preflight_make_drive.py > handoff-preflight.json
+          python3 ../contract/scripts/source_stage_summary.py --root . --preflight handoff-preflight.json > source-stage.json
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          x = json.loads(Path('handoff-preflight.json').read_bytes())
+          source = json.loads(Path('source-stage.json').read_bytes())
+          assert x.get('write_performed') is False and x.get('status') != 'BLOCKED', x
+          assert int(x.get('episode', 'EP0')[2:]) >= 13 and source['episode'] == x['episode']
+          assert source['make_handoff_tested_here'] is False and source['publication_attempted'] is False
+          print(json.dumps(source, sort_keys=True))
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as f:
+              f.write('### Source gate and separate read-only bridge outcome (not approval)\n\n```json\n' + json.dumps(source, indent=2) + '\n```\n')
+          PY

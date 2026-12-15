@@ -1,0 +1,267 @@
+{
+  "schema": "mbl.provider-scout.v1",
+  "episode": "EP13",
+  "manifest_sha256": "e7c83d7ad44fda1a1a79cb1a5c9edb48a4d0f4e1d193ab9f2614f24d9f34fd9c",
+  "utc": "2026-12-14T23:01:51.075984+00:00",
+  "results": [
+    {
+      "provider": "commons",
+      "role": "slaking",
+      "query": "\"slaking\" \"quicklime\" filetype:video",
+      "request": "https://commons.wikimedia.org/w/api.php?action=query&list=search&srnamespace=6&srsearch=%22slaking%22+%22quicklime%22+filetype%3Avideo&srlimit=15&format=json",
+      "http": 200,
+      "response_sha256": "5b79bee6663029aa2716ccb23cc6b44e4e2b7b44cd648cd0f863d80cb4f81a69",
+      "bytes": 558,
+      "outcome": "metadata_search_only",
+      "total": 1,
+      "returned": 1,
+      "sample": [
+        {
+          "id": 52338853,
+          "title": "File:09. Гасење вар како силно егзотермен процес.webm"
+        }
+      ],
+      "exhaustive_archive_search": false,
+      "usable_motion_verified": false,
+      "rights_verified": false
+    },
+    {
+      "provider": "commons",
+      "role": "mixing",
+      "query": "\"lime mortar\" filetype:video",
+      "request": "https://commons.wikimedia.org/w/api.php?action=query&list=search&srnamespace=6&srsearch=%22lime+mortar%22+filetype%3Avideo&srlimit=15&format=json",
+      "http": 200,
+      "response_sha256": "688d401ed6447a04b61b8b5aea327e975f2f69ec5596d800d49a0b230236ea4b",
+      "bytes": 71,
+      "outcome": "metadata_search_only",
+      "total": 0,
+      "returned": 0,
+      "sample": [],
+      "exhaustive_archive_search": false,
+      "usable_motion_verified": false,
+      "rights_verified": false
+    },
+    {
+      "provider": "archive",
+      "role": "slaking",
+      "query": "\"quicklime slaking\" OR \"lime slaking\"",
+      "request": "https://archive.org/advancedsearch.php?q=mediatype%3Amovies+AND+%28%22quicklime+slaking%22+OR+%22lime+slaking%22%29&fl%5B%5D=identifier&fl%5B%5D=title&fl%5B%5D=licenseurl&rows=15&page=1&output=json",
+      "http": 200,
+      "response_sha256": "a2a9ec9f9555b02d129c76e93b5e921ef646789b5e6a94a6092ff4d24eb52a3d",
+      "bytes": 524,
+      "outcome": "metadata_search_only",
+      "total": 0,
+      "returned": 0,
+      "sample": [],
+      "exhaustive_archive_search": false,
+      "usable_motion_verified": false,
+      "rights_verified": false
+    },
+    {
+      "provider": "archive",
+      "role": "mixing",
+      "query": "\"lime mortar\" OR \"tabby mortar\"",
+      "request": "https://archive.org/advancedsearch.php?q=mediatype%3Amovies+AND+%28%22lime+mortar%22+OR+%22tabby+mortar%22%29&fl%5B%5D=identifier&fl%5B%5D=title&fl%5B%5D=licenseurl&rows=15&page=1&output=json",
+      "http": 200,
+      "response_sha256": "bf8f2812a9de19a230e7241dd9a993b66add06680bc0f2dfcf211c287880c7b7",
+      "bytes": 1667,
+      "outcome": "metadata_search_only",
+      "total": 7,
+      "returned": 7,
+      "sample": [
+        {
+          "identifier": "TheVistaGroup-RareMormonVHSGordonBHinckleyManofIntegrity15thPresidentoftheChurch",
+          "title": "1995 VHS • Rare Mormon: Gordon B Hinckley - Man of Integrity, 15th President of the Church 60 FPS"
+        },
+        {
+          "identifier": "openpublica-frederick-maryland-855d04db-b205-40ff-afaa-0e0336a4faaf",
+          "title": "Frederick Historic Preservation Commission Hearing and Workshop - February 13, 2025"
+        },
+        {
+          "identifier": "openpublica-milwaukee-wisconsin-24ce66d8-8a72-4a46-af1b-4f7afaf2e9c0",
+          "title": "Historic Preservation Commission Meeting – August 3, 2026"
+        },
+        {
+          "identifier": "openpublica-indianapolis-indiana-b2151777-cc41-4975-a7c4-f362bea84fd3",
+          "title": "Indianapolis Metropolitan Board of Zoning Appeals Division 1 Meeting - January 7, 2020"
+        },
+        {
+          "identifier": "openpublica-frederick-maryland-145009c1-85c9-4404-994d-615aedb41f29",
+          "title": "Frederick HPC Meeting – August 14, 2025: Demolition Reviews, Design Approvals"
+        },
+        {
+          "identifier": "openpublica-waukesha-wisconsin-4b166daa-f787-44cf-8e94-b29a1f706776",
+          "title": "Waukesha Landmarks Commission Meeting - June 3, 2026"
+        },
+        {
+          "identifier": "youtube-dqWnoLYHGi4",
+          "title": "Abandoned 100 Year Old Workshop Renovation - 2 Year Timelapse"
+        }
+      ],
+      "exhaustive_archive_search": false,
+      "usable_motion_verified": false,
+      "rights_verified": false
+    }
+  ],
+  "counts_toward_topic_switch": false,
+  "note": "Bounded discovery only. Providers are search surfaces, not necessarily disjoint originating collections. Empty or unavailable results and metadata-only rights do not authorize replacement.",
+  "initial_receipt_sha256": "4c9075485399e0c08db39c9a2332cfcc30d69b34a033551a0e1faa3e920ebe0e",
+  "item_metadata_verification": [
+    {
+      "page_id": 52338853,
+      "request": "https://commons.wikimedia.org/w/api.php?action=query&pageids=52338853&prop=imageinfo&iiprop=url%7Csize%7Csha1%7Cmime%7Cextmetadata&iiextmetadatafilter=Artist%7CLicenseShortName%7CLicenseUrl%7CCredit%7CRestrictions&format=json",
+      "http": 200,
+      "response_sha256": "c73ec0f7238278baadddcff91f329024fd2dca0e5f5eef0e7855d554e2aafe53",
+      "bytes": 1736,
+      "mime": "video/webm",
+      "file_sha1": "cbc758c31901408fc70f55253dbae7b37b8df408",
+      "file_bytes": 66649268,
+      "license_metadata": {
+        "Artist": "<a href=\"//commons.wikimedia.org/wiki/User:Petrovskyz\" title=\"User:Petrovskyz\">Petrovskyz</a>",
+        "LicenseShortName": "CC BY-SA 4.0",
+        "LicenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "Restrictions": ""
+      },
+      "editorial_state": "held_CC_BY_SA_outside_channel_allowlist",
+      "provider": "commons",
+      "role": "slaking"
+    },
+    {
+      "identifier": "TheVistaGroup-RareMormonVHSGordonBHinckleyManofIntegrity15thPresidentoftheChurch",
+      "request": "https://archive.org/metadata/TheVistaGroup-RareMormonVHSGordonBHinckleyManofIntegrity15thPresidentoftheChurch",
+      "outcome": "deferred_invalid_or_unavailable",
+      "kind": "TimeoutError",
+      "editorial_state": "unverified_item_metadata",
+      "provider": "archive",
+      "role": "mixing"
+    },
+    {
+      "identifier": "openpublica-frederick-maryland-855d04db-b205-40ff-afaa-0e0336a4faaf",
+      "request": "https://archive.org/metadata/openpublica-frederick-maryland-855d04db-b205-40ff-afaa-0e0336a4faaf",
+      "http": 200,
+      "response_sha256": "405f84a42090b400059b29fce0b18843b63b2be2eb7f83c32e51fda0e1012ea3",
+      "bytes": 121316,
+      "title": "Frederick Historic Preservation Commission Hearing and Workshop - February 13, 2025",
+      "creator": "OpenPublica",
+      "declared_license": null,
+      "public_access_restriction": null,
+      "video_original_candidates": [
+        {
+          "name": "855d04db-b205-40ff-afaa-0e0336a4faaf.mp4",
+          "file_sha1": "054a2fd9c5154b0bd1dd37f0a998a036551bba40",
+          "file_bytes": "3309708238"
+        }
+      ],
+      "editorial_state": "no_verified_usable_motion_or_rights",
+      "provider": "archive",
+      "role": "mixing"
+    },
+    {
+      "identifier": "openpublica-milwaukee-wisconsin-24ce66d8-8a72-4a46-af1b-4f7afaf2e9c0",
+      "request": "https://archive.org/metadata/openpublica-milwaukee-wisconsin-24ce66d8-8a72-4a46-af1b-4f7afaf2e9c0",
+      "http": 200,
+      "response_sha256": "00cf14cfb548f7e2bb8f8e6c99f259291e3364d94b525aac4fe7eca3873999b5",
+      "bytes": 25606,
+      "title": "Historic Preservation Commission Meeting – August 3, 2026",
+      "creator": "OpenPublica",
+      "declared_license": null,
+      "public_access_restriction": null,
+      "video_original_candidates": [
+        {
+          "name": "24ce66d8-8a72-4a46-af1b-4f7afaf2e9c0.mp4",
+          "file_sha1": "17c8d5277bacc2df6a84fa8daf4ae8b49ca4b20b",
+          "file_bytes": "768736607"
+        }
+      ],
+      "editorial_state": "no_verified_usable_motion_or_rights",
+      "provider": "archive",
+      "role": "mixing"
+    },
+    {
+      "identifier": "openpublica-indianapolis-indiana-b2151777-cc41-4975-a7c4-f362bea84fd3",
+      "request": "https://archive.org/metadata/openpublica-indianapolis-indiana-b2151777-cc41-4975-a7c4-f362bea84fd3",
+      "http": 200,
+      "response_sha256": "3b623074955c1facb3a0f87a1bd9ac8aff2760b89d1f7155f20f59615cb253a4",
+      "bytes": 44339,
+      "title": "Indianapolis Metropolitan Board of Zoning Appeals Division 1 Meeting - January 7, 2020",
+      "creator": "OpenPublica",
+      "declared_license": null,
+      "public_access_restriction": null,
+      "video_original_candidates": [
+        {
+          "name": "b2151777-cc41-4975-a7c4-f362bea84fd3.mp4",
+          "file_sha1": "d4990b3a3f9819f924b8fec8085bbf0755af4f24",
+          "file_bytes": "487431538"
+        }
+      ],
+      "editorial_state": "no_verified_usable_motion_or_rights",
+      "provider": "archive",
+      "role": "mixing"
+    },
+    {
+      "identifier": "openpublica-frederick-maryland-145009c1-85c9-4404-994d-615aedb41f29",
+      "request": "https://archive.org/metadata/openpublica-frederick-maryland-145009c1-85c9-4404-994d-615aedb41f29",
+      "http": 200,
+      "response_sha256": "4be1dde9174d3b5f755c9721506eb7317c778f3122763642c3effe7a2544e8ea",
+      "bytes": 120800,
+      "title": "Frederick HPC Meeting – August 14, 2025: Demolition Reviews, Design Approvals",
+      "creator": "OpenPublica",
+      "declared_license": null,
+      "public_access_restriction": null,
+      "video_original_candidates": [
+        {
+          "name": "145009c1-85c9-4404-994d-615aedb41f29.mp4",
+          "file_sha1": "943b800784950fd487e882668d1d50d0a6d111e9",
+          "file_bytes": "7229084460"
+        }
+      ],
+      "editorial_state": "no_verified_usable_motion_or_rights",
+      "provider": "archive",
+      "role": "mixing"
+    },
+    {
+      "identifier": "openpublica-waukesha-wisconsin-4b166daa-f787-44cf-8e94-b29a1f706776",
+      "request": "https://archive.org/metadata/openpublica-waukesha-wisconsin-4b166daa-f787-44cf-8e94-b29a1f706776",
+      "http": 200,
+      "response_sha256": "bfa550ec68361ad3a709e4350ff7c567579c49c6bb3ad1c2109ba41358e53725",
+      "bytes": 23908,
+      "title": "Waukesha Landmarks Commission Meeting - June 3, 2026",
+      "creator": "OpenPublica",
+      "declared_license": null,
+      "public_access_restriction": null,
+      "video_original_candidates": [
+        {
+          "name": "4b166daa-f787-44cf-8e94-b29a1f706776.mp4",
+          "file_sha1": "0a993acca6b72368593365e90128e1ffe8a30aa4",
+          "file_bytes": "332819520"
+        }
+      ],
+      "editorial_state": "no_verified_usable_motion_or_rights",
+      "provider": "archive",
+      "role": "mixing"
+    },
+    {
+      "identifier": "youtube-dqWnoLYHGi4",
+      "request": "https://archive.org/metadata/youtube-dqWnoLYHGi4",
+      "http": 200,
+      "response_sha256": "cc958865a634bd3a3f1094a9956baf18f2fae5ee0f3b3b3f8bdfc3646da9bc9d",
+      "bytes": 4848,
+      "title": "Abandoned 100 Year Old Workshop Renovation - 2 Year Timelapse",
+      "creator": "Ben Kilner",
+      "declared_license": null,
+      "public_access_restriction": null,
+      "video_original_candidates": [
+        {
+          "name": "dqWnoLYHGi4.webm",
+          "file_sha1": "2d9156a64dc9b1c08d0788c4b027d60042072830",
+          "file_bytes": "4235938433"
+        }
+      ],
+      "editorial_state": "no_verified_usable_motion_or_rights",
+      "provider": "archive",
+      "role": "mixing"
+    }
+  ],
+  "reviewed_at_utc": "2026-12-14T23:04:13.711516+00:00",
+  "bound_manifest_git_blob": "e74b3e1d165b9d99205cae25546a5b8bef32e454"
+}

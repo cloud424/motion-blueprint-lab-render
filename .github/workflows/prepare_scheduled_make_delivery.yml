@@ -1,0 +1,41 @@
+name: Motion Blueprint Lab | Prepare exact Drive-to-Make handoff (never publish)
+on:
+  workflow_dispatch:
+  schedule:
+    # Taiwan Mon/Wed/Fri 02:00–02:20. This clock only prepares proof and queue.
+    # Social publication is called only by the separate single Make schedule.
+    - cron: '0,5,10,15 18 * * 0,2,4'
+permissions:
+  contents: read
+concurrency:
+  group: mbl-exact-drive-queue-preparation
+  cancel-in-progress: false
+jobs:
+  prepare:
+    if: github.repository == 'cloud424/motion-blueprint-lab-render' && github.ref == 'refs/heads/main' && vars.MBL_DRIVE_QUEUE_PREPARER_ARMED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/heads/main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Set the GitHub Actions evidence identity
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+      - name: Test only no-network fixtures
+        run: PYTHONPATH=scripts python -m unittest -v test_prepare_scheduled_make_delivery test_run_scheduled_drive_handoff
+      - name: Prepare exact Drive copy and Make queue only
+        env:
+          MBL_DRIVE_QUEUE_PREPARER_ARMED: ${{ vars.MBL_DRIVE_QUEUE_PREPARER_ARMED }}
+          MBL_DRIVE_STAGE_FOLDER_ID: ${{ vars.MBL_DRIVE_STAGE_FOLDER_ID }}
+          MBL_DRIVE_CLIENT_ID: ${{ secrets.MBL_DRIVE_CLIENT_ID }}
+          MBL_DRIVE_CLIENT_SECRET: ${{ secrets.MBL_DRIVE_CLIENT_SECRET }}
+          MBL_DRIVE_REFRESH_TOKEN: ${{ secrets.MBL_DRIVE_REFRESH_TOKEN }}
+          MBL_MAKE_API_TOKEN: ${{ secrets.MBL_MAKE_API_TOKEN }}
+        run: python scripts/run_scheduled_drive_handoff.py

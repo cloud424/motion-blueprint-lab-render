@@ -1,0 +1,100 @@
+{
+  "project": "Motion Blueprint Lab",
+  "episode": "EP13",
+  "manifest_sha256": "e7c83d7ad44fda1a1a79cb1a5c9edb48a4d0f4e1d193ab9f2614f24d9f34fd9c",
+  "scope": "Original-source bytes and private editorial review only; no authorized provider receipt or release clearance. Not a new topic or negative search.",
+  "api_response_sha256": "b0c0c633656e7a4ae17f800175db17e08662fe9e70e26fdcbdc885f537d5c8c3",
+  "rows": [
+    {
+      "id": 9021370,
+      "source_page": "https://commons.wikimedia.org/wiki/File:Forum_Romanum.ogv",
+      "author_html": "<a href=\"//commons.wikimedia.org/wiki/User:Schlurcher\" title=\"User:Schlurcher\">Schlurcher</a> <span class=\"mw-valign-text-top noprint\" typeof=\"mw:File/Frameless\"><a href=\"//commons.wikimedia.org/wiki/File:Forum_Romanum.ogv#P170\" title=\"Edit this at Structured Data on Commons\"><img alt=\"Edit this at Structured Data on Commons\" src=\"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/OOjs_UI_icon_edit-ltr-progressive.svg/20px-OOjs_UI_icon_edit-ltr-progressive.svg.png?utm_source=commons.wikimedia.org&amp;utm_campaign=parser&amp;utm_content=thumbnail\" decoding=\"async\" loading=\"lazy\" width=\"10\" height=\"10\" class=\"mw-file-element\" data-file-width=\"20\" data-file-height=\"20\"></a></span>",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0",
+      "original_bytes": 7793759,
+      "original_sha1": "41ddb709a140eb024e26e338ebb7e9c7cf807f1f",
+      "original_sha256": "1c8ff92d38997d116f19c25b6d97b5b72de321bd66833feed3e25a1429e4af1b",
+      "role": "site_context",
+      "status": "private_review_motion_only",
+      "observation": "Modern wide pan of the authentic Roman Forum. No specific mortar recipe, monument identification, or ancient work process is asserted. Low resolution; retain frame width rather than invent detail.",
+      "original_video_full_decode_pass": true
+    },
+    {
+      "id": 145489221,
+      "source_page": "https://commons.wikimedia.org/wiki/File:Ruined_vaults_that_supported_the_seating_of_the_Colosseum,_Rome.jpg",
+      "author_html": "<bdi>Wilfredo Rodríguez (Wilfredor)</bdi>",
+      "license": "CC0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "original_bytes": 25843806,
+      "original_sha1": "eebe246f084ce64880b8d1c48a070e0e0ae078bd",
+      "original_sha256": "fe5f751eed3e1733c5089858eb9ddd66dbcc22023bd2e15efec4623ea526cf34",
+      "role": "historical",
+      "status": "held_context_only",
+      "observation": "Photographer identifies Colosseum support vaults of brick/travertine. Do not use to assert the chemical composition of Roman concrete. Not motion."
+    },
+    {
+      "id": 158390781,
+      "source_page": "https://commons.wikimedia.org/wiki/File:Pantheon,_Rome_123028.webm",
+      "author_html": "<a href=\"//commons.wikimedia.org/wiki/User:Quahadi\" title=\"User:Quahadi\">Quahadi</a>",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0",
+      "original_bytes": 30873441,
+      "original_sha1": "9b4dc0f3f1a5dc548bc6369e9994a0526a71abb7",
+      "original_sha256": "60f65ba7ec675e323e162ec4d4604933d81c429977ac1cba2f26cfd128173f87",
+      "role": "site_context",
+      "status": "rejected_this_edit",
+      "observation": "Exterior plaza footage with many identifiable visitors, market/music and vehicles. No useful cross-section or dome; do not use.",
+      "original_video_full_decode_pass": true
+    },
+    {
+      "id": 198099384,
+      "source_page": "https://commons.wikimedia.org/wiki/File:Roman_concrete.jpg",
+      "author_html": "<a href=\"//commons.wikimedia.org/wiki/User:Kulmalukko\" title=\"User:Kulmalukko\">Tiia Monto</a>",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0",
+      "original_bytes": 2748280,
+      "original_sha1": "ccb4027e8fd7df60229d2faf62bc10867def6250",
+      "original_sha256": "ef98fec2de0374eec41f43410fccf92da9bc53b584b9c41431f8c24fbe8c7a4d",
+      "role": "historical",
+      "status": "held_exact_object_provenance",
+      "observation": "Photo clearly shows an aggregate-bearing specimen. Photographer describes Roman concrete from the Lokschuppen exhibit; institution confirms exhibit only, not this object ID or dating. Not a laboratory sample or motion."
+    },
+    {
+      "id": 204333048,
+      "source_page": "https://commons.wikimedia.org/wiki/File:Rome_-_Parco_degli_Acquedotti,_ruin_in_opus_reticulatum.jpg",
+      "author_html": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:SRP1998&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:SRP1998 (page does not exist)\">SRP1998</a>",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0",
+      "original_bytes": 26220304,
+      "original_sha1": "74cf84d0b66fd774cf002da496d236b446633fa6",
+      "original_sha256": "50c50cc4811bb34671e35d8890d76bb81ceb1f6b3e7459703f08b2b2166d0f4c",
+      "role": "historical",
+      "status": "held_context_only",
+      "observation": "Photographer identifies Roman opus reticulatum next to an aqueduct. Type of wall face is not evidence for a specific binder mix or date. Not motion."
+    }
+  ],
+  "preview": {
+    "source_id": 9021370,
+    "source_window_seconds": [
+      0.8,
+      15.8
+    ],
+    "video_frames": 360,
+    "format": "720x1280, 24 fps; full width padded; muted",
+    "sha256": "9ab544fc315bd81922b9164e21e9ddacbc0082be2c2625c1b2a125b10565f816",
+    "bytes": 4279043,
+    "local_full_decode_pass": true,
+    "motion_pairs_over_threshold": 29,
+    "tested_pairs": 29
+  },
+  "institutional_context": [
+    "https://colosseo.it/en/the-parco-archeologico-del-colosseo/",
+    "https://www.lokschuppen.de/roemer"
+  ],
+  "unresolved": [
+    "Exact rights and source motion of slaking/mixing",
+    "Modern experimental comparison footage for setting and grinding",
+    "Authenticity and independent exact context for specimen"
+  ],
+  "licensing_note": "Out-of-policy ShareAlike candidate Vervaardiging van schelpkalk is not used: https://eye.openbeelden.nl/media/671310/Vervaardiging_van_schelpkalk.en"
+}
