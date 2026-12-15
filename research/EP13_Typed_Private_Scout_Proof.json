@@ -1,0 +1,169 @@
+{
+  "assets": [
+    {
+      "changed_pairs": 47,
+      "collection": "lvr-gransdorf-1979",
+      "credit": "Alltagskulturen im Rheinland / LVR-Institut für Landeskunde und Regionalgeschichte; footage Gabriel Simons and Konrad Grunsky-Peper; editing/commentary Berthold Heizmann. Rural lime burning, Gransdorf, Germany (1979). CC BY 3.0. Excerpted, cropped and muted. No endorsement.",
+      "duration_seconds": 24.0,
+      "license": "https://creativecommons.org/licenses/by/3.0/",
+      "role": "raw_material",
+      "sample_pairs": 47,
+      "sha256": "a5f49b5ec75cb89a596d5b9e443cfbda18997b46335b742b410eeadb73bba310",
+      "source": "https://commons.wikimedia.org/wiki/File:B%C3%A4uerliche_Kalkbrennerei._Teil_1_Setzen_des_Feuerungsgew%C3%B6lbes_und_F%C3%BCllen_des_Ofens.webm",
+      "type": "primary_process_motion",
+      "video_motion_measured": true
+    },
+    {
+      "changed_pairs": 39,
+      "collection": "lvr-gransdorf-1979",
+      "credit": "Alltagskulturen im Rheinland / LVR-Institut für Landeskunde und Regionalgeschichte; footage Gabriel Simons and Konrad Grunsky-Peper; editing/commentary Berthold Heizmann. Rural lime burning, Gransdorf, Germany (1979). CC BY 3.0. Excerpted, cropped and muted. No endorsement.",
+      "duration_seconds": 20.0,
+      "license": "https://creativecommons.org/licenses/by/3.0/",
+      "role": "kiln",
+      "sample_pairs": 39,
+      "sha256": "660ffe8af1204907e2f3bf69599781af108270af74f851cb274d68f605ba19ae",
+      "source": "https://commons.wikimedia.org/wiki/File:B%C3%A4uerliche_Kalkbrennerei._Teil_2_Brennen_des_Kalks_und_Austragen_des_Ofens.webm",
+      "type": "primary_process_motion",
+      "video_motion_measured": true
+    },
+    {
+      "changed_pairs": 29,
+      "collection": "schlurcher-roman-forum",
+      "credit": "Schlurcher, Forum Romanum, CC BY 4.0; excerpt padded and muted",
+      "duration_seconds": 15.0,
+      "license": "https://creativecommons.org/licenses/by/4.0",
+      "role": "site_context",
+      "sample_pairs": 29,
+      "sha256": "9ab544fc315bd81922b9164e21e9ddacbc0082be2c2625c1b2a125b10565f816",
+      "source": "https://commons.wikimedia.org/wiki/File:Forum_Romanum.ogv",
+      "type": "site_context_motion",
+      "video_motion_measured": true
+    },
+    {
+      "collection": "fang-et-al",
+      "credit": "CC BY 4.0; Fang, Hu, Kong, Zhang, Chen, Xie, Zhang and Wu (2026); preserve authors and license; cropped one original figure panel",
+      "decoded_still": true,
+      "disclosure_review": "Manually inspected on exact scout; receipt is not a pixel OCR attestation",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "role": "mixing",
+      "sha256": "4e13322a38c796192f36618a0e9df0fd6add6fc94459c4e5a0955c92b9e3516d",
+      "source": "https://www.nature.com/articles/s40494-026-02876-y",
+      "type": "labeled_research_still",
+      "video_motion_measured": false
+    },
+    {
+      "collection": "pesce-et-al",
+      "credit": "CC BY 4.0; C. Pesce, M. C. Godina, A. Henry, G. Pesce (2021); resizing only plus label outside image",
+      "decoded_still": true,
+      "disclosure_review": "Manually inspected on exact scout; receipt is not a pixel OCR attestation",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "role": "setting",
+      "sha256": "28990f3f4928f903718f9cabd745e36922fa0a9128ca800e53951e49f3757276",
+      "source": "https://eprints.whiterose.ac.uk/id/eprint/203928/",
+      "type": "labeled_research_still",
+      "video_motion_measured": false
+    }
+  ],
+  "episode": "EP13",
+  "formal_manifest_changed": false,
+  "formal_qa": false,
+  "make_or_publication_attempted": false,
+  "manifest_sha256": "e7c83d7ad44fda1a1a79cb1a5c9edb48a4d0f4e1d193ab9f2614f24d9f34fd9c",
+  "process_collections": [
+    "lvr-gransdorf-1979"
+  ],
+  "scouted_process_roles": [
+    "kiln",
+    "raw_material"
+  ],
+  "status": "PRIVATE_SCOUT_BYTES_ONLY",
+  "still_missing_motion_scout_roles": [
+    "grinding",
+    "historical",
+    "mixing",
+    "setting"
+  ],
+  "topic": "How Ancient Lime Binders Made Concrete Last",
+  "topic_switch_authorized": false,
+  "review_tool_git_commit": "ab166e81a4bbb6699edb68eaa3878e8ef06f6e37",
+  "review_tool_git_blob": "6786dcc57df89a3e06c390f101bf7970185e94bf",
+  "review_scope": "Locally and exactly re-read all five already-vetted cuts or stills. Counts only private editorial scouts. No formal candidate or live workflow change.",
+  "private_inputs": {
+    "episode": "EP13",
+    "topic": "How Ancient Lime Binders Made Concrete Last",
+    "manifest_sha256": "e7c83d7ad44fda1a1a79cb1a5c9edb48a4d0f4e1d193ab9f2614f24d9f34fd9c",
+    "scope": "private_scout_only",
+    "assets": [
+      {
+        "type": "primary_process_motion",
+        "role": "raw_material",
+        "source": "https://commons.wikimedia.org/wiki/File:B%C3%A4uerliche_Kalkbrennerei._Teil_1_Setzen_des_Feuerungsgew%C3%B6lbes_und_F%C3%BCllen_des_Ofens.webm",
+        "collection": "lvr-gransdorf-1979",
+        "credit": "Alltagskulturen im Rheinland / LVR-Institut für Landeskunde und Regionalgeschichte; footage Gabriel Simons and Konrad Grunsky-Peper; editing/commentary Berthold Heizmann. Rural lime burning, Gransdorf, Germany (1979). CC BY 3.0. Excerpted, cropped and muted. No endorsement.",
+        "license": "https://creativecommons.org/licenses/by/3.0/",
+        "sha256": "a5f49b5ec75cb89a596d5b9e443cfbda18997b46335b742b410eeadb73bba310",
+        "original_sha256": "03ce65491b1ec1f6256e7a919a95ead360af5d53a8e665aa071a2a5f149039e2",
+        "research_blob_sha256": "6dd5f8e8e44fce976d5b5b368429908bd4e8262f2a4c05a50b52c09a28837fda",
+        "filename": "limestone.mp4"
+      },
+      {
+        "type": "primary_process_motion",
+        "role": "kiln",
+        "source": "https://commons.wikimedia.org/wiki/File:B%C3%A4uerliche_Kalkbrennerei._Teil_2_Brennen_des_Kalks_und_Austragen_des_Ofens.webm",
+        "collection": "lvr-gransdorf-1979",
+        "credit": "Alltagskulturen im Rheinland / LVR-Institut für Landeskunde und Regionalgeschichte; footage Gabriel Simons and Konrad Grunsky-Peper; editing/commentary Berthold Heizmann. Rural lime burning, Gransdorf, Germany (1979). CC BY 3.0. Excerpted, cropped and muted. No endorsement.",
+        "license": "https://creativecommons.org/licenses/by/3.0/",
+        "sha256": "660ffe8af1204907e2f3bf69599781af108270af74f851cb274d68f605ba19ae",
+        "original_sha256": "d63d194581db87b97370863522cf54feeecbac76124bf743cd61082d215fe438",
+        "research_blob_sha256": "6dd5f8e8e44fce976d5b5b368429908bd4e8262f2a4c05a50b52c09a28837fda",
+        "filename": "kiln.mp4"
+      },
+      {
+        "type": "site_context_motion",
+        "role": "site_context",
+        "source": "https://commons.wikimedia.org/wiki/File:Forum_Romanum.ogv",
+        "collection": "schlurcher-roman-forum",
+        "credit": "Schlurcher, Forum Romanum, CC BY 4.0; excerpt padded and muted",
+        "license": "https://creativecommons.org/licenses/by/4.0",
+        "sha256": "9ab544fc315bd81922b9164e21e9ddacbc0082be2c2625c1b2a125b10565f816",
+        "original_sha256": "1c8ff92d38997d116f19c25b6d97b5b72de321bd66833feed3e25a1429e4af1b",
+        "research_blob_sha256": "061ecfb28d8d79c1dcd72b28f1ed01f62530e16fbc066bd954fb2adb7c08aaa5",
+        "filename": "forum.mp4"
+      },
+      {
+        "type": "labeled_research_still",
+        "role": "mixing",
+        "source": "https://www.nature.com/articles/s40494-026-02876-y",
+        "collection": "fang-et-al",
+        "credit": "CC BY 4.0; Fang, Hu, Kong, Zhang, Chen, Xie, Zhang and Wu (2026); preserve authors and license; cropped one original figure panel",
+        "license": "https://creativecommons.org/licenses/by/4.0/",
+        "sha256": "4e13322a38c796192f36618a0e9df0fd6add6fc94459c4e5a0955c92b9e3516d",
+        "original_sha256": "a9677fda4ee0e3a9cdd7b6ba8801a0ab9d8b8446267f7da3aab9598363f95b1f",
+        "research_blob_sha256": "61dd9fca369688dc480124b9e0625275e36d5a3fb16078ef4dde8900d0d06409",
+        "filename": "mixing.png",
+        "disclosure": "MODERN LAB STUDY / STILL"
+      },
+      {
+        "type": "labeled_research_still",
+        "role": "setting",
+        "source": "https://eprints.whiterose.ac.uk/id/eprint/203928/",
+        "collection": "pesce-et-al",
+        "credit": "CC BY 4.0; C. Pesce, M. C. Godina, A. Henry, G. Pesce (2021); resizing only plus label outside image",
+        "license": "https://creativecommons.org/licenses/by/4.0/",
+        "sha256": "28990f3f4928f903718f9cabd745e36922fa0a9128ca800e53951e49f3757276",
+        "original_sha256": "b578d6be07831e4c8a56497b827f3baef511f79899706ec1a7840ed57d63bc1e",
+        "research_blob_sha256": "61dd9fca369688dc480124b9e0625275e36d5a3fb16078ef4dde8900d0d06409",
+        "filename": "setting.png",
+        "disclosure": "MODERN LAB STUDY / STILL"
+      }
+    ]
+  },
+  "negative_controls": [
+    "wrong hash",
+    "a still repackaged into motionless H.264",
+    "stale topic",
+    "duplicate source",
+    "noncommercial license",
+    "changed or missing pinned research"
+  ]
+}
