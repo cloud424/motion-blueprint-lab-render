@@ -115,6 +115,25 @@
         "duration_seconds": 18,
         "basis": "Bounded motion interval; discard original audio."
       }
+    },
+    {
+      "slug": "lvr_warp_tie_in",
+      "id": "commons:Bäuerliche_Leinenweberei_-_3._Aufbäumen,_Anknüpfen_und_Schlichten_der_Webkette.webm",
+      "file_name": "Bäuerliche Leinenweberei - 3. Aufbäumen, Anknüpfen und Schlichten der Webkette.webm",
+      "url": "https://commons.wikimedia.org/wiki/File:B%C3%A4uerliche_Leinenweberei_-_3._Aufb%C3%A4umen%2C_Ankn%C3%BCpfen_und_Schlichten_der_Webkette.webm",
+      "author": "Gabriel Simons / LVR-Institut für Landeskunde und Regionalgeschichte",
+      "stage": "discovery_loom_threading",
+      "orientation": "unknown",
+      "source_type": "wikimedia_commons",
+      "source_group": "lvr_rural_linen",
+      "page_verified": true,
+      "license": "https://creativecommons.org/licenses/by/3.0/",
+      "rights_review": "Warp tie-in close-up, not a claim that this particular view shows each heddle being threaded. Same LVR collection; exact visual QA remains required.",
+      "source_window": {
+        "start_seconds": 1126,
+        "duration_seconds": 18,
+        "basis": "Bounded close-up of hands tying the warp in the publicly credited original documentary. Remove source audio."
+      }
     }
   ],
   "source_gaps": [
