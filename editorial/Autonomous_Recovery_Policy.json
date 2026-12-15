@@ -7,7 +7,7 @@
     "source_review",
     "private_render",
     "render_qa",
-    "cloudinary_staging",
+    "private_drive_staging",
     "release_ready",
     "publication_verification",
     "published"
@@ -70,10 +70,10 @@
   },
   "schedule": {
     "timezone": "Asia/Taipei",
-    "production_recovery": "Native GitHub acquisition, source discovery, private source-led provisioning, independent speech/caption/motion, exact staging, bridge and dispatch. Full science, semantic and third-party rights final approval remains evidence-gated; no owner per-episode confirmation.",
+    "production_recovery": "GitHub acquisition, source discovery, private render, independent speech/caption/motion QA and exact SHA private Google Drive staging. Make is the only publishing owner. This policy does not activate anything or admit incomplete evidence.",
     "source_recovery_cron_utc": "10 1,7,13,19 * * *",
     "render_recovery_cron_utc": "40 1,7,13,19 * * *",
-    "make_release": "VERIFIED CUTOVER: old Make 7091723 inactive; GitHub native dispatcher is sole clock, Mon Wed Fri 02:00 Asia/Taipei, overdue recovery every 30 minutes; master and all four publishers remain active.",
+    "make_release": "Make is the only public dispatch owner at the existing authorized Mo/We/Fr 02:00 Asia/Taipei cadence; if unavailable or not armed, stop safely and keep the exact private candidate. GitHub and ChatGPT do not post or serve as duplicate clocks. This policy is not evidence Make is active.",
     "readonly_public_audit": "Mon Wed Fri 03:00",
     "activation_check": "Check existing ChatGPT automation access only for legacy diagnostic; no new duplicate ChatGPT task. Native workflow runs remain authoritative. Do not evade genuine service authorization.",
     "independent_watchdog": {
@@ -106,37 +106,8 @@
     },
     "native_release_bridge": {
       "workflow": ".github/workflows/native_release_bridge.yml",
-      "script": "scripts/native_release_bridge.py",
-      "cron_utc": "5,35 * * * *",
-      "scope": "Existing Motion Blueprint Lab Make Cloudinary uploader 7025570, verified exact SHA media and unique queue record 201478 only. No social dispatch; GitHub native_dispatch.yml is the sole release clock; legacy Make 7091723 retired.",
-      "secret_name": "MOTIONBLUEPRINTLAB (existing owner-configured secret; MBL_MAKE_API_TOKEN supported as primary alias)",
-      "first_verified_run": 46794443299,
-      "self_test": "14 gate checks passed; Python syntax passed",
-      "live_status": "EP12 actual Cloudinary upload succeeded, independent exact-binary stage passed, unique existing Make queue PATCH/readback verified ready_for_autopublish. No social dispatch.",
-      "activation": "Owner supplied authorized Make API credential in GitHub Actions Secrets. Do not request again unless legitimate authorization expires; never read or expose secret value. Verify live upload, exact binary readback and unique queue write when a fully QA-approved episode exists.",
-      "recovery": "Record upload intent before POST; reconcile exact Cloudinary file; retry only definitive failed upload or resolved absence. No blind reissue on timeout. Keep full rights and visual QA before staging; no social publish API in this bridge.",
-      "auth_verified_run": 46795621320,
-      "auth_verified_at_utc": "2026-12-02T02:31:01.241673Z",
-      "pending_technical_queue_sync": {
-        "script": "scripts/sync_pending_technical_queue.py",
-        "run": 46798411180,
-        "verified": "EP10 pending-only queue PATCH and readback succeeded; all four quality flags and approval remain pending; GitHub checkpoint reconciled. No upload or social dispatch."
-      },
-      "delivery_reconciliation": {
-        "upload_execution": "953b38d9e3aa4554b02d763164b3b2f7",
-        "upload_scenario": 7025570,
-        "bridge_readback_run": 47309763495,
-        "stage_run": 47310181371,
-        "queue_key": "bf10e3c7de56",
-        "queue_state": "ready_for_autopublish",
-        "sha256": "947136d3e989496082027581108272a57496daf7ab86c6d9e49a1bdd2a967595",
-        "bytes": 20850353,
-        "bridge_evidence": "episodes/EP12_Native_Bridge.json",
-        "staging_evidence": "episodes/EP12_Native_Staging.json",
-        "interrupted_queue_recovery_commit": "173d61ecc1c490ad7f91f6386c52fab2b8a1b82f",
-        "exact_identity_stage_commit": "12cb0f19669698afc57e1cef50b55401e41dd918",
-        "rule": "Read exact upload receipt or deterministic approved object; verify bytes and SHA independently before queue readiness. If exact approved queue already ready, re-read and reconcile bridge checkpoint rather than PATCH again. Never replay ambiguous upload."
-      }
+      "state": "retired_manual_diagnostic_only",
+      "note": "No upload, credential access, queue changes or publication."
     },
     "native_public_verification": {
       "workflow": ".github/workflows/reconcile_native_publication.yml",
@@ -165,70 +136,9 @@
     },
     "native_dispatch_controller": {
       "workflow": ".github/workflows/native_dispatch.yml",
-      "script": "scripts/native_dispatch.py",
-      "policy": "editorial/Native_Dispatch_Policy.json",
-      "cron_utc": "0,30 * * * *",
-      "schedule_owner": "GitHub Actions after verified cutover; existing Make master and children perform posting",
-      "state": "enabled_verified",
-      "cutover": "New controller verifies live Make IDs/active states and head queue before retiring only Make 7091723. Disabled or incomplete cutover blocks new dispatch, not QA.",
-      "recovery": "Persist intent and queue lock before master call; no replay of unknown attempt. Real dedup/native proof required; partial failed child retry still requires exact safe-failure evidence.",
-      "owner_authorization": "2026-12-04 complete native GitHub Actions + Make operation without chat-dependent routine approvals",
-      "cutover_failure_evidence": {
-        "run_id": 47238914707,
-        "error": "UNKNOWN_HEAD_STATE from old triggering snapshot, Make EP10 already published",
-        "repair_commit": "3a2cf06334bd4e3c42d54ecf15583b0f9f3bcf45"
-      },
-      "child_recovery": {
-        "script": "scripts/native_child_recovery.py",
-        "state": "atomic_guard_and_readonly_live_regression_passed; real prepublish failed-child repost not yet exercised",
-        "master_output_fields": [
-          "youtubeExecutionId",
-          "facebookExecutionId",
-          "instagramExecutionId",
-          "tiktokExecutionId"
-        ],
-        "master_last_edit": "2026-12-04T00:57:38.481Z",
-        "rule": "Retry only one child whose exact execution and single-cycle pre-publish failure, current linear blueprint, absence of publishing module operation and dedup absence all prove it safe. Persist intent before POST; no master replay or blind retries; no lifetime limit on demonstrably failed safe attempts.",
-        "guard_revision": "mbl-atomic-attempt-v1",
-        "attempt_lock_store": 218326,
-        "guard_module_id": 8,
-        "verified_blueprints": [
-          7020474,
-          7023251,
-          7023627,
-          7024536
-        ],
-        "guard_rule": "Each publisher must atomically add its site/sourceKey attempt lock with overwrite=false before the actual publish module. Original QA and dedup filters retained. Controller checks all live guard blueprints and records the contract before master dispatch.",
-        "live_regression_run": 47250648755,
-        "negative_control": "Local self-test rejects in-flight, prior lock, changed blueprint or missing contract. Known terminal child errors before acquiring its lock may retry one child. Once lock exists, never auto-clear or replay on uncertain acceptance; require exact native reconciliation.",
-        "log_api": "Make execution status normalized to lowercase, module logs bounded to 50/offset with fallback, strict old-attempt coverage. Do not use arbitrary log absence as evidence."
-      },
-      "cutover_verified": {
-        "run_id": 47240759182,
-        "verified_utc": "2026-12-04T01:08:46.683954+00:00",
-        "legacy_scenario": 7091723,
-        "legacy_state": "inactive",
-        "next_head": "EP11",
-        "next_slot": "2026-12-07T02:00:00+08:00"
-      },
-      "rate_limit_recovery": {
-        "shared": "scripts/native_release_bridge.py make_json",
-        "scope": [
-          "bridge",
-          "dispatch",
-          "child_recovery",
-          "public_verification"
-        ],
-        "policy": "Paced calls; bounded per-run GET-only retries honoring Retry-After; no replay POST/PATCH on timeout/429. Next scheduled reconciliation remains active. Avoid repeated cutover reads after migration.",
-        "live_readonly_regression_run": 47250648755
-      },
-      "publication_copy": {
-        "script": "scripts/publication_copy.py",
-        "commit": "550dbc6d073f422bfbcc6062efa08c2a38f8c9de",
-        "verified_run": 47308667043,
-        "rule": "Complete creator, original source and license attribution, modification note and applicable nonendorsement. Bind exact copy hash before dispatch and require matching copy before any child recovery intent.",
-        "verified_episode_copy_chars": 1551
-      }
+      "state": "retired_manual_offline_guard_tests_only",
+      "schedule_owner": "Make only",
+      "recovery": "Do not dispatch or retry a social job from GitHub. Inspect the actual Make/native receipt before any retry."
     },
     "official_source_discovery": {
       "workflow": ".github/workflows/discover_licensed_sources.yml",
@@ -273,7 +183,7 @@
         ".github/workflows/render_EP12_R3.yml"
       ],
       "gate": "Exact source artifact ID, manifest/report SHA, nine distinct original file hashes and complete role matching; six new original physical mechanisms; only private draft/render, never final approval.",
-      "state": "EP11 3/9 independent role assignments, no new eligible footage found. EP12 exact reviewed QA, Cloudinary independent readback and Make queue readiness verified.",
+      "state": "Always read the current per-episode native source, artifact and QA records. Historical figures are not current readiness.",
       "verified_mechanism_run": 47250399655,
       "mechanism_motion_peak": {
         "fff_hotend_flow": 0.0821,
@@ -339,7 +249,7 @@
     "target_ready_unpublished": 2,
     "production_window": "earliest unpublished episode plus next two editorial slots; replenish as soon as a ready episode is released or buffer below target",
     "priority": "missed release and earliest incomplete stage first; continue other in-window episodes while external jobs run or a source/QA is blocked",
-    "counts_as_ready": "only actual full QA and exact SHA Cloudinary staging, unique queue entry and durable rights/EDL; never count drafts or in-progress runs",
+    "counts_as_ready": "Only full QA and exact SHA private Google Drive staging, unique exact-identity Make queue and durable rights/EDL; never count drafting, unverified upload, in-progress job or candidate metadata.",
     "publication_order": "Make must verify immediate predecessor's complete four-native receipt before dispatch; later episodes may be staged but may not publish early or skip the head",
     "release_slot": "Mon Wed Fri 02:00 Asia/Taipei; authorized overdue head makeup only, never accelerate future slots",
     "private_predecessor_guard": "Source and private render workflows must not require predecessor public receipt; require valid editorial slot, unique pending checkpoint and own-episode no-repeat guard. Keep predecessor check at public dispatch only."
@@ -350,7 +260,8 @@
     "parsed_four_native_guard_module": 13,
     "retired_duplicate_dispatcher": 7090801,
     "validation": "live config readback; end-to-end dry run still needed",
-    "status": "legacy Make schedule retired; native dispatch policy and immediate-predecessor four-native receipt guard authoritative"
+    "status": "legacy Make schedule retired; native dispatch policy and immediate-predecessor four-native receipt guard authoritative",
+    "adoption_state": "Intended Drive-to-Make path; checked inactive publisher remains unarmed. This policy does not certify production continuity or four-platform publishing."
   },
   "native_public_verifier": {
     "scenario_id": 7179616,
@@ -359,12 +270,12 @@
     "receipt_handoff": "Native script and hourly workflow deployed; live four-platform read-only regression passed on EP09 (46796304907). Automatic closure for a newly dispatched episode is implemented but first real receipt/queue mutation remains untested."
   },
   "integration_policy": {
-    "effective": "2026-12-02",
+    "effective": "2026-12-15",
     "scope": "Motion Blueprint Lab only",
-    "drive": "Use authenticated Google Drive API with existing valid authorized connection for optional backups only; no browser interactive Drive flow in routine production. Respect genuine consent and permission boundaries. If unavailable, checkpoint backup_pending and continue independently authorized GitHub/Make/Cloudinary production and release after full QA.",
-    "primary_state": "GitHub durable receipts, exact-hash QA/checkpoints and native GitHub Actions, scoped Make API via existing owner-authorized secret; ChatGPT routine approval is not a release prerequisite.",
-    "delivery": "Native GitHub staging and Make API bridge deployed; scoped read-only API authentication verified, actual upload and queue mutation still pending complete episode QA. Existing release scheduler remains authoritative.",
-    "retry": "Retry optional Drive backup on later authorized runs; preserve original media and hashes."
+    "drive": "Private Google Drive authenticated API is the required exact-byte staging store. Verify actual file bytes and SHA-256 before handing off; if unavailable, hold with the file private. Do not switch providers.",
+    "primary_state": "GitHub stores durable QA and receipts and does not publish; Make is the sole publishing owner.",
+    "delivery": "Use only an expiring verified Google Drive direct download handoff to Make with exact episode and SHA. Make must be live-verified and armed separately. A queue acknowledgement or accepted request is not four native public proofs.",
+    "retry": "Only exact definitively failed site may be retried; ambiguous or in-progress states require readback and no blind retry. Remove only this episode's temporary Drive export after four actual public links."
   },
   "last_recovery_verified": {
     "episode": "EP10",
@@ -443,7 +354,7 @@
     },
     "dedup": "Distinct original source IDs, original SHA-256, and independent source_group. Same shoot/repost/edit counted once; visually compare temporal content.",
     "recovery": "Persist current source-role gaps even below nine downloads, prioritize missing roles, and adapt the source-led plan to visible processes. If two independent completed searches establish unavailable core footage, substitute a verified same-lane topic in the same unpublished slot. A specifically authorized operator switch may select an unpublished alternative immediately, but is not evidence that two automated searches completed. Reset source/QA/release bindings; no filler or weaker factual, visual, licensing or publication gates.",
-    "completion": "Nine unique genuine video sources, three distinct kinetic cutaways, 165–175 seconds, 70–80% real footage, actual final speech/caption/motion, semantic science/history/third-party rights and exact Cloudinary proof. Full autonomy not proven until real scheduled dispatch, four native public proofs, two complete QA-ready buffers and exercised safe child recovery."
+    "completion": "Nine unique genuine video sources, three distinct kinetic cutaways, 165–175 seconds, 70–80% real footage, actual final speech/caption/motion, semantic science/history/third-party rights and exact private Google Drive proof plus a same-SHA expiring Make handoff. Full autonomy not proven until real scheduled dispatch, four native public proofs, two complete QA-ready buffers and exercised safe child recovery."
   },
   "last_source_role_checkpoint": {
     "date": "2026-12-04",
@@ -503,7 +414,7 @@
         "published": false
       }
     ],
-    "release_gate": "EP11 earliest unpublished remains 3/9 independent role assignments. EP12 exact candidate QA, Cloudinary and queue ready verified; no publication, no skip over EP11. Future autonomous editorial observation creation and actual safe failed-child retry remain unproven.",
+    "release_gate": "Historical 2026-12-04 checkpoint below; do not infer current eligibility or publish state. Read live same-episode receipts and exact media evidence instead.",
     "discovery_repairs": {
       "category_inventory_run": 47279245225,
       "expanded_license_metadata_run": 47279308379,
@@ -518,6 +429,7 @@
       "reconcile": "c011b69c18886296b8a07eaba8e962c1af02bfad",
       "bounded_voice_speed": "1e453d8b346192ed91eb0c9d764063d7a937bcbf",
       "autonomous_speech": "e684670cf7d85e0a3432f7f4ca631d3e78f68259"
-    }
+    },
+    "is_historical": true
   }
 }

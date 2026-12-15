@@ -1,71 +1,13 @@
-name: Motion Blueprint Lab | Native release bridge
+name: Motion Blueprint Lab | Retired CDN bridge diagnostic
 on:
-  workflow_run:
-    workflows: ["Motion Blueprint Lab | Native verified-candidate staging"]
-    types: [completed]
   workflow_dispatch:
-  schedule:
-    - cron: '5,35 * * * *'
-  push:
-    paths:
-      - 'scripts/native_release_bridge.py'
-      - 'scripts/sync_pending_technical_queue.py'
-      - 'episodes/EP*_Native_Staging.json'
-      - 'episodes/EP*_R3_Release_QA.json'
 permissions:
   contents: read
-concurrency:
-  group: mbl-native-release-bridge
-  cancel-in-progress: false
 jobs:
-  bridge:
-    # Staging records are persisted per episode before its aggregate result.
-    # A failed peer must not suppress reconciliation of a fully staged episode.
-    # The bridge still rechecks exact approved bytes, rights evidence and dedup.
-    if: ${{ false }} # Owner requires Google Drive only; legacy Cloudinary bridge is retired.
+  retired:
+    if: github.repository == 'cloud424/motion-blueprint-lab-render'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    permissions:
-      contents: write
+    timeout-minutes: 2
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: main
-          fetch-depth: 0
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - name: Validate guarded release bridge
-        run: |
-          python -m py_compile scripts/native_release_bridge.py
-          python scripts/native_release_bridge.py --self-test
-          python -m py_compile scripts/sync_pending_technical_queue.py
-          python scripts/sync_pending_technical_queue.py --self-test
-      - name: Reconcile exact approved Cloudinary files and existing queue only
-        env:
-          GH_TOKEN: ${{ github.token }}
-          MBL_MAKE_API_TOKEN: ${{ secrets.MBL_MAKE_API_TOKEN || secrets.MOTIONBLUEPRINTLAB }}
-        run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          python - <<'PY'
-          import os,sys
-          sys.path.insert(0, 'scripts')
-          import native_release_bridge as b
-          token=os.environ.get("MBL_MAKE_API_TOKEN","").strip()
-          if not token:
-              raise SystemExit("BLOCKED_MAKE_TOKEN_MISSING")
-          api=b.MakeApi(token)
-          for sid in (b.UPLOAD,7091723):
-              info=api.call("GET",f"/scenarios/{sid}").get("scenario",{})
-              policy=b.Path("editorial/Native_Dispatch_Policy.json")
-              migrated=policy.exists() and b.read(policy).get("enabled") is True
-              b.require(info.get("id")==sid and info.get("teamId")==b.TEAM and (info.get("isActive") is True if sid==b.UPLOAD or not migrated else info.get("isActive") is False),"SCENARIO_ACCESS_OR_TEAM_MISMATCH")
-              print("MAKE_SCENARIO_READ_OK",sid)
-          for store in (b.QUEUE,b.YT_DEDUP,b.OTHER_DEDUP):
-              rows=api.records(store)
-              print("MAKE_DATASTORE_READ_OK",store,"records",len(rows))
-          print("MAKE_AUTH_READONLY_PREFLIGHT_PASS")
-          PY
-          python scripts/sync_pending_technical_queue.py
-          python scripts/native_release_bridge.py
+      - name: Confirm retired bridge cannot dispatch or stage media
+        run: echo 'RETIRED_BRIDGE NO_UPLOAD NO_QUEUE_WRITE NO_PUBLISH'

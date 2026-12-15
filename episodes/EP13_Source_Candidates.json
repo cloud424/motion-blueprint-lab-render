@@ -134,6 +134,25 @@
         "duration_seconds": 18,
         "basis": "Bounded close-up of hands tying the warp in the publicly credited original documentary. Remove source audio."
       }
+    },
+    {
+      "slug": "mwintirew_ewe_kente_handloom",
+      "id": "commons:Weaving_sounds_and_movement_2.webm",
+      "file_name": "Weaving sounds and movement 2.webm",
+      "url": "https://commons.wikimedia.org/wiki/File:Weaving_sounds_and_movement_2.webm",
+      "author": "Mwintirew",
+      "stage": "discovery_weaving_motion",
+      "orientation": "square",
+      "source_type": "wikimedia_commons",
+      "source_group": "mwintirew_ewe_kente_2024",
+      "page_verified": true,
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "rights_review": "Modern Ewe kente handloom contextual footage, Commons own-work declaration; use only visually verified handloom context, separate from other traditions, with attribution and muted source audio. Independent final review still required.",
+      "source_window": {
+        "start_seconds": 1,
+        "duration_seconds": 16,
+        "basis": "Bounded window in original publicly licensed file; visible handloom activity and environment. This is not a finishing or cloth take-up witness."
+      }
     }
   ],
   "source_gaps": [
