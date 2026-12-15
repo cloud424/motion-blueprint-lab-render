@@ -210,6 +210,25 @@
         "duration_seconds": 18,
         "basis": "Contiguous close view of repeated reed travel, used to connect the animated reed explanation to actual mechanisms. Not claim of cloth removal."
       }
+    },
+    {
+      "slug": "dr_vivasayam_rotating_weft_winder",
+      "id": "6701499",
+      "url": "https://www.pexels.com/video/preparing-thread-for-sewing-6701499/",
+      "author": "Dr.Vivasayam YouTube Channel",
+      "stage": "discovery_rotating_weft_winder",
+      "orientation": "landscape",
+      "source_type": "pexels",
+      "source_group": "drvivasayam_thread_winding_2021",
+      "page_verified": true,
+      "license": "https://www.pexels.com/license/",
+      "expected_original_sha256": "e02b5cdf622d2519cb36f1f834f785f66b9668e439204b4ec370fb2074c0816a",
+      "rights_review": "Official Pexels Free page and original official download, 26,628,999 bytes, 38.16s, 1920x1080. Close-up shows yarn guided onto a rotating carrier with a visible winding tool. No face or brand visible in reviewed frames; credit author, mute original source. Use as technical comparison to hand winding, not fabricate exact fiber, historical locality, or footage of cutting finished fabric.",
+      "source_window": {
+        "start_seconds": 7,
+        "duration_seconds": 18,
+        "basis": "Continuous observed red yarn buildup on spinning bobbin under hand guidance."
+      }
     }
   ],
   "source_gaps": [
