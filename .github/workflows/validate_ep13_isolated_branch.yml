@@ -7,6 +7,10 @@ on:
       - 'scripts/isolated_media_exec.py'
       - 'scripts/prepare_ep13_isolated_private.py'
       - 'scripts/render_ep13_isolated_private.py'
+      - 'scripts/materialize_ep13_caption_timings.py'
+      - 'scripts/verify_candidate_pixels.py'
+      - 'scripts/candidate_frame_fence.py'
+      - 'scripts/test_candidate_frame_fence.py'
       - 'scripts/requirements-ep13-offline.lock'
       - 'scripts/buffer_mechanisms.py'
       - 'editorial/EP13_*.json'
@@ -82,7 +86,11 @@ jobs:
             --slots "$GITHUB_WORKSPACE/editorial/EP13_exact_editorial_slot_binding.json"
           offline "$s/prepare_ep13_isolated_private.py" --diagrams --out "$d/work"
           cd "$d/work"
+          offline "$s/test_candidate_frame_fence.py"
           offline "$s/render_ep13_isolated_private.py" "$d/models"
+          offline "$s/materialize_ep13_caption_timings.py"
+          digest="$(offline -c 'import json; print(json.load(open("native_render_manifest.json"))["sha256"])' | tail -1)"
+          offline "$s/verify_candidate_pixels.py" --episode EP13 --artifact-dir . --sha256 "$digest" --output caption-pixel-qa.json
           offline - <<'PY'
           import hashlib,json,pathlib,subprocess
           m=json.loads(pathlib.Path('native_render_manifest.json').read_text())
@@ -93,7 +101,12 @@ jobs:
           v,s=[next(x for x in a['streams'] if x['codec_type']==k) for k in ('video','audio')]
           assert (v['codec_name'],v['width'],v['height'],int(v['nb_frames']),s['codec_name'])==('h264',720,1280,4164,'aac')
           assert m['unique_source_groups']==9 and m['diagram_count']==3 and len(m['rows'])==12
-          assert 165<=float(a['format']['duration'])<=175 and sum(len(x['narration_cues']) for x in m['rows'])>=35
+          assert 165<=float(a['format']['duration'])<=175
+          caps=json.loads(pathlib.Path('caption-pixel-qa.json').read_text())
+          assert caps['candidate_sha256']==m['sha256'] and caps['frame_fence']['frames']==4164
+          assert caps['cue_count']==caps['cue_pass_count']==sum(len(x['narration_cues']) for x in m['rows'])
+          assert caps['release_approval']=='pending'
+          print('FULL_FRAME_FENCE_AND_ALL_CAPTION_PIXELS_VERIFIED')
           print('BRANCH_RENDER_BYTES_CHECKED_WITH_NO_NETWORK; no film retained; no staging or publication allowed.')
           PY
       - name: Dispose of ephemeral render files, do not upload artifacts

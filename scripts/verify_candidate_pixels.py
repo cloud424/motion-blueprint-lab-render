@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse, hashlib, json, re, shutil, subprocess, tempfile
 from pathlib import Path
 import numpy as np
+from candidate_frame_fence import probe as probe_frame_fence
 
 def require(ok, reason):
     if not ok: raise ValueError(reason)
@@ -57,7 +58,12 @@ def verify(root,ep,digest):
     if not ff:
         import imageio_ffmpeg
         ff=imageio_ffmpeg.get_ffmpeg_exe()
-    actual=frames(ff,['-i',str(video)],select(ns),len(ns))
+    ffprobe=shutil.which('ffprobe');require(ffprobe,'Missing independent frame layout probe')
+    frame_fence=probe_frame_fence(ffprobe,video,ns)
+    # Changing container color tags must not reset select(n) after every scene.
+    # The independent probe above requires every frame to retain identical geometry,
+    # sample format and progressive cadence before changing this decoder setting.
+    actual=frames(ff,['-protocol_whitelist','file,pipe','-reinit_filter','0','-i',str(video)],select(ns),len(ns))
     with tempfile.TemporaryDirectory() as tmp:
         p=Path(tmp)/'captions.ass';p.write_text(a,encoding='utf-8')
         mask=frames(ff,['-f','lavfi','-i',f'color=c=0x808080:s=720x1280:r=24:d={(ns[-1]+2)/24:.6f}'],f"subtitles='{p}':fontsdir=/usr/share/fonts/truetype/dejavu,"+select(ns),len(ns))
@@ -75,7 +81,7 @@ def verify(root,ep,digest):
         safe=bbox[0]>=35 and bbox[2]<=685 and bbox[1]>=825 and bbox[3]<1060
         passed=safe and hit>=.85 and outline>=.75 and hit-wrong>=.20
         rows.append({'cue':i+1,'sample_sec':ns[i]/24,'bbox':bbox,'white_hit':round(hit,4),'outline_hit':round(outline,4),'shifted_negative_hit':round(wrong,4),'pass':bool(passed)})
-    return {'episode':ep,'candidate_sha256':digest,'srt_sha256':sha(srt),'ass_sha256':sha(ass),'caption_pixel_gate':'pass' if all(x['pass'] for x in rows) else 'review_required','cue_count':len(rows),'cue_pass_count':sum(x['pass'] for x in rows),'samples':rows,'release_approval':'pending','scope':'Actual final encoded caption pixels vs expected libass reference at every cue midpoint; semantic, full-motion, rights and final visual review remain mandatory.'}
+    return {'episode':ep,'candidate_sha256':digest,'srt_sha256':sha(srt),'ass_sha256':sha(ass),'frame_fence':frame_fence,'frame_fence_source_sha256':sha(Path(__file__).with_name('candidate_frame_fence.py')),'caption_pixel_gate':'pass' if all(x['pass'] for x in rows) else 'review_required','cue_count':len(rows),'cue_pass_count':sum(x['pass'] for x in rows),'samples':rows,'release_approval':'pending','scope':'Actual final encoded caption pixels vs expected libass reference at every cue midpoint; semantic, full-motion, rights and final visual review remain mandatory.'}
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('--episode',required=True);p.add_argument('--artifact-dir',type=Path,required=True);p.add_argument('--sha256',required=True);p.add_argument('--output',type=Path,required=True);a=p.parse_args()
