@@ -40,15 +40,29 @@ def _loom_motion(d,kind,t,duration):
     elif kind=="loom_shuttle":
         txt(d,360,315,"SHUTTLE CARRIES THE WEFT",25,anchor="ma")
         txt(d,360,395,"TOP VIEW ACROSS THE OPEN SHED",18,MUTE,anchor="ma")
-        phase=(t/7.0)%1.0; x=146+428*_loom_smooth((phase-.1)/.74)
+        period=5.8
+        pick=int(t/period)
+        phase=(t%period)/period
+        direction=1 if pick%2==0 else -1
+        u=_loom_smooth((phase-.10)/.79)
+        x=162+396*(u if direction==1 else 1-u)
+        y=569
         for j in range(13):
             q=123+j*39;c=CYAN if j%2==0 else GOLD
-            line(d,[(q,445),(q,523-12*(j%2))],c,5)
-            line(d,[(q,624+12*(j%2)),(q,677)],c,5)
+            line(d,[(q,445),(q,515-12*(j%2))],c,5)
+            line(d,[(q,633+12*(j%2)),(q,677)],c,5)
         orange="#f09575"
-        line(d,[(113,574),(x,574)],orange,7)
-        d.polygon([(x-39,574),(x-16,554),(x+35,574),(x-16,594)],fill=GOLD,outline="#945e38",width=3)
-        d.ellipse((x-20,568,x+4,580),fill=orange)
+        if pick:
+            # Show previous completed pick separately from the thread currently being paid out.
+            line(d,[(116,622),(605,622)],"#bc7966",4)
+        anchor=114 if direction==1 else 606
+        line(d,[(anchor,y),(x,y)],orange,7)
+        hull=[(-62,0),(-37,-27),(34,-27),(62,0),(34,27),(-37,27)]
+        d.polygon([(x+direction*q,y+r) for q,r in hull],fill=GOLD,outline="#945e38",width=4)
+        box(d,(x-23,y-10,x+22,y+10),"#7d3e34","#ffca8d",6,2)
+        for j in range(-15,17,7):line(d,[(x+j,y-6),(x+j+6,y+6)],orange,2)
+        # Thread leaves the bobbin eye and returns to the bank of this pass.
+        line(d,[(x-direction*15,y),(x-direction*38,y),(x-direction*52,y)],"#ffedc9",3)
         txt(d,360,747,"The shuttle leaves a crossing thread",20,INK,anchor="ma")
     else:
         txt(d,360,315,"REED PACKS EACH NEW ROW",25,anchor="ma")

@@ -103,7 +103,12 @@ for s,e in zip(plan['scenes'],proof['rows'],strict=True):
  print(n,round(end,2),flush=True)
 P('native_list.txt').write_text(''.join(f"file 'native-{i:02d}.mp4'\n" for i in range(1,13)))
 name='EP13_R3_MobileCaption_PRIVATE_QA.mp4'
-ff('-f','concat','-safe',0,'-i','native_list.txt','-c','copy','-movflags','+faststart',name)
+# Encode one uniformly timed final video stream across segment boundaries.
+# Audio samples are passed through; subtitle sides refer to the invariant 347/24 each segment.
+ff('-f','concat','-safe',0,'-i','native_list.txt','-map','0:v:0','-map','0:a:0',
+   '-vf','setpts=N/(24*TB),format=yuv420p','-fps_mode','cfr','-r','24',
+   '-c:v','libx264','-threads','2','-preset','veryfast','-crf','19','-video_track_timescale','12288',
+   '-pix_fmt','yuv420p','-c:a','copy','-movflags','+faststart',name)
 ff('-xerror','-i',name,'-map','0:v','-map','0:a','-f','null','-')
 with open('native_render_manifest.json','w') as g:json.dump(dict(episode='EP13',proof_sha256=sh('exact-plan-proof.json'),unique_source_groups=9,diagram_count=3,private_workprint=True,ready_to_publish=False,voice='am_michael',file=name,bytes=P(name).stat().st_size,sha256=sh(name),rows=out),g,ensure_ascii=False,indent=2)
 print(name,sh(name))
