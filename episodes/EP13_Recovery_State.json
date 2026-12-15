@@ -1,18 +1,19 @@
 {
-  "acquired_source_count": 11,
+  "acquired_source_count": 12,
   "acquisition_script": "scripts/acquire_buffer_sources.py",
   "approval": "pending",
   "buffer": true,
   "episode": "EP13",
   "four_site_public_verified": false,
-  "last_checked_utc": "2026-12-15T12:06:54.101872+00:00",
+  "last_checked_utc": "2026-12-15T12:38:42.574717+00:00",
   "last_error": null,
   "last_source_result": {
-    "artifact_id": 16876764582,
-    "artifact_raw_unique_downloaded_video_files": 11,
+    "artifact_id": 16880348084,
+    "artifact_raw_unique_downloaded_video_files": 12,
     "candidate_manifest_current": true,
-    "report_sha256": "bd09377a97814ee881dd96266eb05452311c456442d5081fa98cceb81ed60375",
+    "report_sha256": "79bd54b41de52c2c7685103802d68e9ef4185b2ae294d0ab2ae4534fbee396d6",
     "roles": [
+      "discovery_cloth_removal",
       "discovery_comparative_power_loom",
       "discovery_loom_frame",
       "discovery_loom_threading",
@@ -20,13 +21,14 @@
       "discovery_rotating_weft_winder",
       "discovery_shuttle_weft_insertion",
       "discovery_warp_preparation",
+      "discovery_warp_tension_at_loom",
       "discovery_weaving_motion",
       "discovery_weft_preparation"
     ],
-    "run_id": 49536114371,
+    "run_id": 49541727483,
     "stage_ready": true,
-    "unique_downloaded_video_files": 11,
-    "verified_proxy_hashes": 11
+    "unique_downloaded_video_files": 12,
+    "verified_proxy_hashes": 12
   },
   "next_action": "Independent real-motion, source semantic and third-party review before selecting nine distinct sources and rendering.",
   "policy": "editorial/Autonomous_Recovery_Policy.json",
@@ -41,8 +43,8 @@
   "qa_status": "pending_all_media_checks",
   "revision": "R3",
   "source_artifact": "EP13_R3_REAL_ENGINEERING_SOURCES_PRIVATE",
-  "source_artifact_id": 16876764582,
-  "source_candidate_count": 13,
+  "source_artifact_id": 16880348084,
+  "source_candidate_count": 14,
   "source_candidates_document": "episodes/EP13_Source_Candidates.json",
   "source_failure_evidence": [
     {
@@ -59,7 +61,7 @@
     }
   ],
   "source_workflow": ".github/workflows/acquire_EP13_R3.yml",
-  "source_workflow_run_id": 49536114371,
+  "source_workflow_run_id": 49541727483,
   "source_workflow_run_status": "complete_private_source_candidate_artifact",
   "stage": "source_acquisition",
   "status": "planned_candidate_discovery",
