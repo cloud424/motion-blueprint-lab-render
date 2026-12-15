@@ -6,39 +6,26 @@
   "episode": "EP13",
   "four_site_public_verified": false,
   "last_checked_utc": "2026-12-14T17:50:41.257014+00:00",
-  "last_error": "Source acquisition incomplete or candidate manifest changed; retain valid bytes and continue native discovery.",
-  "last_source_result": {
-    "artifact_id": 16789967211,
-    "artifact_raw_unique_downloaded_video_files": 0,
-    "candidate_manifest_current": true,
-    "report_sha256": "4320449b9ea4883b0f76fb68feb7869907936d56ec59e67aa96a0cdaff61ad94",
-    "roles": [],
-    "run_id": 49352667853,
-    "stage_ready": false,
-    "unique_downloaded_video_files": 0,
-    "verified_proxy_hashes": 0
-  },
-  "next_action": "Automatically discover alternatives and rerun source acquisition using verified partial bytes. No release approval.",
+  "next_action": "Acquire and validate the weaving sources against the current manifest; old source evidence is not eligible for this topic. No release approval.",
   "policy": "editorial/Autonomous_Recovery_Policy.json",
   "predecessor_publication_required_for_private_production": false,
   "predecessor_publication_required_for_public_release": true,
   "provider_cooldowns": {
     "wikimedia_commons": {
-      "retry_not_before_epoch": 0.0
+      "retry_not_before_epoch": 0
     }
   },
   "publishing_queue_status": "not_provisioned_no_real_id",
   "qa_status": "pending_all_media_checks",
   "revision": "R3",
   "source_artifact": "EP13_R3_REAL_ENGINEERING_SOURCES_PRIVATE",
-  "source_artifact_id": 16789967211,
-  "source_candidate_count": 0,
+  "source_candidate_count": 4,
   "source_candidates_document": "episodes/EP13_Source_Candidates.json",
   "source_failure_evidence": [],
   "source_workflow": ".github/workflows/acquire_EP13_R3.yml",
-  "source_workflow_run_id": 49352667853,
-  "source_workflow_run_status": "source_stage_pending_partial_artifact_preserved",
   "stage": "source_acquisition",
   "status": "planned_candidate_discovery",
-  "topic": "How Ancient Lime Binders Made Concrete Last"
+  "topic": "How Traditional Looms Worked",
+  "topic_key": "weaving",
+  "topic_revision": "weaving-r3-01"
 }

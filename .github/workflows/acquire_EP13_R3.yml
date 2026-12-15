@@ -1,4 +1,4 @@
-name: EP13 R3 | Private Historical Lime Binder Source Acquisition and QA
+name: EP13 R3 | Private Traditional Craft Source Acquisition and QA
 on:
   workflow_dispatch:
   schedule:

@@ -1,21 +1,78 @@
 {
   "episode": "EP13",
-  "topic": "How Ancient Lime Binders Made Concrete Last",
-  "license": "Commercial adaptation pending per exact moving source; discard original audio and retain attribution",
+  "topic": "How Traditional Looms Worked",
+  "topic_key": "weaving",
+  "topic_revision": "weaving-r3-01",
+  "license": "Recheck exact public licenses, retain attribution and discard original audio. Not release approval.",
   "status": "metadata_discovery_pending",
   "science_references": [
-    "https://dspace.mit.edu/entities/publication/d114c164-bdc9-4faf-8cd2-bb5075acfc0e",
-    "https://pubs.geoscienceworld.org/msa/ammin/article/102/7/1435/353606"
+    "https://americanhistory.si.edu/collections/object/nmah_640517",
+    "https://nadia.gov.in/district-produce/shantipur-taant-saree/"
   ],
-  "source_candidates": [],
+  "source_candidates": [
+    {
+      "slug": "lvr_warping_mill",
+      "id": "commons:Bäuerliche_Leinenweberei_-_1._Schären_der_Kette.webm",
+      "file_name": "Bäuerliche Leinenweberei - 1. Schären der Kette.webm",
+      "url": "https://commons.wikimedia.org/wiki/File:B%C3%A4uerliche_Leinenweberei_-_1._Sch%C3%A4ren_der_Kette.webm",
+      "author": "Gabriel Simons / LVR-Institut für Landeskunde und Regionalgeschichte",
+      "stage": "discovery_warp_preparation",
+      "orientation": "unknown",
+      "source_type": "wikimedia_commons",
+      "source_group": "lvr_rural_linen",
+      "page_verified": true,
+      "license": "https://creativecommons.org/licenses/by/3.0/",
+      "rights_review": "Public license declaration and credited author; reused footage remains subject to exact media and independent scene/release review."
+    },
+    {
+      "slug": "lvr_handloom_linen",
+      "id": "commons:Bäuerliche_Leinenweberei_-_4._Die_Herstellung_von_Leinwand.webm",
+      "file_name": "Bäuerliche Leinenweberei - 4. Die Herstellung von Leinwand.webm",
+      "url": "https://commons.wikimedia.org/wiki/File:B%C3%A4uerliche_Leinenweberei_-_4._Die_Herstellung_von_Leinwand.webm",
+      "author": "Gabriel Simons / LVR-Institut für Landeskunde und Regionalgeschichte",
+      "stage": "discovery_weaving_motion",
+      "orientation": "unknown",
+      "source_type": "wikimedia_commons",
+      "source_group": "lvr_rural_linen",
+      "page_verified": true,
+      "license": "https://creativecommons.org/licenses/by/3.0/",
+      "rights_review": "Public license declaration and credited author; reused footage remains subject to exact media and independent scene/release review."
+    },
+    {
+      "slug": "ganguly_tant_handloom",
+      "id": "commons:Weaving_Tant_Saree_by_Handloom_-_2_Natun_Phulia_-_Nadia_2016-11-12_1811.webm",
+      "file_name": "Weaving Tant Saree by Handloom - 2 Natun Phulia - Nadia 2016-11-12 1811.webm",
+      "url": "https://commons.wikimedia.org/wiki/File:Weaving_Tant_Saree_by_Handloom_-_2_Natun_Phulia_-_Nadia_2016-11-12_1811.webm",
+      "author": "Biswarup Ganguly",
+      "stage": "discovery_weaving_motion",
+      "orientation": "unknown",
+      "source_type": "wikimedia_commons",
+      "source_group": "ganguly_tant_natun_phulia",
+      "page_verified": true,
+      "license": "https://creativecommons.org/licenses/by/3.0/",
+      "rights_review": "Public license declaration and credited author; reused footage remains subject to exact media and independent scene/release review."
+    },
+    {
+      "slug": "ganguly_tant_winding",
+      "id": "commons:Pinki_Das_Rewinds_Thread_for_Weaving_Tant_Saree_-_2_Natun_Phulia_-_Nadia_2016-11-12_1945.webm",
+      "file_name": "Pinki Das Rewinds Thread for Weaving Tant Saree - 2 Natun Phulia - Nadia 2016-11-12 1945.webm",
+      "url": "https://commons.wikimedia.org/wiki/File:Pinki_Das_Rewinds_Thread_for_Weaving_Tant_Saree_-_2_Natun_Phulia_-_Nadia_2016-11-12_1945.webm",
+      "author": "Biswarup Ganguly",
+      "stage": "discovery_weft_preparation",
+      "orientation": "unknown",
+      "source_type": "wikimedia_commons",
+      "source_group": "ganguly_tant_natun_phulia",
+      "page_verified": true,
+      "license": "https://creativecommons.org/licenses/by/3.0/",
+      "rights_review": "Public license declaration and credited author; reused footage remains subject to exact media and independent scene/release review."
+    }
+  ],
   "source_gaps": [
-    "historical",
-    "raw_material",
-    "kiln",
-    "mixing",
-    "setting",
-    "grinding",
-    "site_context"
+    "warp_preparation",
+    "weft_preparation",
+    "loom_threading",
+    "weaving_motion",
+    "finishing"
   ],
-  "note": "Traditional lime binders, not a generic modern cement-plant montage. Modern process footage, if used with explicit source-context labels, is not evidence of ancient operations. Raw materials, lime kilns, mixing, aggregate and comparative modern grinding footage require independent source and scene-level validation. Metadata is not approval."
+  "note": "Germany linen reconstruction and West Bengal Tant handloom demonstration are distinct documented traditions. Use only verified physical motion and distinguish contexts."
 }

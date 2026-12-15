@@ -132,6 +132,33 @@
       "historical": "traditional lime kiln",
       "setting": "lime mortar construction",
       "site_context": "Roman concrete ancient harbor ruins documented construction"
+    },
+    "weaving": {
+      "warp_preparation": [
+        "handloom warp preparation warping mill",
+        "Leinenweberei Schären der Kette",
+        "traditional handloom warping loom weaving"
+      ],
+      "weft_preparation": [
+        "handloom weaving winds weft bobbin",
+        "Tant saree rewinds thread",
+        "loom weft winding spindle"
+      ],
+      "loom_threading": [
+        "handloom weaving drawing in heddles",
+        "Leinenweberei Einziehen Kette",
+        "loom threading heddles weaving"
+      ],
+      "weaving_motion": [
+        "traditional loom handloom weaving shuttle",
+        "handloom weaving shuttle loom beater",
+        "Leinenweberei Herstellung Leinwand"
+      ],
+      "finishing": [
+        "handloom weaving finished cloth take up roll",
+        "textile hand weaving cloth roll",
+        "Leinenweberei Tuchbaum woven cloth"
+      ]
     }
   }
 }

@@ -30,6 +30,7 @@ def topic_match(topic,title,description):
     terms={
         "paper":r"(\b(papermaking|paper[ -]making|handmade paper|hand[ -]made paper|paper pulp|washi|paper mould|paper mold|paper maker|paper mill|papierherstellung|papiermacherei|papierschöpfen|papier schöpfen|geschept papier|fabrication du papier|fabrication papier)\b|手漉き和紙|紙漉き|手工造紙|手工造纸)",
         "material_extrusion_3d_printing":r"\b(3d[ -]print(?:er|ing|ed)?|3d[ -]druck(?:er)?|fused deposition|material extrusion|fused filament fabrication|fdm printer|fff printer)\b",
+        "weaving":r"(\b(hand[ -]?loom|traditional (?:loom|weaving)|loom weaving|weaving loom|weaving tant|tant saree|warp(?:ing)? mill|leinenweberei|leinwand|webstuhl|métier à tisser)\b|তাঁত)",
         "cement":r"\b(cement (?:rotary kiln|kiln|manufactur|mill|plant|grind|production)|lime kiln|lime mortar|lime burning|limestone kiln|clinker|limestone quarry|roman (?:concrete|harbou?r|port)|ancient concrete)\w*\b",
     }
     return topic in terms and bool(re.search(terms[topic],text))
@@ -75,6 +76,13 @@ CATEGORIES={
     "material_extrusion_3d_printing":["Videos of 3D printing","Fused deposition modeling"],
 }
 ROLE_TERMS={
+    "weaving":[
+        ("warp_preparation",r"\b(warping mill|warp preparation|warping the loom|schären der kette|scheren der kette)\b"),
+        ("weft_preparation",r"\b(rewinds thread|weft winding|winds? (?:the )?weft|winding bobbins?)\b"),
+        ("loom_threading",r"\b(threading heddles|drawing in|einziehen der kette|threading the loom)\b"),
+        ("finishing",r"\b(finished cloth|woven cloth roll|tuchbaum|cloth take[ -]up)\b"),
+        ("weaving_motion",r"\b(weaving (?:tant|by hand|saree)|hand[ -]?loom weaving|shuttle loom|herstellung von leinwand|traditional weaving)\b"),
+    ],
     "cement":[
         ("historical",r"\b(traditional lime kiln|historic lime kiln|historic limestone kiln|traditional lime burning|archaeological kiln)\b"),
         ("site_context",r"\b(roman (?:concrete|harbor|harbour|port)|ancient concrete|historic lime mortar structure)\b"),
@@ -313,6 +321,12 @@ def selftest():
     assert not topic_match("paper","PortoBay Christmas Tips King Cake Recipe","drying")
     assert not topic_match("material_extrusion_3d_printing","Extrude Blender 2.80 Fundamentals","software tutorial")
     assert topic_match("paper","Washi Paper Making","actual craft")
+    assert infer_role("weaving","Bäuerliche Leinenweberei - 1. Schären der Kette","")=="warp_preparation"
+    assert infer_role("weaving","Pinki Das Rewinds Thread for Weaving Tant Saree","")=="weft_preparation"
+    assert infer_role("weaving","Weaving Tant Saree by Handloom","")=="weaving_motion"
+    assert infer_role("weaving","Bäuerliche Leinenweberei - 4. Die Herstellung von Leinwand","")=="weaving_motion"
+    assert infer_role("weaving","3D Blender traditional weaving simulation","") is None
+    assert infer_role("weaving","Historic lime kiln","") is None
     assert topic_match("paper","Herstellung","Papierherstellung mit Schöpfsieb")
     assert topic_match("paper","手漉き和紙","伝統工芸")
     assert topic_match("material_extrusion_3d_printing","3D printer operating","filament deposition")
