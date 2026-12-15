@@ -1,28 +1,29 @@
 {
-  "acquired_source_count": 6,
+  "acquired_source_count": 7,
   "acquisition_script": "scripts/acquire_buffer_sources.py",
   "approval": "pending",
   "buffer": true,
   "episode": "EP13",
   "four_site_public_verified": false,
-  "last_checked_utc": "2026-12-15T10:04:17.553466+00:00",
+  "last_checked_utc": "2026-12-15T10:38:19.680070+00:00",
   "last_error": "Source acquisition incomplete or candidate manifest changed; retain valid bytes and continue native discovery.",
   "last_source_result": {
-    "artifact_id": 16866960324,
-    "artifact_raw_unique_downloaded_video_files": 6,
+    "artifact_id": 16868837864,
+    "artifact_raw_unique_downloaded_video_files": 7,
     "candidate_manifest_current": true,
-    "report_sha256": "cdf585e064ba986ebee6c422d6d2c39acd12ee067c9df88d83936d700d242814",
+    "report_sha256": "33ac636081353b66868a47b23d1ff1142bd1f81daf7fc55e2458c64e56641b5f",
     "roles": [
       "discovery_comparative_power_loom",
       "discovery_loom_frame",
       "discovery_loom_threading",
       "discovery_warp_preparation",
-      "discovery_weaving_motion"
+      "discovery_weaving_motion",
+      "discovery_weft_preparation"
     ],
-    "run_id": 49514362450,
+    "run_id": 49520546658,
     "stage_ready": false,
-    "unique_downloaded_video_files": 6,
-    "verified_proxy_hashes": 6
+    "unique_downloaded_video_files": 7,
+    "verified_proxy_hashes": 7
   },
   "next_action": "Automatically discover alternatives and rerun source acquisition using verified partial bytes. No release approval.",
   "policy": "editorial/Autonomous_Recovery_Policy.json",
@@ -37,8 +38,8 @@
   "qa_status": "pending_all_media_checks",
   "revision": "R3",
   "source_artifact": "EP13_R3_REAL_ENGINEERING_SOURCES_PRIVATE",
-  "source_artifact_id": 16866960324,
-  "source_candidate_count": 8,
+  "source_artifact_id": 16868837864,
+  "source_candidate_count": 9,
   "source_candidates_document": "episodes/EP13_Source_Candidates.json",
   "source_failure_evidence": [
     {
@@ -55,7 +56,7 @@
     }
   ],
   "source_workflow": ".github/workflows/acquire_EP13_R3.yml",
-  "source_workflow_run_id": 49514362450,
+  "source_workflow_run_id": 49520546658,
   "source_workflow_run_status": "source_stage_pending_partial_artifact_preserved",
   "stage": "source_acquisition",
   "status": "planned_candidate_discovery",
