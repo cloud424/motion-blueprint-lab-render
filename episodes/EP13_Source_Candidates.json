@@ -22,7 +22,12 @@
       "source_group": "lvr_rural_linen",
       "page_verified": true,
       "license": "https://creativecommons.org/licenses/by/3.0/",
-      "rights_review": "Public license declaration and credited author; reused footage remains subject to exact media and independent scene/release review."
+      "rights_review": "Public license declaration and credited author; reused footage remains subject to exact media and independent scene/release review.",
+      "source_window": {
+        "start_seconds": 424,
+        "duration_seconds": 16,
+        "basis": "Bounded interval of the credited public film; exact visual and rights QA required before release."
+      }
     },
     {
       "slug": "lvr_handloom_linen",
@@ -36,7 +41,12 @@
       "source_group": "lvr_rural_linen",
       "page_verified": true,
       "license": "https://creativecommons.org/licenses/by/3.0/",
-      "rights_review": "Public license declaration and credited author; reused footage remains subject to exact media and independent scene/release review."
+      "rights_review": "Public license declaration and credited author; reused footage remains subject to exact media and independent scene/release review.",
+      "source_window": {
+        "start_seconds": 258,
+        "duration_seconds": 16,
+        "basis": "Bounded interval of the credited public film; exact visual and rights QA required before release."
+      }
     },
     {
       "slug": "ganguly_tant_handloom",
@@ -50,7 +60,8 @@
       "source_group": "ganguly_tant_natun_phulia",
       "page_verified": true,
       "license": "https://creativecommons.org/licenses/by/3.0/",
-      "rights_review": "Public license declaration and credited author; reused footage remains subject to exact media and independent scene/release review."
+      "rights_review": "Public license declaration and credited author; reused footage remains subject to exact media and independent scene/release review.",
+      "skip_reason": "Commons reports personality restrictions; excluded from the production candidate set pending separate clearance."
     },
     {
       "slug": "ganguly_tant_winding",
@@ -64,7 +75,8 @@
       "source_group": "ganguly_tant_natun_phulia",
       "page_verified": true,
       "license": "https://creativecommons.org/licenses/by/3.0/",
-      "rights_review": "Public license declaration and credited author; reused footage remains subject to exact media and independent scene/release review."
+      "rights_review": "Public license declaration and credited author; reused footage remains subject to exact media and independent scene/release review.",
+      "skip_reason": "Commons reports personality restrictions; excluded from the production candidate set pending separate clearance."
     }
   ],
   "source_gaps": [
