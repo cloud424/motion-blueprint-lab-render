@@ -147,7 +147,8 @@ jobs:
           s="$GITHUB_WORKSPACE/scripts"
           cd "$d/work"
           offline() { unshare --user --map-root-user --net -- /usr/bin/python3 "$s/isolated_media_exec.py" "$d/asr-venv/bin/python" "$@"; }
-          offline -c 'import json,os,pathlib; p=pathlib.Path; m=json.loads(p("native_render_manifest.json").read_text()); p("speech_checkpoint.json").write_text(json.dumps({"episode":"EP13","stage":"render_qa","latest_candidate":{"run_id":int(os.environ["GITHUB_RUN_ID"]),"sha256":m["sha256"]},"draft":os.environ["GITHUB_WORKSPACE"]+"/editorial/EP13_Source_Led_Plan.json"}))'
+          [[ "$GITHUB_RUN_ID" =~ ^[0-9]{6,20}$ ]]
+          offline -c 'import json,pathlib,sys; p=pathlib.Path; m=json.loads(p("native_render_manifest.json").read_text()); p("speech_checkpoint.json").write_text(json.dumps({"episode":"EP13","stage":"render_qa","latest_candidate":{"run_id":int(sys.argv[1]),"sha256":m["sha256"]},"draft":sys.argv[2]}))' "$GITHUB_RUN_ID" "$GITHUB_WORKSPACE/editorial/EP13_Source_Led_Plan.json"
           offline "$s/review_render_candidate.py" --episode EP13 --checkpoint speech_checkpoint.json \
             --artifact-dir . --output speech-private-qa.json --offline-model-dir "$d/base-en" --offline-vendor-git "$d/vendor-git"
           offline - <<'PY'
