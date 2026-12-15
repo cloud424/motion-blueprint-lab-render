@@ -11,6 +11,37 @@ STORE = 218326
 PROTOCOL = "mbl-drive-ticket-fence-v1"
 
 
+# Each Make evidence input must request the matching canonical record on main.
+# A correct JS input key alone does not validate the HTTP source it consumes.
+EVIDENCE_ROOT = 'https://raw.githubusercontent.com/cloud424/motion-blueprint-lab-render/main/'
+EVIDENCE_PATHS = {
+    12: 'published/{{3.result.previousEpisode}}.json',
+    14: 'editorial/Make_Drive_Release_Policy.json',
+    15: 'episodes/{{3.result.episode}}_Make_Drive_Handoff.json',
+    16: 'episodes/{{3.result.episode}}_Drive_Staging.json',
+    17: 'episodes/{{3.result.episode}}_R3_Release_QA.json',
+    18: 'episodes/{{3.result.episode}}_Recovery_State.json',
+}
+
+
+def verify_evidence_requests(by_id):
+    for mid, path in EVIDENCE_PATHS.items():
+        m = by_id[mid]
+        mapper = m.get('mapper')
+        expected = {
+            'url': EVIDENCE_ROOT + path,
+            'headers': [{'name': 'Accept', 'value': 'application/json'}],
+            'method': 'get', 'timeout': 25, 'shareCookies': False,
+            'parseResponse': True, 'allowRedirects': mid in {12, 17, 18},
+            'stopOnHttpError': False, 'requestCompressedContent': True,
+        }
+        require(m.get('module') == 'http:MakeRequest' and m.get('version') == 4
+                and not m.get('disabled') and m.get('parameters') == {'authenticationType': 'noAuth'}
+                and isinstance(mapper, dict) and mapper.keys() == expected.keys()
+                and all(type(mapper[k]) is type(v) and mapper[k] == v for k,v in expected.items()),
+                'GITHUB_EVIDENCE_READ_BINDING_CHANGED_' + str(mid))
+
+
 # Known release bindings observed on the disconnected Motion Blueprint Lab clock.
 QUEUE_PARAMS = {'limit': 1, 'datastore': 201478, 'continueWhenNoRes': True}
 QUEUE_MAPPER = {'sort': [{'key': 'episode', 'order': 1}],
@@ -76,6 +107,7 @@ def verify_ticket_fence(raw, expected_source, *, armed):
             and tuple(m.get("id") for m in flow)==IDS and not any(m.get("routes") or m.get("onerror")
             for m in flow),"PUBLISHER_TOPOLOGY_CHANGED")
     by_id={m["id"]:m for m in flow}
+    verify_evidence_requests(by_id)
     for i,key in ATTEMPTS.items():
         m=by_id[i]
         require(m.get("module")=="datastore:ExistRecord" and not m.get("disabled")

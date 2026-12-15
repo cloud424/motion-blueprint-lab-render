@@ -4,12 +4,94 @@ import unittest
 from native_release_bridge import Blocked
 from verify_make_ticket_fence import (
     ATTEMPTS, IDS, STORE, GATE_INPUTS, MASTER_PARAMS, MASTER_MAPPER, QUEUE_PARAMS, QUEUE_MAPPER,
-    QUEUE_STATUS_MAPPER, QUEUE_READ_MAPPER, exact_live_code, verify_ticket_fence
+    QUEUE_STATUS_MAPPER, QUEUE_READ_MAPPER, exact_live_code, verify_ticket_fence, verify_evidence_requests
 )
 
 FIX = 'function evaluatePreparedRelease(input) {return {ticket_fence_protocol:"mbl-drive-ticket-fence-v1"}}\nif (typeof module !== "undefined" && module.exports) module.exports = Object.assign(evaluatePreparedRelease, { driveReady });'
+# Independent fixture from the six HTTP modules read back on the disarmed clock.
+REAL_EVIDENCE = [{'id': 12,
+  'module': 'http:MakeRequest',
+  'version': 4,
+  'parameters': {'authenticationType': 'noAuth'},
+  'mapper': {'url': 'https://raw.githubusercontent.com/cloud424/motion-blueprint-lab-render/main/published/{{3.result.previousEpisode}}.json',
+             'method': 'get',
+             'headers': [{'name': 'Accept', 'value': 'application/json'}],
+             'timeout': 25,
+             'shareCookies': False,
+             'parseResponse': True,
+             'allowRedirects': True,
+             'stopOnHttpError': False,
+             'requestCompressedContent': True}},
+ {'id': 14,
+  'module': 'http:MakeRequest',
+  'version': 4,
+  'parameters': {'authenticationType': 'noAuth'},
+  'mapper': {'url': 'https://raw.githubusercontent.com/cloud424/motion-blueprint-lab-render/main/editorial/Make_Drive_Release_Policy.json',
+             'method': 'get',
+             'headers': [{'name': 'Accept', 'value': 'application/json'}],
+             'timeout': 25,
+             'shareCookies': False,
+             'parseResponse': True,
+             'allowRedirects': False,
+             'stopOnHttpError': False,
+             'requestCompressedContent': True}},
+ {'id': 15,
+  'module': 'http:MakeRequest',
+  'version': 4,
+  'parameters': {'authenticationType': 'noAuth'},
+  'mapper': {'url': 'https://raw.githubusercontent.com/cloud424/motion-blueprint-lab-render/main/episodes/{{3.result.episode}}_Make_Drive_Handoff.json',
+             'method': 'get',
+             'headers': [{'name': 'Accept', 'value': 'application/json'}],
+             'timeout': 25,
+             'shareCookies': False,
+             'parseResponse': True,
+             'allowRedirects': False,
+             'stopOnHttpError': False,
+             'requestCompressedContent': True}},
+ {'id': 16,
+  'module': 'http:MakeRequest',
+  'version': 4,
+  'parameters': {'authenticationType': 'noAuth'},
+  'mapper': {'url': 'https://raw.githubusercontent.com/cloud424/motion-blueprint-lab-render/main/episodes/{{3.result.episode}}_Drive_Staging.json',
+             'method': 'get',
+             'headers': [{'name': 'Accept', 'value': 'application/json'}],
+             'timeout': 25,
+             'shareCookies': False,
+             'parseResponse': True,
+             'allowRedirects': False,
+             'stopOnHttpError': False,
+             'requestCompressedContent': True}},
+ {'id': 17,
+  'module': 'http:MakeRequest',
+  'version': 4,
+  'parameters': {'authenticationType': 'noAuth'},
+  'mapper': {'url': 'https://raw.githubusercontent.com/cloud424/motion-blueprint-lab-render/main/episodes/{{3.result.episode}}_R3_Release_QA.json',
+             'method': 'get',
+             'headers': [{'name': 'Accept', 'value': 'application/json'}],
+             'timeout': 25,
+             'shareCookies': False,
+             'parseResponse': True,
+             'allowRedirects': True,
+             'stopOnHttpError': False,
+             'requestCompressedContent': True}},
+ {'id': 18,
+  'module': 'http:MakeRequest',
+  'version': 4,
+  'parameters': {'authenticationType': 'noAuth'},
+  'mapper': {'url': 'https://raw.githubusercontent.com/cloud424/motion-blueprint-lab-render/main/episodes/{{3.result.episode}}_Recovery_State.json',
+             'method': 'get',
+             'headers': [{'name': 'Accept', 'value': 'application/json'}],
+             'timeout': 25,
+             'shareCookies': False,
+             'parseResponse': True,
+             'allowRedirects': True,
+             'stopOnHttpError': False,
+             'requestCompressedContent': True}}]
+
 def fixture(disabled=True):
     m={i:{"id":i} for i in IDS}
+    for item in REAL_EVIDENCE:
+        m[item["id"]].update(copy.deepcopy(item))
     for i,key in ATTEMPTS.items():
         m[i].update(module="datastore:ExistRecord",parameters={"datastore":STORE},mapper={"key":key})
     for i,key in ((20,"ticket_fence_key"),(19,"claim_key")):
@@ -33,6 +115,23 @@ class FenceEvidence(unittest.TestCase):
         self.assertTrue(verify_ticket_fence(fixture(False)[0],FIX,armed=True))
         with self.assertRaisesRegex(Blocked,"ARMED_STATE"):
             verify_ticket_fence(fixture()[0],FIX,armed=True)
+    def test_live_evidence_reads_and_drift(self):
+        self.assertIsNone(verify_evidence_requests({m["id"]: m for m in REAL_EVIDENCE}))
+        for selected in (12, 14, 15, 16, 17, 18):
+            for drift in ("url", "method", "auth", "redirect", "disabled", "parser", "headers"):
+                doc, modules = fixture()
+                m = modules[selected]
+                if drift == "url": m["mapper"]["url"] = m["mapper"]["url"].replace("/main/", "/old-release/")
+                if drift == "method": m["mapper"]["method"] = "post"
+                if drift == "auth": m["parameters"] = {"authenticationType": "oauth"}
+                if drift == "redirect": m["mapper"]["allowRedirects"] = not m["mapper"]["allowRedirects"]
+                if drift == "disabled": m["disabled"] = True
+                if drift == "parser": m["mapper"]["parseResponse"] = 1
+                if drift == "headers": m["mapper"]["headers"] = []
+                with self.subTest(selected=selected, drift=drift):
+                    with self.assertRaisesRegex(Blocked, f"EVIDENCE_READ_BINDING_CHANGED_{selected}$"):
+                        verify_ticket_fence(doc,FIX,armed=False)
+
     def test_no_replay_on_topology_change(self):
         for what in ("reorder","skip","error_branch"):
             doc,m=fixture()
