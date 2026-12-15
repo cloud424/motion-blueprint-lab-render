@@ -9,6 +9,8 @@ on:
       - 'scripts/native_drive_stage.py'
       - 'scripts/test_private_drive_candidate.py'
       - 'scripts/test_private_candidate_consumers.py'
+      - 'scripts/private_qa_folder.py'
+      - 'scripts/test_private_qa_folder.py'
 permissions:
   contents: read
 jobs:
@@ -28,5 +30,5 @@ jobs:
           unshare --user --map-root-user --net -- /bin/bash -eu -c '
             cd scripts
             python -m py_compile native_drive_stage.py private_drive_candidate.py private_candidate_consumers.py
-            python -m unittest -v test_native_drive_stage test_private_drive_candidate test_private_candidate_consumers
+            python -m unittest -v test_native_drive_stage test_private_drive_candidate test_private_candidate_consumers test_private_qa_folder
           '
