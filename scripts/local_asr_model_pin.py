@@ -10,8 +10,11 @@ LFS_SHA="2a166925539a16005f14ff328359f9b9adb9dc4fb631bb3b227526862e93e2ef"
 ANCILLARY={"config.json":100_000,"tokenizer.json":3_000_000,"vocabulary.txt":800_000}
 
 def sha_file(p):
+    digest=hashlib.sha256()
     with p.open("rb") as f:
-        return hashlib.file_digest(f,"sha256").hexdigest()
+        for buf in iter(lambda: f.read(1024*1024),b""):
+            digest.update(buf)
+    return digest.hexdigest()
 
 def verify(vendor_git_cache, model_data_cache):
     repo=Path(vendor_git_cache).resolve(strict=True)
