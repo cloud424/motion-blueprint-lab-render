@@ -121,7 +121,7 @@ with sf.SoundFile(wav,'w',samplerate=rate,channels=1,subtype='PCM_16') as merged
   merged.write(pcm)
  assert merged.tell()==12*347*rate//24
 ff('-xerror','-reinit_filter','0','-f','concat','-safe',0,'-i','native_list.txt','-i',wav,
-   '-map','0:v:0','-map','1:a:0','-vf','setpts=N/(24*TB),format=yuv420p','-fps_mode','cfr',
+   '-map','0:v:0','-map','1:a:0','-vf','setpts=N/(24*TB),format=yuv420p','-vsync','1',
    '-r','24','-c:v','libx264','-threads','2','-preset','veryfast','-crf','19','-video_track_timescale','12288',
    '-pix_fmt','yuv420p','-c:a','aac','-ac','2','-movflags','+faststart',name)
 v=stream_video(name)
