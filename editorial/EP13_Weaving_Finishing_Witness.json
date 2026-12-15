@@ -1,0 +1,21 @@
+{
+  "episode": "EP13",
+  "topic_revision": "weaving-r3-01",
+  "status": "private_editorial_witness_not_new_source",
+  "reviewed_roles": [
+    {
+      "role": "cloth_removal_finishing",
+      "linked_original_candidate": "lvr_linen_weaving",
+      "original_page": "https://commons.wikimedia.org/wiki/File:B%C3%A4uerliche_Leinenweberei_-_4._Die_Herstellung_von_Leinwand.webm",
+      "original_sha256": "75652c0d26f81d902f5bfcd361e282e1ea33678dd8a4f726c36e9be930225293",
+      "start_seconds": 2250,
+      "duration_seconds": 14.458333,
+      "caption": "Taking cloth off the loom",
+      "observed": "Finished cloth unwinds from the cloth beam and gathers in folds below. This is not the early warp tension adjustment and not evidence of cutting at this exact interval.",
+      "source_group": "lvr_rural_linen",
+      "counts_as_new_source": false,
+      "license": "https://creativecommons.org/licenses/by/3.0/"
+    }
+  ],
+  "release_approved": false
+}

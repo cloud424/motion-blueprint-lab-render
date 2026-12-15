@@ -172,6 +172,44 @@
         "duration_seconds": 14.85,
         "basis": "Continuous hand winding on a pirn in the reviewed original. Do not duplicate as weaving or cloth take-up."
       }
+    },
+    {
+      "slug": "magdaehlers_alpaca_handloom",
+      "id": "32655899",
+      "url": "https://www.pexels.com/video/artisan-weaving-on-traditional-loom-32655899/",
+      "author": "Magda Ehlers",
+      "stage": "discovery_weaving_motion",
+      "orientation": "landscape",
+      "source_type": "pexels",
+      "source_group": "magda_ehlers_alpaca_loom_2025",
+      "page_verified": true,
+      "license": "https://www.pexels.com/license/",
+      "expected_original_sha256": "ee91d24bb1f1f78ff95dd75639f5e72ca5477bf3ab5e6438c736332732d82495",
+      "rights_review": "Official free-media page and original download, 69,143,152 bytes, 37.16s; contemporary alpaca-wool loom. Hands and apparatus, no graphic branding or face in reviewed window. Credit author, mute source audio, not historic footage or endorsement. Do not count other cuts from this same session as independent.",
+      "source_window": {
+        "start_seconds": 3,
+        "duration_seconds": 19,
+        "basis": "Continuous close-up of hands operating loom and alternating the warp; visibly different footage family. Not a finishing witness."
+      }
+    },
+    {
+      "slug": "khanhhoangminh_reed_in_motion",
+      "id": "15902241",
+      "url": "https://www.pexels.com/video/a-man-is-weaving-a-piece-of-cloth-on-a-loom-15902241/",
+      "author": "khanhhoangminh",
+      "stage": "discovery_reed_operation",
+      "orientation": "landscape",
+      "source_type": "pexels",
+      "source_group": "khanhhoangminh_handloom_2023",
+      "page_verified": true,
+      "license": "https://www.pexels.com/license/",
+      "expected_original_sha256": "1be7d07b924a041b85889e54bae1f5cf22b3fd2ce033a07fc0298aea3df9c4c4",
+      "rights_review": "Official free-media page and exact original download, 43,167,868 bytes, 24.853333s. Close crop shows hands and a reed assembly moving across the taut warp; no face or brand in reviewed frames, do not infer the loom's geography. Credit creator, mute original audio.",
+      "source_window": {
+        "start_seconds": 2,
+        "duration_seconds": 18,
+        "basis": "Contiguous close view of repeated reed travel, used to connect the animated reed explanation to actual mechanisms. Not claim of cloth removal."
+      }
     }
   ],
   "source_gaps": [
