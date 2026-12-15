@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Native public verification and closure for MBL; no social publish/retry calls."""
 from __future__ import annotations
-import argparse, json, os, re, subprocess, urllib.error, urllib.request
-from datetime import datetime, timezone
+import argparse, hashlib, json, os, re, subprocess, urllib.error, urllib.request
+from datetime import date, datetime, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 from build_make_drive_handoff import drive_id
@@ -232,6 +232,44 @@ def is_closed(status):
     return isinstance(status,str) and re.fullmatch(r"published_four_native_public_verified_\d{4}-\d{2}-\d{2}",status) is not None
 
 
+def exact_drive_closure_row(rows, initial, receipt, stage_proof, expected_patch=None):
+    """Bind fresh queue and final readback to the verified Drive delivery.
+
+    This is not an atomic CAS. A manual or concurrent writer may still race
+    PATCH. An absent or divergent readback never yields a completion marker.
+    """
+    before=initial["data"]
+    ep=receipt["episode"]
+    key=initial["key"]
+    require(isinstance(rows,list) and all(isinstance(r,dict) and isinstance(r.get("data"),dict) for r in rows),
+            "DRIVE_CLOSE_QUEUE_READBACK_MALFORMED")
+    boundary=[r for r in rows if r.get("key")==key or r["data"].get("episode")==ep]
+    require(len(boundary)==1 and boundary[0].get("key")==key,"DRIVE_CLOSE_QUEUE_NOT_UNIQUE")
+    data=boundary[0]["data"]
+    require(data.get("episode")==before.get("episode")==ep and
+            isinstance(data.get("slug"),str) and data.get("slug")==before.get("slug") and
+            receipt.get("source_key")==f"motionblueprintlab:{ep}:{data['slug']}" and
+            data.get("approval")==before.get("approval")=="approved" and
+            all(data.get(k)==before.get(k)=="verified" for k in FLAGS),"DRIVE_CLOSE_IDENTITY_OR_QA_CHANGED")
+    digest=stage_proof.get("delivery_url_sha256")
+    link=data.get("outputUrl")
+    require(stage_proof.get("delivery_transport")==receipt.get("delivery_transport")=="google_drive" and
+            stage_proof.get("staging_proof")==receipt.get("staging_proof")==str(make_handoff_path(ep)) and
+            isinstance(digest,str) and re.fullmatch(r"[a-f0-9]{64}",digest) and
+            digest==receipt.get("delivery_url_sha256") and
+            isinstance(link,str) and link==before.get("outputUrl") and drive_id(link) and
+            hashlib.sha256(link.encode()).hexdigest()==digest,"DRIVE_CLOSE_DELIVERY_CHANGED")
+    status=data.get("status")
+    if is_closed(status):
+        try: date.fromisoformat(status.rsplit("_",1)[-1])
+        except ValueError: raise Blocked("DRIVE_CLOSE_DATE_INVALID") from None
+    else:
+        require(isinstance(status,str) and status in DISPATCHED,"DRIVE_CLOSE_STATUS_CHANGED")
+    if expected_patch is not None:
+        require(is_closed(status) and all(data.get(k)==v for k,v in expected_patch.items()),"DRIVE_CLOSE_PATCH_READBACK_MISMATCH")
+    return boundary[0]
+
+
 def pending_rows(rows,allowed,receipt_for,state_for):
     result=[]
     for row in rows:
@@ -292,6 +330,7 @@ def main():
     q=read(Path("episodes",ep+"_R3_Release_QA.json"))
     drive_intent=Path("episodes",ep+"_Drive_Dispatch.json").is_file()
     new_drive=int(ep[2:])>=13
+    close_binding=None
     if receipt_path.exists():
         receipt=read(receipt_path)
         require(same_receipt(ep,receipt,proof),"EXISTING_RECEIPT_MISMATCH")
@@ -299,6 +338,12 @@ def main():
             require(receipt.get("delivery_transport")=="google_drive" and receipt.get("source_key")==key
                     and receipt.get("source_sha256")==q.get("source_sha256")
                     and receipt.get("staging_proof")==str(make_handoff_path(ep)),"EXISTING_DRIVE_IDENTITY_MISMATCH")
+            media_bytes=int(q["actual_media"]["bytes"])
+            require(100000<media_bytes<60000000 and q["publication_copy"].get("sourceKey")==key,
+                    "EXISTING_DRIVE_QA_MEDIA_OR_KEY_CHANGED")
+            close_binding=make_handoff_proof(ep,row,(q.get("source_sha256"),media_bytes,key),
+                                         read(Path("episodes",ep+"_Drive_Staging.json")),
+                                         read(make_handoff_path(ep)),q["publication_copy"].get("sha256"))
     else:
         require(state.get("stage") not in {"published"} and state.get("four_site_public_verified") is False,"STATE_ALREADY_CLOSED")
         # Validate the pre-release evidence even if state has advanced to verification.
@@ -308,6 +353,7 @@ def main():
             require(expected_key==key,"DRIVE_SOURCE_KEY_MISMATCH")
             delivery=make_handoff_proof(ep,row,(digest,size,key),read(Path("episodes",ep+"_Drive_Staging.json")),
                                         read(make_handoff_path(ep)),q["publication_copy"].get("sha256"))
+            close_binding=delivery
         elif drive_intent:
             digest,size,expected_key=drive_release_proof(ep,row,st,q)
             require(expected_key==key,"DRIVE_SOURCE_KEY_MISMATCH")
@@ -330,7 +376,12 @@ def main():
                  "platforms":proof}
         # git push is non-force; a conflicting concurrent writer stops the job.
         save(receipt_path,receipt)
-    fresh=[r for r in api.records(QUEUE) if r.get("data",{}).get("episode")==ep]
+    fresh_rows=api.records(QUEUE)
+    if new_drive:
+        require(close_binding is not None,"DRIVE_CLOSE_BINDING_MISSING")
+        fresh=[exact_drive_closure_row(fresh_rows,row,receipt,close_binding)]
+    else:
+        fresh=[r for r in fresh_rows if r.get("data",{}).get("episode")==ep]
     require(len(fresh)==1 and fresh[0]["key"]==row["key"],"QUEUE_CHANGED")
     status=fresh[0]["data"].get("status","")
     fresh_data=fresh[0]["data"]
@@ -341,8 +392,12 @@ def main():
         require(status in DISPATCHED and fresh[0]["data"].get("approval")=="approved" and all(fresh[0]["data"].get(k)=="verified" for k in FLAGS),"QUEUE_STATUS_CHANGED")
         patch={"status":"published_four_native_public_verified_"+datetime.now(ZoneInfo("Asia/Taipei")).date().isoformat(),"lastUpdated":datetime.now(ZoneInfo("Asia/Taipei")).date().isoformat()}
         api.call("PATCH",f"/data-stores/{QUEUE}/data/"+row["key"],patch)
-        back=[r for r in api.records(QUEUE) if r.get("key")==row["key"]]
-        require(len(back)==1 and all(back[0]["data"].get(k)==v for k,v in patch.items()),"QUEUE_CLOSE_READBACK_MISMATCH")
+        back_rows=api.records(QUEUE)
+        if new_drive:
+            exact_drive_closure_row(back_rows,row,receipt,close_binding,patch)
+        else:
+            back=[r for r in back_rows if r.get("key")==row["key"]]
+            require(len(back)==1 and all(back[0]["data"].get(k)==v for k,v in patch.items()),"QUEUE_CLOSE_READBACK_MISMATCH")
         status=patch["status"]
     state.update(stage="published",status="published_four_native_public_verified",approval="approved",
                  four_site_public_verified=True,qa_status="full_release_QA_pass",
