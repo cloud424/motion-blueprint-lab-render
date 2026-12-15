@@ -77,6 +77,44 @@
       "license": "https://creativecommons.org/licenses/by/3.0/",
       "rights_review": "Public license declaration and credited author; reused footage remains subject to exact media and independent scene/release review.",
       "skip_reason": "Commons reports personality restrictions; excluded from the production candidate set pending separate clearance."
+    },
+    {
+      "slug": "lvr_loom_frame",
+      "id": "commons:Bäuerliche_Leinenweberei_-_2._Aufschlagen_des_Webstuhls.webm",
+      "file_name": "Bäuerliche Leinenweberei - 2. Aufschlagen des Webstuhls.webm",
+      "url": "https://commons.wikimedia.org/wiki/File:B%C3%A4uerliche_Leinenweberei_-_2._Aufschlagen_des_Webstuhls.webm",
+      "author": "Gabriel Simons / LVR-Institut für Landeskunde und Regionalgeschichte",
+      "stage": "discovery_loom_frame",
+      "orientation": "unknown",
+      "source_type": "wikimedia_commons",
+      "source_group": "lvr_rural_linen",
+      "page_verified": true,
+      "license": "https://creativecommons.org/licenses/by/3.0/",
+      "rights_review": "Wooden loom frame/reed preparation in the LVR reconstruction, not another independent collection. Subject to downstream exact media and rights checks.",
+      "source_window": {
+        "start_seconds": 831,
+        "duration_seconds": 18,
+        "basis": "Bounded motion interval; discard original audio."
+      }
+    },
+    {
+      "slug": "lodz_power_loom_compare",
+      "id": "commons:Narrow_shuttle_loom.webm",
+      "file_name": "Narrow shuttle loom.webm",
+      "url": "https://commons.wikimedia.org/wiki/File:Narrow_shuttle_loom.webm",
+      "author": "Sounds of Changes / Work With Sounds",
+      "stage": "discovery_comparative_power_loom",
+      "orientation": "unknown",
+      "source_type": "wikimedia_commons",
+      "source_group": "work_with_sounds_lodz",
+      "page_verified": true,
+      "license": "https://creativecommons.org/licenses/by/3.0/",
+      "rights_review": "Museum demonstration of a later power loom, only for a specifically labeled comparison. Not evidence of traditional handloom operation. Subject to downstream exact media and rights checks.",
+      "source_window": {
+        "start_seconds": 5,
+        "duration_seconds": 18,
+        "basis": "Bounded motion interval; discard original audio."
+      }
     }
   ],
   "source_gaps": [
@@ -84,7 +122,8 @@
     "weft_preparation",
     "loom_threading",
     "weaving_motion",
-    "finishing"
+    "finishing",
+    "loom_frame"
   ],
   "note": "Germany linen reconstruction and West Bengal Tant handloom demonstration are distinct documented traditions. Use only verified physical motion and distinguish contexts."
 }

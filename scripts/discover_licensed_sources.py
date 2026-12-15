@@ -77,9 +77,11 @@ CATEGORIES={
 }
 ROLE_TERMS={
     "weaving":[
+        ("loom_frame",r"\b(aufschlagen des webstuhls|erecting the loom|wooden loom frame assembly)\b"),
+        ("comparative_power_loom",r"\b(narrow shuttle loom|power overpick loom)\b"),
         ("warp_preparation",r"\b(warping mill|warp preparation|warping the loom|schären der kette|scheren der kette)\b"),
         ("weft_preparation",r"\b(rewinds thread|weft winding|winds? (?:the )?weft|winding bobbins?)\b"),
-        ("loom_threading",r"\b(threading heddles|drawing in|einziehen der kette|threading the loom)\b"),
+        ("loom_threading",r"\b(threading heddles|drawing in|einziehen der kette|threading the loom|anknüpfen und schlichten|kette anknüpfen)\b"),
         ("finishing",r"\b(finished cloth|woven cloth roll|tuchbaum|cloth take[ -]up)\b"),
         ("weaving_motion",r"\b(weaving (?:tant|by hand|saree)|hand[ -]?loom weaving|shuttle loom|herstellung von leinwand|traditional weaving)\b"),
     ],
@@ -101,6 +103,22 @@ def infer_role(topic,title,desc,preferred=()):
     if not topic_match(topic,title,desc):return None
     matches=[role for role,pattern in ROLE_TERMS.get(topic,[]) if re.search(pattern,raw)]
     return next((role for role in matches if role in preferred), matches[0] if matches else None)
+
+def try_role_search(search_fn, variants, index):
+    """One provider response failure is not a completed negative search."""
+    offset=(index//len(variants))*10
+    first=variants[index%len(variants)]
+    try:
+        pages=search_fn(first,offset)
+        if not pages and offset:
+            pages=search_fn(variants[(index+1)%len(variants)],0)
+    except urllib.error.HTTPError as ex:
+        return [], ex.code, True
+    except (ValueError,OSError,TypeError,KeyError) as ex:
+        return [],type(ex).__name__,True
+    if not isinstance(pages,list):
+        return [],"MALFORMED_PROVIDER_RESPONSE",True
+    return [p for p in pages if isinstance(p,dict)],None,False
 
 def category_pages(category):
     # A category's first 50 alphabetical members are often photos. Enumerate
@@ -208,6 +226,7 @@ def main():
         # Try direct public category inventory before keyword search. Restrict
         # each batch to candidate titles/descriptions with a meaningful role.
         commons_limited=False
+        incomplete_roles=set()
         for category in ([] if missing else CATEGORIES.get(topic,[])):
             try:
                 pages=category_pages(category)
@@ -250,16 +269,11 @@ def main():
                     if ex.code in (401,403,429,503):os.environ.pop("PEXELS_API_KEY",None)
                 except (OSError,ValueError) as ex:print(ep,"PEXELS_API_PENDING",type(ex).__name__)
             if commons_limited:continue
-            try:
-                pages=search(query,offset)
-                if not pages and offset:
-                    # Empty tail pages often indicate a sparse topic. Try a
-                    # different expression, not the same exhausted first page.
-                    query=variants[(index+1)%len(variants)]
-                    pages=search(query,0)
-            except urllib.error.HTTPError as ex:
-                print(ep,"COMMONS_SEARCH_DEFERRED",ex.code)
-                if ex.code in (429,503):commons_limited=True
+            pages,reason,blocked=try_role_search(search,variants,index)
+            if blocked:
+                incomplete_roles.add(role)
+                print(ep,"COMMONS_SEARCH_DEFERRED",role,reason)
+                if reason in (429,503):commons_limited=True
                 continue
             for page in pages:
                 desc=field((page.get("imageinfo") or [{}])[0].get("extmetadata",{}),"ImageDescription")
@@ -271,10 +285,12 @@ def main():
                     if sum(x["stage"]=="discovery_"+role for x in added)>=2:break
             time.sleep(2)
             if active_count+len(added)>=30 or len(added)>=8:break
+        if incomplete_roles:
+            print(ep,"COMMONS_INCOMPLETE_ROLES_NOT_NEGATIVE_EVIDENCE",sorted(incomplete_roles))
         # Independent public repositories do not consume Commons request quota.
         # Never infer commercial reuse rights from a search result alone.
         # Reserve part of each cycle for new providers even when Commons found candidates.
-        archive_terms={"paper":'"papermaking" OR "paper making" OR "handmade paper" OR "washi"', "material_extrusion_3d_printing":'"fused filament fabrication" OR "3D printer" OR "3D printing"', "cement":'"lime kiln" OR "cement manufacturing"'}
+        archive_terms={"paper":'"papermaking" OR "paper making" OR "handmade paper" OR "washi"', "material_extrusion_3d_printing":'"fused filament fabrication" OR "3D printer" OR "3D printing"', "cement":'"lime kiln" OR "cement manufacturing"', "weaving":'"handloom weaving" OR "hand loom" OR "Leinenweberei"'}
         research_terms={"paper":["papermaking","handmade paper","pulp fiber"],"material_extrusion_3d_printing":["fused filament fabrication","material extrusion 3D printing","3D printer filament"],"cement":["cement manufacturing","lime kiln"]}
         if topic in archive_terms and active_count+len(added)<30:
             try:
@@ -327,6 +343,17 @@ def selftest():
     assert infer_role("weaving","Bäuerliche Leinenweberei - 4. Die Herstellung von Leinwand","")=="weaving_motion"
     assert infer_role("weaving","3D Blender traditional weaving simulation","") is None
     assert infer_role("weaving","Historic lime kiln","") is None
+    def bad_response(q,o): raise ValueError("synthetic provider response rejected")
+    assert try_role_search(bad_response,["a","b"],0)==([],"ValueError",True)
+    def limited_response(q,o): raise urllib.error.HTTPError("https://example.com",429,"fixture",None,None)
+    assert try_role_search(limited_response,["a","b"],0)==([],429,True)
+    seen=[]
+    def sparse_role(q,o):
+        seen.append((q,o))
+        return [] if o else [{"title":"Narrow shuttle loom"}]
+    assert try_role_search(sparse_role,["a","b"],2)==([{"title":"Narrow shuttle loom"}],None,False)
+    assert seen==[("a",10),("b",0)]
+    assert try_role_search(lambda *a:{"bad":True},["a"],0)==([],"MALFORMED_PROVIDER_RESPONSE",True)
     assert topic_match("paper","Herstellung","Papierherstellung mit Schöpfsieb")
     assert topic_match("paper","手漉き和紙","伝統工芸")
     assert topic_match("material_extrusion_3d_printing","3D printer operating","filament deposition")

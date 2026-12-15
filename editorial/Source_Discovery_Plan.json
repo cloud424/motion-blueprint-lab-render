@@ -158,6 +158,16 @@
         "handloom weaving finished cloth take up roll",
         "textile hand weaving cloth roll",
         "Leinenweberei Tuchbaum woven cloth"
+      ],
+      "loom_frame": [
+        "traditional loom frame assembly handloom",
+        "Aufschlagen des Webstuhls Leinenweberei",
+        "handloom frame traditional weaving assembly"
+      ],
+      "comparative_power_loom": [
+        "narrow shuttle loom museum",
+        "shuttle power loom textile museum",
+        "historic shuttle loom museum comparative"
       ]
     }
   }
