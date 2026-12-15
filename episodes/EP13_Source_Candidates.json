@@ -153,6 +153,25 @@
         "duration_seconds": 16,
         "basis": "Bounded window in original publicly licensed file; visible handloom activity and environment. This is not a finishing or cloth take-up witness."
       }
+    },
+    {
+      "slug": "kaboompics_pexels_weft_pirn",
+      "id": "6653335",
+      "url": "https://www.pexels.com/video/woman-winding-weft-thread-around-pirn-6653335/",
+      "author": "kaboompics",
+      "stage": "discovery_weft_preparation",
+      "orientation": "landscape",
+      "source_type": "pexels",
+      "source_group": "kaboompics_handloom_2021",
+      "page_verified": true,
+      "license": "https://www.pexels.com/license/",
+      "expected_original_sha256": "67be0ef3002c316133a6f36cb983e13ca24b1f0c032ac90c9204c98ffe205fe9",
+      "rights_review": "Pexels canonical page identifies contributor and Free license. Download obtained from the exact Pexels Free Download redirect, confirmed as 18,676,043 bytes, 4096 by 2160, 25 fps, 14.92 seconds. Reviewed full motion: hands wind yarn around a shuttle pirn, no face or brand visible in sampled frames; use with credit, mute source audio; no claimed endorsement or historic footage. Final independent QA still required.",
+      "source_window": {
+        "start_seconds": 0,
+        "duration_seconds": 14.85,
+        "basis": "Continuous hand winding on a pirn in the reviewed original. Do not duplicate as weaving or cloth take-up."
+      }
     }
   ],
   "source_gaps": [
