@@ -1,10 +1,7 @@
 #!/usr/bin/env python3
 """Independent speech/technical QA of an existing exact private candidate. Never releases."""
 import argparse,difflib,hashlib,json,re,subprocess,shutil
-import imageio_ffmpeg
 from pathlib import Path
-import numpy as np
-from faster_whisper import WhisperModel
 
 def sha(p):
     h=hashlib.sha256()
@@ -25,7 +22,17 @@ def main():
     a.add_argument("--checkpoint",type=Path,required=True)
     a.add_argument("--artifact-dir",type=Path,required=True)
     a.add_argument("--output",type=Path,required=True)
+    a.add_argument("--offline-model-dir",type=Path)
+    a.add_argument("--offline-vendor-git",type=Path)
     args=a.parse_args()
+    if bool(args.offline_model_dir) != bool(args.offline_vendor_git):
+        a.error("both offline model directory and pinned vendor Git evidence are required")
+    if args.episode=="EP13" and not args.offline_model_dir:
+        a.error("EP13 requires pinned offline base.en weights; no automatic download")
+    model_proof=None
+    if args.offline_model_dir:
+        from local_asr_model_pin import verify
+        model_proof=verify(args.offline_vendor_git,args.offline_model_dir)
     state=json.loads(args.checkpoint.read_text())
     assert state["episode"]==args.episode and state["stage"]=="render_qa"
     c=state["latest_candidate"]
@@ -53,7 +60,12 @@ def main():
     assert all(0<=c["start"]<c["end"]<=174.5 for c in cues)
     assert all(a["end"]<=b["start"]+.001 for a,b in zip(cues,cues[1:]))
     ff=lambda cmd:subprocess.run(cmd,check=True,capture_output=True)
-    binary=shutil.which("ffmpeg") or imageio_ffmpeg.get_ffmpeg_exe()
+    binary=shutil.which("ffmpeg")
+    if not binary:
+        if model_proof is not None: raise RuntimeError("system FFmpeg required for offline review")
+        import imageio_ffmpeg
+        binary=imageio_ffmpeg.get_ffmpeg_exe()
+    import numpy as np
     if shutil.which("ffprobe"):
         media=json.loads(ff(["ffprobe","-v","error","-show_streams","-show_format","-of","json",str(video)]).stdout)
         duration=float(media["format"]["duration"])
@@ -75,7 +87,10 @@ def main():
     rms=float(np.sqrt(np.mean(audio**2)))
     assert .03<peak<1 and rms>.003
     # Independent recognition: do NOT prompt with narration or expected words.
-    model=WhisperModel("base.en",device="cpu",compute_type="int8",cpu_threads=4)
+    from faster_whisper import WhisperModel
+    model_name=str(args.offline_model_dir.resolve(strict=True)) if args.offline_model_dir else "base.en"
+    model=WhisperModel(model_name,device="cpu",compute_type="int8",cpu_threads=4,
+                       local_files_only=model_proof is not None)
     segments,info=model.transcribe(audio,language="en",beam_size=5,word_timestamps=True,condition_on_previous_text=False,vad_filter=False)
     heard=[]
     for segment in segments:
@@ -102,6 +117,10 @@ def main():
     # Machine evidence, not a substitute for visual/rights/editorial QA.
     passed=coverage>=.94 and extra<=.08 and timing90<=.70
     report={"episode":args.episode,"candidate_run_id":c["run_id"],"candidate_sha256":c["sha256"],"full_decode_pass":True,"caption_word_coverage_exact":caption_exact,"caption_events":len(cues),"expected_words":len(expected),"recognized_words":len(observed),"aligned_word_fraction":coverage,"extra_word_fraction":extra,"caption_word_timing_p90_seconds":timing90,"audio_peak":peak,"audio_rms":rms,"asr_model":"faster-whisper base.en independent CPU","asr_text":" ".join(observed),"differences":misses,"recognized_word_timing":heard,"speech_machine_gate":"pass" if passed else "review_required","release_approval":"pending","note":"Independent automated recognition is evidence; still requires visual/factual/rights review, not release authorization."}
+    if model_proof is not None:
+        from local_asr_model_pin import verify
+        assert verify(args.offline_vendor_git,args.offline_model_dir)==model_proof, "offline model changed during speech QA"
+        report["verified_offline_model"]=model_proof
     args.output.parent.mkdir(parents=True,exist_ok=True)
     args.output.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n")
     print(json.dumps({k:v for k,v in report.items() if k not in ("recognized_word_timing","asr_text","differences")}))
