@@ -45,7 +45,7 @@ def http(url, method, data, headers):
         raise ValueError("DRIVE_RESPONSE_UNAVAILABLE") from None
 
 
-def binary_sha256(file_id, headers, expected_size):
+def binary_sha256(file_id, headers, expected_size, *, sink=None):
     check(isinstance(file_id, str) and ID.fullmatch(file_id), "DRIVE_INVALID_FILE_ID")
     req = urllib.request.Request(API + "/files/" + file_id + "?alt=media",
                                  headers=headers, method="GET")
@@ -60,6 +60,8 @@ def binary_sha256(file_id, headers, expected_size):
                 count += len(data)
                 check(count <= expected_size, "DRIVE_BINARY_SIZE_MISMATCH")
                 sha.update(data)
+                if sink is not None:
+                    sink.write(data)
     except urllib.error.HTTPError as exc:
         raise ValueError(f"DRIVE_BINARY_HTTP_{exc.code}") from None
     except OSError:
@@ -69,7 +71,7 @@ def binary_sha256(file_id, headers, expected_size):
 
 
 class Drive:
-    def __init__(self, folder, request=http, env=None, binary_reader=binary_sha256):
+    def __init__(self, folder, request=http, env=None, binary_reader=binary_sha256, *, folder_name=FOLDER_NAME):
         env = os.environ if env is None else env
         check(ID.fullmatch(folder or ""), "DRIVE_STAGE_FOLDER_MISSING_OR_INVALID")
         keys = ("MBL_DRIVE_CLIENT_ID", "MBL_DRIVE_CLIENT_SECRET", "MBL_DRIVE_REFRESH_TOKEN")
@@ -87,7 +89,7 @@ class Drive:
         check(account.get("user", {}).get("emailAddress", "").lower() == ACCOUNT, "DRIVE_ACCOUNT_MISMATCH")
         _, target = self.call("/files/" + folder, query={
             "fields":"id,name,mimeType,trashed,shared,ownedByMe,capabilities(canAddChildren)"})
-        check(target.get("id") == folder and target.get("name") == FOLDER_NAME
+        check(target.get("id") == folder and target.get("name") == folder_name
               and target.get("mimeType") == "application/vnd.google-apps.folder"
               and target.get("trashed") is False and target.get("shared") is False
               and target.get("ownedByMe") is True
