@@ -1,5 +1,11 @@
 name: Motion Blueprint Lab | Drive-to-Make handoff preflight (read only)
 on:
+  pull_request:
+    paths:
+      - '.github/workflows/preflight_make_drive.yml'
+      - 'scripts/verify_make_ticket_fence.py'
+      - 'scripts/test_verify_make_ticket_fence.py'
+      - 'scripts/source_stage_summary.py'
   push:
     branches: [repair/reusable-drive-release-contract]
     paths:
@@ -44,7 +50,7 @@ permissions:
   contents: read
 jobs:
   read_only:
-    if: github.repository == 'cloud424/motion-blueprint-lab-render'
+    if: github.repository == 'cloud424/motion-blueprint-lab-render' && (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'repair/reusable-drive-release-contract'))
     runs-on: ubuntu-latest
     timeout-minutes: 4
     steps:
