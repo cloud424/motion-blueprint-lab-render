@@ -35,7 +35,7 @@
       "file_name": "Bäuerliche Leinenweberei - 4. Die Herstellung von Leinwand.webm",
       "url": "https://commons.wikimedia.org/wiki/File:B%C3%A4uerliche_Leinenweberei_-_4._Die_Herstellung_von_Leinwand.webm",
       "author": "Gabriel Simons / LVR-Institut für Landeskunde und Regionalgeschichte",
-      "stage": "discovery_weaving_motion",
+      "stage": "discovery_cloth_removal",
       "orientation": "unknown",
       "source_type": "wikimedia_commons",
       "source_group": "lvr_rural_linen",
@@ -43,10 +43,11 @@
       "license": "https://creativecommons.org/licenses/by/3.0/",
       "rights_review": "Public license declaration and credited author; reused footage remains subject to exact media and independent scene/release review.",
       "source_window": {
-        "start_seconds": 258,
-        "duration_seconds": 16,
-        "basis": "Bounded interval of the credited public film; exact visual and rights QA required before release."
-      }
+        "start_seconds": 2249,
+        "duration_seconds": 15.5,
+        "basis": "A credited rural-linen reconstruction shows already woven cloth unwinding off the cloth beam and gathering in folds. Treat the LVR series as one independent source and label as a filmed historical reconstruction, not scene-era footage."
+      },
+      "expected_original_sha256": "75652c0d26f81d902f5bfcd361e282e1ea33678dd8a4f726c36e9be930225293"
     },
     {
       "slug": "ganguly_tant_handloom",
@@ -247,6 +248,25 @@
         "start_seconds": 3,
         "duration_seconds": 15.5,
         "basis": "Distinct close view of wooden shuttle handling at the edge of a working loom, with transverse weft movement and repeated reed return. Use this source for weft insertion, not as evidence of warping or cloth removal."
+      }
+    },
+    {
+      "slug": "k_pexels_taut_warp_detail",
+      "id": "3967186",
+      "url": "https://www.pexels.com/video/a-person-weaving-using-hand-loom-3967186/",
+      "author": "K",
+      "stage": "discovery_warp_tension_at_loom",
+      "orientation": "landscape",
+      "source_type": "pexels",
+      "source_group": "k_pexels_handloom_2020",
+      "page_verified": true,
+      "license": "https://www.pexels.com/license/",
+      "expected_original_sha256": "bdb6ac927daebde7ce608d452fd95d3dc4115c9481c37be056b2ef289053bda4",
+      "rights_review": "Official Free Pexels page, contributor K. The canonical file at 4096x2160, 24 fps, 15.978 seconds is SHA-pinned and fully decoded. Tight close view of a live handloom with taut threads passing through aligned guide elements and the artisan working. Hands and torso only in reviewed frames; no visible brand. Contemporary footage, mute original audio, credit K, no endorsement. Use once for alignment at the loom; not cloth removal or a claim that this shows the original warping process.",
+      "source_window": {
+        "start_seconds": 0.18,
+        "duration_seconds": 15.5,
+        "basis": "Taut parallel warp visible continuously while the hands work behind the dense aligned guide, supporting the difference between position and tension in a working loom."
       }
     }
   ],
