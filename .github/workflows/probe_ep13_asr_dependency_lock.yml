@@ -1,0 +1,59 @@
+name: EP13 | Inspect public independent ASR dependency wheels
+on:
+  push:
+    branches: [repair/ep13-loom-source-led-private]
+    paths: ['.github/workflows/probe_ep13_asr_dependency_lock.yml']
+permissions:
+  contents: read
+concurrency:
+  group: ep13-asr-public-wheels-probe
+  cancel-in-progress: false
+jobs:
+  hash_public_wheels:
+    if: github.repository == 'cloud424/motion-blueprint-lab-render' && github.ref == 'refs/heads/repair/ep13-loom-source-led-private'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 8
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - name: Download public built wheels only, never install them
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/ep13-asr-wheels"
+          python -m pip --isolated download --index-url https://pypi.org/simple --disable-pip-version-check --no-cache-dir \
+            --only-binary=:all: --timeout 20 --retries 2 --dest "$RUNNER_TEMP/ep13-asr-wheels" \
+            'faster-whisper==1.2.1' 'ctranslate2==4.9.3' 'av==19.1.0' 'tokenizers==0.23.3' 'huggingface-hub==2.7.0' \
+            'numpy==2.3.5' 'onnxruntime==1.32.0'
+      - name: Inspect exact wheel names, versions and SHA-256 without installation
+        run: |
+          set -euo pipefail
+          export PYTHONNOUSERSITE=1
+          python - <<'PY'
+          import email, hashlib, json, os, pathlib, re, zipfile
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"ep13-asr-wheels"
+          pins={}
+          for p in sorted(root.iterdir()):
+              assert p.is_file() and not p.is_symlink() and p.suffix==".whl"
+              with zipfile.ZipFile(p) as wheel:
+                  meta=[n for n in wheel.namelist() if n.endswith(".dist-info/METADATA")]
+                  assert len(meta)==1 and wheel.getinfo(meta[0]).file_size<=1_000_000
+                  m=email.message_from_bytes(wheel.read(meta[0]))
+              name=re.sub(r"[-_.]+","-",m["Name"]).lower()
+              ver=m["Version"]
+              assert re.fullmatch("[a-z][a-z0-9-]+",name) and re.fullmatch("[0-9][a-zA-Z0-9.+-]*",ver)
+              assert name not in pins
+              with p.open("rb") as f:
+                  pins[name]={"version":ver,"sha256":hashlib.file_digest(f,"sha256").hexdigest(),"wheel":p.name}
+          assert {"faster-whisper","ctranslate2","av","tokenizers","huggingface-hub","numpy","onnxruntime"}<=set(pins)
+          print("EP13_REVIEWED_PYPI_WHEEL_HASH_CANDIDATES="+json.dumps(pins,sort_keys=True))
+          print("NO_INSTALL_NO_MODEL_INPUT_NO_MEDIA_NO_DRIVE_NO_PUBLISH")
+          PY
+      - name: Discard public wheels without preserving anything
+        if: always()
+        run: |
+          d="$RUNNER_TEMP/ep13-asr-wheels"
+          if [ -d "$d" ] && [ ! -L "$d" ]; then rm -rf -- "$d"; fi
