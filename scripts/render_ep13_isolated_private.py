@@ -103,12 +103,29 @@ for s,e in zip(plan['scenes'],proof['rows'],strict=True):
  print(n,round(end,2),flush=True)
 P('native_list.txt').write_text(''.join(f"file 'native-{i:02d}.mp4'\n" for i in range(1,13)))
 name='EP13_R3_MobileCaption_PRIVATE_QA.mp4'
-# Encode one uniformly timed final video stream across segment boundaries.
-# Audio samples are passed through; subtitle sides refer to the invariant 347/24 each segment.
-ff('-f','concat','-safe',0,'-i','native_list.txt','-map','0:v:0','-map','0:a:0',
-   '-vf','setpts=N/(24*TB),format=yuv420p','-fps_mode','cfr','-r','24',
-   '-c:v','libx264','-threads','2','-preset','veryfast','-crf','19','-video_track_timescale','12288',
-   '-pix_fmt','yuv420p','-c:a','copy','-movflags','+faststart',name)
+# Verify every input segment before preserving a single continuous video filter.
+# FFmpeg can reinitialize filters on color metadata even at constant geometry.
+def stream_video(f):
+ return json.loads(subprocess.check_output(['ffprobe','-v','error','-protocol_whitelist','file,pipe',
+   '-select_streams','v:0','-show_entries','stream=width,height,pix_fmt,nb_frames','-of','json',f],timeout=20))['streams'][0]
+for i in range(1,13):
+ v=stream_video(f'native-{i:02d}.mp4')
+ assert (v['width'],v['height'],v['pix_fmt'],int(v['nb_frames']))==(720,1280,'yuv420p',347)
+# Append original per-scene PCM samples once; concatenating per-scene AAC packets
+# can overlap at codec delay boundaries and yields non-monotonic packet timestamps.
+wav='exact-continuous-narration.wav'
+with sf.SoundFile(wav,'w',samplerate=rate,channels=1,subtype='PCM_16') as merged:
+ for n in range(1,13):
+  pcm,sr=sf.read(f'{n:02d}.wav',dtype='int16')
+  assert sr==rate and pcm.shape==(347*rate//24,)
+  merged.write(pcm)
+ assert merged.tell()==12*347*rate//24
+ff('-xerror','-reinit_filter','0','-f','concat','-safe',0,'-i','native_list.txt','-i',wav,
+   '-map','0:v:0','-map','1:a:0','-vf','setpts=N/(24*TB),format=yuv420p','-fps_mode','cfr',
+   '-r','24','-c:v','libx264','-threads','2','-preset','veryfast','-crf','19','-video_track_timescale','12288',
+   '-pix_fmt','yuv420p','-c:a','aac','-ac','2','-movflags','+faststart',name)
+v=stream_video(name)
+assert (v['width'],v['height'],v['pix_fmt'],int(v['nb_frames']))==(720,1280,'yuv420p',4164)
 ff('-xerror','-i',name,'-map','0:v','-map','0:a','-f','null','-')
 with open('native_render_manifest.json','w') as g:json.dump(dict(episode='EP13',proof_sha256=sh('exact-plan-proof.json'),unique_source_groups=9,diagram_count=3,private_workprint=True,ready_to_publish=False,voice='am_michael',file=name,bytes=P(name).stat().st_size,sha256=sh(name),rows=out),g,ensure_ascii=False,indent=2)
 print(name,sh(name))
