@@ -10,7 +10,7 @@
     "tiktok": 7024536,
     "youtube": 7020474
   },
-  "cutover_contract": "On trusted main-branch Actions after local self-tests and live read-only Make preflight, outside the old release window, stop only legacy scheduler 7091723. Read back inactive state and persist enabled policy. Retry safely after interruption. Never dispatch in the cutover run. Existing master and child scenarios stay active.",
+  "cutover_contract": "Historical registry only. Do not enable GitHub dispatch, old schedulers, or the retired CDN bridge. Make alone is the intended publisher after independent no-post validation and an exact four-platform release check.",
   "cutover_head": "EP11",
   "cutover_requested": false,
   "cutover_verified_utc": "2026-12-04T01:08:46.683954+00:00",
@@ -18,13 +18,14 @@
     200494,
     200693
   ],
-  "enabled": true,
+  "enabled": false,
+  "legacy_github_dispatch_state": "retired",
   "legacy_scheduler": 7091723,
   "master": 7035615,
   "owner_authorization": "2026-12-04 autonomous GitHub Actions + Make migration",
   "project": "Motion Blueprint Lab",
   "queue": 201478,
-  "recovery": "Every 30 minutes; persistent intent before external mutation, unique queue lock, exact full QA and Cloudinary SHA. No blind replay on unknown acceptance. Retain all real public receipts; only proven missing/failed child may retry. No paid services.",
+  "recovery": "GitHub may produce, validate and stage exact files to private Google Drive and reconcile read-only social evidence. Existing cleanup remains separately guarded by four public receipts. No staged CDN fallback, no replay of historical release wrappers.",
   "regular_days": [
     0,
     2,
@@ -32,6 +33,6 @@
   ],
   "regular_hour": 2,
   "regular_minute": 0,
-  "rule": "Exactly one dispatcher. GitHub dispatch is blocked until Make 7091723 is inactive and this policy is enabled. Earliest incomplete episode only, native proof of predecessor required. Assign next regular slot strictly after prior verified dispatch/publication; overdue head can dispatch on recovery after full QA. Never send future slot early.",
+  "rule": "No publishing authorization from this registry. Keep one Make publication clock after verified activation; existing records and identifiers are historical references, not scheduling authority.",
   "timezone": "Asia/Taipei"
 }
