@@ -1,35 +1,28 @@
-name: Motion Blueprint Lab | EP12 Drive to Make publication
+name: Motion Blueprint Lab | Retired EP12 full release
+# The exact EP12 receipts remain in published/EP12.json. No publisher is reachable.
 on:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/ep12_drive_to_make.yml']
   workflow_dispatch:
 permissions:
   contents: read
-concurrency:
-  group: mbl-single-native-dispatch
-  cancel-in-progress: false
 jobs:
-  dispatch:
-    if: github.repository == 'cloud424/motion-blueprint-lab-render' && github.ref == 'refs/heads/main'
+  retired:
+    if: github.repository == 'cloud424/motion-blueprint-lab-render'
     runs-on: ubuntu-latest
-    timeout-minutes: 14
-    permissions:
-      contents: write
+    timeout-minutes: 4
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
-          fetch-depth: 0
-      - name: Bind one exact approved Drive file and dispatch to existing Make master
-        env:
-          MBL_DRIVE_STAGE_FOLDER_ID: ${{ vars.MBL_DRIVE_STAGE_FOLDER_ID }}
-          MBL_DRIVE_CLIENT_ID: ${{ secrets.MBL_DRIVE_CLIENT_ID }}
-          MBL_DRIVE_CLIENT_SECRET: ${{ secrets.MBL_DRIVE_CLIENT_SECRET }}
-          MBL_DRIVE_REFRESH_TOKEN: ${{ secrets.MBL_DRIVE_REFRESH_TOKEN }}
-          MBL_MAKE_API_TOKEN: ${{ secrets.MBL_MAKE_API_TOKEN || secrets.MOTIONBLUEPRINTLAB }}
+          persist-credentials: false
+      - name: Report preserved historical evidence without uploading or posting
         run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          python3 -m py_compile scripts/ep12_drive_to_make.py
-          python3 scripts/ep12_drive_to_make.py
+          python3 - <<'PY_RECEIPT'
+          import json
+          from pathlib import Path
+          p=json.loads(Path('published/EP12.json').read_text())
+          sites=('youtube','facebook','instagram','tiktok')
+          complete=(p.get('episode')=='EP12' and p.get('publication_state')=='complete'
+                    and all(p.get('platforms',{}).get(s,{}).get('status')=='public_verified' for s in sites))
+          if not complete:
+              raise SystemExit('HISTORICAL_RECEIPT_INCOMPLETE_NO_PUBLISH')
+          print('RETIRED_EP12_NO_UPLOAD_NO_QUEUE_WRITE_NO_PUBLISH')
+          PY_RECEIPT
